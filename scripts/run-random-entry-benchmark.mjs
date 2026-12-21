@@ -67,7 +67,7 @@ function candidatesFor(rows,b,horizon,n) {
   return out;
 }
 function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
-function rng32(seed){let a=seed>>>0;return ()=>{a|=0;let t=a+0x6D2B79F5|0;t=Math.imul(t^t>>>15,1|t);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};}
+function rng32(seed){let a=seed>>>0;return ()=>{let t=a+=0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296;};}
 function lowerBound(a,v){let l=0,h=a.length;while(l<h){const m=(l+h)>>>1;if(a[m].i<v)l=m+1;else h=m;}return l;}
 function makePointers(a,horizon){
   const next=new Int32Array(a.length), cap=new Int32Array(a.length);
