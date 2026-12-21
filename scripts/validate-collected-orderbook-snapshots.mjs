@@ -51,8 +51,17 @@ function validateSnapshot(snapshot, file, lineNumber) {
   if (typeof snapshot.receivedAt !== "string" || !Number.isFinite(Date.parse(snapshot.receivedAt))) {
     throw new Error(`${where}: invalid receivedAt timestamp`);
   }
-  if (!Number.isFinite(snapshot.requestLatencyMs) || snapshot.requestLatencyMs < 0) {
-    throw new Error(`${where}: invalid request latency`);
+  const snapshotLatency = snapshot.initialSnapshotLatencyMs ?? snapshot.requestLatencyMs;
+  if (!Number.isFinite(snapshotLatency) || snapshotLatency < 0) {
+    throw new Error(`${where}: invalid initial REST snapshot latency`);
+  }
+  if (snapshot.updatesSincePreviousSnapshot !== undefined
+    && (!Number.isSafeInteger(snapshot.updatesSincePreviousSnapshot) || snapshot.updatesSincePreviousSnapshot < 0)) {
+    throw new Error(`${where}: invalid updatesSincePreviousSnapshot`);
+  }
+  if (snapshot.snapshotAgeMs !== undefined
+    && (!Number.isFinite(snapshot.snapshotAgeMs) || snapshot.snapshotAgeMs < 0)) {
+    throw new Error(`${where}: invalid snapshotAgeMs`);
   }
 }
 
@@ -131,7 +140,7 @@ for (const symbol of expectedSymbols) {
     const ask = Number(snapshot.asks[0][0]);
     const mid = (bid + ask) / 2;
     spreads.push(((ask - bid) / mid) * 10000);
-    latencies.push(snapshot.requestLatencyMs);
+    latencies.push(snapshot.initialSnapshotLatencyMs ?? snapshot.requestLatencyMs);
   }
 
   for (const amount of notionals) {
@@ -170,8 +179,8 @@ for (const symbol of expectedSymbols) {
     lastReceivedAt: snapshots[snapshots.length - 1].receivedAt,
     medianSpreadBps: Number(median(spreads).toFixed(4)),
     p95SpreadBps: Number(percentile(spreads, 0.95).toFixed(4)),
-    medianRequestLatencyMs: Number(median(latencies).toFixed(2)),
-    p95RequestLatencyMs: Number(percentile(latencies, 0.95).toFixed(2)),
+    medianInitialSnapshotLatencyMs: Number(median(latencies).toFixed(2)),
+    p95InitialSnapshotLatencyMs: Number(percentile(latencies, 0.95).toFixed(2)),
     executionByNotional: sizeStats
   };
 }
@@ -181,7 +190,7 @@ await writeFile(summaryPath, JSON.stringify(summary, null, 2) + "\n");
 console.log("PASS: collected Binance Spot snapshots passed structural, ordering, and book-integrity checks.");
 console.log(`Files: ${files.length}; total valid snapshots: ${totalSnapshots}`);
 for (const [symbol, stats] of Object.entries(summary.symbols)) {
-  console.log(`${symbol}: ${stats.snapshotCount} snapshots | spread median/p95 ${stats.medianSpreadBps}/${stats.p95SpreadBps} bps | API latency median/p95 ${stats.medianRequestLatencyMs}/${stats.p95RequestLatencyMs} ms`);
+  console.log(`${symbol}: ${stats.snapshotCount} snapshots | spread median/p95 ${stats.medianSpreadBps}/${stats.p95SpreadBps} bps | initial REST snapshot latency median/p95 ${stats.medianInitialSnapshotLatencyMs}/${stats.p95InitialSnapshotLatencyMs} ms`);
   for (const [amount, cost] of Object.entries(stats.executionByNotional)) {
     console.log(`  ${amount} USDT: full fills ${cost.fullFillRatePct}% | round-trip cost median/p95 ${cost.roundTripCostMedianBps}/${cost.roundTripCostP95Bps} bps`);
   }
