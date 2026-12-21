@@ -238,12 +238,20 @@ try {
     state.buffered = [];
     for (const update of buffered) applyUpdate(state, update.data, symbol, update.receivedAt);
     state.syncReady = true;
-    if (!state.firstUpdateValidated) {
-      throw new Error(`${symbol}: no overlapping depth update received to validate REST snapshot synchronization`);
-    }
-    console.log(`${symbol}: synchronized at update ${state.lastUpdateId}; buffered ${buffered.length} messages; REST snapshot ${result.latency} ms`);
+    console.log(`${symbol}: REST snapshot loaded at update ${state.lastUpdateId}; buffered ${buffered.length} messages; REST snapshot ${result.latency} ms`);
   }
 
+  const syncDeadline = Date.now() + 10000;
+  while (!SYMBOLS.every(symbol => books.get(symbol).firstUpdateValidated) && !fatalError && Date.now() < syncDeadline) {
+    await new Promise(resolve => setTimeout(resolve, 100));
+  }
+  if (fatalError) throw fatalError;
+  for (const symbol of SYMBOLS) {
+    if (!books.get(symbol).firstUpdateValidated) {
+      throw new Error(`${symbol}: no depth update overlapped the REST snapshot within 10 seconds`);
+    }
+  }
+  console.log("All four REST snapshots successfully synchronized with the live depth streams.");
   await writeSnapshots();
   sampleTimer = setInterval(() => { void writeSnapshots(); }, SAMPLE_INTERVAL_MS);
   if (COLLECTION_DURATION_MS > 0) {
