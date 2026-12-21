@@ -4,6 +4,7 @@
 const timeoutMs = 30000;
 const symbols = ["BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT"];
 const sampleDates = ["2026-11-01", "2026-12-01"];
+const sampleOffsets = [0, 720, 1439];
 const notionals = [50, 100, 250, 500, 1000];
 
 function applySide(book, changes) {
@@ -48,14 +49,14 @@ function estimateExecution(book, side, quoteNotional, mid) {
   return { vwap, impactBps, totalCostBps };
 }
 
-async function fetchSample(date) {
+async function fetchSample(date, offset) {
   const filters = [
     { channel: "depth", symbols: symbols.map(s => s.toLowerCase()) },
     { channel: "depthSnapshot", symbols: symbols.map(s => s.toLowerCase()) }
   ];
   const params = new URLSearchParams({
     from: date,
-    offset: "0",
+    offset: String(offset),
     filters: JSON.stringify(filters)
   });
   const url = `https://api.tardis.dev/v1/data-feeds/binance?${params.toString()}`;
@@ -181,7 +182,7 @@ async function fetchSample(date) {
       };
     }
     summaries.push({
-      date, symbol, snapshotLastUpdateId: book.snapshotLastUpdateId,
+      date, offset, symbol, snapshotLastUpdateId: book.snapshotLastUpdateId,
       finalUpdateId: book.lastUpdateId, depthMessages: book.depthMessages,
       appliedUpdates: book.applied, staleUpdates: book.stale,
       bidLevels: book.bids.size, askLevels: book.asks.size,
@@ -194,13 +195,17 @@ async function fetchSample(date) {
 
 const allResults = [];
 for (const date of sampleDates) {
-  console.log(`\nFetching ${date} 00:00 UTC for ${symbols.join(", ")}...`);
-  allResults.push(await fetchSample(date));
+  for (const offset of sampleOffsets) {
+    const hour = String(Math.floor(offset / 60)).padStart(2, "0");
+    const minute = String(offset % 60).padStart(2, "0");
+    console.log(`\nFetching ${date} ${hour}:${minute} UTC for ${symbols.join(", ")}...`);
+    allResults.push(await fetchSample(date, offset));
+  }
 }
 
 console.log("\n=== RECONSTRUCTION SUMMARY ===");
 for (const result of allResults) {
-  console.log(`\n${result.date}: ${result.lineCount} lines, ${result.validJson} valid JSON messages`);
+  console.log(`\n${result.date} offset ${result.summaries[0].offset} min: ${result.lineCount} lines, ${result.validJson} valid JSON messages`);
   for (const book of result.summaries) {
     console.log(`${book.symbol}: PASS | updates ${book.depthMessages}, applied ${book.appliedUpdates}, stale ${book.staleUpdates} | levels ${book.bidLevels} bids / ${book.askLevels} asks | bid ${book.bestBid}, ask ${book.bestAsk}, spread ${book.spreadBps.toFixed(4)} bps`);
     for (const [amount, cost] of Object.entries(book.execution)) {
@@ -209,4 +214,4 @@ for (const result of allResults) {
   }
 }
 
-console.log(`\nRESULT: PASS — ${symbols.length} spot markets reconstructed across ${sampleDates.length} historical dates (${symbols.length * sampleDates.length} independent books).`);
+console.log(`\nRESULT: PASS — ${symbols.length} spot markets reconstructed across ${sampleDates.length} dates and ${sampleOffsets.length} intraday offsets (${symbols.length * sampleDates.length * sampleOffsets.length} independent books).`);
