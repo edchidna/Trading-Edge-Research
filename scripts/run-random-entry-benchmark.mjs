@@ -69,24 +69,35 @@ function candidatesFor(rows,b,horizon,n) {
 function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
 function rng32(seed){let a=seed>>>0;return ()=>{let t=a+=0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296;};}
 function lowerBound(a,v){let l=0,h=a.length;while(l<h){const m=(l+h)>>>1;if(a[m].i<v)l=m+1;else h=m;}return l;}
-function makePointers(a,horizon){
-  const next=new Int32Array(a.length), cap=new Int32Array(a.length);
-  for(let i=a.length-1;i>=0;i--){const j=lowerBound(a,a[i].i+horizon);next[i]=j;cap[i]=1+(j<a.length?cap[j]:0);}
-  return {next,cap};
+function logAdd(a,b){
+  if(a===-Infinity)return b;if(b===-Infinity)return a;
+  const m=Math.max(a,b);return m+Math.log(Math.exp(a-m)+Math.exp(b-m));
 }
-function schedule(a,p,count,rng){
+// Dynamic programming counts every feasible non-overlapping schedule in log space.
+function makeScheduleModel(a,horizon,count){
+  const n=a.length,next=new Int32Array(n);
+  for(let i=n-1;i>=0;i--)next[i]=lowerBound(a,a[i].i+horizon);
+  const ways=Array.from({length:count+1},()=>new Float64Array(n+1));
+  for(let k=1;k<=count;k++){
+    ways[k][n]=-Infinity;
+    for(let i=n-1;i>=0;i--)ways[k][i]=logAdd(ways[k][i+1],ways[k-1][next[i]]);
+  }
+  if(!Number.isFinite(ways[count][0]))throw Error("Insufficient eligible random dates to match actual trade count");
+  return {next,ways,n};
+}
+// Each trial is sampled uniformly from all valid schedules of the exact required size.
+function schedule(a,model,count,rng){
   if(!count)return [];
-  if(!a.length || p.cap[0]<count) throw Error("Insufficient eligible random dates to match actual trade count");
-  const out=[];let cursor=0;
-  for(let left=count;left>0;left--){
-    let lo=cursor,hi=a.length;
-    while(lo<hi){const m=(lo+hi)>>>1;if(p.cap[m]>=left)lo=m+1;else hi=m;}
-    const last=lo-1;if(last<cursor)throw Error("Schedule feasibility error");
-    const j=cursor+Math.floor(rng()*(last-cursor+1));
-    out.push(a[j]);cursor=p.next[j];
+  const out=[];let i=0,left=count;
+  while(left>0){
+    if(i>=model.n)throw Error("Random schedule ended before matching the trade count");
+    const logTotal=model.ways[left][i],logTake=model.ways[left-1][model.next[i]];
+    const takeProbability=logTake===-Infinity?0:Math.exp(logTake-logTotal);
+    if(rng()<takeProbability){out.push(a[i]);i=model.next[i];left--;}else i++;
   }
   return out;
 }
+
 function quantile(a,p){if(!a.length)return null;const s=[...a].sort((x,y)=>x-y);return s[Math.max(0,Math.ceil(p*s.length)-1)];}
 function med(a){const s=a.filter(Number.isFinite).sort((x,y)=>x-y);if(!s.length)return null;const m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2;}
 function rnd(x,d=6){return Number.isFinite(x)?Number(x.toFixed(d)):null;}
@@ -98,11 +109,10 @@ function runConfig({symbol,n,horizon,split,dir,slip,rows,actual,candidates}) {
   const actualWins=actualFactors.filter(x=>x>1).length/actualFactors.length;
   if(!actual.length)return {symbol,lookback:n,horizonBars:horizon,split,direction:dir,slippageBpsPerSide:slip,simulations:REPS,actualTrades:0,status:"no_actual_trades"};
   const random=rng32(hash([symbol,n,horizon,split,dir,slip,"matched-random-v1"].join("|")));
-  const ptr=makePointers(candidates,horizon);
-  if(ptr.cap[0]<actual.length)throw Error(`${symbol} ${n} ${split} ${dir}: cannot match ${actual.length} trades`);
+  const model=makeScheduleModel(candidates,horizon,actual.length);
   const dist=new Array(REPS), winDist=new Array(REPS);
   for(let r=0;r<REPS;r++){
-    const picks=schedule(candidates,ptr,actual.length,random);let equity=1,wins=0;
+    const picks=schedule(candidates,model,actual.length,random);let equity=1,wins=0;
     for(const c of picks){const f=factor(c.gross);equity*=f;if(f>1)wins++;}
     dist[r]=equity-1;winDist[r]=wins/picks.length;
   }
@@ -167,11 +177,11 @@ const report={
     randomEntry:"Randomly selected eligible 4H signal-candle indices within the same chronological split; entry next candle open and exit after the same fixed holding horizon.",
     matching:"Every random trial matches the actual configuration's exact trade count, holding horizon, one-position-at-a-time rule, and missing-candle exclusions. Both UP and DOWN are tested as spot-long entries; DOWN is a reversal hypothesis, not a short.",
     costs:`Regular Spot fee assumption ${FEE*100}% per side; slippage sensitivity ${SLIPPAGES.join(", ")} bps per side applied equally to actual and random entries.`,
-    randomization:"Deterministic seeded PRNG. Candidate dates are sampled sequentially from feasible dates to guarantee the requested count of non-overlapping trades. This is not an exact uniform draw over every possible schedule.",
+    randomization:"Deterministic seeded PRNG. Dynamic programming counts all feasible non-overlapping schedules in log space; each trial is sampled uniformly from all valid schedules with the exact required trade count.",
     interpretation:"Upper-tail probability estimates how often matched random schedules equal or beat the actual compounded return. It tests the unconditional random-timing null; it does not prove future profitability.",
     limitations:[
       "Random entries are not matched on volatility, trend, or market regime.",
-      "The sequential feasible-date sampler is not an exact uniform sample over all valid schedules.",
+      "Uniform sampling is conditional on eligible 4H timestamps, fixed trade count, and the non-overlap rule; it does not condition on market regime or volatility.",
       "The previously exposed recent split is not an untouched holdout.",
       "Historical simulations only: no real capital, orders, exchange account, or API keys.",
       "This benchmark does not model intrabar drawdown or market impact beyond the explicit slippage sensitivity."
