@@ -20,6 +20,7 @@ jobs:
       - name: Collect public Binance REST snapshots for one minute
         env:
           BINANCE_BASE_URL: https://data-api.binance.vision
+          COLLECTION_DURATION_MS: "60000"
           SNAPSHOT_INTERVAL_MS: "5000"
           ORDERBOOK_LIMIT: "100"
         run: node scripts/binance-orderbook-collector.mjs
