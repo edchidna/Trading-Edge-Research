@@ -1,6 +1,6 @@
 // Baseline spot-long breakout simulator for the AI Trading Edge research project.
 // Runs only on historical OHLCV CSV data. No exchange access, keys, or order execution.
-// UP breakout = long continuation hypothesis.
+// UP breakout = long continuation hypothesis. DOWN breakout is evaluated as a separate contrarian long hypothesis.
 // DOWN breakout = separate long reversal hypothesis (not a short trade).
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
