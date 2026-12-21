@@ -7,7 +7,7 @@
  *   node scripts/binance-orderbook-collector.mjs
  *
  * Optional environment variables:
- *   BINANCE_BASE_URL=https://api.binance.com
+ *   BINANCE_BASE_URL=https://data-api.binance.vision
  *   SNAPSHOT_INTERVAL_MS=5000
  *   ORDERBOOK_LIMIT=100
  */
@@ -17,7 +17,7 @@ import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 
 const SYMBOLS = ["BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT"];
-const BASE_URL = process.env.BINANCE_BASE_URL || "https://api.binance.com";
+const BASE_URL = process.env.BINANCE_BASE_URL || "https://data-api.binance.vision";
 const INTERVAL_MS = Math.max(1000, Number(process.env.SNAPSHOT_INTERVAL_MS || 5000));
 const LIMIT = Math.min(1000, Math.max(5, Number(process.env.ORDERBOOK_LIMIT || 100)));
 const OUTPUT_DIR = join(process.cwd(), "market-data", "orderbook-live");
@@ -50,8 +50,35 @@ async function fetchBook(symbol) {
   }
 
   const book = await response.json();
-  if (!Array.isArray(book.bids) || !Array.isArray(book.asks)) {
+  if (!Number.isSafeInteger(book.lastUpdateId) || !Array.isArray(book.bids) || !Array.isArray(book.asks)
+    || book.bids.length === 0 || book.asks.length === 0) {
     throw new Error(`${symbol}: unexpected order-book response`);
+  }
+
+  const bestBid = Number(book.bids[0][0]);
+  const bestAsk = Number(book.asks[0][0]);
+  if (!(Number.isFinite(bestBid) && Number.isFinite(bestAsk) && bestBid > 0 && bestAsk > bestBid)) {
+    throw new Error(`${symbol}: invalid/crossed best bid and ask`);
+  }
+  for (let i = 0; i < book.bids.length; i++) {
+    const price = Number(book.bids[i][0]);
+    const quantity = Number(book.bids[i][1]);
+    if (!(price > 0 && quantity > 0 && Number.isFinite(price) && Number.isFinite(quantity))) {
+      throw new Error(`${symbol}: invalid bid level at index ${i}`);
+    }
+    if (i > 0 && Number(book.bids[i - 1][0]) < price) {
+      throw new Error(`${symbol}: bid levels are not sorted descending`);
+    }
+  }
+  for (let i = 0; i < book.asks.length; i++) {
+    const price = Number(book.asks[i][0]);
+    const quantity = Number(book.asks[i][1]);
+    if (!(price > 0 && quantity > 0 && Number.isFinite(price) && Number.isFinite(quantity))) {
+      throw new Error(`${symbol}: invalid ask level at index ${i}`);
+    }
+    if (i > 0 && Number(book.asks[i - 1][0]) > price) {
+      throw new Error(`${symbol}: ask levels are not sorted ascending`);
+    }
   }
 
   return {
@@ -99,3 +126,4 @@ await new Promise((resolve, reject) => {
 
 console.log(`Finished. Saved ${snapshotCount} snapshots; errors: ${errorCount}.`);
 console.log(`File: ${outputPath}`);
+if (errorCount > 0) process.exitCode = 1;
