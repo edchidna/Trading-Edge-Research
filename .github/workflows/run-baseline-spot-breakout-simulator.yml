@@ -1,4 +1,4 @@
-name: Run Baseline Spot Breakout Simulator
+name: Run Baseline and Random-Entry Benchmarks
 
 on:
   workflow_dispatch:
@@ -6,15 +6,16 @@ on:
     branches: [main]
     paths:
       - 'scripts/run-baseline-spot-breakout-simulator.mjs'
+      - 'scripts/run-random-entry-benchmark.mjs'
       - '.github/workflows/run-baseline-spot-breakout-simulator.yml'
 
 permissions:
   contents: read
 
 jobs:
-  baseline:
+  research:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - name: Check out research repository
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -24,12 +25,22 @@ jobs:
         with:
           node-version: 22
 
-      - name: Run baseline simulator
+      - name: Run baseline spot breakout simulator
         run: node scripts/run-baseline-spot-breakout-simulator.mjs
 
-      - name: Upload baseline results
+      - name: Run 5,000-trial matched random-entry benchmark
+        run: node scripts/run-random-entry-benchmark.mjs
+
+      - name: Upload baseline strategy results
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: baseline-spot-breakout-results
           path: research-results/baseline/
+          retention-days: 30
+
+      - name: Upload random-entry benchmark results
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: random-entry-benchmark-results
+          path: research-results/random-entry-benchmark/
           retention-days: 30
