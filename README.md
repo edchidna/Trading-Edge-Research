@@ -91,3 +91,19 @@ The regime-matched benchmark is `scripts/run-regime-matched-random-benchmark.mjs
 - This is a conditional timing test: it asks whether Donchian entry timing adds value beyond entering at other times in the same sequence of broad market regimes.
 
 The regime thresholds and classification are research methods, not formulas specified by the governing study-case PDF. The 1.03032 relative-ATR threshold was previously calibrated on BTC training data and fixed across markets. Matching broad buckets does not match exact ADX/volatility values within each bucket. Results remain exploratory, are subject to multiple-comparison risk, and do not establish future profitability. The previously exposed recent period is not an untouched holdout. No real capital, exchange account, API keys, or orders are involved.
+
+
+## Locked SOL UP prospective forward validation
+
+The first prospective candidate is locked independently of the historical exploratory results:
+
+- SOLUSDT, 4H candles.
+- Donchian lookback 20; signal on the first completed close above the previous 20-candle high. The signal rearms only after a completed close returns to or below the prior upper boundary.
+- Entry at the next 4H candle open; exit at the close of the 48th entry candle.
+- One position at a time. No stop, target, additional filter, or parameter tuning during this test.
+- Regular Spot fee assumption: 0.10% per side. Slippage scenarios: 1 bp and 5 bps per side.
+- The immutable historical baseline ends at the SOL candle opening 2026-12-21 00:00 UTC. Only fully closed candles after that timestamp enter the prospective dataset.
+
+The scheduled **SOL UP Prospective Forward Validation** workflow fetches public Binance Spot 4H klines, rejects incomplete candles and gaps, appends new candles to market-data/forward-validation/SOLUSDT_4H_forward.csv, and uploads a signal/trade ledger. It does not access an account, use API keys, or place orders. The workflow runs every four hours and can also be started manually.
+
+The forward sample must remain untouched while it accumulates. Historical results used to select this candidate are not independent confirmation. The ledger is descriptive until enough prospective observations exist for uncertainty analysis and a regime-matched random-entry comparison. No claim of a trading edge should be made from a small early sample. This test evaluates entry timing only; it does not establish stop-loss, target, sizing, or complete portfolio risk rules.
