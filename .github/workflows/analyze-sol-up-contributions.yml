@@ -1,0 +1,30 @@
+name: Analyze SOL UP Trade Contributions
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out research repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+
+      - name: Analyze SOL UP trade contributions
+        run: node scripts/analyze-sol-up-contributions.mjs
+
+      - name: Upload SOL UP contribution analysis
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: sol-up-contribution-analysis
+          path: research-results/sol-up-contribution/
+          retention-days: 30
