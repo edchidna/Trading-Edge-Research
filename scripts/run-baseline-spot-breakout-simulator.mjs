@@ -107,20 +107,54 @@ function percentile(values, p) {
 }
 
 function metricsFromTrades(trades, rows, bounds, feePerSide, slipPerSide) {
-  let equity = 1;
-  let peak = 1;
-  let maxDrawdown = 0;
   const returns = [];
   for (const trade of trades) {
     const grossFactor = trade.exitPrice / trade.entryPrice;
     const netFactor = grossFactor * (1 - feePerSide) ** 2 * (1 - slipPerSide) ** 2;
-    const netReturn = netFactor - 1;
-    returns.push(netReturn);
-    equity *= netFactor;
-    if (equity > peak) peak = equity;
-    const dd = equity / peak - 1;
-    if (dd < maxDrawdown) maxDrawdown = dd;
+    returns.push(netFactor - 1);
   }
+
+  // Mark the portfolio to market at every 4H close, including while a trade is open.
+  // This avoids the earlier exit-only drawdown calculation, which understated risk.
+  let cash = 1;
+  let positionQty = 0;
+  let activeTrade = null;
+  let peak = 1;
+  let maxDrawdown = 0;
+  let tradeCursor = 0;
+  for (let i = bounds.first; i <= bounds.last; i++) {
+    while (tradeCursor < trades.length && trades[tradeCursor].entryIndex === i) {
+      const trade = trades[tradeCursor];
+      if (positionQty !== 0) throw new Error("Portfolio overlap detected in single-position simulator");
+      const effectiveBuyPrice = trade.entryPrice * (1 + slipPerSide);
+      positionQty = cash * (1 - feePerSide) / effectiveBuyPrice;
+      cash = 0;
+      activeTrade = trade;
+      tradeCursor++;
+    }
+
+    let markedEquity = cash;
+    if (positionQty > 0) {
+      // Conservative liquidation-value mark includes estimated exit fee and slippage.
+      markedEquity = positionQty * rows[i].close * (1 - slipPerSide) * (1 - feePerSide);
+    }
+    if (markedEquity > peak) peak = markedEquity;
+    const drawdown = markedEquity / peak - 1;
+    if (drawdown < maxDrawdown) maxDrawdown = drawdown;
+
+    if (activeTrade && activeTrade.exitIndex === i) {
+      cash = positionQty * activeTrade.exitPrice * (1 - slipPerSide) * (1 - feePerSide);
+      positionQty = 0;
+      activeTrade = null;
+      if (cash > peak) peak = cash;
+      const drawdownAfterExit = cash / peak - 1;
+      if (drawdownAfterExit < maxDrawdown) maxDrawdown = drawdownAfterExit;
+    }
+  }
+  const equity = cash + (positionQty > 0
+    ? positionQty * rows[bounds.last].close * (1 - slipPerSide) * (1 - feePerSide)
+    : 0);
+
   const first = rows[bounds.first];
   const last = rows[bounds.last];
   const buyHoldFactor = (last.close / first.open) * (1 - feePerSide) ** 2 * (1 - slipPerSide) ** 2;
@@ -157,6 +191,9 @@ function simulate(rows, events, bounds, horizon, direction, feePerSide, slipPerS
     const exitPrice = rows[exitIndex].close;
     if (!(entryPrice > 0 && exitPrice > 0)) continue;
     trades.push({
+      signalIndex: i,
+      entryIndex,
+      exitIndex,
       signalTime: new Date(rows[i].t).toISOString(),
       entryTime: new Date(rows[entryIndex].t).toISOString(),
       exitTime: new Date(rows[exitIndex].t).toISOString(),
