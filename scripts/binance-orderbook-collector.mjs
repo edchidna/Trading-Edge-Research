@@ -1,7 +1,7 @@
 /**
  * Binance Spot order-book snapshot collector.
  * Uses public REST market data only; no API key or trading permission required.
- * Compatible with Node.js 18+ (tested design target: Node 26).
+ * Compatible with Node.js 18+.
  *
  * Run from the repository root:
  *   node scripts/binance-orderbook-collector.mjs
@@ -11,7 +11,8 @@
  *   SNAPSHOT_INTERVAL_MS=5000
  *   ORDERBOOK_LIMIT=100
  */
-import { mkdir, createWriteStream } from "node:fs";
+import { mkdir } from "node:fs/promises";
+import { createWriteStream } from "node:fs";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 
@@ -92,8 +93,8 @@ while (!stopping) {
 }
 
 await new Promise((resolve, reject) => {
-  output.end(resolve);
   output.on("error", reject);
+  output.end(resolve);
 });
 
 console.log(`Finished. Saved ${snapshotCount} snapshots; errors: ${errorCount}.`);
