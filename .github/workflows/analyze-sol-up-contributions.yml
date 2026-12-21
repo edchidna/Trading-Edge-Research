@@ -2,6 +2,11 @@ name: Analyze SOL UP Trade Contributions
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/analyze-sol-up-contributions.mjs'
+      - '.github/workflows/analyze-sol-up-contributions.yml'
 
 permissions:
   contents: read
