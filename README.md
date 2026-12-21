@@ -59,3 +59,20 @@ The baseline simulator is `scripts/run-baseline-spot-breakout-simulator.mjs`. Ru
 - Results are reported separately for training, validation, and the previously exposed recent period. The recent period is **not** an untouched holdout.
 
 The workflow uploads JSON configuration-level results and a CSV summary as a 30-day artifact. Aggregate summaries use the median across the four lookbacks; the individual lookback results remain available for inspection. The fixed-horizon simulator is a baseline, not proof of a deployable edge.
+
+
+## Matched random-entry benchmark
+
+The matched random-entry benchmark is `scripts/run-random-entry-benchmark.mjs`. It runs in the **Run Baseline and Random-Entry Benchmarks** GitHub Actions workflow alongside the baseline simulator. It reads only the existing historical 4H CSVs; it does not access Binance accounts, send orders, or use real capital.
+
+- Runs 5,000 deterministic random schedules for each market/lookback/holding-period/split/direction configuration.
+- Each random schedule matches the actual Donchian test's exact trade count, fixed holding horizon, one-position-at-a-time rule, and missing-candle exclusions.
+- Random entry dates are drawn uniformly from all valid non-overlapping schedules using dynamic programming and inverse-CDF sampling.
+- UP and DOWN are both compared as spot-long entries; DOWN remains a separate reversal hypothesis.
+- Applies the same 0.10% per-side fee and 0/1/5/10 bps-per-side slippage assumptions to actual and random entries.
+- The same 5,000 random schedules are evaluated across all slippage assumptions to avoid changing the random dates when costs change.
+- Reports random-return percentiles and the empirical upper-tail rate of random schedules matching or exceeding the actual result.
+
+This is an unconditional random-timing baseline: it does not match random entries by trend, volatility, or regime. The empirical upper-tail rate is an exploratory comparison, not proof of future profitability. Four lookbacks and multiple markets/directions/horizons create multiple-comparison risk; inspect the individual configurations and chronological splits rather than relying on a single aggregate number. The previously exposed recent period is not an untouched holdout.
+
+The workflow uploads JSON configuration-level results and a CSV aggregate summary as a 30-day artifact. All tests are historical simulations; no real money is used.
