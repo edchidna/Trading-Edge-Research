@@ -35,12 +35,12 @@ jobs:
 
       - name: Persist newly collected forward candles
         run: |
-          if git diff --quiet -- market-data/forward-validation/SOLUSDT_4H_forward.csv; then
+          git add market-data/forward-validation/SOLUSDT_4H_forward.csv
+          if git diff --cached --quiet; then
             echo "No new closed 4H candles to persist."
           else
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add market-data/forward-validation/SOLUSDT_4H_forward.csv
             git commit -m "data: append SOL forward-validation candles"
             git push
           fi
