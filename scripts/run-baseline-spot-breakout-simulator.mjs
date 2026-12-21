@@ -110,7 +110,7 @@ function metricsFromTrades(trades, rows, bounds, feePerSide, slipPerSide) {
   const returns = [];
   for (const trade of trades) {
     const grossFactor = trade.exitPrice / trade.entryPrice;
-    const netFactor = grossFactor * (1 - feePerSide) ** 2 * (1 - slipPerSide) ** 2;
+    const netFactor = grossFactor * (1 - feePerSide) ** 2 * (1 - slipPerSide) / (1 + slipPerSide);
     returns.push(netFactor - 1);
   }
 
@@ -157,7 +157,7 @@ function metricsFromTrades(trades, rows, bounds, feePerSide, slipPerSide) {
 
   const first = rows[bounds.first];
   const last = rows[bounds.last];
-  const buyHoldFactor = (last.close / first.open) * (1 - feePerSide) ** 2 * (1 - slipPerSide) ** 2;
+  const buyHoldFactor = (last.close / first.open) * (1 - feePerSide) ** 2 * (1 - slipPerSide) / (1 + slipPerSide);
   const years = Math.max((last.t - first.t) / (365.25 * 24 * 60 * 60 * 1000), 1 / 365.25);
   const median = percentile(returns, 0.5);
   const mean = returns.length ? returns.reduce((a, b) => a + b, 0) / returns.length : null;
