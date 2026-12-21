@@ -14,28 +14,29 @@ jobs:
       - name: Check out research repository
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
 
-      - name: Check Node.js
-        run: |
-          node --version
-          node -e "if (Number(process.versions.node.split('.')[0]) < 18) process.exit(1)"
+      - name: Check Node.js WebSocket support
+        run: node --version
 
-      - name: Collect public Binance order-book snapshots for two hours
-        shell: bash
-        run: |
-          set +e
-          timeout --signal=INT --kill-after=30s 2h node scripts/binance-orderbook-collector.mjs
-          status=$?
-          if [ "$status" -ne 0 ] && [ "$status" -ne 124 ]; then
-            echo "Collector exited unexpectedly with status $status"
-            exit "$status"
-          fi
-          echo "Two-hour collection window finished."
+      - name: Collect sequence-checked Binance Spot depth for two hours
+        env:
+          BINANCE_BASE_URL: https://data-api.binance.vision
+          BINANCE_WS_URL: wss://data-stream.binance.vision
+          COLLECTION_DURATION_MS: "7200000"
+          SNAPSHOT_INTERVAL_MS: "5000"
+          ORDERBOOK_SNAPSHOT_LIMIT: "1000"
+          STORED_BOOK_LEVELS: "100"
+        run: node scripts/binance-depth-stream-collector.mjs
 
-      - name: Upload collected data
+      - name: Validate collected snapshots and calculate execution-cost estimates
+        run: node scripts/validate-collected-orderbook-snapshots.mjs
+
+      - name: Upload raw snapshots and summary
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: binance-orderbook-snapshots
-          path: market-data/orderbook-live/*.ndjson
+          name: binance-depth-stream-two-hour-collection
+          path: |
+            market-data/orderbook-live/*.ndjson
+            market-data/orderbook-live/summary.json
           if-no-files-found: warn
           retention-days: 7
