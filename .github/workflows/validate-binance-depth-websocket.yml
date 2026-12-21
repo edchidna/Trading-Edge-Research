@@ -1,0 +1,25 @@
+name: Validate Binance Depth WebSocket
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "scripts/validate-binance-depth-websocket.mjs"
+      - ".github/workflows/validate-binance-depth-websocket.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  websocket-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check out research repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - name: Check Node.js WebSocket support
+        run: node --version
+
+      - name: Probe Binance public depth streams for 15 seconds
+        run: node scripts/validate-binance-depth-websocket.mjs
