@@ -1,134 +1,30 @@
-// Short, read-only reconstruction check for Binance Spot BTCUSDT using Tardis public sample data.
-// No API keys, trading, secrets, laptop execution, or persistent collection.
-const timeoutMs = 20000;
-const sampleDate = "2026-12-01";
-const params = new URLSearchParams({
-  from: sampleDate,
-  filters: JSON.stringify([
-    { channel: "depth", symbols: ["btcusdt"] },
-    { channel: "depthSnapshot", symbols: ["btcusdt"] }
-  ])
-});
-const url = `https://api.tardis.dev/v1/data-feeds/binance?${params.toString()}`;
-
-const controller = new AbortController();
-const timer = setTimeout(() => controller.abort(), timeoutMs);
-let response;
-try {
-  response = await fetch(url, {
-    signal: controller.signal,
-    headers: { "user-agent": "Trading-Edge-Research-orderbook-reconstruction-check/1.0" }
-  });
-} finally {
-  clearTimeout(timer);
-}
-if (!response.ok) {
-  throw new Error(`Tardis HTTP ${response.status}: ${(await response.text()).slice(0, 300)}`);
-}
-
-const body = await response.text();
-const lines = body.split("\n").filter(line => line.trim());
-const buffered = [];
-let bids = null;
-let asks = null;
-let lastUpdateId = null;
-let snapshotLastUpdateId = null;
-let snapshots = 0;
-let depthMessages = 0;
-let appliedUpdates = 0;
-let ignoredUpdates = 0;
-let firstUpdateValidated = false;
-let firstTimestamp = null;
-let lastTimestamp = null;
+// Multi-market, multi-date Binance Spot order-book reconstruction validation.
+// Uses only Tardis' publicly accessible first-of-month sample data.
+// No API keys, account access, trading, secrets, or local-machine execution.
+const timeoutMs = 30000;
+const symbols = ["BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT"];
+const sampleDates = ["2026-11-01", "2026-12-01"];
+const notionals = [50, 100, 250, 500, 1000];
 
 function applySide(book, changes) {
   if (!Array.isArray(changes)) throw new Error("Depth update side is not an array");
   for (const level of changes) {
     if (!Array.isArray(level) || level.length < 2) throw new Error("Malformed price level");
-    const price = Number(level[0]);
+    const priceText = String(level[0]);
     const quantity = Number(level[1]);
+    const price = Number(priceText);
     if (!Number.isFinite(price) || price <= 0 || !Number.isFinite(quantity) || quantity < 0) {
       throw new Error("Invalid price or quantity in depth update");
     }
-    if (quantity === 0) book.delete(price);
-    else book.set(price, quantity);
+    if (quantity === 0) book.delete(priceText);
+    else book.set(priceText, quantity);
   }
 }
 
-function applyUpdate(update) {
-  const U = Number(update.U);
-  const u = Number(update.u);
-  if (!Number.isSafeInteger(U) || !Number.isSafeInteger(u) || U <= 0 || u < U) {
-    throw new Error("Malformed Binance update sequence numbers");
-  }
-  if (u <= lastUpdateId) {
-    ignoredUpdates++;
-    return;
-  }
-  if (!firstUpdateValidated) {
-    if (!(U <= lastUpdateId + 1 && u >= lastUpdateId + 1)) {
-      throw new Error(`Initial update does not bridge snapshot: U=${U}, u=${u}, snapshot lastUpdateId=${lastUpdateId}`);
-    }
-    firstUpdateValidated = true;
-  } else if (U > lastUpdateId + 1) {
-    throw new Error(`Sequence gap: expected update covering ${lastUpdateId + 1}, received U=${U}, u=${u}`);
-  }
-  applySide(bids, update.b);
-  applySide(asks, update.a);
-  lastUpdateId = u;
-  appliedUpdates++;
-}
-
-for (const line of lines) {
-  const separator = line.indexOf(" ");
-  if (separator < 1) continue;
-  const localTimestamp = line.slice(0, separator);
-  let message;
-  try {
-    message = JSON.parse(line.slice(separator + 1));
-  } catch {
-    throw new Error("Tardis returned a non-JSON message line");
-  }
-  if (!message || typeof message !== "object" || !message.data) continue;
-  const stream = String(message.stream ?? "");
-  const data = message.data;
-  if (stream.includes("@depthSnapshot") || data.lastUpdateId !== undefined) {
-    snapshots++;
-    if (snapshots > 1) throw new Error("Unexpected second snapshot in this one-minute test window");
-    if (!Array.isArray(data.bids) || !Array.isArray(data.asks)) throw new Error("Snapshot is missing bids or asks");
-    bids = new Map();
-    asks = new Map();
-    applySide(bids, data.bids);
-    applySide(asks, data.asks);
-    lastUpdateId = Number(data.lastUpdateId);
-    snapshotLastUpdateId = lastUpdateId;
-    if (!Number.isSafeInteger(lastUpdateId) || lastUpdateId < 0) throw new Error("Invalid snapshot lastUpdateId");
-    for (const update of buffered) applyUpdate(update);
-    buffered.length = 0;
-  } else if (stream.includes("@depth")) {
-    depthMessages++;
-    if (firstTimestamp === null) firstTimestamp = localTimestamp;
-    lastTimestamp = localTimestamp;
-    if (lastUpdateId === null) buffered.push(data);
-    else applyUpdate(data);
-  }
-}
-
-if (snapshots !== 1) throw new Error(`Expected exactly one initial snapshot, received ${snapshots}`);
-if (depthMessages < 1) throw new Error("No incremental depth updates received");
-if (appliedUpdates < 1 || !firstUpdateValidated) throw new Error("No valid incremental updates were applied to the snapshot");
-if (bids.size === 0 || asks.size === 0) throw new Error("Reconstructed book has an empty side");
-
-const bestBid = Math.max(...bids.keys());
-const bestAsk = Math.min(...asks.keys());
-if (!(bestBid > 0 && bestAsk > bestBid)) {
-  throw new Error(`Invalid/crossed reconstructed BBO: bid=${bestBid}, ask=${bestAsk}`);
-}
-const mid = (bestBid + bestAsk) / 2;
-const spreadBps = ((bestAsk - bestBid) / mid) * 10000;
-
-function estimateExecution(side, quoteNotional) {
-  const levels = [...(side === "buy" ? asks : bids).entries()]
+function estimateExecution(book, side, quoteNotional, mid) {
+  const source = side === "buy" ? book.asks : book.bids;
+  const levels = [...source.entries()]
+    .map(([priceText, quantity]) => [Number(priceText), quantity])
     .sort((a, b) => side === "buy" ? a[0] - b[0] : b[0] - a[0]);
   let remainingBase = quoteNotional / mid;
   let filledBase = 0;
@@ -142,36 +38,175 @@ function estimateExecution(side, quoteNotional) {
   }
   if (remainingBase > 1e-8 || filledBase <= 0) return null;
   const vwap = quoteValue / filledBase;
-  const bestPrice = side === "buy" ? levels[0][0] : levels[0][0];
-  const impactBps = (side === "buy" ? (vwap / bestPrice - 1) : (bestPrice / vwap - 1)) * 10000;
-  const totalCostBps = (side === "buy" ? (vwap / mid - 1) : (1 - vwap / mid)) * 10000;
+  const bestPrice = levels[0][0];
+  const impactBps = side === "buy"
+    ? (vwap / bestPrice - 1) * 10000
+    : (bestPrice / vwap - 1) * 10000;
+  const totalCostBps = side === "buy"
+    ? (vwap / mid - 1) * 10000
+    : (1 - vwap / mid) * 10000;
   return { vwap, impactBps, totalCostBps };
 }
 
-const notionals = [50, 100, 250, 500, 1000];
-const execution = {};
-for (const amount of notionals) {
-  const buy = estimateExecution("buy", amount);
-  const sell = estimateExecution("sell", amount);
-  if (!buy || !sell) throw new Error(`Insufficient reconstructed depth for ${amount} USDT notional`);
-  execution[amount] = {
-    buyImpactBps: Number(buy.impactBps.toFixed(4)),
-    sellImpactBps: Number(sell.impactBps.toFixed(4)),
-    buyTotalCostVsMidBps: Number(buy.totalCostBps.toFixed(4)),
-    sellTotalCostVsMidBps: Number(sell.totalCostBps.toFixed(4))
-  };
+async function fetchSample(date) {
+  const filters = [
+    { channel: "depth", symbols: symbols.map(s => s.toLowerCase()) },
+    { channel: "depthSnapshot", symbols: symbols.map(s => s.toLowerCase()) }
+  ];
+  const params = new URLSearchParams({
+    from: date,
+    offset: "0",
+    filters: JSON.stringify(filters)
+  });
+  const url = `https://api.tardis.dev/v1/data-feeds/binance?${params.toString()}`;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  let response;
+  try {
+    response = await fetch(url, {
+      signal: controller.signal,
+      headers: { "user-agent": "Trading-Edge-Research-orderbook-reconstruction-check/2.0" }
+    });
+  } finally {
+    clearTimeout(timer);
+  }
+  if (!response.ok) {
+    throw new Error(`Tardis HTTP ${response.status} for ${date}: ${(await response.text()).slice(0, 300)}`);
+  }
+  const body = await response.text();
+  const lines = body.split("\n").filter(line => line.trim());
+  const books = new Map(symbols.map(symbol => [symbol, {
+    bids: null, asks: null, buffered: [], snapshotCount: 0,
+    depthMessages: 0, applied: 0, stale: 0, lastUpdateId: null,
+    snapshotLastUpdateId: null, firstUpdateValidated: false,
+    firstTimestamp: null, lastTimestamp: null
+  }]));
+
+  function applyUpdate(book, update, symbol) {
+    const U = Number(update.U);
+    const u = Number(update.u);
+    if (!Number.isSafeInteger(U) || !Number.isSafeInteger(u) || U <= 0 || u < U) {
+      throw new Error(`${date} ${symbol}: malformed update sequence U=${update.U}, u=${update.u}`);
+    }
+    if (u <= book.lastUpdateId) {
+      book.stale++;
+      return;
+    }
+    if (!book.firstUpdateValidated) {
+      if (!(U <= book.lastUpdateId + 1 && u >= book.lastUpdateId + 1)) {
+        throw new Error(`${date} ${symbol}: first update does not bridge snapshot; U=${U}, u=${u}, snapshot=${book.lastUpdateId}`);
+      }
+      book.firstUpdateValidated = true;
+    } else if (U > book.lastUpdateId + 1) {
+      throw new Error(`${date} ${symbol}: sequence gap; expected coverage of ${book.lastUpdateId + 1}, received U=${U}, u=${u}`);
+    }
+    applySide(book.bids, update.b);
+    applySide(book.asks, update.a);
+    book.lastUpdateId = u;
+    book.applied++;
+  }
+
+  let validJson = 0;
+  for (const line of lines) {
+    const separator = line.indexOf(" ");
+    if (separator < 1) continue;
+    let message;
+    try {
+      message = JSON.parse(line.slice(separator + 1));
+      validJson++;
+    } catch {
+      throw new Error(`${date}: Tardis returned a non-JSON message line`);
+    }
+    if (!message || typeof message !== "object" || !message.data) continue;
+    const stream = String(message.stream ?? "");
+    const streamSymbol = stream.split("@")[0].toUpperCase();
+    const symbol = symbols.find(s => s === streamSymbol);
+    if (!symbol) continue;
+    const book = books.get(symbol);
+    const data = message.data;
+
+    if (data.lastUpdateId !== undefined || stream.includes("@depthSnapshot")) {
+      book.snapshotCount++;
+      if (book.snapshotCount > 1) continue; // Tardis mapper ignores later snapshots for this replay.
+      if (!Array.isArray(data.bids) || !Array.isArray(data.asks)) {
+        throw new Error(`${date} ${symbol}: snapshot missing bids or asks`);
+      }
+      book.bids = new Map();
+      book.asks = new Map();
+      applySide(book.bids, data.bids);
+      applySide(book.asks, data.asks);
+      book.lastUpdateId = Number(data.lastUpdateId);
+      book.snapshotLastUpdateId = book.lastUpdateId;
+      if (!Number.isSafeInteger(book.lastUpdateId) || book.lastUpdateId < 0) {
+        throw new Error(`${date} ${symbol}: invalid snapshot lastUpdateId`);
+      }
+      for (const update of book.buffered) applyUpdate(book, update, symbol);
+      book.buffered.length = 0;
+    } else if (stream.includes("@depth")) {
+      book.depthMessages++;
+      if (book.firstTimestamp === null) book.firstTimestamp = line.slice(0, separator);
+      book.lastTimestamp = line.slice(0, separator);
+      if (book.lastUpdateId === null) book.buffered.push(data);
+      else applyUpdate(book, data, symbol);
+    }
+  }
+
+  if (validJson === 0) throw new Error(`${date}: no parseable JSON messages returned`);
+  const summaries = [];
+  for (const symbol of symbols) {
+    const book = books.get(symbol);
+    if (book.snapshotCount !== 1) throw new Error(`${date} ${symbol}: expected one initial snapshot, received ${book.snapshotCount}`);
+    if (book.depthMessages < 1 || book.applied < 1 || !book.firstUpdateValidated) {
+      throw new Error(`${date} ${symbol}: no validated incremental updates applied`);
+    }
+    if (!book.bids?.size || !book.asks?.size) throw new Error(`${date} ${symbol}: empty reconstructed book side`);
+
+    const bestBid = Math.max(...[...book.bids.keys()].map(Number));
+    const bestAsk = Math.min(...[...book.asks.keys()].map(Number));
+    if (!(bestBid > 0 && bestAsk > bestBid)) {
+      throw new Error(`${date} ${symbol}: invalid/crossed book bid=${bestBid}, ask=${bestAsk}`);
+    }
+    const mid = (bestBid + bestAsk) / 2;
+    const spreadBps = ((bestAsk - bestBid) / mid) * 10000;
+    const execution = {};
+    for (const amount of notionals) {
+      const buy = estimateExecution(book, "buy", amount, mid);
+      const sell = estimateExecution(book, "sell", amount, mid);
+      if (!buy || !sell) throw new Error(`${date} ${symbol}: insufficient reconstructed depth for ${amount} USDT`);
+      execution[amount] = {
+        buyImpactBps: Number(buy.impactBps.toFixed(4)),
+        sellImpactBps: Number(sell.impactBps.toFixed(4)),
+        buyTotalCostVsMidBps: Number(buy.totalCostBps.toFixed(4)),
+        sellTotalCostVsMidBps: Number(sell.totalCostBps.toFixed(4))
+      };
+    }
+    summaries.push({
+      date, symbol, snapshotLastUpdateId: book.snapshotLastUpdateId,
+      finalUpdateId: book.lastUpdateId, depthMessages: book.depthMessages,
+      appliedUpdates: book.applied, staleUpdates: book.stale,
+      bidLevels: book.bids.size, askLevels: book.asks.size,
+      bestBid, bestAsk, spreadBps, firstTimestamp: book.firstTimestamp,
+      lastTimestamp: book.lastTimestamp, execution
+    });
+  }
+  return { date, lineCount: lines.length, validJson, summaries };
 }
 
-console.log("PASS: Tardis one-minute Binance Spot BTCUSDT sample reconstructed.");
-console.log(`Messages: ${lines.length} lines; depth updates: ${depthMessages}; applied: ${appliedUpdates}; ignored as stale/covered: ${ignoredUpdates}`);
-console.log(`Snapshot lastUpdateId: ${snapshotLastUpdateId}; final update ID: ${lastUpdateId}`);
-console.log(`Book levels: ${bids.size} bids / ${asks.size} asks`);
-console.log(`Best bid: ${bestBid}; best ask: ${bestAsk}; spread: ${spreadBps.toFixed(4)} bps`);
-console.log(`Depth update sample local timestamps: ${firstTimestamp} -> ${lastTimestamp}`);
-console.log("Estimated market-order execution costs from reconstructed book (bps):");
-console.log("  Impact is measured beyond the best bid/ask; total cost is measured from the midpoint and includes the spread.");
-for (const [amount, result] of Object.entries(execution)) {
-  console.log(`  ${amount} USDT: buy impact ${result.buyImpactBps}, sell impact ${result.sellImpactBps}; buy total ${result.buyTotalCostVsMidBps}, sell total ${result.sellTotalCostVsMidBps}`);
+const allResults = [];
+for (const date of sampleDates) {
+  console.log(`\nFetching ${date} 00:00 UTC for ${symbols.join(", ")}...`);
+  allResults.push(await fetchSample(date));
 }
-console.log("RESULT: Snapshot, update sequencing, book integrity, and size-based execution estimates passed.");
 
+console.log("\n=== RECONSTRUCTION SUMMARY ===");
+for (const result of allResults) {
+  console.log(`\n${result.date}: ${result.lineCount} lines, ${result.validJson} valid JSON messages`);
+  for (const book of result.summaries) {
+    console.log(`${book.symbol}: PASS | updates ${book.depthMessages}, applied ${book.appliedUpdates}, stale ${book.staleUpdates} | levels ${book.bidLevels} bids / ${book.askLevels} asks | bid ${book.bestBid}, ask ${book.bestAsk}, spread ${book.spreadBps.toFixed(4)} bps`);
+    for (const [amount, cost] of Object.entries(book.execution)) {
+      console.log(`  ${amount} USDT: buy impact ${cost.buyImpactBps} bps, sell impact ${cost.sellImpactBps} bps; total vs mid buy ${cost.buyTotalCostVsMidBps}, sell ${cost.sellTotalCostVsMidBps} bps`);
+    }
+  }
+}
+
+console.log(`\nRESULT: PASS — ${symbols.length} spot markets reconstructed across ${sampleDates.length} historical dates (${symbols.length * sampleDates.length} independent books).`);
