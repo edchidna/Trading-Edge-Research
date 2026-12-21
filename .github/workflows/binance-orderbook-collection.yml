@@ -2,9 +2,6 @@ name: Binance Order Book Collection
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - ".github/workflows/start-two-hour-depth-collection.trigger"
 
 permissions:
   contents: read
