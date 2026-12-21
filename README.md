@@ -41,3 +41,21 @@ The execution-cost analysis sweeps a hypothetical market order through the visib
 These are order-book estimates, not actual fills. They do not automatically include Binance trading fees, queue position, network/execution latency, adverse selection, partial-fill behavior, or price movement between entry and exit. Results must be sampled across different market conditions before choosing a slippage assumption for strategy tests.
 
 GitHub Actions artifacts currently retain raw collection files for seven days. Do not treat a short sample as a representative long-term slippage model.
+
+## Baseline spot breakout simulator
+
+The baseline simulator is `scripts/run-baseline-spot-breakout-simulator.mjs`. Run it from the **Run Baseline Spot Breakout Simulator** GitHub Actions workflow; it reads the four existing 4H OHLCV CSV files and does not connect to Binance or place orders.
+
+- UP breakout is tested as a long continuation entry at the next candle open.
+- DOWN breakout is tested separately as a contrarian long/reversal entry at the next candle open. This is a research hypothesis, not a short trade and not a spot sell/exit rule.
+- Donchian lookbacks: 20, 40, 55, and 80.
+- Fixed holding periods: 24 and 48 candles (4 and 8 days), exiting at the final candle close.
+- One position at a time for each independent market/lookback/direction/horizon test. Signals during an open position are ignored.
+- No stop-loss, take-profit, pyramiding, or overlapping trades.
+- Fee sensitivities: 0.10% per side (regular Spot) and 0.075% per side (BNB-discount scenario).
+- Slippage sensitivities: 0, 1, 5, and 10 basis points per side. These are test assumptions, not claimed average Binance slippage.
+- Benchmark: buy-and-hold over each split with the same fee and slippage assumptions.
+- Missing 4H candles invalidate a signal's lookback window or its holding window; no indicator state is carried over a gap.
+- Results are reported separately for training, validation, and the previously exposed recent period. The recent period is **not** an untouched holdout.
+
+The workflow uploads JSON configuration-level results and a CSV summary as a 30-day artifact. Aggregate summaries use the median across the four lookbacks; the individual lookback results remain available for inspection. The fixed-horizon simulator is a baseline, not proof of a deployable edge.
