@@ -32,6 +32,7 @@ const buffered = [];
 let bids = null;
 let asks = null;
 let lastUpdateId = null;
+let snapshotLastUpdateId = null;
 let snapshots = 0;
 let depthMessages = 0;
 let appliedUpdates = 0;
@@ -100,6 +101,7 @@ for (const line of lines) {
     applySide(bids, data.bids);
     applySide(asks, data.asks);
     lastUpdateId = Number(data.lastUpdateId);
+    snapshotLastUpdateId = lastUpdateId;
     if (!Number.isSafeInteger(lastUpdateId) || lastUpdateId < 0) throw new Error("Invalid snapshot lastUpdateId");
     for (const update of buffered) applyUpdate(update);
     buffered.length = 0;
