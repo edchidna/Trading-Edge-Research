@@ -19,6 +19,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 const SYMBOLS = ["BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT"];
 const BASE_URL = process.env.BINANCE_BASE_URL || "https://data-api.binance.vision";
 const INTERVAL_MS = Math.max(1000, Number(process.env.SNAPSHOT_INTERVAL_MS || 5000));
+const COLLECTION_DURATION_MS = Math.max(0, Number(process.env.COLLECTION_DURATION_MS || 0));
 const LIMIT = Math.min(1000, Math.max(5, Number(process.env.ORDERBOOK_LIMIT || 100)));
 const OUTPUT_DIR = join(process.cwd(), "market-data", "orderbook-live");
 
@@ -96,6 +97,11 @@ console.log("Binance Spot public order-book collector");
 console.log(`Symbols: ${SYMBOLS.join(", ")}`);
 console.log(`Snapshot interval: ${INTERVAL_MS} ms; depth levels per side: ${LIMIT}`);
 console.log("No API key is used. Press Ctrl+C to stop.");
+if (COLLECTION_DURATION_MS > 0) console.log(`Collection duration: ${COLLECTION_DURATION_MS} ms`);
+const durationTimer = COLLECTION_DURATION_MS > 0 ? setTimeout(() => {
+  stopping = true;
+  console.log("\\nConfigured collection duration reached; stopping after current request.");
+}, COLLECTION_DURATION_MS) : null;
 console.log(`Output: ${outputPath}`);
 
 while (!stopping) {
@@ -119,6 +125,7 @@ while (!stopping) {
   if (!stopping && remaining > 0) await sleep(remaining);
 }
 
+if (durationTimer) clearTimeout(durationTimer);
 await new Promise((resolve, reject) => {
   output.on("error", reject);
   output.end(resolve);
