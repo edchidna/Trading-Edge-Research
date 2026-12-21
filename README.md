@@ -76,3 +76,18 @@ The matched random-entry benchmark is `scripts/run-random-entry-benchmark.mjs`. 
 This is an unconditional random-timing baseline: it does not match random entries by trend, volatility, or regime. The empirical upper-tail rate is an exploratory comparison, not proof of future profitability. Four lookbacks and multiple markets/directions/horizons create multiple-comparison risk; inspect the individual configurations and chronological splits rather than relying on a single aggregate number. The previously exposed recent period is not an untouched holdout.
 
 The workflow uploads JSON configuration-level results and a CSV aggregate summary as a 30-day artifact. All tests are historical simulations; no real money is used.
+
+
+## Regime-matched random-entry benchmark
+
+The regime-matched benchmark is `scripts/run-regime-matched-random-benchmark.mjs` and runs in the **Run Baseline and Random-Entry Benchmarks** GitHub Actions workflow. It uses only the repository's historical Binance 4H OHLCV CSV files.
+
+- For each actual Donchian schedule, it generates 5,000 random schedules with the exact same trade count, holding horizon, non-overlap rule, missing-candle exclusions, and chronological sequence of regime labels.
+- Regime is measured at the completed signal candle close: ADX(14) >= 25 identifies a trend; below 25 is sideways. In a trend, +DI(14) > -DI(14) identifies an uptrend and -DI(14) > +DI(14) a downtrend; ties are trend-flat.
+- Relative ATR(14) is current Wilder ATR(14) divided by the mean of the previous 20 ATR(14) values, excluding current. High volatility is >= 1.03032; otherwise it is low volatility.
+- Random schedules are sampled uniformly from feasible non-overlapping schedules that match the actual schedule's regime-label sequence. This preserves the mix and order of broad regimes while changing entry timestamps.
+- Both UP continuation-long and DOWN reversal-long hypotheses are tested. DOWN is not treated as a short.
+- The same 0.10% per-side fee and 0/1/5/10 bps-per-side slippage sensitivities are applied to actual and random schedules.
+- This is a conditional timing test: it asks whether Donchian entry timing adds value beyond entering at other times in the same sequence of broad market regimes.
+
+The regime thresholds and classification are research methods, not formulas specified by the governing study-case PDF. The 1.03032 relative-ATR threshold was previously calibrated on BTC training data and fixed across markets. Matching broad buckets does not match exact ADX/volatility values within each bucket. Results remain exploratory, are subject to multiple-comparison risk, and do not establish future profitability. The previously exposed recent period is not an untouched holdout. No real capital, exchange account, API keys, or orders are involved.
