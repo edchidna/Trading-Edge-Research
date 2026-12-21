@@ -2,6 +2,11 @@ name: Run Baseline Spot Breakout Simulator
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/run-baseline-spot-breakout-simulator.mjs'
+      - '.github/workflows/run-baseline-spot-breakout-simulator.yml'
 
 permissions:
   contents: read
