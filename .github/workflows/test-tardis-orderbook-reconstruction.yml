@@ -2,6 +2,10 @@ name: Test Tardis Order Book Reconstruction
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - "scripts/test-tardis-orderbook-reconstruction.mjs"
+      - ".github/workflows/test-tardis-orderbook-reconstruction.yml"
 
 permissions:
   contents: read
