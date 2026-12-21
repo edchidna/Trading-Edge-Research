@@ -114,7 +114,8 @@ for (const file of files) {
 }
 
 const summary = {
-  source: "Binance Spot public REST market-data-only endpoint",
+  source: "Binance Spot public WebSocket depth@100ms with REST initial snapshots",
+  executionCostMethod: "Sweep hypothetical market orders through visible reconstructed L2 levels; report spread-plus-impact relative to midpoint.",
   files,
   totalSnapshots,
   minimumSnapshotsPerSymbol,
@@ -130,10 +131,20 @@ for (const symbol of expectedSymbols) {
     if (snapshots[i].receivedAt < snapshots[i - 1].receivedAt) {
       throw new Error(`${symbol}: snapshot timestamps are not chronological`);
     }
+    if (snapshots[i].lastUpdateId < snapshots[i - 1].lastUpdateId) {
+      throw new Error(`${symbol}: lastUpdateId moved backwards between snapshots`);
+    }
+    if (snapshots[i].updatesAppliedTotal !== undefined
+      && snapshots[i - 1].updatesAppliedTotal !== undefined
+      && snapshots[i].updatesAppliedTotal < snapshots[i - 1].updatesAppliedTotal) {
+      throw new Error(`${symbol}: cumulative applied update count moved backwards`);
+    }
   }
 
   const spreads = [];
   const latencies = [];
+  const updatesPerSample = [];
+  const snapshotAges = [];
   const sizeStats = {};
   for (const snapshot of snapshots) {
     const bid = Number(snapshot.bids[0][0]);
@@ -141,6 +152,8 @@ for (const symbol of expectedSymbols) {
     const mid = (bid + ask) / 2;
     spreads.push(((ask - bid) / mid) * 10000);
     latencies.push(snapshot.initialSnapshotLatencyMs ?? snapshot.requestLatencyMs);
+    if (Number.isFinite(snapshot.updatesSincePreviousSnapshot)) updatesPerSample.push(snapshot.updatesSincePreviousSnapshot);
+    if (Number.isFinite(snapshot.snapshotAgeMs)) snapshotAges.push(snapshot.snapshotAgeMs);
   }
 
   for (const amount of notionals) {
@@ -181,6 +194,10 @@ for (const symbol of expectedSymbols) {
     p95SpreadBps: Number(percentile(spreads, 0.95).toFixed(4)),
     medianInitialSnapshotLatencyMs: Number(median(latencies).toFixed(2)),
     p95InitialSnapshotLatencyMs: Number(percentile(latencies, 0.95).toFixed(2)),
+    medianUpdatesPerSample: updatesPerSample.length ? median(updatesPerSample) : null,
+    p95UpdatesPerSample: updatesPerSample.length ? percentile(updatesPerSample, 0.95) : null,
+    medianSnapshotAgeMs: snapshotAges.length ? Number(median(snapshotAges).toFixed(2)) : null,
+    p95SnapshotAgeMs: snapshotAges.length ? Number(percentile(snapshotAges, 0.95).toFixed(2)) : null,
     executionByNotional: sizeStats
   };
 }
@@ -190,7 +207,7 @@ await writeFile(summaryPath, JSON.stringify(summary, null, 2) + "\n");
 console.log("PASS: collected Binance Spot snapshots passed structural, ordering, and book-integrity checks.");
 console.log(`Files: ${files.length}; total valid snapshots: ${totalSnapshots}`);
 for (const [symbol, stats] of Object.entries(summary.symbols)) {
-  console.log(`${symbol}: ${stats.snapshotCount} snapshots | spread median/p95 ${stats.medianSpreadBps}/${stats.p95SpreadBps} bps | initial REST snapshot latency median/p95 ${stats.medianInitialSnapshotLatencyMs}/${stats.p95InitialSnapshotLatencyMs} ms`);
+  console.log(`${symbol}: ${stats.snapshotCount} snapshots | spread median/p95 ${stats.medianSpreadBps}/${stats.p95SpreadBps} bps | initial REST snapshot latency median/p95 ${stats.medianInitialSnapshotLatencyMs}/${stats.p95InitialSnapshotLatencyMs} ms | updates/sample median/p95 ${stats.medianUpdatesPerSample}/${stats.p95UpdatesPerSample}`);
   for (const [amount, cost] of Object.entries(stats.executionByNotional)) {
     console.log(`  ${amount} USDT: full fills ${cost.fullFillRatePct}% | round-trip cost median/p95 ${cost.roundTripCostMedianBps}/${cost.roundTripCostP95Bps} bps`);
   }
