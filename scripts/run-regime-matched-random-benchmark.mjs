@@ -147,14 +147,14 @@ function buildScheduleModel(candidates, actual, horizon) {
     }
   }
   if(!Number.isFinite(ways[0][0])) throw Error("No feasible regime-matched random schedule despite actual schedule");
-  return {next,ways,n,count};
+  return {next,ways,n,count,target:actual.map(x=>x.label)};
 }
 function drawSchedule(candidates,model,rng) {
   const picks=[]; let i=0,k=0;
   while(k<model.count) {
     if(i>=model.n) throw Error("Random schedule ended before matching regime sequence");
     const total=model.ways[k][i], skip=model.ways[k][i+1];
-    const take=candidates[i].label===undefined?-Infinity:model.ways[k+1][model.next[i]];
+    const take=candidates[i].label===model.target[k]?model.ways[k+1][model.next[i]]:-Infinity;
     const takeProbability=take===-Infinity?0:Math.exp(take-total);
     if(rng()<takeProbability) { picks.push(candidates[i]); i=model.next[i]; k++; }
     else i++;
