@@ -12,7 +12,7 @@ const SYMBOLS = ["BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT"];
 const LOOKBACKS = [20, 40, 55, 80];
 const HORIZONS = [24, 48]; // 4 and 8 days on 4H candles
 const SPLITS = [
-  { name: "train", start: "2017-01-01T00:00:00Z", end: "2023-03-27T15:59:59Z" },
+  { name: "train", start: "2017-01-01T00:00:00Z", end: "2023-03-27T16:00:00Z" },
   { name: "validation", start: "2023-03-27T20:00:00Z", end: "2025-02-06T19:59:59Z" },
   { name: "previously_exposed_recent", start: "2025-02-06T20:00:00Z", end: "2100-01-01T00:00:00Z" }
 ];
