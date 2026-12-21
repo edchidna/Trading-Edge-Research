@@ -1,0 +1,47 @@
+name: Validate Binance Live Depth Collection
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "scripts/binance-depth-stream-collector.mjs"
+      - "scripts/validate-collected-orderbook-snapshots.mjs"
+      - ".github/workflows/validate-binance-depth-stream-collection.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  collect-and-validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out research repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - name: Check Node.js WebSocket support
+        run: node --version
+
+      - name: Collect sequence-checked public depth for one minute
+        env:
+          BINANCE_BASE_URL: https://data-api.binance.vision
+          BINANCE_WS_URL: wss://data-stream.binance.vision
+          COLLECTION_DURATION_MS: "60000"
+          SNAPSHOT_INTERVAL_MS: "5000"
+          ORDERBOOK_SNAPSHOT_LIMIT: "1000"
+          STORED_BOOK_LEVELS: "100"
+        run: node scripts/binance-depth-stream-collector.mjs
+
+      - name: Validate snapshots and calculate execution-cost estimates
+        run: node scripts/validate-collected-orderbook-snapshots.mjs
+
+      - name: Upload raw depth snapshots and summary
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: binance-live-depth-validation
+          path: |
+            market-data/orderbook-live/*.ndjson
+            market-data/orderbook-live/summary.json
+          if-no-files-found: warn
+          retention-days: 7
