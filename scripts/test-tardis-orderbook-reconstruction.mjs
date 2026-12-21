@@ -160,7 +160,7 @@ for (const amount of notionals) {
 
 console.log("PASS: Tardis one-minute Binance Spot BTCUSDT sample reconstructed.");
 console.log(`Messages: ${lines.length} lines; depth updates: ${depthMessages}; applied: ${appliedUpdates}; ignored as stale/covered: ${ignoredUpdates}`);
-console.log(`Snapshot lastUpdateId: ${Number(dataLastUpdateIdForLog(lastUpdateId, appliedUpdates))}; final update ID: ${lastUpdateId}`);
+console.log(`Snapshot lastUpdateId: ${snapshotLastUpdateId}; final update ID: ${lastUpdateId}`);
 console.log(`Book levels: ${bids.size} bids / ${asks.size} asks`);
 console.log(`Best bid: ${bestBid}; best ask: ${bestAsk}; spread: ${spreadBps.toFixed(4)} bps`);
 console.log(`Depth update sample local timestamps: ${firstTimestamp} -> ${lastTimestamp}`);
@@ -170,6 +170,3 @@ for (const [amount, result] of Object.entries(execution)) {
 }
 console.log("RESULT: Snapshot, update sequencing, book integrity, and size-based execution estimates passed.");
 
-function dataLastUpdateIdForLog(finalId, appliedCount) {
-  return finalId - appliedCount;
-}
