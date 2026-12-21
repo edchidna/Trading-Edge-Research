@@ -1,52 +1,50 @@
-# Binance Spot order-book collection
+# Binance Spot L2 depth collection
 
-This collector records public Binance Spot order-book snapshots for BTCUSDT, ETHUSDT, BNBUSDT and SOLUSDT.
+The research collector is `scripts/binance-depth-stream-collector.mjs`. It reconstructs Binance Spot order books from public depth updates and samples the reconstructed books for execution-cost research.
 
-## Requirements
+## Data sources
 
-- Node.js 18 or newer (the project environment previously reported Node.js 26).
-- Internet access.
-- No Binance account, API key, or trading permission is required.
+- REST initial snapshots: `https://data-api.binance.vision/api/v3/depth`
+- Public depth WebSocket: `wss://data-stream.binance.vision`
+- Symbols: BTCUSDT, ETHUSDT, SOLUSDT and BNBUSDT.
+- No Binance API key, account access, user-data stream, or trading permission is used.
 
-## Run
+## Reconstruction safeguards
 
-From the repository root:
+1. Connect to public `@depth@100ms` streams and buffer updates.
+2. Fetch one REST snapshot per symbol.
+3. Discard buffered updates already covered by the snapshot.
+4. Validate the first update overlaps the snapshot update ID.
+5. Apply subsequent updates in sequence and stop on any gap or malformed update.
+6. Sample the reconstructed book every five seconds.
 
-```powershell
-node scripts/binance-orderbook-collector.mjs
-```
+The collector uses a 1,000-level initial snapshot and writes the best 100 bid and ask levels per sample. A sequence gap or unexpected WebSocket closure stops the collector rather than silently recording a potentially incorrect book.
 
-The collector samples each symbol sequentially, then waits for the configured interval before the next cycle. The default interval is 5 seconds and the default depth is 100 levels per side. Press Ctrl+C to stop cleanly.
+## GitHub Actions
 
-Output is written to:
+Use the **Binance Order Book Collection** workflow for the validated two-hour collection. It runs on a GitHub-hosted runner, not on a personal laptop. The raw NDJSON and calculated summary are uploaded as an artifact with seven-day retention.
 
-```
-market-data/orderbook-live/
-```
-
-Each line is one JSON snapshot. The collector does not place orders and does not access account information.
+The short **Validate Binance Live Depth Collection** workflow runs a one-minute test after relevant collector changes.
 
 ## Optional settings
 
-PowerShell examples:
+The workflow configures these environment variables:
 
-```powershell
-$env:SNAPSHOT_INTERVAL_MS="5000"
-$env:ORDERBOOK_LIMIT="100"
-node scripts/binance-orderbook-collector.mjs
-```
-
-The default settings are deliberately conservative. Avoid reducing the interval aggressively or increasing depth without considering Binance request-weight limits.
+- `COLLECTION_DURATION_MS`: collection duration (the two-hour workflow uses 7,200,000 ms).
+- `SNAPSHOT_INTERVAL_MS`: sampling interval (default 5,000 ms).
+- `ORDERBOOK_SNAPSHOT_LIMIT`: REST snapshot depth (default 1,000 levels).
+- `STORED_BOOK_LEVELS`: levels saved per side (default 100).
 
 ## Research use and limitations
 
-We will use the snapshots to estimate:
+For each sample, the analysis estimates:
 
 - Best bid/ask spread.
 - Visible order-book depth.
-- Estimated VWAP and price impact for market buys and sells of 50, 100, 250, 500 and 1,000 USDT notional.
-- How these measurements vary by symbol and collection time.
+- Market-order VWAP for different USDT notionals.
+- Market impact beyond the best bid/ask.
+- Approximate round-trip book cost relative to the midpoint.
 
-These are **snapshot-based execution estimates**, not guaranteed fills. The book can change between a snapshot and a real order. The data is prospective; it cannot reconstruct historical order books from the existing 4H candle CSV files.
+These are static visible-book estimates, not actual fills. They exclude trading fees, queue position, order-routing latency, adverse selection, and price changes while an order is being executed. The live collection is prospective and cannot reconstruct historical order books from the existing 4H candle CSV files.
 
-Collect samples across multiple sessions (for example, several hours at different times and on different days) before treating the results as representative. Keep the raw NDJSON files unchanged so the calculations can be reproduced.
+Collect across different market conditions and sessions before treating the measurements as representative. Keep raw artifacts unchanged so calculations can be reproduced.
