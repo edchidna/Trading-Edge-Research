@@ -142,8 +142,10 @@ function estimateExecution(side, quoteNotional) {
   }
   if (remainingBase > 1e-8 || filledBase <= 0) return null;
   const vwap = quoteValue / filledBase;
-  const slippageBps = (side === "buy" ? (vwap / mid - 1) : (1 - vwap / mid)) * 10000;
-  return { vwap, slippageBps };
+  const bestPrice = side === "buy" ? levels[0][0] : levels[0][0];
+  const impactBps = (side === "buy" ? (vwap / bestPrice - 1) : (bestPrice / vwap - 1)) * 10000;
+  const totalCostBps = (side === "buy" ? (vwap / mid - 1) : (1 - vwap / mid)) * 10000;
+  return { vwap, impactBps, totalCostBps };
 }
 
 const notionals = [50, 100, 250, 500, 1000];
@@ -153,8 +155,10 @@ for (const amount of notionals) {
   const sell = estimateExecution("sell", amount);
   if (!buy || !sell) throw new Error(`Insufficient reconstructed depth for ${amount} USDT notional`);
   execution[amount] = {
-    buySlippageBps: Number(buy.slippageBps.toFixed(4)),
-    sellSlippageBps: Number(sell.slippageBps.toFixed(4))
+    buyImpactBps: Number(buy.impactBps.toFixed(4)),
+    sellImpactBps: Number(sell.impactBps.toFixed(4)),
+    buyTotalCostVsMidBps: Number(buy.totalCostBps.toFixed(4)),
+    sellTotalCostVsMidBps: Number(sell.totalCostBps.toFixed(4))
   };
 }
 
@@ -164,9 +168,10 @@ console.log(`Snapshot lastUpdateId: ${snapshotLastUpdateId}; final update ID: ${
 console.log(`Book levels: ${bids.size} bids / ${asks.size} asks`);
 console.log(`Best bid: ${bestBid}; best ask: ${bestAsk}; spread: ${spreadBps.toFixed(4)} bps`);
 console.log(`Depth update sample local timestamps: ${firstTimestamp} -> ${lastTimestamp}`);
-console.log("Estimated market-order slippage from reconstructed book (bps):");
+console.log("Estimated market-order execution costs from reconstructed book (bps):");
+console.log("  Impact is measured beyond the best bid/ask; total cost is measured from the midpoint and includes the spread.");
 for (const [amount, result] of Object.entries(execution)) {
-  console.log(`  ${amount} USDT: buy ${result.buySlippageBps}, sell ${result.sellSlippageBps}`);
+  console.log(`  ${amount} USDT: buy impact ${result.buyImpactBps}, sell impact ${result.sellImpactBps}; buy total ${result.buyTotalCostVsMidBps}, sell total ${result.sellTotalCostVsMidBps}`);
 }
 console.log("RESULT: Snapshot, update sequencing, book integrity, and size-based execution estimates passed.");
 
