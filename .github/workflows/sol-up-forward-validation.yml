@@ -1,0 +1,53 @@
+name: SOL UP Prospective Forward Validation
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 */4 * * *"
+  push:
+    branches: [main]
+    paths:
+      - "scripts/update-sol-up-forward-validation.mjs"
+      - ".github/workflows/sol-up-forward-validation.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sol-up-forward-validation
+  cancel-in-progress: false
+
+jobs:
+  collect-and-evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out research repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+
+      - name: Collect only newly closed SOL 4H candles and evaluate locked candidate
+        run: node scripts/update-sol-up-forward-validation.mjs
+
+      - name: Persist newly collected forward candles
+        run: |
+          if git diff --quiet -- market-data/forward-validation/SOLUSDT_4H_forward.csv; then
+            echo "No new closed 4H candles to persist."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add market-data/forward-validation/SOLUSDT_4H_forward.csv
+            git commit -m "data: append SOL forward-validation candles"
+            git push
+          fi
+
+      - name: Upload forward-validation ledger
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: sol-up-forward-validation
+          path: research-results/forward-validation/
+          retention-days: 90
