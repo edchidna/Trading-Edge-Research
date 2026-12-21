@@ -1,0 +1,41 @@
+name: Binance Order Book Collection
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 155
+    steps:
+      - name: Check out research repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - name: Check Node.js
+        run: |
+          node --version
+          node -e "if (Number(process.versions.node.split('.')[0]) < 18) process.exit(1)"
+
+      - name: Collect public Binance order-book snapshots for two hours
+        shell: bash
+        run: |
+          set +e
+          timeout --signal=INT --kill-after=30s 2h node scripts/binance-orderbook-collector.mjs
+          status=$?
+          if [ "$status" -ne 0 ] && [ "$status" -ne 124 ]; then
+            echo "Collector exited unexpectedly with status $status"
+            exit "$status"
+          fi
+          echo "Two-hour collection window finished."
+
+      - name: Upload collected data
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: binance-orderbook-snapshots
+          path: market-data/orderbook-live/*.ndjson
+          if-no-files-found: warn
+          retention-days: 7
