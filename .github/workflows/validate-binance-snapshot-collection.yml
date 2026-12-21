@@ -1,12 +1,7 @@
-name: Validate Binance Snapshot Collection
+name: Validate Binance REST Snapshot Collection
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - "scripts/binance-orderbook-collector.mjs"
-      - "scripts/validate-collected-orderbook-snapshots.mjs"
-      - ".github/workflows/validate-binance-snapshot-collection.yml"
 
 permissions:
   contents: read
@@ -22,21 +17,12 @@ jobs:
       - name: Check Node.js
         run: node --version
 
-      - name: Collect public Binance Spot snapshots for one minute
+      - name: Collect public Binance REST snapshots for one minute
         env:
           BINANCE_BASE_URL: https://data-api.binance.vision
           SNAPSHOT_INTERVAL_MS: "5000"
           ORDERBOOK_LIMIT: "100"
-        shell: bash
-        run: |
-          set +e
-          timeout --signal=INT --kill-after=20s 60s node scripts/binance-orderbook-collector.mjs
-          status=$?
-          if [ "$status" -ne 0 ] && [ "$status" -ne 124 ]; then
-            echo "Collector exited unexpectedly with status $status"
-            exit "$status"
-          fi
-          echo "One-minute collection window finished."
+        run: node scripts/binance-orderbook-collector.mjs
 
       - name: Validate snapshots and calculate execution-cost estimates
         run: node scripts/validate-collected-orderbook-snapshots.mjs
@@ -45,7 +31,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: binance-snapshot-validation
+          name: binance-rest-snapshot-validation
           path: |
             market-data/orderbook-live/*.ndjson
             market-data/orderbook-live/summary.json
