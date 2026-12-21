@@ -86,42 +86,52 @@ function makeScheduleModel(a,horizon,count){
   return {next,ways,n};
 }
 // Each trial is sampled uniformly from all valid schedules of the exact required size.
+function logDiff(a,b){
+  if(b===-Infinity)return a;if(b>=a)return -Infinity;
+  return a+Math.log1p(-Math.exp(b-a));
+}
 function schedule(a,model,count,rng){
-  if(!count)return [];
   const out=[];let i=0,left=count;
   while(left>0){
     if(i>=model.n)throw Error("Random schedule ended before matching the trade count");
-    const logTotal=model.ways[left][i],logTake=model.ways[left-1][model.next[i]];
-    const takeProbability=logTake===-Infinity?0:Math.exp(logTake-logTotal);
-    if(rng()<takeProbability){out.push(a[i]);i=model.next[i];left--;}else i++;
+    const total=model.ways[left][i],target=Math.log(Math.max(rng(),Number.MIN_VALUE))+total;
+    let lo=i,hi=model.n-1;
+    while(lo<hi){const mid=(lo+hi)>>>1;const cumulative=logDiff(total,model.ways[left][mid+1]);if(cumulative>=target)hi=mid;else lo=mid+1;}
+    out.push(a[lo]);i=model.next[lo];left--;
   }
   return out;
+}
+function sampleSchedules(candidates,horizon,count,seed){
+  const model=makeScheduleModel(candidates,horizon,count),random=rng32(hash(seed));
+  const logGross=new Float64Array(REPS),winCounts=SLIPPAGES.map(()=>new Uint16Array(REPS));
+  const costs=SLIPPAGES.map(s=>((1-FEE)**2*(1-s/10000)/(1+s/10000)));
+  for(let r=0;r<REPS;r++){
+    const picks=schedule(candidates,model,count,random);let lg=0;
+    for(const pick of picks){lg+=Math.log(pick.gross);for(let k=0;k<SLIPPAGES.length;k++)if(pick.gross*costs[k]>1)winCounts[k][r]++;}
+    logGross[r]=lg;
+  }
+  return {logGross,winCounts};
 }
 
 function quantile(a,p){if(!a.length)return null;const s=[...a].sort((x,y)=>x-y);return s[Math.max(0,Math.ceil(p*s.length)-1)];}
 function med(a){const s=a.filter(Number.isFinite).sort((x,y)=>x-y);if(!s.length)return null;const m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2;}
 function rnd(x,d=6){return Number.isFinite(x)?Number(x.toFixed(d)):null;}
 
-function runConfig({symbol,n,horizon,split,dir,slip,rows,actual,candidates}) {
-  const slipRate=slip/10000, factor=g=>g*(1-FEE)**2*(1-slipRate)/(1+slipRate);
-  const actualFactors=actual.map(i=>factor(rows[i+horizon].close/rows[i+1].open));
-  const actualEquity=actualFactors.reduce((e,x)=>e*x,1), actualRet=actualEquity-1;
-  const actualWins=actualFactors.filter(x=>x>1).length/actualFactors.length;
-  if(!actual.length)return {symbol,lookback:n,horizonBars:horizon,split,direction:dir,slippageBpsPerSide:slip,simulations:REPS,actualTrades:0,status:"no_actual_trades"};
-  const random=rng32(hash([symbol,n,horizon,split,dir,slip,"matched-random-v1"].join("|")));
-  const model=makeScheduleModel(candidates,horizon,actual.length);
-  const dist=new Array(REPS), winDist=new Array(REPS);
-  for(let r=0;r<REPS;r++){
-    const picks=schedule(candidates,model,actual.length,random);let equity=1,wins=0;
-    for(const c of picks){const f=factor(c.gross);equity*=f;if(f>1)wins++;}
-    dist[r]=equity-1;winDist[r]=wins/picks.length;
-  }
+function runConfig({symbol,n,horizon,split,dir,slip,slipIndex,actual,rows,samples}) {
+  const cost=(1-FEE)**2*(1-slip/10000)/(1+slip/10000),logCost=Math.log(cost),count=actual.length;
+  if(!count)return {symbol,lookback:n,horizonBars:horizon,split,direction:dir,slippageBpsPerSide:slip,simulations:REPS,actualTrades:0,status:"no_actual_trades"};
+  const gross=actual.map(i=>rows[i+horizon].close/rows[i+1].open);
+  const actualRet=Math.exp(gross.reduce((s,x)=>s+Math.log(x),0)+count*logCost)-1;
+  const actualWins=gross.filter(x=>x*cost>1).length/count;
+  const actualMean=gross.reduce((s,x)=>s+(x*cost-1),0)/count;
+  const dist=new Array(REPS),winDist=new Array(REPS);
+  for(let r=0;r<REPS;r++){dist[r]=Math.exp(samples.logGross[r]+count*logCost)-1;winDist[r]=samples.winCounts[slipIndex][r]/count;}
   const p05=quantile(dist,.05),p50=quantile(dist,.5),p95=quantile(dist,.95);
   const below=dist.filter(x=>x<=actualRet).length,above=dist.filter(x=>x>=actualRet).length;
   return {
     symbol,lookback:n,horizonBars:horizon,holdingDays:horizon/6,split,direction:dir,
-    feePerSide:FEE,slippageBpsPerSide:slip,simulations:REPS,actualTrades:actual.length,
-    actualCompoundedReturn:rnd(actualRet),actualWinRate:rnd(actualWins),
+    feePerSide:FEE,slippageBpsPerSide:slip,simulations:REPS,actualTrades:count,
+    actualCompoundedReturn:rnd(actualRet),actualWinRate:rnd(actualWins),actualMeanTradeNetReturn:rnd(actualMean),
     randomMedianCompoundedReturn:rnd(p50),randomP05CompoundedReturn:rnd(p05),
     randomP95CompoundedReturn:rnd(p95),randomMedianWinRate:rnd(quantile(winDist,.5)),
     actualPercentileVsRandom:rnd(below/REPS,4),upperTailPValue:rnd((above+1)/(REPS+1),5),
@@ -143,7 +153,11 @@ for(const symbol of SYMBOLS){
         const candidates=candidatesFor(rows,b,horizon,n);
         for(const dir of ["UP","DOWN"]){
           const actual=actualStarts(sigs.get(n),rows,b,horizon,dir);
-          for(const slip of SLIPPAGES)configs.push(runConfig({symbol,n,horizon,split:split.name,dir,slip,rows,actual,candidates}));
+          const samples=actual.length?sampleSchedules(candidates,horizon,actual.length,[symbol,n,horizon,split.name,dir,"uniform-matched-random-v2"].join("|")):null;
+          for(let slipIndex=0;slipIndex<SLIPPAGES.length;slipIndex++){
+            const slip=SLIPPAGES[slipIndex];
+            configs.push(runConfig({symbol,n,horizon,split:split.name,dir,slip,slipIndex,actual,rows,samples}));
+          }
         }
       }
     }
