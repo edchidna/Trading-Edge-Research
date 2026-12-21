@@ -88,7 +88,7 @@ let busyUntil=-1;
 for(const e of allSignals) {
   const i=e.signalIndex, entryIndex=i+1, exitIndex=entryIndex+HORIZON-1;
   const signalTime=new Date(rows[i].t).toISOString();
-  if(i<=busyUntil) {
+  if(i<busyUntil) {
     ledger.push({signalTime,boundary:round(e.boundary),status:"ignored_position_open"});
     continue;
   }
@@ -134,7 +134,7 @@ function portfolioMetrics(trades,slipBps) {
     maxDD=Math.min(maxDD,equity/peak-1);
   }
   const sorted=[...returns].sort((a,b)=>a-b);
-  const median=sorted.length?sorted[Math.floor((sorted.length-1)/2)]:null;
+  const median=sorted.length===0?null:sorted.length%2===1?sorted[(sorted.length-1)/2]:(sorted[sorted.length/2-1]+sorted[sorted.length/2])/2;
   return {trades:trades.length,winRate:returns.length?returns.filter(x=>x>0).length/returns.length:null,
     medianNetTradeReturn:median,compoundedNetReturn:equity-1,maxDrawdownAtTradeCloses:maxDD};
 }
