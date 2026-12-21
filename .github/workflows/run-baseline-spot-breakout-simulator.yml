@@ -7,6 +7,7 @@ on:
     paths:
       - 'scripts/run-baseline-spot-breakout-simulator.mjs'
       - 'scripts/run-random-entry-benchmark.mjs'
+      - 'scripts/run-regime-matched-random-benchmark.mjs'
       - '.github/workflows/run-baseline-spot-breakout-simulator.yml'
 
 permissions:
@@ -30,6 +31,16 @@ jobs:
 
       - name: Run 5,000-trial matched random-entry benchmark
         run: node scripts/run-random-entry-benchmark.mjs
+
+      - name: Run 5,000-trial regime-matched random-entry benchmark
+        run: node scripts/run-regime-matched-random-benchmark.mjs
+
+      - name: Upload regime-matched random benchmark results
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: regime-matched-random-benchmark-results
+          path: research-results/regime-matched-random-benchmark/
+          retention-days: 30
 
       - name: Upload baseline strategy results
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
