@@ -22,6 +22,8 @@ This log records evidence-based keep/reject decisions. It is not an indicator sp
 - No 10/15/20% drawdown-throttle threshold selected. These are risk-control sensitivities, not PDF-prescribed rules.
 - Actual exposure can exceed an entry-time cap when prices move; do not describe an entry cap as a hard continuous exposure ceiling.
 
+- First-pass shared-capital random screen (100 schedules/configuration) did not support a cap selection: no 24-bar lookback/cap beat its regime-matched random 95th percentile; only one isolated 48-bar lookback/cap did. The 100-schedule sample is coarse, and independent per-asset random schedules fail to preserve cross-asset synchrony. Increase repetitions and improve the joint null before finalising portfolio controls.
+
 ## Exit methodology
 
 - User approved the Chandelier-style trade-anchored ratcheted ATR(14) variant for research only on 2026-12-22. Test multipliers 2.5, 3.0, 3.5 and 4.0; no multiplier or trailing-exit rule is approved for the indicator.
