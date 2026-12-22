@@ -49,8 +49,8 @@ function hashSeed(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Mat
 function makeRng(seed){let a=seed>>>0;return()=>{let t=a+=0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
 function lowerCandidate(a,v){let l=0,h=a.length;while(l<h){const m=(l+h)>>>1;if(a[m].signalIndex<v)l=m+1;else h=m;}return l;}
 function logAdd(a,b){if(a===-Infinity)return b;if(b===-Infinity)return a;const m=Math.max(a,b);return m+Math.log(Math.exp(a-m)+Math.exp(b-m));}
-function buildScheduleModel(candidates,target,h){
- const n=candidates.length,count=target?target.length:0,next=new Int32Array(n);
+function buildScheduleModel(candidates,target,h,count){
+ const n=candidates.length,next=new Int32Array(n);
  for(let i=n-1;i>=0;i--)next[i]=lowerCandidate(candidates,candidates[i].signalIndex+h);
  const ways=Array.from({length:count+1},()=>new Float64Array(n+1));
  for(let i=0;i<=n;i++)ways[count][i]=0;
@@ -74,7 +74,7 @@ for(const symbol of SYMBOLS){let rows;try{rows=parseCsv(await readFile(join(DATA
     const pairedBase=actualStarts.map(e=>oneTrade(rows,e,h,3,atr,slip,false)).filter(Boolean);
     const pairedRegimes=actualStarts.map(e=>regimeLabels[e.signalIndex]);
     const candidates=[];for(let ci=Math.max(b.first,n,1);ci<=b.last-h;ci++)if(Number.isFinite(atr[ci])&&regimeLabels[ci]&&contiguous(rows,ci-n,ci)&&contiguous(rows,ci-1,ci+h))candidates.push({signalIndex:ci,label:regimeLabels[ci]});
-    let randomModels=null;if(actualStarts.length){randomModels={unconditional:buildScheduleModel(candidates,null,h),regimeMatched:buildScheduleModel(candidates,pairedRegimes,h)};}
+    let randomModels=null;if(actualStarts.length){randomModels={unconditional:buildScheduleModel(candidates,null,h,actualStarts.length),regimeMatched:buildScheduleModel(candidates,pairedRegimes,h,actualStarts.length)};}
     const randomSchedules={unconditional:[],regimeMatched:[]};if(randomModels){const rngU=makeRng(hashSeed([symbol,n,direction,split.name,h,"unconditional"].join("|"))),rngR=makeRng(hashSeed([symbol,n,direction,split.name,h,"regime"].join("|")));for(let rep=0;rep<1000;rep++){randomSchedules.unconditional.push(drawSchedule(candidates,randomModels.unconditional,rngU));randomSchedules.regimeMatched.push(drawSchedule(candidates,randomModels.regimeMatched,rngR));}}
     for(const k of MULTIPLIERS){const tr=makeTrades(rows,eligible,b,h,atr,slip,k,true),pairedTrail=actualStarts.map(e=>oneTrade(rows,e,h,k,atr,slip,true)).filter(Boolean),fixedScheduleMetrics=metrics(pairedTrail,rows,b,slip),randomBenchmark={};
      for(const type of ["unconditional","regimeMatched"]){const dist=randomSchedules[type].map(schedule=>compoundTrades(schedule.map(e=>oneTrade(rows,e,h,k,atr,slip,true)).filter(Boolean)));randomBenchmark[type]=randomSummary(dist,fixedScheduleMetrics.compoundedReturn);}
