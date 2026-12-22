@@ -7,6 +7,9 @@ on:
       - 'scripts/run-shared-capital-portfolio-research.mjs'
       - '.github/workflows/run-shared-capital-portfolio-research.yml'
       - 'market-data/**'
+concurrency:
+  group: shared-capital-portfolio-research
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
