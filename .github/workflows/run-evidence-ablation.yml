@@ -1,0 +1,30 @@
+name: Run Evidence Ablation Research
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/run-evidence-ablation.mjs'
+      - '.github/workflows/run-evidence-ablation.yml'
+      - 'market-data/**'
+permissions:
+  contents: read
+jobs:
+  ablation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out research repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+      - name: Run evidence ablation and event ledger
+        run: node scripts/run-evidence-ablation.mjs
+      - name: Upload evidence ablation results
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: evidence-ablation-results
+          path: research-results/evidence-ablation/
+          retention-days: 90
