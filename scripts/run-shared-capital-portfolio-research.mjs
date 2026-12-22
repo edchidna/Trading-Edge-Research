@@ -63,7 +63,7 @@ while(k<model.count){
 return{trades:out,overlapSkipped:0,gapSkipped:0};
 }
 function portfolioRandom(data,lookback,h,split,boundsBySymbol,actualSchedules,capActuals,ctx){
-const types=["block_constrained","block_regime_matched"],output=[],diagnostics=[];
+const types=["block_regime_matched"],output=[],diagnostics=[];
 const blockMs=28*24*60*60*1000,REPS=5000;
 for(const type of types){
  const models={},targets={},assetDiagnostics={};
