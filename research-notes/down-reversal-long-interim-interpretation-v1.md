@@ -4,8 +4,8 @@ Status: reproducible historical experiment completed. No DOWN entry rule is appr
 
 ## Run and method
 
-- Workflow run: 50956789286
-- Commit: 873973357133601b6754fde6821edcede3745224
+- Final validation-only workflow run: 50957763362
+- Commit: 3dcbb5e7c3443d2d275c83a79a092b2632186756
 - BTCUSDT, ETHUSDT, SOLUSDT and BNBUSDT, 4H.
 - Donchian lookbacks 20, 40, 55, 80; holding horizons 24 and 48 candles.
 - DOWN means a contrarian spot-long hypothesis after a bearish breakdown; it is not a short.
