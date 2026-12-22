@@ -107,3 +107,9 @@ The first prospective candidate is locked independently of the historical explor
 The scheduled **SOL UP Prospective Forward Validation** workflow fetches public Binance Spot 4H klines, rejects incomplete candles and gaps, appends new candles to market-data/forward-validation/SOLUSDT_4H_forward.csv, and uploads a signal/trade ledger. It does not access an account, use API keys, or place orders. The workflow runs every four hours and can also be started manually.
 
 The forward sample must remain untouched while it accumulates. Historical results used to select this candidate are not independent confirmation. The ledger is descriptive until enough prospective observations exist for uncertainty analysis and a regime-matched random-entry comparison. No claim of a trading edge should be made from a small early sample. This test evaluates entry timing only; it does not establish stop-loss, target, sizing, or complete portfolio risk rules.
+
+
+## Consolidated analytical specification and completed risk research
+
+- [AI Trading Edge Analytical Specification v1](research-protocols/ai-trading-edge-analytical-specification-v1.md): evidence-supported architecture, risk-management decisions, rejected components, unresolved formula approvals, and implementation gate.
+- [Corrected Shared-Capital Portfolio Benchmark Results](research-results/shared-capital-portfolio/README.md): final 5,000-schedule joint benchmark, integrity diagnostics, return/drawdown comparisons, and limitations.
