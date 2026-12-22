@@ -1,6 +1,6 @@
 # Trailing Exit Methodology Proposal v1 — Approval Required Before Simulator
 
-Status: proposal only. No trailing-exit formula or parameter is approved. Do not implement this in Pine or use it in the indicator until the user approves the proposed method.
+Status: approved for research experiment only (user approval, 2026-12-22). No trailing-exit formula or parameter is approved for the indicator. Do not implement this in Pine or use it in the indicator.
 
 ## Governing foundation
 
