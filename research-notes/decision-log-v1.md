@@ -27,6 +27,9 @@ This log records evidence-based keep/reject decisions. It is not an indicator sp
 - User approved the Chandelier-style trade-anchored ratcheted ATR(14) variant for research only on 2026-12-22. Test multipliers 2.5, 3.0, 3.5 and 4.0; no multiplier or trailing-exit rule is approved for the indicator.
 - No structure-invalidation rule approved.
 
+
+- First-pass trailing-exit run completed (1,536 rows; 21,688 validation ledger rows). Some validation configurations showed lower drawdown and higher compounded return, but stop rates were high, paired event-return differences were mostly negative or statistically inconclusive, and results did not reproduce cleanly across train/validation/exposed-recent periods. No multiplier is promoted. Random-entry and regime-matched random comparisons are still required before a final decision.
+
 ## Governing rule
 
 If a feature does not demonstrate reliable incremental value beyond the structural baseline, it does not enter the core Trading Edge methodology merely because it is familiar, visually appealing, or performs well in one historical slice. Preserve rejected experiments for auditability, but leave them out of the indicator.
