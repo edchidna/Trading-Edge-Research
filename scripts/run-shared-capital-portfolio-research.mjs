@@ -70,7 +70,7 @@ for(const type of types){
  let unavailable=null;
  for(const x of data){
   const actual=actualSchedules[x.symbol].trades;
-  const target=actual.map(t=>({blockId:Math.floor(x.rows[t.i].t/blockMs),regime:type==="block_regime_matched"?x.regimes[t.i]:null}));
+  const target=actual.map(t=>({blockId:Math.floor(x.rows[t.signalIndex].t/blockMs),regime:type==="block_regime_matched"?x.regimes[t.i]:null}));
   if(type==="block_regime_matched"&&target.some(v=>!v.regime)){unavailable={status:"missing_actual_regime_label",symbol:x.symbol};break;}
   targets[x.symbol]=target;
   const model=randomModel(x.rows,boundsBySymbol[x.symbol],lookback,h,actual.length,x.regimes,target);
@@ -97,8 +97,8 @@ for(const type of types){
    const actual=actualSchedules[x.symbol].trades;
    for(let j=0;j<randomized.trades.length;j++){
     const rt=randomized.trades[j],at=actual[j];
-    if(rt.signalIndex!==at.i)exact=false;
-    displacementTotal+=Math.abs(rt.signalIndex-at.i);displacementCount++;
+    if(rt.signalIndex!==at.signalIndex)exact=false;
+    displacementTotal+=Math.abs(rt.signalIndex-at.signalIndex);displacementCount++;
    }
    parts.push(x.symbol+":"+randomized.trades.map(t=>t.signalIndex).join(","));
   }
