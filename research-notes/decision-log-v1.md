@@ -24,7 +24,7 @@ This log records evidence-based keep/reject decisions. It is not an indicator sp
 
 ## Exit methodology
 
-- No trailing-exit formula approved yet. A Chandelier-style trade-anchored ratcheted ATR(14) variant has been proposed separately and requires explicit user approval before simulator implementation.
+- User approved the Chandelier-style trade-anchored ratcheted ATR(14) variant for research only on 2026-12-22. Test multipliers 2.5, 3.0, 3.5 and 4.0; no multiplier or trailing-exit rule is approved for the indicator.
 - No structure-invalidation rule approved.
 
 ## Governing rule
