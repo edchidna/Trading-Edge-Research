@@ -3,7 +3,7 @@
 **Status: completed; no portfolio setting approved.**  
 **Workflow run:** [50991512213](https://github.com/edchidna/Trading-Edge-Research/actions/runs/50991512213)  
 **Code commit:** `5a6b1f8c0c60f19d4925ceb7977f7870918c6e97`  
-**Artifact:** `shared-capital-portfolio-results`, ID `17519777990`  
+**Artifact:** [`shared-capital-portfolio-results` (ID `17519777990`)](https://github.com/edchidna/Trading-Edge-Research/actions/runs/50991512213/artifacts/17519777990)  
 **Artifact SHA-256:** `3a282b1e925ee3518f2b4a61e36cacbd8123f3e3248d4f3e3caddfcf5ee51dcb`  
 **Generated:** 2026-12-22 06:47:43 UTC  
 **Artifact retention:** GitHub Actions artifact expires 2027-03-22. This committed report preserves the key findings and diagnostics after artifact expiry.
