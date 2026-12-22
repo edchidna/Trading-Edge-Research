@@ -49,4 +49,4 @@ The study-case PDF remains the governing research foundation: no lookahead, chro
 - Full actual and randomized distributions at 1bp and 5bps.
 
 ## Decision discipline
-Do not select a cap or throttle because it has the highest historical return. A candidate requires consistent results against both nulls, acceptable drawdown, enough trades, adequate schedule diversity, cost robustness, and uncertainty/multiple-comparison treatment. If those conditions are not met, retain no portfolio setting in the core indicator.
+Do not select a cap or throttle because it has the highest historical return. A candidate requires results that remain unusual against this block-and-regime-conditioned null, acceptable drawdown, enough trades, adequate schedule diversity, cost robustness, and uncertainty/multiple-comparison treatment. If those conditions are not met, retain no portfolio setting in the core indicator.
