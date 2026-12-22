@@ -42,7 +42,7 @@ The corrected run completed all eight lookback/horizon configurations:
 | 80 | 24 | 5,000 | 0 | 0 | 20.41 bars |
 | 80 | 48 | 5,000 | 0 | 0 | 21.29 bars |
 
-All four markets were present. Every asset/configuration had thousands of eligible candidates and a large feasible-schedule space. All 40,000 joint schedule draws (8 configurations × 5,000) were unique. No randomized joint schedule exactly reproduced the actual joint schedule.
+All four markets were present. Every asset/configuration had thousands of eligible candidates and a large feasible-schedule space. Within each configuration, all 5,000 joint schedule draws were unique; 40,000 draws were generated across the eight configurations. No randomized joint schedule exactly reproduced the actual joint schedule.
 
 The randomizer preserves:
 - each asset's exact number of trades in each fixed 28-day UTC block;
