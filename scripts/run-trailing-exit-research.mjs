@@ -26,23 +26,68 @@ function oneTrade(r,event,h,k,atr,slip,trail){const si=event.signalIndex,entryIn
 function makeTrades(r,events,b,h,atr,slip,k,trail){const out=[];let busy=-1;for(const e of events){const i=e.signalIndex;if(i<b.first||i>b.last-h||i<busy)continue;const entry=i+1,deadline=entry+h-1;if(!contiguous(r,i-1,deadline))continue;const t=oneTrade(r,e,h,k,atr,slip,trail);if(t){out.push(t);busy=t.exitIndex;}}return out;}
 function metrics(trades,r,b,slip){const rets=trades.map(x=>x.netReturn),equityPath=[];let capital=1,peak=1,maxDD=0;for(const t of trades){for(let i=t.entryIndex;i<=t.exitIndex;i++){const mark=i===t.exitIndex?t.exitPrice:r[i].c;const eq=capital*netFactor(t.entryPrice,mark,slip);peak=Math.max(peak,eq);maxDD=Math.min(maxDD,eq/peak-1);equityPath.push(eq);}capital*=1+t.netReturn;peak=Math.max(peak,capital);maxDD=Math.min(maxDD,capital/peak-1);}return{trades:trades.length,winRate:rets.length?rets.filter(x=>x>0).length/rets.length:null,medianNet:pct(rets,.5),meanNet:rets.length?rets.reduce((a,b)=>a+b,0)/rets.length:null,compoundedReturn:capital-1,maxDrawdown:maxDD,stopRate:trades.length?trades.filter(x=>x.exitReason!=="time").length/trades.length:null,medianHoldBars:pct(trades.map(x=>x.holdBars),.5),medianMae:pct(trades.map(x=>x.mae),.5),medianMfe:pct(trades.map(x=>x.mfe),.5)};}
 function blockBootstrapDiff(base,trail,seedText){const n=Math.min(base.length,trail.length);if(n<8)return{pairedEvents:n,ci95:null,positiveShare:null,note:"Too few paired events"};const dif=base.slice(0,n).map((x,i)=>trail[i].netReturn-x.netReturn),B=2000,L=Math.min(12,Math.max(2,Math.floor(Math.sqrt(n)))),vals=[];let seed=2166136261;for(const c of seedText){seed^=c.charCodeAt(0);seed=Math.imul(seed,16777619);}let state=seed>>>0;const rand=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;};for(let b=0;b<B;b++){let sum=0,count=0;while(count<n){const s=Math.floor(rand()*n);for(let q=0;q<L&&count<n;q++,count++)sum+=dif[(s+q)%n];}vals.push(sum/n);}return{pairedEvents:n,meanDifference:dif.reduce((a,b)=>a+b,0)/n,ci95:[pct(vals,.025),pct(vals,.975)],positiveShare:vals.filter(x=>x>0).length/B,method:"2,000 circular moving-block bootstrap over paired event sequence; block length "+L};}
+
+function calculateRegimeLabels(rows){
+ const out=Array(rows.length).fill(null);let trSeed=0,pSeed=0,mSeed=0,count=0,tr=null,p=null,m=null,dxSeed=0,dxCount=0,adx=null,history=[];
+ for(let i=0;i<rows.length;i++){
+  if(i===0||rows[i].t-rows[i-1].t!==FOUR){trSeed=pSeed=mSeed=count=dxSeed=dxCount=0;tr=p=m=adx=null;history=[];continue;}
+  const a=rows[i],b=rows[i-1],u=a.h-b.h,d=b.l-a.l,pdm=u>d&&u>0?u:0,mdm=d>u&&d>0?d:0,range=Math.max(a.h-a.l,Math.abs(a.h-b.c),Math.abs(a.l-b.c));
+  if(tr===null){trSeed+=range;pSeed+=pdm;mSeed+=mdm;if(++count===14){tr=trSeed;p=pSeed;m=mSeed;}}
+  else{tr=tr-tr/14+range;p=p-p/14+pdm;m=m-m/14+mdm;}
+  if(tr===null||tr<=0)continue;
+  const plus=100*p/tr,minus=100*m/tr,dx=plus+minus?100*Math.abs(plus-minus)/(plus+minus):0;
+  if(adx===null){dxSeed+=dx;if(++dxCount===14)adx=dxSeed/14;}else adx=(adx*13+dx)/14;
+  const av=tr/14,prior=history.length===20?history.reduce((s,x)=>s+x,0)/20:null,rel=prior>0?av/prior:null;
+  history.push(av);if(history.length>20)history.shift();
+  if(adx===null||rel===null)continue;
+  const trend=adx>=25?(plus>minus?"trend_up":minus>plus?"trend_down":"trend_flat"):"sideways";
+  out[i]=trend+"_"+(rel>=1.03032?"high_vol":"low_vol");
+ }
+ return out;
+}
+function hashSeed(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;}
+function makeRng(seed){let a=seed>>>0;return()=>{let t=a+=0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
+function lowerCandidate(a,v){let l=0,h=a.length;while(l<h){const m=(l+h)>>>1;if(a[m].signalIndex<v)l=m+1;else h=m;}return l;}
+function logAdd(a,b){if(a===-Infinity)return b;if(b===-Infinity)return a;const m=Math.max(a,b);return m+Math.log(Math.exp(a-m)+Math.exp(b-m));}
+function buildScheduleModel(candidates,target,h){
+ const n=candidates.length,count=target?target.length:0,next=new Int32Array(n);
+ for(let i=n-1;i>=0;i--)next[i]=lowerCandidate(candidates,candidates[i].signalIndex+h);
+ const ways=Array.from({length:count+1},()=>new Float64Array(n+1));
+ for(let i=0;i<=n;i++)ways[count][i]=0;
+ for(let k=count-1;k>=0;k--){ways[k][n]=-Infinity;for(let i=n-1;i>=0;i--){const take=!target||candidates[i].label===target[k]?ways[k+1][next[i]]:-Infinity;ways[k][i]=logAdd(ways[k][i+1],take);}}
+ if(!Number.isFinite(ways[0][0]))throw Error("No feasible random schedule matching the actual trade sequence");
+ return{n,count,target,next,ways};
+}
+function drawSchedule(candidates,model,rng){
+ const out=[];let i=0,k=0;
+ while(k<model.count){if(i>=model.n)throw Error("Random schedule exhausted");const total=model.ways[k][i],take=!model.target||candidates[i].label===model.target[k]?model.ways[k+1][model.next[i]]:-Infinity,p=take===-Infinity?0:Math.exp(take-total);if(rng()<p){out.push(candidates[i]);i=model.next[i];k++;}else i++;}
+ return out;
+}
+function compoundTrades(trades){let x=1;for(const t of trades)x*=1+t.netReturn;return x-1;}
+function randomSummary(values,actual){return{simulations:values.length,median:pct(values,.5),p05:pct(values,.05),p95:pct(values,.95),upperTailPValue:(values.filter(x=>x>=actual).length+1)/(values.length+1),actualBeatsRandom95th:actual>pct(values,.95)};}
+
 await mkdir(OUT,{recursive:true});const all=[],ledger=[],missing=[];
-for(const symbol of SYMBOLS){let rows;try{rows=parseCsv(await readFile(join(DATA,symbol+"_4H_Binance.csv"),"utf8"));}catch(e){missing.push({symbol,error:String(e)});continue;}if(rows.length<500)throw Error(symbol+" insufficient candles");const atr=atr14(rows);
+for(const symbol of SYMBOLS){let rows;try{rows=parseCsv(await readFile(join(DATA,symbol+"_4H_Binance.csv"),"utf8"));}catch(e){missing.push({symbol,error:String(e)});continue;}if(rows.length<500)throw Error(symbol+" insufficient candles");const atr=atr14(rows),regimeLabels=calculateRegimeLabels(rows);
  for(const n of LOOKBACKS)for(const direction of ["UP","DOWN"]){const events=detect(rows,n,direction);
   for(const split of SPLITS){const b=bounds(rows,split);if(!b)continue;const eligible=events.filter(e=>e.signalIndex>=b.first&&e.signalIndex<=b.last-48&&contiguous(rows,e.signalIndex-1,e.signalIndex+48));
-   for(const h of HORIZONS)for(const slipBps of SLIPS){const slip=slipBps/10000,base=makeTrades(rows,eligible,b,h,atr,slip,3,false);
-    const pairedBase=eligible.map(e=>oneTrade(rows,e,h,3,atr,slip,false)).filter(Boolean);
-    for(const k of MULTIPLIERS){const tr=makeTrades(rows,eligible,b,h,atr,slip,k,true),pairedTrail=eligible.map(e=>oneTrade(rows,e,h,k,atr,slip,true)).filter(Boolean);
-     const row={symbol,lookback:n,direction,split:split.name,horizonBars:h,slippageBpsPerSide:slipBps,multiplier:k,baseline:metrics(base,rows,b,slip),trailing:metrics(tr,rows,b,slip),pairedEventBootstrap:blockBootstrapDiff(pairedBase,pairedTrail,[symbol,n,direction,split.name,h,slipBps,k].join("|"))};
+   for(const h of HORIZONS)for(const slipBps of SLIPS){const slip=slipBps/10000,base=makeTrades(rows,eligible,b,h,atr,slip,3,false),actualStarts=base.map(t=>({signalIndex:t.signalIndex}));
+    const pairedBase=actualStarts.map(e=>oneTrade(rows,e,h,3,atr,slip,false)).filter(Boolean);
+    const pairedRegimes=actualStarts.map(e=>regimeLabels[e.signalIndex]);
+    const candidates=[];for(let ci=Math.max(b.first,n,1);ci<=b.last-h;ci++)if(Number.isFinite(atr[ci])&&regimeLabels[ci]&&contiguous(rows,ci-n,ci)&&contiguous(rows,ci-1,ci+h))candidates.push({signalIndex:ci,label:regimeLabels[ci]});
+    let randomModels=null;if(actualStarts.length){randomModels={unconditional:buildScheduleModel(candidates,null,h),regimeMatched:buildScheduleModel(candidates,pairedRegimes,h)};}
+    const randomSchedules={unconditional:[],regimeMatched:[]};if(randomModels){const rngU=makeRng(hashSeed([symbol,n,direction,split.name,h,"unconditional"].join("|"))),rngR=makeRng(hashSeed([symbol,n,direction,split.name,h,"regime"].join("|")));for(let rep=0;rep<1000;rep++){randomSchedules.unconditional.push(drawSchedule(candidates,randomModels.unconditional,rngU));randomSchedules.regimeMatched.push(drawSchedule(candidates,randomModels.regimeMatched,rngR));}}
+    for(const k of MULTIPLIERS){const tr=makeTrades(rows,eligible,b,h,atr,slip,k,true),pairedTrail=actualStarts.map(e=>oneTrade(rows,e,h,k,atr,slip,true)).filter(Boolean),fixedScheduleMetrics=metrics(pairedTrail,rows,b,slip),randomBenchmark={};
+     for(const type of ["unconditional","regimeMatched"]){const dist=randomSchedules[type].map(schedule=>compoundTrades(schedule.map(e=>oneTrade(rows,e,h,k,atr,slip,true)).filter(Boolean)));randomBenchmark[type]=randomSummary(dist,fixedScheduleMetrics.compoundedReturn);}
+     const row={symbol,lookback:n,direction,split:split.name,horizonBars:h,slippageBpsPerSide:slipBps,multiplier:k,baseline:metrics(base,rows,b,slip),trailing:metrics(tr,rows,b,slip),fixedScheduleTrailing:fixedScheduleMetrics,randomBenchmark,pairedEventBootstrap:blockBootstrapDiff(pairedBase,pairedTrail,[symbol,n,direction,split.name,h,slipBps,k].join("|"))};
      all.push(row);
-     if(split.name==="validation"&&slipBps===1)for(let i=0;i<pairedTrail.length;i++)ledger.push({symbol,lookback:n,direction,signalIndex:eligible[i]?.signalIndex??null,signalTime:pairedTrail[i].signalTime,entryTime:pairedTrail[i].entryTime,horizonBars:h,multiplier:k,netReturn:pairedTrail[i].netReturn,exitReason:pairedTrail[i].exitReason,holdBars:pairedTrail[i].holdBars});
+     if(split.name==="validation"&&slipBps===1)for(let i=0;i<pairedTrail.length;i++)ledger.push({symbol,lookback:n,direction,signalIndex:pairedTrail[i].signalIndex,signalTime:pairedTrail[i].signalTime,entryTime:pairedTrail[i].entryTime,horizonBars:h,multiplier:k,netReturn:pairedTrail[i].netReturn,exitReason:pairedTrail[i].exitReason,holdBars:pairedTrail[i].holdBars});
     }
    }
   }
  }
 }
 if(missing.length)throw Error("Missing symbols: "+JSON.stringify(missing));
-const report={generatedAt:new Date().toISOString(),status:"completed",method:{feePerSide:FEE,slippageBpsPerSide:SLIPS,multipliers:MULTIPLIERS,atr:"Wilder ATR(14), reset after missing 4H candles",initialStop:"Entry open minus multiplier times ATR(14) from completed signal candle",trailingStop:"Highest high since entry minus multiplier times completed-candle ATR(14); ratcheted upward only; each close-updated stop becomes active next candle",execution:"Gap below stop fills at next candle open; otherwise low touching stop fills at stop; adverse slippage and fees applied; no same-candle high/low look-ahead",fallback:"If no stop triggers, close at 24/48 entry-candle horizon",splits:"Fixed chronological train/validation/exposed recent splits with 48-bar purge; recent is not holdout",bootstrap:"Paired event-level circular moving-block bootstrap; independent event outcomes can overlap and are not portfolio-level confidence intervals",limitations:["This is a Chandelier-style trade-anchored ratcheted variant, not the exact standard rolling 22/3.0 implementation.","No random-entry benchmark is included in this first execution; it is required before any exit is considered for promotion.","Paired event bootstrap compares the same signal events independently; portfolio metrics separately enforce one position at a time.","No stop multiplier or exit rule is approved for the indicator."]},missingSymbols:missing,results:all,eventLedger:ledger};
+const report={generatedAt:new Date().toISOString(),status:"completed",method:{feePerSide:FEE,slippageBpsPerSide:SLIPS,multipliers:MULTIPLIERS,atr:"Wilder ATR(14), reset after missing 4H candles",initialStop:"Entry open minus multiplier times ATR(14) from completed signal candle",trailingStop:"Highest high since entry minus multiplier times completed-candle ATR(14); ratcheted upward only; each close-updated stop becomes active next candle",execution:"Gap below stop fills at next candle open; otherwise low touching stop fills at stop; adverse slippage and fees applied; no same-candle high/low look-ahead",fallback:"If no stop triggers, close at 24/48 entry-candle horizon",splits:"Fixed chronological train/validation/exposed recent splits with 48-bar purge; recent is not holdout",bootstrap:"Paired circular moving-block bootstrap over the same non-overlapping fixed-horizon baseline signal schedule; 2,000 resamples",randomBenchmark:"1,000 unconditional and 1,000 regime-sequence-matched random schedules per market/lookback/direction/horizon; exact baseline trade count, holding horizon, non-overlap and gap exclusions. Trailing exits are applied to each random schedule. This benchmark uses the fixed baseline signal count and does not add extra entries after early stop-outs.",limitations:["This is a Chandelier-style trade-anchored ratcheted variant, not the exact standard rolling 22/3.0 implementation.","The 1,000-schedule random benchmark is a first-pass screen; increase to 5,000 for any configuration near the 95th percentile before drawing a conclusion.","The matched random schedules preserve the chronological regime-label sequence of the fixed-horizon actual schedule, using ADX(14), DI direction and relative ATR(14) with the previously fixed 1.03032 threshold.","Dynamic trailing portfolio results may accept additional later signals after an early stop; random comparisons deliberately use the same fixed baseline signal schedule to isolate exit quality, so they do not validate the dynamic re-entry benefit.","No stop multiplier or exit rule is approved for the indicator."]},missingSymbols:missing,results:all,eventLedger:ledger};
 await writeFile(join(OUT,"trailing-exit-results.json"),JSON.stringify(report,null,2));
 const summary=all.map(x=>({symbol:x.symbol,lookback:x.lookback,direction:x.direction,split:x.split,horizonBars:x.horizonBars,slippageBpsPerSide:x.slippageBpsPerSide,multiplier:x.multiplier,baselineTrades:x.baseline.trades,baselineReturn:x.baseline.compoundedReturn,baselineMaxDD:x.baseline.maxDrawdown,trailingTrades:x.trailing.trades,trailingReturn:x.trailing.compoundedReturn,trailingMaxDD:x.trailing.maxDrawdown,stopRate:x.trailing.stopRate,medianHoldBars:x.trailing.medianHoldBars,pairedMeanDifference:x.pairedEventBootstrap.meanDifference,pairedCiLow:x.pairedEventBootstrap.ci95?.[0]??null,pairedCiHigh:x.pairedEventBootstrap.ci95?.[1]??null,bootstrapPositiveShare:x.pairedEventBootstrap.positiveShare}));
 const cols=Object.keys(summary[0]||{});await writeFile(join(OUT,"trailing-exit-summary.csv"),[cols.join(","),...summary.map(x=>cols.map(k=>x[k]??"").join(","))].join("\n")+"\n");
