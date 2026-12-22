@@ -4,8 +4,8 @@ Status: reproducible historical experiment completed; interpretation remains pro
 
 ## Run and method
 
-- Workflow run: 50956321962
-- Commit: 2ab3634b47b4f57e95dd226ba48250b4934dee82
+- Final cost-aware workflow run: 50957165301
+- Commit: 66bbdce90a9db3d283c87e89d95f6b72b5d42a9e
 - Four Binance Spot markets, 4H candles: BTCUSDT, ETHUSDT, SOLUSDT, BNBUSDT.
 - Donchian lookbacks 20, 40, 55, 80; holding horizons 24 and 48 candles.
 - Per-market/per-lookback feature thresholds fitted only on training UP events at the 67th percentile and frozen for validation and the previously exposed recent partition.
@@ -30,7 +30,7 @@ M3 is the relative ATR filter alone. In SOL validation it is unusually strong:
 - This persisted under both 1 and 5 bps per-side slippage.
 - Median validation drawdown improved from approximately -36.9% to -17.3% at 24 bars, and from -47.4% to -19.0% at 48 bars.
 - The filter retained roughly one-third of baseline events. Median executed trade counts were about 20 at 24 bars and 16 at 48 bars.
-- Across lookbacks, the median upper-tail rate versus the regime-matched random schedule was approximately 0.009 at 24 bars and 0.0066 at 48 bars under 1 bp slippage. These are medians of per-lookback empirical rates, not combined p-values.
+- Across lookbacks, the median upper-tail rate versus the regime-matched random schedule was approximately 0.009 at 24 bars and 0.0066 at 48 bars under 1 bp slippage. These are medians of per-lookback empirical rates, not combined p-values. The result persisted at 5 bps per side as well.
 
 However, M3 did not reproduce in the training partition:
 - SOL median compounded return for M0 was approximately +291% at 24 bars and +102% at 48 bars.
@@ -38,6 +38,8 @@ However, M3 did not reproduce in the training partition:
 - M3 therefore appears period/regime dependent despite its strong validation result. The validation result is not sufficient to approve it.
 
 The M6 combination (breakout distance plus relative ATR) also showed strong SOL validation comparisons against random schedules, but retained even fewer trades (roughly 8–17 per lookback/horizon) and also failed to reproduce in training. It remains a low-sample hypothesis, not a rule.
+
+The 48-bar calendar-block bootstrap of mean net trade-return differences versus M0 was directionally positive for SOL M3 in 3/4 lookbacks at 24 bars and 2/4 at 48 bars. For M6, 4/4 24-bar and 2/4 48-bar lookback intervals were above zero. These are unadjusted per-configuration intervals, not portfolio-return intervals; the small samples and multiple comparisons prevent promotion.
 
 ### Asset-specific, not universal
 
