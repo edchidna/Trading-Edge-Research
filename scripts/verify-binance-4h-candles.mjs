@@ -92,6 +92,7 @@ async function archiveRows(kind, symbol, date, cache) {
     const open = Number(c[0]);
     if (Number.isFinite(open)) rows.set(open, c);
   }
+  verifiedArchives++;
   const result = { rows, sha256: actual, url, csvName };
   cache.set(url, result);
   return result;
@@ -127,6 +128,7 @@ await mkdir(OUT, { recursive: true });
 const project = new Map();
 for (const s of SYMBOLS) project.set(s, await readProject(s));
 const archiveCache = new Map();
+let verifiedArchives = 0;
 const results = [];
 const failures = [];
 const dailyTargets = new Map();
@@ -212,7 +214,8 @@ const report = {
     correctionFiles: Object.values(CORRECTIONS).reduce((n, a) => n + a.length, 0),
     correctionProjectRowsExpected: 90,
     specialTimestamps: SPECIAL,
-    archiveChecksumsVerified: true,
+    verifiedArchiveCount: verifiedArchives,
+    archiveChecksumsVerified: failures.length === 0 && verifiedArchives > 0,
     caveat: "Daily archives and REST are documented as Binance kline data; agreement is a consistency check, not independent proof of original truth. Monthly archives may contain older unreconciled values."
   },
   counts, failures, results
