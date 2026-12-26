@@ -215,7 +215,8 @@ const report = {
     correctionProjectRowsExpected: 90,
     specialTimestamps: SPECIAL,
     verifiedArchiveCount: verifiedArchives,
-    archiveChecksumsVerified: failures.length === 0 && verifiedArchives > 0,
+    archiveRetrievalFailures: failures.filter(f => f.reference !== "current_rest_api").length,
+    archiveChecksumsVerified: failures.every(f => f.reference === "current_rest_api") && verifiedArchives > 0,
     caveat: "Daily archives and REST are documented as Binance kline data; agreement is a consistency check, not independent proof of original truth. Monthly archives may contain older unreconciled values."
   },
   counts, failures, results
