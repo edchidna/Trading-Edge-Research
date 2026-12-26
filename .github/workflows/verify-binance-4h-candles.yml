@@ -1,0 +1,32 @@
+name: Verify Historical Binance 4H Candles
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-candles:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out research repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - name: Check runtime and ZIP utility
+        run: |
+          node --version
+          unzip -v | head -n 2
+
+      - name: Verify historical candle archives and REST records
+        run: node scripts/verify-binance-4h-candles.mjs
+
+      - name: Upload read-only verification report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: binance-4h-candle-verification
+          path: verification-output/
+          if-no-files-found: warn
+          retention-days: 30
