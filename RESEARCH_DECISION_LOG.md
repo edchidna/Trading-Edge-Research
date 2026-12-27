@@ -585,3 +585,14 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - **Decision unchanged:** no DM, hierarchical multinomial, autoregressive latent-logit or other model approved. First count independent/event-bearing groups and inspect dependence. If support is weak, report descriptive estimates and unresolved inferential uncertainty rather than fitting a model whose variance/pooling is prior-determined.
 - Literature/source review only. No counts, ACFs, models, simulations, calibration, data, scripts, workflows or Pine changes.
 - References: PyMC DM example https://www.pymc.io/projects/examples/en/stable/mixture_models/dirichlet_mixture_of_multinomials.html; Cargnoni et al. (1997) https://doi.org/10.1080/01621459.1997.10474015; Moysiadis & Fokianos (2014) https://doi.org/10.1016/j.jmva.2014.07.004; few-groups tutorial https://donnie98.quarto.pub/bayesian-statistics-and-inference/chapters/models/hierarchical-and-multilevel-models.html; McNeish & Stapleton (2016) https://doi.org/10.1080/00273171.2016.1167008.
+
+
+## 2026-12-27 — Calendar-group support and block-length qualification
+
+- Few-cluster literature does not provide a universal minimum group count that can be used as a first-touch pass/fail rule. Reliability depends on balance, influential groups and inferential design; regression-specific 20/30/50 heuristics are not transferable as a blanket threshold.
+- Any future support audit should report group-size distribution, number of event-bearing groups, groups with no eligible events, largest-group event share and concentration/influence diagnostics. Raw group count alone can overstate evidence.
+- Block length trades dependence preservation against the number/diversity of available blocks. Too-short blocks break serial dependence; too-long blocks leave too few distinct blocks and overly similar resamples. Automatic selectors are target- and assumption-dependent; mean-oriented stationary-series selectors are not validated for the sparse paired first-touch ratio.
+- Fixed UTC bins do not prove independence: adjacent bins may remain dependent and a market episode may cross an arbitrary bin boundary. Grouping and sensitivity choices must be declared without looking at outcomes.
+- The approved 28-day UTC blocks belong to the shared-capital conditional-randomization protocol only. They are not automatically valid hierarchical groups or first-touch bootstrap blocks.
+- No minimum group count or block length selected. No counts, block diagnostics, inference or simulations run.
+- References: Cameron & Miller (2015), https://doi.org/10.3368/jhr.50.2.317; MacKinnon, Nielsen & Webb (2021), https://www.econstor.eu/bitstream/10419/247198/1/qed-wp-1456.pdf; Hall, Horowitz & Jing (1995), https://doi.org/10.1111/j.1467-937X.1995.tb00063.x; Politis & White (2004), https://public.econ.duke.edu/~ap172/Politis_White_2004.pdf.
