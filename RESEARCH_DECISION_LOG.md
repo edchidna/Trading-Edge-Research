@@ -915,3 +915,13 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - Existing read-only workflows generally use contents: read. SOL prospective collector workflow is the exception: contents: write and a commit/push step for the forward CSV.
 - Proposed future design: dependency-free Node built-in test/assert fixtures; pure validator function over raw rows/config; separate CSV/API adapter tests; manual/push-triggered read-only CI first; live endpoint smoke tests separate; only integrate with forward writer after fixture/parity coverage and approved validation policy.
 - No files, tests, workflows or scripts were changed; no Actions were run. Proposal only; implementation not authorized.
+
+
+## 2026-12-27 — Additional pipeline exposure: candlestick context and SOL contribution
+
+- Inspected current-main `run-candlestick-six-bar-breakout-test.py` (SHA `9fd301591a9c356e191f56eeea260548d14bed08`) and `analyze-sol-up-contributions.mjs` (SHA `62453b585071ae7aecf4cfb4fc06527d829a410c`).
+- Candlestick study reads OpenTime/OHLCV only, ignores CloseTime/full duration, does not validate OHLC geometry, sorts accepted rows before segmentation, and uses OpenTime-only 4H segments for SMA trend, TA-Lib pattern detection, six-bar context, Donchian signals and outcomes. Its 48-bar spacing/purge are not partial-candle protections.
+- SOL contribution script similarly ignores CloseTime, filters malformed/non-positive price rows without a rejection ledger, sorts accepted rows and checks continuity only by OpenTime. Partial rows can affect Donchian levels, signal close, entry/exit prices and contribution diagnostics.
+- SOL contribution study is explicitly exploratory on a previously examined validation period, not independent confirmation.
+- Revalidation inventory now explicitly includes data layer; baseline/unconditional/regime-matched timing; evidence ablation and candlestick context; DOWN/trailing; shared-capital portfolio; SOL contribution and prospective SOL UP.
+- Source audit only: no execution, event recount, result calculation, test, data/workflow/Pine modification. Corrected reruns remain unapproved and unimplemented.
