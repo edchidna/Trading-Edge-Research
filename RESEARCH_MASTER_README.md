@@ -815,3 +815,14 @@ The same event-candle timing issue also applies to the approved joint cross-mark
 - The approved 28-day UTC blocks in the shared-capital random-schedule protocol serve a separate conditional-randomization design. They are not approved as hierarchical-model groups or first-touch bootstrap blocks.
 - This qualification strengthens the existing requirement to count event-bearing groups and assess concentration before model selection. No universal group-count threshold or block length is selected.
 - References: Cameron & Miller (2015), https://doi.org/10.3368/jhr.50.2.317; MacKinnon, Nielsen & Webb (2021), https://www.econstor.eu/bitstream/10419/247198/1/qed-wp-1456.pdf; Hall, Horowitz & Jing (1995), https://doi.org/10.1111/j.1467-937X.1995.tb00063.x; Politis & White (2004), https://public.econ.duke.edu/~ap172/Politis_White_2004.pdf.
+
+
+### Cross-market dependence qualification
+
+- BTC, ETH, BNB and SOL are not automatically independent replications. Shared crypto-market shocks can create contemporaneous dependence across assets, while each asset's event outcomes can also be serially dependent over time.
+- Pooling asset-by-period observations as if independent can overstate effective support. In a panel framing, asset dependence over time and common time shocks across assets are distinct dependence dimensions; finance-panel literature discusses two-way clustering for precisely this structure.
+- Conventional two-way cluster inference relies on adequate cluster support in both dimensions (in relevant asymptotics, the smaller cluster dimension is limiting). With only four assets, treating the asset dimension as four independent clusters is not a credible default for conventional cluster-robust inference.
+- Keep asset-specific four-category counts and theta estimates visible. Do not describe four assets as four independent confirmations or let a pooled estimate conceal heterogeneous/contradictory asset results.
+- A shared time effect, factor structure or other joint dependence model is a possible research direction, not an approved solution. It would need enough independent time support, predeclared structure, prior sensitivity and chronological predictive/calibration checks. A simple independent-asset hierarchical model is not sufficient merely because it has asset labels.
+- The first-touch estimand remains event-weighted within each declared market/configuration; any pooled estimand would need an explicit target weighting rule and dependence-aware uncertainty method. No pooled target or model is approved.
+- References: Thompson (2011), https://doi.org/10.1016/j.jfineco.2010.08.016; Petersen-style finance-panel inference review, https://onlinelibrary.wiley.com/doi/10.1111/1475-679X.12219; Cameron & Miller (2011), https://www.econstor.eu/bitstream/10419/58373/1/635883198.pdf; Menzel (2021), https://doi.org/10.3982/ECTA15383.
