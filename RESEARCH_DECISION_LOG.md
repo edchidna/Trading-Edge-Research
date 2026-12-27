@@ -109,3 +109,19 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - All findings must preserve asset-level differences and statistical limitations.
 - A historical recent partition already exposed during research is not an untouched holdout.
 - Research scripts and workflows must remain isolated; do not edit source OHLCV data or Pine code without explicit authorization.
+
+
+## 2026-12-27 — Reconciled prior SOL UP trade-contribution audit
+
+- Original run: Analyze SOL UP Trade Contributions, run 50853002286, artifact 17460796844, generated 2026-12-21.
+- Scope: SOLUSDT 4H, previously examined validation period 2023-03-27 20:00 UTC to 2025-02-06 16:00 UTC; Donchian 20/40/55/80; 24/48-bar horizons; next-open entry; 0.10% fee per side; 1 bp slippage per side.
+- Result: 28–73 trades per configuration. Top trade contributed approximately 9.1%–16.1% of positive log-growth; top five 36.9%–48.1%. Removing the best three trades made Donchian-55/24 and Donchian-80/24 compounded returns negative. The 2025-H1 bucket contained only 2–3 trades.
+- Interpretation: Concentration/fragility audit only. It was not a matched-random benchmark, inferential test, or untouched holdout; no parameter or feature is promoted. The historical returns must not be presented as a proven edge.
+- Documentation action: Added the run, artifact, methodology, limitations and interpretation to the research master reference.
+
+## 2026-12-27 — SOL UP prospective forward-validation status refreshed
+
+- Run: 52065209521; artifact 17957394924; completed successfully at 2026-12-27 05:52 UTC.
+- Locked test: SOLUSDT 4H, Donchian-20 first completed close above prior 20-bar high; next 4H open; close of 48th entry candle; 0.10% fee per side; 1/5 bp slippage.
+- Data: 36 prospective 4H candles since immutable boundary 2026-12-21 00:00 UTC; latest candle open 2026-12-27 00:00 UTC. Zero qualifying signals and zero completed trades.
+- Status: Collecting forward data only. No edge conclusion is possible. No tuning or parameter changes are permitted during the prospective test.
