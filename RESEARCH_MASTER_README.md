@@ -498,6 +498,7 @@ This reference does not authorize Pine changes. Before implementation:
 - **Decision status: awaiting user approval. No new script, workflow, data collection, or target calculation has been run.**
 
 ### 5.22 First-touch protocol static audit clarifications — 2026-12-27
+- **Bootstrap precedent audit:** the separate `scripts/run-evidence-ablation.mjs` strategy-return experiment uses 48-bar blocks (8 days) anchored at the validation split's first row, resampling the same block indices for baseline and filtered event returns. It estimates a difference in mean net trade return. This is not the target-projection outcome statistic and is not a UTC-calendar-aligned 28-day convention. Do not silently borrow either block length; choose and justify the first-touch bootstrap independently before approval.
 
 Read-only source review of `scripts/run-baseline-spot-breakout-simulator.mjs`, `scripts/run-regime-matched-random-benchmark.mjs`, and `scripts/run-trailing-exit-research.mjs` produced the following protocol clarifications. No script, workflow, data, or Pine code was changed.
 
