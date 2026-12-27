@@ -1302,3 +1302,36 @@ This audit matched recorded GitHub Actions runs to the exact generating commit, 
 ### Scope
 - Read-only source inspection only. No calculations, event recounts, test runs, data changes, workflow changes or Pine changes.
 - The proposed common validator and corrected rerun inventory remain unapproved and unimplemented.
+
+
+## 2026-12-27 — Volume-research provenance and implementation audit
+
+### Repository inventory and reproducibility boundary
+- Inspected the recursive current-main repository tree and all paths containing volume/flow/ablation-related names. The only dedicated volume-related research implementation located is `scripts/run-evidence-ablation.mjs`, with protocol `research-protocols/evidence-ablation-v1.md` and interim interpretation `research-notes/evidence-ablation-interim-interpretation-v1.md`.
+- No separate current-main script or protocol was located for the broader volume comparison summarized in section 5.6 (base volume, quote volume and trade count, with 13/32, 16/32 and 16/32 improved comparisons). Its original run/source/artifact provenance is therefore not independently established by this repository-tree audit.
+- This is a provenance/reproducibility gap, not evidence that the reported comparison is false. Preserve the recorded result as historical evidence with an explicit source-recovery caveat; do not claim it has been reproduced by the current evidence-ablation implementation.
+
+### What the current evidence-ablation implementation actually tests
+- Protocol `research-protocols/evidence-ablation-v1.md`, SHA `2f09a3ead3aa7f37caa69d03a279907e4fc88c58`, defines volume ratio as signal-candle volume divided by the arithmetic mean of the preceding 20 completed candle volumes, excluding the signal candle. Its threshold is the 67th percentile of eligible training UP events for each market/lookback, frozen for later partitions.
+- Current implementation `scripts/run-evidence-ablation.mjs`, SHA `287e2bfbfec991833dd3bd3a34103ab559735644`, reads CSV column 6 as a single volume field and uses it as base volume. It calculates the signal volume divided by the mean of the preceding 20 parsed rows. It does not calculate quote-volume or trade-count filters. Therefore M4 and M8 are base-volume-ratio tests only.
+- The parser requires the volume field to be finite but does not explicitly require it to be nonnegative. The independent historical CSV audit recorded no negative base-volume values, so this parser omission is not evidence of a negative-volume defect in the four audited snapshots. It remains a prospective validation requirement.
+- The parser retains OpenTime and OHLCV, discards CloseTime, filters invalid rows and sorts accepted rows. As documented in the shortened-candle audit, partial intervals on the normal 4H grid can enter both signal-volume and prior-20-volume calculations. The structural event continuity gate checks OpenTime spacing, not full candle duration.
+- The evidence-ablation protocol says missing/invalid feature values exclude an event from the relevant feature model without silently changing the baseline event count. Its output ledger records the volume ratio and threshold. The interim interpretation records no stable incremental improvement for M4 volume and does not promote volume as a mandatory filter.
+
+### Primary references inspected
+- Protocol: `research-protocols/evidence-ablation-v1.md`, SHA `2f09a3ead3aa7f37caa69d03a279907e4fc88c58`.
+- Implementation: `scripts/run-evidence-ablation.mjs`, SHA `287e2bfbfec991833dd3bd3a34103ab559735644`.
+- Interim interpretation: `research-notes/evidence-ablation-interim-interpretation-v1.md`, SHA `b5200f1445b7c3954800085fab0d1198add4cddf`.
+- Workflow: `.github/workflows/run-evidence-ablation.yml`, SHA `80320b301bf5c469cc48dd502642cb654801627b`; it runs the evidence-ablation script and uploads its result directory, with contents read-only permissions.
+- Recorded final cost-aware run: 50957165301, source commit `66bbdce90a9db3d283c87e89d95f6b72b5d42a9e`.
+
+### Required follow-up before relying on the broader volume comparison
+1. Recover the original script/protocol or exact workflow run and artifact for the base/quote/trade-count comparison.
+2. Verify the source columns, transformations, event universe, thresholds, split/purge, costs, random benchmarks, uncertainty and multiple-comparison handling against its reported summary.
+3. If the original implementation cannot be recovered, retain the result as an unverified historical summary; do not reconstruct a substitute and present it as the original experiment.
+4. Any new volume study must be separately named/versioned, use the approved row/flow validation contract, and be explicitly authorized before execution.
+
+### Scope
+- Read-only repository-tree, protocol, script, interim-report and workflow inspection.
+- No experiment was executed; no historical volume metrics were recalculated.
+- No scripts, data, workflows, Actions, or Pine code were changed. This documentation records a provenance gap and does not approve a new volume experiment.
