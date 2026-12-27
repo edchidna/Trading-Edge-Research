@@ -1148,3 +1148,9 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - Zero volume passes all these acceptance rules. The sole audited BTC zero-volume/zero-trade row is also zero-duration, and no parser validates that duration; see the preceding DATA-01 clarification.
 - The audited snapshots contain no negative, blank or non-finite base/quote volume rows, so this establishes inconsistent parser contracts, not a measured result difference. A corrected pipeline should separate price eligibility from volume/flow eligibility after row/duration validation.
 - No volume results recalculated and no source, data, workflow or Pine changes.
+
+## 2026-12-28 — Zero-duration BTC row downstream feature pathways mapped (read-only)
+
+- Traced the accepted 2017-09-06 16:00 UTC zero-duration BTC row through source code: baseline Donchian detector; regime-matched Wilder TR/DM/ATR/DI/ADX and relative ATR; evidence-ablation ATR/relative ATR, Donchian, candle body/range and 20-row volume-ratio inputs; trailing-exit ATR(14), Donchian and signal-time initial-stop input; DOWN/shared-capital Donchian and regime context; and Python six-bar candle/trend calculations.
+- In evidence ablation, the row's zero volume can enter the prior-20-volume mean for later events or be the current signal candle's volume numerator. This is not limited to one volume-only outcome.
+- These are code-path implications, not reconstructed affected events or quantified bias. No rolling values, event populations, trades or results were recalculated; no policy or code change.
