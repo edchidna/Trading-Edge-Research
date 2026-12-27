@@ -230,3 +230,12 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - Prior body-strength, volume, candlestick-pattern and feature-ablation studies did not establish reliable incremental value for these components as a combined weighted score. The exact legacy weights, threshold, opposing-score rule and two-bar timing were not isolated and validated as one system.
 - Recorded V1.2 Bollinger context: selectable moving-average basis, length 20, 2.0 standard-deviation multiplier, band-width percentage, 20-period width average, contraction/expansion and price-location descriptions. No completed study establishes incremental directional predictive value from these outputs.
 - **Decision:** do not inherit V1.2 score/weights, two-bar confirmation or Bollinger-derived signal weighting into the new engine. Bollinger may remain optional descriptive display context only. No replacement formula or new scoring method approved.
+
+
+## 2026-12-27 — DOWN reversal-long script / protocol audit
+
+- Static comparison of `research-protocols/down-reversal-long-v1.md` and `scripts/run-down-reversal-long-research.mjs`; no script/data changes.
+- The script implements the stated frozen breakdown boundary, 1/3/6-candle completed reclaim windows, next-open entries, 24/48-bar fixed exits, 0.10% fee per side, 1/5 bp slippage, immediate-entry baseline, unconditional and regime-sequence-matched random schedules, and paired 48-bar-block bootstrap of mean net trade-return differences.
+- **Limitation:** it reports raw empirical upper-tail rates per configuration but no Holm/family-wide multiplicity correction. Validation family includes 96 reclaim configurations (4 markets × 4 lookbacks × 2 horizons × 3 windows), plus immediate baselines. Treat raw per-configuration rates as exploratory only; do not choose a window by its smallest raw p-value.
+- Bootstrap target is mean net trade-return difference, not compounded portfolio return or a probability of profitability. Static review found no clear future-data leak in the reclaim trigger, but this was not an independent execution or complete statistical reanalysis.
+- **Decision:** reclaim remains unpromoted. Any revisit requires a predeclared primary comparison family and multiplicity correction; do not tune using the exposed recent partition. No new reclaim rule approved.
