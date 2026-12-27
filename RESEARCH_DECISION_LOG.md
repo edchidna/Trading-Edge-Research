@@ -142,3 +142,12 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - Validation at 1 bp: 64 configurations across BTC/ETH/SOL/BNB, Donchian 20/40/55/80, 24/48 bars, UP/DOWN. Only 3/64 exceeded random 95th percentile: BNB DOWN Donchian-20/24 (p=0.0006), BNB DOWN Donchian-20/48 (p=0.0010), SOL UP Donchian-20/48 (p=0.0246). No BTC or ETH config beat random 95th percentile; SOL UP/24 had 0/4.
 - These p-values are nominal and unadjusted for the 64-test family; they are not independent confirmed edges. No universal lookback or directional timing rule is promoted. Costs at 0/1/5/10 bp did not change the count of 3/64 because costs were applied equally to actual and randomized schedules.
 - Matching uses broad ADX/DI and relative-ATR buckets, with the high-volatility threshold 1.03032 calibrated on BTC training data; exact values within buckets are not matched. Previously exposed recent data is not a holdout.
+
+
+## 2026-12-27 — Post-hoc multiple-testing and Monte Carlo precision audit of regime-matched benchmark
+
+- Reopened run 50848079184 / artifact 17459115020 and selected the 64 validation comparisons at 1 bp primary slippage. Independently applied Holm correction across all 64 (not split by direction or asset).
+- BNB DOWN Donchian-20/24 p=0.0006 -> Holm p=0.0384; BNB DOWN Donchian-20/48 p=0.0010 -> Holm p=0.0630; SOL UP Donchian-20/48 p=0.0246 -> Holm p=1.0000. Only the first nominally passes plug-in Holm at 5%.
+- The leading configuration has 63 trades, actual compounded return 70.21%, random median -30.06%, random p95 11.37%. This is historical and not a forward expectation. DOWN is contrarian spot-long, not short.
+- Critical caveat: p=0.0006 is based on only 2 exceedances among 5,000 schedules (add-one p=(2+1)/(5000+1)). Exact 95% binomial interval for schedule exceedance probability is about 0.000048–0.001444; conservative 64× upper bound about 0.092. Monte Carlo uncertainty therefore prevents calling the nominal Holm survivor robust.
+- Decision: no feature/parameter promoted. BNB DOWN Donchian-20/24 is a provisional research lead only. Recommend a high-replication precision audit (e.g. 100,000 schedules per primary configuration or a justified sequential precision rule) with the same locked algorithm and 64-test family, then require independent prospective validation before any rule consideration.
