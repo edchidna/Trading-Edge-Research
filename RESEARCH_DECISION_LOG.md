@@ -957,3 +957,14 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - Do not claim target-reach probabilities, T1/T2/T3, ATR projection multipliers or calibrated invalidation distances as research-supported. Do not transfer the trailing-exit 2.5–4.0 multipliers to projection levels.
 - Before first-touch implementation/calculation: approve data row/segment policy; freeze eligibility and detector-state contract; design and calibrate uncertainty for sparse dependent outcomes; implement/exhaustively test the no-spacing random schedule; obtain explicit approval for all formula choices not specified by the governing PDF.
 - Read-only audit only. No scripts, data, workflows, Actions, Pine code, calculations or event recounts were performed.
+
+
+## 2026-12-28 — No-spacing first-touch random-schedule recurrence derived (not implemented)
+
+- Re-read main's regime-matched sampler (source blob SHA `dcf0e37d3367df236977f43b23f0237782b20b38`). Its dynamic program advances to the first candidate at or after `candidateIndex + horizon`; it enforces non-overlap and is incompatible unchanged with the primary per-eligible-signal estimand that permits overlapping outcome windows.
+- Derived a separate exact-count skip/take recurrence for sorted unique candidates with predeclared labels and the actual schedule's ordered label sequence: `F(M,i)=1`; `F(k,N)=0` for `k<M`; `F(k,i)=F(k,i+1)+1[label_i=actualLabel_k]*F(k+1,i+1)`. A take advances only to `i+1`, so timestamps are unique and chronological while overlapping outcome windows remain allowed.
+- The recurrence counts disjoint skip/take subsets. Exact-count sampling with take probability `F(k+1,i+1)/F(k,i)` is uniform over feasible schedules. Log-count arithmetic may be required for numerical stability, but it needs validation.
+- If actual timestamps are in the candidate pool and all gates/labels match, the actual ordered schedule itself is feasible. Zero support indicates an implementation/eligibility mismatch; tiny support means the random-timing comparison is inconclusive, not a reason to relax constraints.
+- Required before use: exhaustive subset enumeration on small candidate sets, exact count and probability checks, repeated/rare/impossible label sequences, actual inclusion, duplicate/order checks, empty/oversized schedule cases, and large-count numerical-stability checks.
+- This only defines a candidate conditional random-timing sampler. It does not establish exchangeability, address outcome dependence, or estimate uncertainty around actual theta.
+- No code, tests, schedule generation, calculations, bootstrap, simulations, data, workflow or Pine changes. No methodology approved.
