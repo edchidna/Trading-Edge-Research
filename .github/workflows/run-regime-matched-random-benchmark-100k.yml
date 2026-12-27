@@ -1,0 +1,35 @@
+name: Run 100k Regime-Matched Random Benchmark Precision Audit
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  precision-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      BENCHMARK_REPS: "100000"
+      BENCHMARK_SPLIT: "validation"
+      BENCHMARK_SLIPPAGES: "1"
+      BENCHMARK_OUTPUT_DIR: "research-results/regime-matched-random-benchmark-100k"
+    steps:
+      - name: Check out research repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+
+      - name: Run 100,000-schedule validation precision audit
+        run: node scripts/run-regime-matched-random-benchmark.mjs
+
+      - name: Upload 100k precision-audit results
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: regime-matched-random-benchmark-100k
+          path: research-results/regime-matched-random-benchmark-100k/
+          retention-days: 30
