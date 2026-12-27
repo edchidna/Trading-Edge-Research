@@ -449,3 +449,50 @@ This reference does not authorize Pine changes. Before implementation:
 - The downstream baseline simulator then enters at the next candle open, skips signals while a position is open, exits at the close of the 24th or 48th entry candle, and rejects non-contiguous holding windows. These are fixed-horizon trade rules, not first-touch target rules.
 - **Critical provenance boundary:** this baseline event detector is now source-verifiable, but there is no evidence that the missing 378- or 376-event first-touch ledgers used this detector, a single lookback, these re-arming rules, or the same data/split/gap filters. Therefore it cannot be retroactively declared their source. The historical baseline also evaluates each lookback independently; pooling lookbacks would create duplicate/correlated events unless an explicit de-duplication rule were specified.
 - **Next reproducibility gate:** before any new script or workflow, write and approve a versioned first-touch protocol specifying market set, lookback(s), event/re-arm definition, event timestamp convention, direction semantics, split/window eligibility, ATR(14) initialization and gap reset, target distances, 24/48-bar horizon, favourable/adverse first-touch ordering, same-candle dual-touch handling, no-touch censoring, overlapping-event policy, and the random/control family. Then generate a timestamp-level event ledger and reconcile per-market counts before calculating outcomes. This is a proposed research method, not a PDF-prescribed formula, and has not been executed or approved.
+
+
+### 5.21 Proposed first-touch target-projection protocol v1 — awaiting user approval
+
+**Status: proposal only. Not approved for script creation or execution.** This protocol is a proposed research method because the governing study-case PDF establishes evidence standards but does not prescribe ATR target formulas, event filters, or first-touch calculations.
+
+**Research question:** after a completed structural breakout event, how often does price reach a favourable ATR-distance threshold before an equally distant adverse threshold, and does the result exceed matched random-event controls?
+
+**Event source candidate**
+- Reuse the source-verifiable detector in `scripts/run-baseline-spot-breakout-simulator.mjs`, with each lookback (20/40/55/80) treated as a separate configuration. Do not pool lookbacks.
+- UP event: first completed close strictly above the highest high of the preceding N candles. DOWN event: first completed close strictly below the lowest low of the preceding N candles. Exclude the signal candle from the boundary.
+- Preserve separate directional armed states, current-prior-boundary rearming, and gap/non-contiguous-lookback reset behaviour. Freeze signal timestamp and boundary.
+- The source detector can theoretically emit both directions on one candle; do not invent a tie-break. Record such cases as dual-direction signal events and report them separately or exclude them from directional inference under a predeclared rule.
+- This is a new candidate event source. It is not asserted to reproduce the undocumented historical 378/376 event ledgers.
+
+**Measurement**
+- Proposed volatility measure: Wilder ATR(14), calculated on completed 4H candles, reset at every missing 4H interval. Use the existing implementation in `scripts/run-trailing-exit-research.mjs` as the code reference, subject to a line-by-line implementation check before reuse.
+- Freeze ATR at the completed signal candle. Reference price is the next candle's open; no future candle may alter ATR or the reference price.
+- For each event, independently test distances 0.5, 1.0, 1.5 and 2.0 × frozen signal ATR, with 24- and 48-entry-candle horizons.
+- UP favourable/adverse thresholds are entry + distance / entry - distance. DOWN favourable/adverse thresholds are entry - distance / entry + distance.
+- This is a price-path study. It does not model fees/slippage or claim executable returns. A separate return simulation would need its own cost model.
+
+**Outcome classification**
+- For each distance and event, record favourable-first, adverse-first, same-candle dual-touch, no-touch, or invalid/censored.
+- Touch is detected from candle high/low; if the next candle opens beyond a threshold, count it as touched at the open.
+- If both thresholds are inside the same candle's range, classify as ambiguous. OHLC cannot establish intrabar order; never assign favourable-first or adverse-first.
+- No-touch means neither threshold is reached by the horizon close. Invalid/censored means the ATR/reference is unavailable, the full horizon is incomplete, or the required 4H sequence contains a gap.
+- Report all categories and denominators. Primary statistic proposed: favourable-first rate minus adverse-first rate over all valid events; ambiguous and no-touch remain separately reported and do not get silently removed from the denominator. Conditional favourable-first among unambiguous directional first touches is secondary.
+
+**Overlap and controls**
+- Descriptive event ledger: retain all valid detector events, including overlapping observation windows; report overlap and use time-block uncertainty estimates.
+- Random-control comparison: for each horizon, separately construct a non-overlapping actual-event schedule and compare it with random schedules subject to the same non-overlap, exact event count, valid-window rules, market, direction, lookback, and chronological sequence of broad regime labels.
+- Primary null: regime-sequence-matched random timestamps. Secondary null: unconditional random timestamps.
+- Proposed 100,000 schedules per configuration to align with the latest null-audit standard. Do not choose whichever null produces the more favourable conclusion.
+- The non-overlap control subset is a separate estimand; do not conflate its result with the full descriptive event study.
+
+**Partitions and reporting**
+- Use the repository's fixed train/validation/previously-exposed-recent boundaries. The recent partition is not an untouched holdout.
+- Publish a timestamp-level event ledger before outcome summaries. Report raw events, exclusions by reason, per-market/per-direction/per-lookback counts, duplicate/overlap diagnostics, all outcome categories, and exact data boundary.
+- Proposed uncertainty: time-block bootstrap, with block convention and block length declared before execution. Proposed multiplicity family: all market × lookback × direction × horizon × distance comparisons, with Holm correction. Show raw and adjusted inference.
+- Report per-configuration sample size and confidence interval. A raw p-value or isolated favourable market is not sufficient for promotion.
+
+**Reconciliation and approval gate**
+- First attempt to reconstruct historical 378/376 ledgers only if original timestamp/source evidence is recovered. Otherwise mark both unreconciled and create a new versioned ledger from this proposal only after approval.
+- Before implementation, perform a static ATR implementation check and freeze the exact bootstrap block convention, regime-label source, dual-direction same-candle treatment, and treatment of signals at split boundaries.
+- No T1/T2/T3 level, target probability, structural cap, stop, invalidation formula, or Pine behaviour is approved by this proposal.
+- **Decision status: awaiting user approval. No new script, workflow, data collection, or target calculation has been run.**
