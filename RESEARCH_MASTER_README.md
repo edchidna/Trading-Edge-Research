@@ -1154,3 +1154,53 @@ This audit matched recorded GitHub Actions runs to the exact generating commit, 
 - Duplicate and out-of-order records should be reported, not auto-corrected by sorting/deduplication before the audit. Whether any safe canonicalization is permitted after the report is unresolved.
 - A shared module, manifest schema, rejection policy and segment contract are architecture proposals only. No implementation, tests, data modifications, workflow changes or Actions runs were authorized or performed.
 - Recommended eventual order: approve the row-validity contract; implement and test the shared validator; validate all four historical files and the SOL forward file; only then authorize corrected research reruns. Do not tune research rules while the data contract is unsettled.
+
+
+## 2026-12-27 — Proposed shared-validator test matrix
+
+### Binance timestamp semantics checked against current official documentation
+- Spot REST kline documentation states that kline rows are uniquely identified by OpenTime, timestamps are milliseconds, timeZone defaults to 0 (UTC), and a response includes OpenTime and CloseTime. The example uses an inclusive final millisecond for CloseTime. If timeZone is supplied, interval interpretation changes; startTime/endTime remain UTC.
+- Therefore the candidate UTC 4H full-duration predicate is CloseTime = OpenTime + 14,400,000 - 1 ms. This is grounded in the documented response convention and the project's UTC data assumption, but still requires explicit project approval before implementation. Do not apply it unchanged to non-UTC-aligned bars.
+- Official source: Binance Spot REST API, Kline/Candlestick data: https://github.com/binance/binance-spot-api-docs/blob/master/rest-api.md
+
+### Candidate synthetic fixture matrix — expected classifications are proposals
+| Fixture | Row-level result | Sequence/analysis result | Expected audit evidence |
+|---|---|---|---|
+| Complete UTC 4H candle; valid OHLC | Valid price row; full interval | Eligible to join a segment if neighbours are valid and contiguous | Full-duration pass |
+| Shortened closed candle on normal 4H OpenTime grid | Valid price row; partial interval | Boundary; not a full-4H observation | Partial duration and exact CloseTime |
+| Missing 4H timestamp between valid rows | Both rows may be individually valid | Break segment; never bridge | Missing interval and new segment ID |
+| Duplicate OpenTime | Both source rows retained and flagged | Boundary/ambiguous sequence; no silent Map overwrite or deduplication | Duplicate group and source positions |
+| Out-of-order source rows | Individual row fields may be valid | Preserve source order for audit; flag sequence and do not silently sort before validation | Original positions and timestamp ordering |
+| OpenTime not aligned to UTC 4H grid | Fields may be valid | Ineligible for the UTC 4H segment | Grid-offset diagnostic |
+| Unparseable timestamp or wrong field count | Malformed row | Boundary; cannot be analysis input | Raw row, source position, parse reason |
+| Non-finite or non-positive O/H/L/C | Invalid price row | Boundary; no indicator/outcome use | Exact offending field(s) |
+| OHLC geometry violation (H below O/C, L above O/C, or H below L) | Invalid price row | Boundary; no indicator/outcome use | Geometry failure flags |
+| Valid OHLC but invalid/missing volume fields | Price row may remain valid | Price-only study may use it; volume feature eligibility fails pending study-specific policy | Separate flow-quality flags |
+| Candle CloseTime at or beyond current server time | Not yet proven closed for prospective ingestion | Exclude from forward evaluation until closure is established | Unclosed/future-row status and observed server time |
+| Valid row after any boundary | Valid price row; full interval | Starts a new segment; rolling lookback and ATR/ADX warm-up must rebuild | New segment ID and warm-up status |
+| Multiple defects on one row | Preserve all defect flags; define one primary disposition without erasing secondary defects | Boundary or ineligible according to the most restrictive applicable rule | All flags plus one deterministic primary reason |
+
+### Required test invariants
+1. **No silent loss:** raw input row count equals the sum of classified rows; every row has a disposition and source position.
+2. **No silent repair:** tests must fail if the validator sorts, deduplicates, fills prices, stretches partial bars or bridges a boundary before emitting the audit record.
+3. **Deterministic classification:** same bytes and same declared configuration produce identical row flags, segment IDs and manifest.
+4. **Order sensitivity is explicit:** reordering source rows changes the ordering diagnostics; it must not be hidden by sorting.
+5. **Segment isolation:** no rolling lookback, ATR/ADX warm-up, signal-to-entry transition or outcome horizon may borrow observations across a segment boundary under the proposed full-duration policy.
+6. **Feature isolation:** invalid flow fields cannot silently invalidate or contaminate price-only features; volume-based features must explicitly require their own flow-quality gate.
+7. **Parity:** identical source rows and configuration must produce identical validator output when consumed by baseline, random benchmark, ablation, portfolio and forward-validation paths.
+8. **Batch atomicity:** prospective collection must not append a partly validated batch. Whether one invalid row blocks the entire batch or only its affected segment remains an approval decision.
+9. **Reconciliation:** every raw row is counted once in the row-level primary disposition; secondary flags may overlap and are reported separately.
+10. **Reproducibility:** manifest records source hash, validator version/configuration, interval/timezone, row totals, defect counts, segment lengths and validation timestamp.
+
+### Deliberately unresolved protocol decisions
+- Whether a malformed/duplicate/out-of-order row blocks an entire prospective batch or only its affected segment.
+- Whether valid rows after an out-of-order record can start a new segment without reordering.
+- Whether invalid volume is merely a feature-level exclusion or a broader source-quality failure.
+- Exact treatment of detector armed-state on a partial signal candle: retain a raw event and censor measurement, or reset without event. This must be decided per detector protocol, not inferred from generic row validation.
+- Exact closed-candle rule and clock-skew allowance for prospective API ingestion.
+- Whether non-UTC 4H intervals will ever be supported; current historical data and candidate predicate assume UTC.
+
+### Scope and status
+- This is a proposed specification/test matrix, not an implemented validator or approved data policy.
+- No fixture files were created, no tests were run, and no datasets, scripts, workflows or Pine code were changed.
+- Next read-only audit should inspect existing SOL forward workflow write semantics and repository CI conventions to identify how a future atomic validation gate could be introduced. Implementation remains unauthorized.
