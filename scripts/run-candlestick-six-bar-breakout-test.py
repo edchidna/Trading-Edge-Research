@@ -116,7 +116,7 @@ def detect_patterns(rows, trend):
                 if trend[i] != required_trend:
                     continue
                 phase = "confirmed" if family == "hikkake" and abs(int(value)) == 200 else ("setup" if family == "hikkake" else "pattern")
-                key = (family, direction)
+                key = (family, direction, phase) if family == "hikkake" else (family, direction)
                 if local_i - last_kept.get(key, -10**9) < MIN_PATTERN_SPACING:
                     continue
                 last_kept[key] = local_i
@@ -228,20 +228,20 @@ def bootstrap_diff(base, flagged, bounds, seed):
         "positive_share": mean([1.0 if x > 0 else 0.0 for x in diffs])
     }
 
-def matched_random(rows, bounds, horizon, actual, trend, seed, reps=5000):
+def matched_random(rows, bounds, horizon, actual, trend, seed, slip_bps, reps=5000):
     first, last = bounds
     if not actual:
         return {"requested": reps, "valid": 0, "matched_count": 0, "p95": None, "upper_tail": None}
     # Match each observed event's 28-day block and preceding trend direction.
     targets = defaultdict(int)
     for t in actual:
-        block = (rows[t["i"]]["t"] - rows[first]["t"]) // BLOCK_MS
+        block = rows[t["i"]]["t"] // BLOCK_MS
         targets[(block, trend[t["i"]])] += 1
     candidates = defaultdict(list)
     for i in range(max(first+1, 80), last-horizon):
         if trend[i] is None or not contiguous(rows, i-1, i+horizon):
             continue
-        block = (rows[i]["t"] - rows[first]["t"]) // BLOCK_MS
+        block = rows[i]["t"] // BLOCK_MS
         key = (block, trend[i])
         candidates[key].append(i)
     if any(len(candidates[k]) < n for k, n in targets.items()):
@@ -249,7 +249,7 @@ def matched_random(rows, bounds, horizon, actual, trend, seed, reps=5000):
                 "reason": "insufficient candidates in one or more matched block/trend strata"}
     rng = random.Random(seed)
     vals = []
-    slip = .0001
+    slip = slip_bps / 10000
     cost = (1-FEE)**2 * (1-slip)/(1+slip)
     keys = list(targets)
     for _ in range(reps):
@@ -342,9 +342,9 @@ def main():
                         if split[0] == "validation":
                             row["bootstrap_vs_baseline"] = bootstrap_diff(base, selected, bounds,
                                 f"{symbol}|{n}|{horizon}|{slip}|candlestick-sixbar-v1")
+                            row["matched_random_28d_trend"] = matched_random(rows, bounds, horizon, selected, trend,
+                                f"{symbol}|{n}|{horizon}|random-sixbar-v1", slip)
                             if slip == 1:
-                                row["matched_random_28d_trend"] = matched_random(rows, bounds, horizon, selected, trend,
-                                    f"{symbol}|{n}|{horizon}|random-sixbar-v1")
                                 row["p_raw"] = row["bootstrap_vs_baseline"]["one_sided_p_unadjusted"]
                         all_results.append(row)
     primary = [x for x in all_results if x["split"] == "validation" and x["slippage_bps_per_side"] == 1]
@@ -369,7 +369,7 @@ def main():
             "markets": SYMBOLS,
             "fee_per_side": FEE,
             "slippage_bps_per_side": SLIPS,
-            "random_benchmark": "5,000 schedules matched by 28-day block and preceding SMA trend direction, with 48-bar spacing",
+            "random_benchmark": "5,000 schedules per validation configuration and cost scenario, matched by UTC 28-day block and preceding SMA trend direction, with 48-bar spacing",
             "bootstrap": "1,000 paired 48-bar calendar-block replicates; flagged subset minus unchanged baseline",
             "multiple_testing": "Holm correction across 32 validation market/lookback/horizon tests at 1 bp slippage",
             "recent_partition": "Previously exposed; descriptive only",
