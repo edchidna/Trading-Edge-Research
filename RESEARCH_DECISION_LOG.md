@@ -412,3 +412,14 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - 100,000 random schedules provide nominal resolution near 1e-5, but the first Holm threshold at alpha=.05 is .0001953; only about 19.5 exceedances are expected at that boundary, so Monte Carlo error can materially affect the decision. Predeclare either more simulations for small p-values or a non-opportunistic sequential precision rule based on binomial Monte Carlo intervals. Report schedule count, exceedance count, raw p, Holm p, and Monte Carlo uncertainty. Holm does not fix an invalid null or Monte Carlo uncertainty.
 - Literature basis: Künsch-style block resampling preserves within-block temporal adjacency; see https://www.theeffectbook.net/ch-Simulation.html and Politis & White (2004), DOI 10.1081/ETC-120028836. Holm method reference: https://pmc.ncbi.nlm.nih.gov/articles/PMC6054729/.
 - Static audit only. No event outcomes, bootstrap block lengths, randomization p-values, scripts, workflows, data, or Pine code were calculated or changed. Protocol and shortened-candle policy remain unapproved.
+
+
+## 2026-12-27 — First-touch Monte Carlo p-value validity and precision
+
+- For the predeclared one-sided upper-tail test, count simulated conditional schedules with statistic >= observed. For B independent draws and b exceedances, use (b+1)/(B+1), never b/B and never zero. This is valid under exchangeability of the observed schedule and simulated schedules from the exact same conditional null. Reference: https://learn.oryontechnology.com/en/m05-estadistica/14-tests-de-permutacion/ and https://users.stat.umn.edu/~helwig/notes/nptest-notes.html.
+- This requires the schedule generator to preserve exactly the declared count, valid timestamp eligibility, non-overlap, horizon, configuration and regime-sequence conditions. The prior sampler toy tests do not validate a new first-touch sampler.
+- Fix one-sided vs two-sided alternative before inspecting results. Do not change tail direction post hoc.
+- Report exceedance count b, simulations B, corrected Monte Carlo p, and a binomial interval for the underlying conditional tail probability. At b=0, report p=1/(B+1), not zero; the exact tail probability remains uncertain.
+- If B is increased adaptively, do not repeatedly check ordinary fixed-sample intervals and stop at a favorable Holm threshold. Use a formally valid sequential confidence sequence/test (e.g. Stoepker & Castro 2024, https://arxiv.org/abs/2409.18908), or simpler, predeclare a fixed B.
+- Holm is applied to the 256 valid raw Monte Carlo p-values. Monte Carlo intervals diagnose whether each estimate is precise enough relative to its Holm step-down threshold; overlap with the threshold means computationally unresolved and calls for predeclared additional precision, not a significance claim.
+- Static methodology audit only; no first-touch simulations or p-values were run.
