@@ -1084,3 +1084,15 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - Required candle-level transition records as well as event-level emission records, state-sequence reconciliation within segments, and explicit boundary/reset records. Reconciliation precedes entry/ATR/outcome gates; detector opportunity counts are not first-touch denominators.
 - Current source semantics are documented, not approved for new research. D0/D1/D2, full-duration validation, equality/precision and invalid-row behavior remain open.
 - No state reconstruction, counts, event ledger, tests, simulations, calculations, code, workflow, data or Pine changes. Proposal only.
+
+
+## 2026-12-28 — Moving Donchian boundary does not create a false outside-close emission (read-only correction)
+
+- Audited the exact baseline source against the proposed concern that a rolling Donchian boundary might move around an already-outside close and produce an UP/DOWN emission without a fresh crossing.
+- For evaluation (t), the source's prior-(N) window includes candle (t-1) and excludes candle (t). Valid OHLC geometry therefore gives (U_t\ge H_{t-1}\ge C_{t-1}) and (L_t\le L_{t-1}\le C_{t-1}).
+- Since UP emission requires (C_t>U_t), every valid UP emission satisfies (C_{t-1}\le U_t<C_t). Since DOWN emission requires (C_t<L_t), every valid DOWN emission satisfies (C_t<L_t\le C_{t-1}). A valid contiguous raw emission is necessarily a close-to-close crossing of its current prior-channel boundary. The boundary cannot move below the preceding close (UP) or above it (DOWN), because the preceding candle is part of the channel.
+- The concern is narrower and applies to re-arming, not emission: an UP close can remain above the previous channel upper while the newly rolled upper expands to contain that close, re-arming the detector without a pullback below the old boundary. The mirrored DOWN case is possible. A later signal still requires a fresh crossing of its own current boundary.
+- Correct interpretation: this is a rolling-channel re-arm rule, not a fixed-level re-cross rule. Re-arm may be due to price retracement, boundary expansion, or both; current source does not attribute the cause. Do not label such later emissions as boundary-created false breakouts.
+- The proof assumes valid candle geometry, a contiguous evaluation, and inclusion of the immediately preceding candle in the lookback. Existing parser/data-quality concerns remain: malformed rows are silently filtered; shortened candles are not recognized by OpenTime-only continuity.
+- Proposed future invariant for an audited event ledger: UP (C_{t-1}\le U_t<C_t); DOWN (C_t<L_t\le C_{t-1}). A violation should trigger data/implementation review, not be normalized away.
+- No detector change, event reconstruction, counts, market-data calculation, tests, simulations, code, workflow, data or Pine changes. This is a source-semantics correction, not approval of a new detector methodology.
