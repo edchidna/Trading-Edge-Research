@@ -980,3 +980,16 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - Candidate-specific safeguards: paired calendar resampling for ratio bootstrap; explicit zero-score treatment for inversion; event-weighted marginal estimand, serial-dependence stress and prior sensitivity for hierarchical models; and no automatic transfer of 48-bar or 28-day block lengths.
 - No arbitrary minimum event/group counts, calibration tolerances, DGP parameter values or method-selection thresholds are chosen here. These require a frozen protocol, rationale and user approval. The plan does not authorize simulation, calculation, implementation, Actions, data changes or Pine work.
 - Status: design derivation/documentation only; no simulations or empirical event outcomes generated; no uncertainty method approved.
+
+
+## 2026-12-28 — Synthetic first-touch DGP formalized symbolically (proposal only)
+
+- Defined a full-calendar synthetic contribution representation: per-slot event count A_t, four-category event marks (favourable first, adverse first, same-candle ambiguous, completed-horizon no-touch), paired contributions n_t=A_t and y_t=sum of +1/-1/0 marks, and the finite-window event-weighted truth theta_T = sum E[y_t]/sum E[n_t].
+- Specified symbolic arrival-process families: independent Bernoulli, Markov-modulated Bernoulli, optional multi-event count extension, and optional bounded-link self-exciting stress. These are candidate DGPs, not claims about market signal generation.
+- Specified symbolic mark-process families: independent four-category categorical marks, independent-group Dirichlet-multinomial heterogeneity, serial latent-softmax marks, and episode-persistent marks. Arrival clustering and mark dependence are varied independently.
+- Defined arrival-only, mark-only and joint nonstationarity, including sign reversal; finite-window truth is event-weighted by expected arrival intensity, not generally an unweighted average of time-varying category contrasts.
+- Added explicit validity masks, segment boundaries, split-edge censoring and optional informative-missingness stress; no missing slot is recoded as a zero-event slot and no resampling/state transition may bridge a boundary.
+- Added cross-market latent-factor candidate for independent/partially/strongly shared shocks, with mandatory per-market marginal calibration and separate joint-coverage reporting. No automatic pooling.
+- Kept all parameters symbolic. Numeric ranges must be mapped only after a validated event ledger and support manifest exist; abstract adversarial stress ranges must be separately labelled. No intuition-based “realistic” values chosen.
+- The reduced-form DGP tests uncertainty methods only. It does not simulate OHLC paths, validate first-touch labels, infer ATR target distances or establish projection levels.
+- Status: mathematical specification/documentation only. No parameter estimation, simulation, calculation, code, data, workflow, Actions or Pine changes. No inferential method approved.
