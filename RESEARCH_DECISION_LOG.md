@@ -774,3 +774,13 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - Overlapping outcomes create dependence; a no-spacing random schedule does not solve uncertainty, serial dependence, nonstationarity or exchangeability. No interval/model or randomization method is approved. The staged measurement ledger is specifiable, but full inferential protocol is not implementation-ready.
 - ATR timing remains a proposal only: `ATR[i-1]` is the candidate primary for incremental signal information; `ATR[i]` is a separately labelled operational sensitivity. Neither is approved. Shortened-candle policy and regime-label timing also remain unresolved.
 - Read-only source audit only. No data, events, ATR arrays, outcome calculations, schedules, feasibility counts, bootstrap, simulations, scripts, workflows or Pine changes.
+
+
+
+## 2026-12-27 — ATR[i-1] warm-up availability invariant
+
+- Static source arithmetic: the existing Wilder ATR(14) skips the first candle after a continuity reset, seeds from the next 14 valid true-range observations, then applies the Wilder recurrence. Its first value appears after 14 contiguous TR observations from the segment start.
+- The smallest Donchian lookback under study is N=20. A detector signal requires a contiguous N-bar prior window plus the signal candle. If ATR and detector share the same full-valid-candle continuity boundaries, ATR[i-1] must already be initialized before the earliest eligible N>=20 signal. Larger lookbacks only increase the warm-up margin.
+- Therefore an unavailable ATR[i-1] on an otherwise valid N>=20 signal should be treated as a diagnostic of inconsistent reset/warm-up rules, invalid-row handling or implementation mismatch. Retain an explicit ATR-reference availability gate/reason code, but do not silently discard such signals without investigating the discrepancy.
+- This availability invariant does not decide ATR timing: ATR[i-1] remains the pre-signal incremental-information candidate; ATR[i] remains a distinct operational post-close scale including the signal candle's range. Neither is approved. Any sensitivity must be predeclared and applied symmetrically to actual and random timestamps.
+- The result depends on the exact ATR seed and shared continuity policy; recheck if either changes. Read-only source arithmetic only. No ATR values, event rows, outcomes, scripts, workflows, data or Pine changes.
