@@ -239,3 +239,12 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - **Limitation:** it reports raw empirical upper-tail rates per configuration but no Holm/family-wide multiplicity correction. Validation family includes 96 reclaim configurations (4 markets × 4 lookbacks × 2 horizons × 3 windows), plus immediate baselines. Treat raw per-configuration rates as exploratory only; do not choose a window by its smallest raw p-value.
 - Bootstrap target is mean net trade-return difference, not compounded portfolio return or a probability of profitability. Static review found no clear future-data leak in the reclaim trigger, but this was not an independent execution or complete statistical reanalysis.
 - **Decision:** reclaim remains unpromoted. Any revisit requires a predeclared primary comparison family and multiplicity correction; do not tune using the exposed recent partition. No new reclaim rule approved.
+
+
+## 2026-12-27 — UP evidence-ablation script / protocol audit
+
+- Static comparison of `research-protocols/evidence-ablation-v1.md` and `scripts/run-evidence-ablation.mjs`; no code/data changes.
+- Script implements body, breakout distance/ATR, relative ATR and volume-ratio measurements; training-only per-market/lookback 67th-percentile thresholds; M0–M8; next-open entries; 24/48-bar outcomes; 0.10% per-side fees; 1/5 bp slippage; 5,000-schedule unconditional and exact-regime-sequence benchmarks; and a 1,000-replicate 48-bar-block bootstrap for mean net trade-return differences versus M0.
+- Script emits raw per-configuration upper-tail rates but no Holm-adjusted values. Any separate adjusted inference must document its exact family and raw inputs; do not infer it from this output. Bootstrap estimates mean trade-return difference, not compounded return or future profitability. The 48-bar bootstrap blocks are anchored at split start, not explicitly UTC-calendar-aligned as the protocol wording could imply.
+- Static review found no obvious lookahead in signal feature timing; this was not an independent execution/reanalysis.
+- **Decision:** no feature promoted. Treat script raw p-values as exploratory. A future rerun must align bootstrap blocks to the declared UTC convention or revise the protocol before execution, and explicitly report the multiplicity family and adjustment.
