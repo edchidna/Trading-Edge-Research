@@ -520,3 +520,16 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - Politis & White (2004), *Automatic Block-Length Selection for the Dependent Bootstrap*, formulate their selector in a stationary weakly dependent time-series framework and target dependent-bootstrap inference for a sample mean/long-run variance. The paper's assumptions and estimand do not automatically establish validity for this project's sparse, segmented first-touch ratio statistic.
 - The selector may be examined as a diagnostic, but must not be treated as an automatic answer unless its assumptions are justified for the paired numerator/denominator contribution process and segment handling. Preserve a predeclared block-length sensitivity analysis.
 - Source: https://public.econ.duke.edu/~ap172/Politis_White_2004.pdf
+
+
+## 2026-12-27 — Sparse-event bootstrap and segment-boundary qualification
+
+- Retain all valid calendar slots, including zero-event periods. Inspect both n_t and z_t = y_t - theta_hat*n_t. Report event count/rate, inter-event gaps, cluster sizes, event-bearing and zero-event block occupancy, and distinct event-bearing blocks at each candidate length.
+- With rare events, ACFs of n_t and z_t may be dominated by zeros and supported by very few nonzero pairs. Undefined or unstable ACFs, or estimates driven by one/few clusters, mean dependence is not estimable with useful precision; they do not demonstrate independence. Do not choose a block length from a noisy ACF cutoff.
+- Nominal block count overstates effective support when only a few blocks contain events. If most events occupy one/few blocks, a computable bootstrap interval is not necessarily reliable; report insufficient support rather than shortening blocks to create apparent replication.
+- Ordinary MBB uses fixed contiguous blocks without end-to-start wrap and has edge under-sampling. Canonical stationary bootstrap uses geometrically distributed block lengths and circular continuation, with its standard theory framed for stationary weakly dependent observations. Random block lengths do not fix nonstationarity or data gaps.
+- No resampling block may cross missing/invalid 4H intervals, excluded shortened candles, or split boundaries. Segment-aware MBB draws only wholly contained blocks. A geometric-block variant must truncate at segment ends and restart within a valid segment; this is a modified segmented procedure, not the canonical stationary bootstrap. Never wrap a segment's final timestamp to its first.
+- Data-gap segmentation does not establish stationarity within a segment; market regime/volatility drift remains a separate limitation.
+- **No method selected:** calendar-time segment-aware resampling remains the design family under consideration. MBB versus segmented geometric blocks, numerical lengths, segment weighting and zero-denominator handling remain undecided and require a predeclared protocol plus explicit approval before implementation/calculation.
+- Read-only literature/source review only; no first-touch series, ACFs, occupancy diagnostics, bootstrap results, scripts, data, workflows or Pine code generated or changed.
+- References: Politis & Romano (1994), The Stationary Bootstrap, https://doi.org/10.1080/01621459.1994.10476870; arch time-series bootstrap method notes, https://bashtage.github.io/arch/bootstrap/timeseries-bootstraps.html.
