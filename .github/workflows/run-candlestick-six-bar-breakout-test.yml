@@ -1,0 +1,40 @@
+name: Run Six-Bar Candlestick Before UP Breakout Research
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/candlestick-six-bar-breakout-test]
+    paths:
+      - 'scripts/run-candlestick-six-bar-breakout-test.py'
+      - 'research-protocols/candlestick-six-bar-breakout-test-v1.md'
+      - '.github/workflows/run-candlestick-six-bar-breakout-test.yml'
+      - 'market-data/**'
+
+permissions:
+  contents: read
+
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out research repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install TA-Lib
+        run: python -m pip install --upgrade pip && python -m pip install numpy TA-Lib==0.6.8
+
+      - name: Run six-bar candlestick event-window test
+        run: python scripts/run-candlestick-six-bar-breakout-test.py
+
+      - name: Upload candlestick event-window results
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: candlestick-six-bar-breakout-results
+          path: research-results/candlestick-six-bar-breakout/
+          retention-days: 90
