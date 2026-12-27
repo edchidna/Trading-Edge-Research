@@ -827,3 +827,11 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - All listed OHLC-driven research families are potentially exposed through signal detection, indicator/regime state, entry/holding-window validity, or portfolio equity paths. Random comparators share the same incomplete candle-duration treatment; symmetry does not establish full-4H validity. Direction and magnitude of any resulting bias are unknown.
 - Proposed revalidation priority (not approved execution): protect the ongoing SOL prospective stream first; then baseline plus its random comparators; then ATR/feature-dependent ablation and trailing exit; then DOWN, shared-capital, candlestick and contribution analyses. Preserve all old artifacts and interpretations as historical results. Any corrected full-duration rerun must be separately versioned and report exact source/data snapshot, retention/exclusion counts and result deltas; never overwrite original results or cherry-pick configurations.
 - No artifact payloads or CSV rows were inspected; no counts, indicators, signals, outcomes or metrics recalculated; no code, data, workflow or Pine changes.
+
+
+## 2026-12-27 — 100k random benchmark precision branches checked at exact commits
+
+- Regime-matched 100k run 52092233806: commit e8beb8bc967bac0d41ec4e81d43c1488f87aabdc; exact script blob 4245cbb3aec752a0c29482a20ec809de902d828e. Unconditional 100k run 52092347891: commit 155e41742a05ed800306f7a0ea903d5350f6edc0; exact script blob dba4a3ebd4475357e2a0f7ba5ca425cce16e1ebb.
+- Both exact branch versions ignore CloseTime and use only four-hour OpenTime spacing. Regime-matched script uses regime[i] for both actual and candidate timestamps; regime[i] includes the completed event/candidate candle's OHLC-derived state. It is event-candle-conditioned, not a strictly pre-signal conditioning label.
+- Both retain the existing horizon-spacing/non-overlap sampler. Increasing to 100,000 repetitions improves Monte Carlo resolution only within that specified schedule space. It does not repair shortened-candle eligibility, event-candle conditioning, outcome dependence, or the exchangeability assumptions of the null.
+- No artifact payloads downloaded; no candidate/event counts or outcome metrics recalculated.
