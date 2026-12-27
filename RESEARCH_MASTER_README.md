@@ -1345,3 +1345,31 @@ This audit matched recorded GitHub Actions runs to the exact generating commit, 
 - The Actions/artifact catalogue is a bounded, currently available inventory, not proof that an old run/artifact never existed. Artifacts may have expired or been deleted; earlier runs may no longer be represented in the first page. Therefore the correct finding is: **not recoverable from the currently accessible repository code, branches, run catalogue and artifact catalogue inspected**, rather than proof of nonexistence.
 - No further defensible reconstruction can be made from the three summary counts alone. The 13/32, 16/32 and 16/32 figures remain historical claims with unrecovered methodology/provenance. Preserve them with this qualification; do not use them to approve a volume feature.
 - Read-only search only. No artifact was downloaded, no experiment was run, and no code, workflow, data or Pine changes were made.
+
+
+## 2026-12-27 — Target-projection and first-touch provenance audit
+
+### Repository inventory
+- Inspected the recursive current-main file tree and searched the available code index for first-touch, target projection, price-path, ATR target, target-reach and favourable-first terminology. No dedicated first-touch/target-projection protocol, simulator, event ledger, result directory or workflow was found.
+- Inspected `research-protocols/ai-trading-edge-analytical-specification-v1.md` (SHA `582d98e5bb8abfecfb3cd5ce54630157b98be316`). It explicitly says no target or projection formula is approved, and that no predictive entry filter, confirmation count, stop, target, sizing or confidence score is approved.
+- Inspected `research-protocols/trailing-exit-proposal-v1.md` (SHA `c5e0cab5bb2a7eda7a67fe8e5fb5f97cddeb70e6`), `research-notes/trailing-exit-interim-v1.md` (SHA `ad724ba813e025a419e65c3fa3a7a7708c7660ce`), and the current baseline/trailing simulator sources. They contain ATR(14) for exit experiments and fixed 24/48-bar research horizons, but neither is a target-reach or first-touch projection study.
+- Baseline fixed horizons are comparator exit windows, not target prices or calibrated forecast horizons. The rejected Chandelier-style trailing exit is an exit experiment, not a target projection methodology.
+- The current SOL prospective forward protocol is entry-timing-only and explicitly does not establish stop-loss, target, sizing or complete portfolio risk rules.
+
+### Reproducibility conclusion
+- There are no first-touch numerical results to reproduce from the current repository tree. The first-touch outcome framework discussed in the research continuity notes remains a proposed methodology, not a completed experiment.
+- No target-reach probability, ATR-multiple target, expected price path, target 1/2/3, invalidation distance, or calibrated forecast probability can be claimed as empirically established by the current repository.
+- ATR(14) is implemented and used in historical feature/regime/trailing-exit studies, but that does not validate ATR as a target-distance multiplier. Reusing the trailing-exit multipliers (2.5–4.0) as projection distances would be an unsupported transfer between different estimands.
+- The earlier proposed first-touch design (next-open entry, ATR reference, favourable/adverse first-touch outcomes, same-candle dual-touch ambiguity, fixed horizon, censoring and random-timing comparison) has not been implemented or approved. Its candidate choices remain methodology proposals and require explicit approval before implementation or calculation.
+
+### Consequences for the final indicator specification
+1. Keep target/projection levels out of the evidence-backed core until a dedicated protocol and study exist.
+2. Do not label a descriptive ATR distance as a forecast target or probability.
+3. Keep structural invalidation, volatility context and target projection as separate concepts; none should be silently derived from the rejected trailing-stop study.
+4. The first-touch research needs a frozen event/measurement eligibility contract, a defensible uncertainty method for sparse dependent ratio outcomes, a valid no-spacing random-timing sampler, and a corrected full-duration 4H data validator before results can be interpreted.
+5. Any proposed formulas not specified by the governing study-case PDF must be disclosed with rationale/trade-offs and approved before implementation/calculation.
+
+### Scope and status
+- Read-only audit of repository tree, analytical specification, trailing-exit protocol/interim note, baseline/trailing source and forward-test scope.
+- No target/first-touch calculations, event recounts, scripts, data, workflows, Actions, or Pine code were changed or run.
+- This audit establishes a research gap, not a negative finding about any unlocated local or historical work. If an original target study exists outside the currently accessible repository, its exact file/run/artifact is needed for provenance.
