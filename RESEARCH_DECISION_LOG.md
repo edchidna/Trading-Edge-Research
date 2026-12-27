@@ -503,3 +503,13 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - ATR timing distinction: ATR[i] is available at completed signal close and is operationally plausible, but its current-range component is affected by the breakout/candidate candle. ATR[i-1] is a pre-signal volatility scale and better isolates incremental breakout information. They define different estimands; do not blend them.
 - **Recommendation, unapproved:** ATR[i-1] primary for incremental-trigger research; ATR[i] separately labelled as an operational projection sensitivity only if predeclared and included in multiplicity/reporting. Apply identical ATR timing to actual and random candidates. Do not choose after seeing outcomes.
 - Static audit only. No first-touch script, data, event ledger, schedules, target outcomes, workflow or Pine code was created/run/changed. First-touch protocol, lagged regime, ATR timing and shortened-candle policy remain unapproved.
+
+
+## 2026-12-27 — First-touch bootstrap precedent audit
+
+- Static audit of `scripts/run-evidence-ablation.mjs` found that its 48-row-block bootstrap estimates a difference in trade-weighted mean net returns, not uncertainty for the first-touch ratio θ = Σy_t / Σn_t.
+- Its implementation resamples the same split-relative row blocks for baseline and filtered trades, but drops replicates if either sample has zero trades. That conditioning is unsuitable as a direct precedent for sparse first-touch event contributions.
+- The ablation bootstrap uses split-relative row offsets and does not explicitly segment the calendar series at missing/invalid timestamps. Individual trade windows are gap-filtered, but bootstrap blocks themselves are not explicitly gap-aware.
+- First-touch inference therefore needs a calendar-indexed paired (y_t,n_t) series, preservation of valid zero-event slots, segment-aware non-circular block resampling, and a predeclared rule for zero-denominator replicates and short segments. The ratio must be recomputed in each replicate.
+- Candidate block lengths must be selected/declared before outcome inspection and assessed against both event-count dependence and the influence series y_t - θ n_t. Existing 48-bar and 28-day methods are not automatically transferable.
+- No first-touch bootstrap code or results were found. Audit was read-only; no method or block length approved.
