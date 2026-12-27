@@ -134,3 +134,11 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - At USD 25,000 notional, hypothetical visible-book round-trip spread-plus-impact median / 95th-percentile estimates in bps: BTC 0.0031/1.2718; ETH 0.2306/1.3868; SOL 1.8757/3.1359; BNB 3.5995/4.5559. Reported 100% full-fill is a static-book simulation, not an actual fill rate.
 - Short WebSocket reconstruction validation: run 50810713625, artifact 17440474267; 48 samples total, 12 per market, about 56 seconds. Sequence synchronization succeeded; snapshot age p95 ranged 13–420 ms.
 - Interpretation/decision: these samples show asset-level spread differences but cover only a short period and omit queue position, execution latency, adverse selection, dynamic book changes and fees. They are not a durable slippage model. Keep 1 bp primary and 5 bp stress assumptions unchanged; do not infer market-specific settings from this sample.
+
+
+## 2026-12-27 — Reconciled regime-matched random-entry benchmark results
+
+- Source: run 50848079184, artifact 17459115020; 5,000 deterministic schedules per configuration, matching the exact chronological sequence of broad regime labels, trade count, horizon, non-overlap and missing-candle exclusions.
+- Validation at 1 bp: 64 configurations across BTC/ETH/SOL/BNB, Donchian 20/40/55/80, 24/48 bars, UP/DOWN. Only 3/64 exceeded random 95th percentile: BNB DOWN Donchian-20/24 (p=0.0006), BNB DOWN Donchian-20/48 (p=0.0010), SOL UP Donchian-20/48 (p=0.0246). No BTC or ETH config beat random 95th percentile; SOL UP/24 had 0/4.
+- These p-values are nominal and unadjusted for the 64-test family; they are not independent confirmed edges. No universal lookback or directional timing rule is promoted. Costs at 0/1/5/10 bp did not change the count of 3/64 because costs were applied equally to actual and randomized schedules.
+- Matching uses broad ADX/DI and relative-ATR buckets, with the high-volatility threshold 1.03032 calibrated on BTC training data; exact values within buckets are not matched. Previously exposed recent data is not a holdout.
