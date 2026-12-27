@@ -925,3 +925,14 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - SOL contribution study is explicitly exploratory on a previously examined validation period, not independent confirmation.
 - Revalidation inventory now explicitly includes data layer; baseline/unconditional/regime-matched timing; evidence ablation and candlestick context; DOWN/trailing; shared-capital portfolio; SOL contribution and prospective SOL UP.
 - Source audit only: no execution, event recount, result calculation, test, data/workflow/Pine modification. Corrected reruns remain unapproved and unimplemented.
+
+
+## 2026-12-27 — Volume comparison provenance gap and evidence-ablation scope
+
+- Recursive current-main tree inspection found no separate script/protocol for the broader base-volume, quote-volume and trade-count comparison summarized in the master README. The only current volume-feature implementation located is M4/M8 in the evidence-ablation study.
+- Evidence-ablation protocol defines signal volume divided by the mean of the preceding 20 completed candle volumes; current implementation reads one CSV volume column (base volume) only. It does not reproduce quote-volume or trade-count filters.
+- Evidence-ablation script parser checks that base volume is finite but does not explicitly require nonnegative volume. The four audited historical CSVs contain no negative base-volume values, so this is a prospective validator requirement, not an established defect in those snapshots.
+- The current parser ignores CloseTime and uses OpenTime-only continuity; partial 4H candles can enter the signal and preceding-volume calculations. This exposure is already covered by the shortened-candle propagation audit.
+- The broader three-measure volume result remains a historical record, but its exact source/run/artifact provenance is not independently established by the current repository tree. Do not claim reproduction by evidence-ablation. Recover the original evidence or mark it as an unverified historical summary; do not recreate it and label it original.
+- Inspected protocol SHA: 2f09a3ead3aa7f37caa69d03a279907e4fc88c58; script SHA: 287e2bfbfec991833dd3bd3a34103ab559735644; interim interpretation SHA: b5200f1445b7c3954800085fab0d1198add4cddf; workflow SHA: 80320b301bf5c469cc48dd502642cb654801627b.
+- Read-only audit only. No experiment, calculation, Actions run, script/data/workflow/Pine change or new volume methodology was performed or authorized.
