@@ -1,0 +1,111 @@
+# AI Trading Edge — Research Decision Log
+
+**Purpose:** Chronological, append-only record of material research decisions, approvals, rejections, corrections, and unresolved approvals. The current state is summarized in `RESEARCH_MASTER_README.md`; this file preserves why decisions were made.
+
+Do not silently rewrite an old decision when new evidence appears. Add a dated superseding entry and link the new protocol/result. Distinguish user-approved research designs from assistant-proposed methods. A user saying “keep going” is not blanket approval to merge PRs, change Pine, or run a methodology explicitly awaiting approval.
+
+## 2026-12-27 — Research master documentation workflow
+
+- **User decision:** Approved creation of permanent repository research notes to accelerate future research.
+- **Action authorized:** Create `RESEARCH_MASTER_README.md` and `RESEARCH_DECISION_LOG.md`, using a separate branch and reviewable PR.
+- **Purpose:** Preserve essential research methods, findings, limitations, rejected ideas, current decisions, and source references so future conversations can resume from repository evidence rather than relying on fragmented chat context.
+- **Maintenance rule:** Update both documents after each completed experiment or material correction; preserve negative results and historical decisions.
+- **Scope boundary:** This approval does not authorize Pine implementation, changes to source OHLCV data, or unrelated repository changes.
+
+## 2026-12-27 — Six-bar candlestick context experiment completed
+
+- **User-approved design:** Test seven previously screened candlestick families in the six completed 4H candles before a structural UP breakout; exclude the breakout candle; preserve prior pattern definitions and trend qualification; research only.
+- **Implementation:** Separate Python research script and GitHub Actions workflow, using TA-Lib 0.6.8.
+- **Statistical corrections before merge:**
+  - Bootstrap share of positive differences is descriptive, not a calibrated p-value.
+  - Holm correction applies to the 32 matched-random validation tests.
+  - Missing/unavailable planned tests are conservatively represented as p=1 in the fixed 32-test family.
+  - 48-bar purge is applied at both edges of every chronological partition.
+- **User authorization:** Explicitly approved merging PR #1.
+- **Merge:** PR #1 merged to main; merge commit `e3296982506c9b912dff6c1316123a7098d59c04`.
+- **Workflow:** Run `52076730765`; artifact `17964340452`.
+- **Result:** 1,417 baseline events across 32 configurations; 429 flagged (30.3%). 19/32 flagged mean returns were higher, but no configuration had a positive 95% bootstrap interval, two were negative, two raw random tests were below 5%, and zero passed Holm correction. Mean flagged-minus-baseline difference about +0.40 percentage points/trade but inconsistent by market. Two configs had fewer than 2,500 valid random schedules, one only 75.
+- **Decision:** Do not add the six-bar candlestick filter to the core indicator. The opportunity reduction is large and incremental predictive value was not established.
+- **Repository files:** protocol, script and workflow listed in the master reference.
+
+## 2026-12-27 — Pooled asset-stratified candlestick family study proposed, not approved
+
+- **Proposal:** 13 separate pattern hypotheses; four markets; pool evidence with equal market weighting; report each asset separately; preserve six-bar window and existing entry/horizon/cost conventions; match random schedules per market; Holm correction across the pre-registered family.
+- **Methodology disclosure:** Equal-market pooled statistic and pooled matching are proposed methods, not formulas prescribed by the governing PDF. Potential benefit: greater power for sparse families. Trade-off: pooled result can mask market-specific disagreement.
+- **Status:** Awaiting explicit user approval. Do not implement or run until approved.
+- **Important distinction:** Approval of the earlier six-bar experiment does not automatically approve this new 13-hypothesis pooled study.
+
+## 2026-12-22 — Shared-capital portfolio cap research completed
+
+- **Design:** BTC/ETH/SOL/BNB UP-only portfolio; 28-day UTC blocks; per-asset trade counts and chronological regime sequence preserved; 5,000 randomized joint schedules per lookback/horizon; 40,000 draws across eight configurations; caps 25/50/75/100%; fee 0.10% per side; 1/5 bp slippage.
+- **Integrity:** Zero duplicates and zero exact copies of the actual schedule.
+- **Result:** Zero of 32 actual lookback × horizon × cap configurations beat the random 95th percentile at either cost. 25% cap had relatively better drawdown in some comparisons but no timing edge; higher caps generally increased drawdown.
+- **Decision:** No shared-capital cap or drawdown throttle approved.
+- **Primary report:** `research-results/shared-capital-portfolio/README.md`; workflow run `50991512213`; artifact `17519777990`.
+
+## Date not preserved in this consolidated record — Evidence ablation
+
+- **Research:** Incremental feature groups assessed using 96 configurations and paired 28-day moving-block bootstrap (1,000 replicates).
+- **Results:** Price+volatility difference -0.000225 (95% CI -0.000710,+0.000269); structure added after volatility -0.000009 (-0.000510,+0.000498); S/R added after structure +0.000771 (+0.000344,+0.001210), worse; pattern+daily +0.001405 (+0.000538,+0.002283), worse.
+- **Decision:** No incremental predictive feature promoted. S/R and pattern/daily group rejected in tested design. Preserve caveat that this pattern/daily group is not identical to the later TA-Lib six-bar study.
+
+## Date not preserved in this consolidated record — Volume research and DATA-01 audit
+
+- **Research:** Base volume, quote volume and trade count assessed across BTC/ETH/SOL/BNB, Donchian 20/40/55/80, horizons 24/48, fee 0.10% per side and 1 bp primary slippage.
+- **Results:** Base volume 13/32 improved; quote volume 16/32; trade count 16/32, with only two positive intervals (both SOL). BNB was lower across all 24 configurations.
+- **Decision:** No volume feature promoted.
+- **Data caveat:** BTC/ETH monthly archive discrepancy at 2021-01-21 08:00 UTC unresolved; do not rely on affected volume records without resolving provenance.
+- **Audit run:** `51936708607`; artifact `17907802160`.
+
+## Date not preserved in this consolidated record — Target projection and first-touch study
+
+- **Research:** Statistical path targets, direct target-reach probabilities, structure-adjusted targets; distances 0.5/1/1.5/2 ATR; horizons 24/48.
+- **Results:** 1 ATR reach rates varied by asset/direction; unconditional first-touch at 1 ATR/24 bars was near even between favourable and adverse first touch. Breakout structure did not consistently improve reach; 0/64 matched intervals positive. S/R target caps worsened error across all four markets/directions; proximity predictor 0/32 clear improvements. Relative-ATR grouping worsened macro Brier.
+- **Decision:** No universal asymmetric target/invalidation pair, structure-adjusted target cap, or calibrated conditional probability approved. ATR projection remains a measurement candidate only.
+
+## Date not preserved in this consolidated record — Warning and recovery study
+
+- **Research:** Historical warning/recovery outcomes, structural reclaim and RSI context.
+- **Results:** Recovered cases did better than unresolved cases, but not consistently better than no-warning cases. Recent descriptive partition showed false re-cross after recovery of 48.1% UP and 26% DOWN.
+- **Decision:** No structural reclaim or RSI recovery feature promoted as an incremental predictive filter.
+
+## Date not preserved in this consolidated record — Swing/structure validation
+
+- **Research:** Pivot k=3/5/8 and ATR zigzag 1.0/1.5/2.0; 24/48 horizons; 48-bar de-clustering; matched random schedules.
+- **Results:** Only 2/48 48-bar directional hit-rate metrics beat random 95th percentile, isolated to ETH pivot-3 bullish and BTC ATR-1.5 bearish.
+- **Decision:** No swing method promoted as a predictive entry filter; structure may remain descriptive.
+
+## Date not preserved in this consolidated record — Trailing ATR exit study
+
+- **Research:** Chandelier-style ATR(14) trailing exit multipliers 2.5/3/3.5/4 compared with fixed 24/48-bar exits.
+- **Results:** 218/256 reduced max drawdown, 91/256 improved compounded return, only 1/256 bootstrap interval clearly positive, 235/256 crossed zero, 20/256 negative; median stop-out about 79.7%; no config survived multiple-comparison correction.
+- **Decision:** Reject trailing ATR exit from core. Do not continue parameter tuning absent a materially new hypothesis.
+
+## Date not preserved in this consolidated record — Protective stop / MAE-MFE study
+
+- **Research:** 48-bar adverse excursion and 2.5×ATR stop-out behavior.
+- **Results:** Substantial adverse excursion across all four assets; 2.5×ATR stop-out medians about 42.1%–60.8%; some stopped trades later revisited entry but this does not establish eventual winners.
+- **Decision:** No universal ATR stop distance approved. Structural invalidation and execution stop remain separate concepts.
+
+## Date not preserved in this consolidated record — DOWN breakdown and reclaim study
+
+- **Research:** DOWN as a separate contrarian spot-long hypothesis; immediate breakdown vs 1/3/6-candle reclaim above frozen breakdown boundary.
+- **Results:** No reliable immediate breakdown edge; reclaim did not demonstrate robust return improvement. One-candle reclaim beat immediate entry in compounded return in 14/32 and random 95th percentile in 1/32; no positive bootstrap interval.
+- **Decision:** DOWN is not a short. No automatic BUY on breakdown and no mandatory reclaim rule approved.
+
+## Date not preserved in this consolidated record — Initial baseline and random benchmark programme
+
+- **Research:** Donchian 20/40/55/80; UP continuation-long and DOWN reversal-long; next-candle-open entry; 24/48 holding horizons; fee/slippage sensitivities; buy-and-hold and unconditional random schedules, followed by regime-matched random schedules.
+- **Decision:** Treat structural events as research hypotheses/context, not as proven trade triggers. No single lookback or directional rule approved from this evidence alone.
+
+## Standing constraints and decisions (ongoing)
+
+- The user's governing study-case PDF remains the foundation. Non-PDF formulas/methods require disclosure, rationale, trade-offs and approval before implementation.
+- V1.2 is not automatically reused as the new indicator architecture.
+- Forecast/projection only; the user decides entries and exits.
+- No shorting, automated exit, position sizing, portfolio cap, drawdown throttle, or universal stop is approved.
+- UP continuation and DOWN contrarian spot-long are separate hypotheses.
+- No pattern, volume, S/R, relative-ATR, RSI/reclaim or swing feature should be retained solely because it is familiar or visually useful.
+- All findings must preserve asset-level differences and statistical limitations.
+- A historical recent partition already exposed during research is not an untouched holdout.
+- Research scripts and workflows must remain isolated; do not edit source OHLCV data or Pine code without explicit authorization.
