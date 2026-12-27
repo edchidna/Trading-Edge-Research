@@ -1759,3 +1759,34 @@ This audit matched recorded GitHub Actions runs to the exact generating commit, 
 - Still unapproved: exact full-duration candle validator and handling of rejected source rows; detector behavior at partial/invalid boundaries; whether raw detector state resets or preserves/requires fresh crossing after a boundary; ATR reference/barrier formula; Candidate A versus a properly adjusted Candidate B; exact split boundaries and fixed-H containment; numerical precision/equality; event identity schema.
 - The raw-signal/measurement/execution separation and no-silent-drop reconciliation are proposed architecture, not an implementation authorization.
 - No counts were recomputed, no event ledger was generated, and no tests, simulations, calculations, code, workflow, data or Pine changes were made.
+
+
+## 2026-12-28 — Detector re-arming policy at data boundaries (proposal only)
+
+### Why this is a separate decision
+- Outcome censoring determines whether an already-emitted raw signal can be measured. Detector reset/re-arming determines which future raw signals are emitted after a data-quality or continuity boundary. These are different state machines and must not be conflated.
+- A boundary can censor an earlier event's outcome and independently reset the detector for later candles. A single boundary record may therefore affect two event populations in different ways.
+- Partial-duration candles are especially important: they can retain an on-grid OpenTime, so OpenTime-only continuity does not detect the boundary. Under a future full-duration validator they must be excluded from full-candle indicator/detector calculations and treated as a boundary, subject to approved policy.
+
+### Existing source behavior observed
+- In baseline simulator main SHA d7d9950e3087cb84daf185a3caf2465c2425bdae, a 4H timestamp discontinuity resets both UP and DOWN armed flags to true and skips the discontinuous candle.
+- After a fresh contiguous lookback is available, the detector can emit if the current close is already outside the current prior-channel boundary. It does not require a new inside-to-outside crossing after the gap.
+- The two directional armed states are independent. UP re-arms when close is at/below the current upper channel; DOWN re-arms when close is at/above the current lower channel. A valid candle can therefore re-arm one direction while the other direction emits.
+- This is a specific post-gap emission policy, not proof that the same policy is appropriate for the future first-touch research population. The existing parser also cannot identify shortened on-grid candles from CloseTime.
+
+### Candidate post-boundary policies
+- D0 — reset armed, current-source behavior: after a valid fresh lookback, an already-outside close can emit immediately. Advantage: preserves the historical detector's reset semantics. Cost: a post-gap emission need not represent a fresh crossing observed within the new segment.
+- D1 — reset disarmed until in-channel re-arm: after a boundary and fresh lookback, do not emit while the close remains outside. First require an in-channel close that re-arms the relevant direction; only a later outside close can emit. Advantage: ensures the detector observed a re-arm condition inside the new segment. Cost: suppresses persistent outside-channel conditions that the current source would emit.
+- D2 — explicit fresh-crossing rule: emit only when a valid in-segment prior state establishes an inside condition and the current completed close crosses outside the applicable prior channel. Advantage: directly defines a newly observed crossing. Cost: changes the state-machine semantics and requires exact treatment of dynamic channel movement, equality and first post-warmup candle.
+- D3 — carry prior armed state across boundary: preserve pre-boundary flags and resume after lookback rebuild. This is not equivalent to observing state through the gap; unseen re-arm conditions may have occurred. Treat as a sensitivity candidate only if a defensible state-reconstruction rule exists, not as a default.
+- Do not select a policy based on which creates more signals or better outcome performance. Detector policy must be frozen before measuring first-touch outcomes.
+
+### Required state-transition fixtures and audit fields
+- Test UP and DOWN independently and together across: ordinary in-segment re-arm; ordinary breakout emission; repeated outside closes while disarmed; gap then first valid close inside; gap then first valid close outside; persistent outside closes after gap; partial-duration boundary on an otherwise regular OpenTime grid; invalid OHLC boundary; and a second gap during warm-up.
+- For each candle record segment ID, lookback-valid flag, channel values, close/channel relation, armed state before and after, transition (remain-disarmed/re-arm/emit/reset/warm-up), emitted event ID if any, and exact boundary reason.
+- Assert no indicator lookback or detector state bridges a rejected/partial candle. Assert that the selected policy produces the documented post-boundary behavior for both directions.
+- Preserve raw emissions under the frozen detector policy before split, ATR, entry or outcome gates. Later measurement censoring must not retroactively change detector armed state or erase the raw event.
+
+### Status
+- D0 is observed in the historical source, not approved for the new first-touch protocol. D1 and D2 are alternatives; D3 is weakly identified across missing intervals.
+- The data-boundary detector policy, equality behavior, partial-candle handling and detector specification/version remain unresolved. No event counts, tests, simulations, code, workflow, data or Pine changes were made.
