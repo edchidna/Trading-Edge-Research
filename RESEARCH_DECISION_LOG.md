@@ -205,3 +205,12 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - Independent toy exhaustive checks: unconditional case had 10 valid schedules and 200,000 draws across all 10 (counts 19,810–20,430); regime-sequence case had 3 valid schedules and 200,000 draws across all 3 (counts 66,376–66,917). Frequencies were consistent with uniform sampling.
 - Checked entry/exit and non-overlap indexing: signal index i enters at i+1 open, exits at i+horizon close; next signal at i+horizon is valid and its entry follows the prior exit.
 - Limitation: this was a static review plus an independent toy translation, not execution of repository JS functions under a formal unit-test harness. No sampler defect identified; no claim of predictive validity follows.
+
+
+## 2026-12-27 — BNB DOWN-20/48 contribution audit
+
+- Reused the established descriptive trade-contribution method on BNBUSDT 4H DOWN Donchian-20/48, the strongest shared historical candidate from the two 100k null tests. Read-only use of repository CSV; no source data/code changed. Validation 2023-03-27 20:00 UTC–2025-02-06 16:00 UTC; 0.10% fee per side, 1 bp slippage; next-open entry; close of 48th entry candle exit.
+- 47 trades; win rate 65.96%; median net trade +0.8643%; compounded net return +223.4236%. Top 1/3/5 trades contributed 23.47%/43.82%/56.11% of positive log growth. Removing top trade leaves +104.51%; removing top 3 leaves +37.47%.
+- Half-year returns: 2023-H1 7 trades -12.43%; 2023-H2 13 +9.67%; 2024-H1 12 +162.88%; 2024-H2 13 +32.72%; 2025-H1 2 -3.49%. Gains cluster heavily in 2024-H1; 2025-H1 sample is too small.
+- Neighboring settings: Donchian-20/24 +70.21% (63 trades), but removing top 3 turns it to -3.25%; Donchian-40/48 +68.19% (31), remove top 3 -15.43%; Donchian-55/48 +89.29% (22), remove top 3 -6.57%; Donchian-80/48 -5.62% (15).
+- **Decision:** no parameter promoted. The 20/48 historical result is not solely one trade, but remains concentrated in one half-year and a small sample. This is descriptive only, not an independent test or holdout. Independent prospective evidence is still required.
