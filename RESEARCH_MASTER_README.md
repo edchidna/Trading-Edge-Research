@@ -65,7 +65,7 @@ For each experiment record: question/hypothesis; approval status; assets/timefra
 
 ### Data-integrity findings (DATA-01 and related checks)
 
-Recorded audit of the four 4H CSVs:
+Previously recorded full-CSV audit findings (original executable source/report not yet recovered; treat as provisional):
 - BTC: 20,462 rows; ETH: 13,999; SOL: 13,938; BNB: 14,000.
 - Missing volume, non-finite volume, negative volume: zero in the audited CSVs.
 - Zero-volume/trade candle: one BTC candle at 2017-09-06 16:00 UTC.
@@ -74,7 +74,7 @@ Recorded audit of the four 4H CSVs:
 - A prior consolidated note recorded no duplicates or malformed records, but the original full-CSV audit script/report that supports that statement has not yet been recovered in the current repository evidence. Treat that specific full-dataset claim as provisional until its source is located.
 - The currently cited run `51936708607` / artifact `17907802160` is **Verify Historical Binance 4H Candles**, not the full DATA-01 volume-quality audit. Its script `scripts/verify-binance-4h-candles.mjs` checks selected correction dates and four special timestamps against Binance daily/monthly archives and current REST; it does not audit every row for OHLC invariants or reproduce the full volume-quality counts.
 - That selected-timestamp verification found daily archive matches and current REST matches, while two BTC/ETH monthly archive checks had flow discrepancies at 2021-01-21 08:00 UTC; this is a source-consistency check, not proof of original truth.
-- OHLC remains a candidate for price-only research, but before any first-touch calculation each row must pass explicit candle-shape checks: finite positive O/H/L/C; `high >= max(open, close)`; `low <= min(open, close)`; and `high >= low`. Invalid rows must be counted and excluded/quarantined under a frozen rule, not silently passed through. The existing baseline parser checks finite positive fields but does not enforce these OHLC relationships.
+- OHLC remains a candidate for price-only research, but before any first-touch calculation each row must pass explicit candle-shape checks: finite positive O/H/L/C; `high >= max(open, close)`; `low <= min(open, close)`; and `high >= low`. Also verify unique, chronologically ordered 4H open timestamps; explicitly classify gaps rather than silently repairing them. Invalid rows must be counted and excluded/quarantined under a frozen rule, not silently passed through. The existing baseline parser checks finite positive fields but does not enforce these OHLC relationships.
 - Until the original full-CSV DATA-01 evidence is recovered, retain the recorded volume and malformed-row findings as provisional and keep the unresolved volume provenance caveat. Reset rolling windows at gaps.
 
 Selected-timestamp source-verification workflow: GitHub Actions run `51936708607`, artifact `17907802160`. This is not the missing full-CSV DATA-01 audit artifact.
