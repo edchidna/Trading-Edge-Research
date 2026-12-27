@@ -17,6 +17,7 @@ SLIPS = [1, 5]
 FOUR_HOURS_MS = 14_400_000
 WINDOW = 6
 MIN_PATTERN_SPACING = 48
+PARTITION_PURGE_BARS = 48
 BLOCK_MS = 28 * 24 * FOUR_HOURS_MS
 SPLITS = [
     ("train", "2017-01-01T00:00:00Z", "2023-03-27T16:00:00Z"),
@@ -64,9 +65,7 @@ def split_bounds(rows, split):
     last = first
     while last + 1 < len(rows) and rows[last+1]["t"] <= z:
         last += 1
-    return (first, last) if last > first else None
-
-def contiguous_segments(rows):
+    # Purge 48 completed candles at both partition edges so pattern lookbacks and trade outcomes\n    # cannot straddle adjacent chronological partitions. The final horizon is also bounded below.\n    first += PARTITION_PURGE_BARS\n    last -= PARTITION_PURGE_BARS\n    return (first, last) if last > first else None\n\ndef contiguous_segments(rows):
     if not rows:
         return []
     starts = [0]
@@ -233,8 +232,7 @@ def bootstrap_diff(base, flagged, bounds, seed):
         "metric": "mean_net_trade_return_flagged_minus_all_baseline",
         "block_bars": 48, "repetitions": 1000, "valid_replicates": len(diffs),
         "ci95": [percentile(diffs, .025), percentile(diffs, .975)] if diffs else None,
-        "one_sided_p_unadjusted": ((sum(x <= 0 for x in diffs)+1)/(len(diffs)+1)) if diffs else None,
-        "positive_share": mean([1.0 if x > 0 else 0.0 for x in diffs])
+        # Bootstrap sign share is descriptive, not a calibrated null-hypothesis p-value.\n        "positive_share_descriptive": mean([1.0 if x > 0 else 0.0 for x in diffs])
     }
 
 def matched_random(rows, bounds, horizon, actual, trend, seed, slip_bps, reps=5000):
@@ -352,19 +350,16 @@ def main():
                                 f"{symbol}|{n}|{horizon}|{slip}|candlestick-sixbar-v1")
                             row["matched_random_28d_trend"] = matched_random(rows, bounds, horizon, selected, trend,
                                 f"{symbol}|{n}|{horizon}|random-sixbar-v1", slip)
-                            if slip == 1:
-                                row["p_raw"] = row["bootstrap_vs_baseline"]["one_sided_p_unadjusted"]
                         all_results.append(row)
     primary = [x for x in all_results if x["split"] == "validation" and x["slippage_bps_per_side"] == 1]
-    holm_adjust(primary, "p_raw", "p_holm")
     for x in primary:
         x["random_p_raw"] = (x.get("matched_random_28d_trend") or {}).get("upper_tail")
     holm_adjust(primary, "random_p_raw", "random_p_holm")
     # Copy adjusted p-values back into the main results.
-    adj = {(x["symbol"], x["lookback"], x["horizon_bars"]): (x["p_holm"], x["random_p_holm"]) for x in primary}
+    adj = {(x["symbol"], x["lookback"], x["horizon_bars"]): x["random_p_holm"] for x in primary}
     for x in all_results:
         if x["split"] == "validation" and x["slippage_bps_per_side"] == 1:
-            x["p_holm"], x["random_p_holm"] = adj.get((x["symbol"], x["lookback"], x["horizon_bars"]), (None, None))
+            x["random_p_holm"] = adj.get((x["symbol"], x["lookback"], x["horizon_bars"]))
     report = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "status": "completed",
@@ -381,8 +376,9 @@ def main():
             "fee_per_side": FEE,
             "slippage_bps_per_side": SLIPS,
             "random_benchmark": "5,000 schedules per validation configuration and cost scenario, matched by UTC 28-day block and preceding SMA trend direction, with 48-bar spacing",
-            "bootstrap": "1,000 paired 48-bar calendar-block replicates; flagged subset minus unchanged baseline",
-            "multiple_testing": "Separate Holm corrections across the same 32 validation market/lookback/horizon tests at 1 bp slippage: bootstrap-vs-baseline p-values and matched-random upper-tail p-values",
+            "bootstrap": "1,000 paired 48-bar calendar-block replicates; report 95% interval and descriptive positive-share only; no bootstrap sign-share p-value is claimed",
+            "multiple_testing": "Holm correction across the 32 validation market/lookback/horizon matched-random upper-tail tests at 1 bp slippage; bootstrap interval is descriptive uncertainty and is not converted into a p-value",
+            "partition_purge": "Exclude the first and last 48 candles of each chronological partition; outcome horizons are also constrained to remain inside the effective partition",
             "recent_partition": "Previously exposed; descriptive only",
             "research_only": True
         },
@@ -393,7 +389,7 @@ def main():
         json.dump(report, f, indent=2)
     cols = ["symbol","lookback","horizon_bars","split","slippage_bps_per_side","baseline_trades","flagged_trades",
             "retention_fraction","baseline_mean_net","flagged_mean_net","flagged_median_net","bootstrap_ci_low",
-            "bootstrap_ci_high","bootstrap_p_raw","bootstrap_p_holm","random_valid","random_p95","random_upper_tail","random_p_holm"]
+            "bootstrap_ci_high","bootstrap_positive_share_descriptive","random_valid","random_p95","random_upper_tail","random_p_holm"]
     with open(os.path.join(OUT, "candlestick-six-bar-summary.csv"), "w", newline="") as f:
         w = csv.writer(f); w.writerow(cols)
         for x in all_results:
@@ -402,7 +398,7 @@ def main():
             ci = boot.get("ci95") or [None, None]
             w.writerow([x["symbol"],x["lookback"],x["horizon_bars"],x["split"],x["slippage_bps_per_side"],
                 b["trades"],p["trades"],x["pattern_retention_fraction"],b["mean_net_return"],p["mean_net_return"],
-                p["median_net_return"],ci[0],ci[1],boot.get("one_sided_p_unadjusted"),x.get("p_holm"),
+                p["median_net_return"],ci[0],ci[1],boot.get("positive_share_descriptive"),
                 rnd.get("valid"),rnd.get("p95"),rnd.get("upper_tail"),x.get("random_p_holm")])
     with open(os.path.join(OUT, "candlestick-pattern-event-ledger.json"), "w") as f:
         json.dump({"library_version": getattr(talib, "__version__", "unknown"),
@@ -410,7 +406,7 @@ def main():
     print(json.dumps({"status":"completed","library_version":getattr(talib,"__version__","unknown"),
         "markets_loaded":len(SYMBOLS)-len(missing),"missing_symbols":missing,
         "pattern_events":sum(x["pattern_events_after_48_bar_decluster"] for x in detector_counts.values()),
-        "result_rows":len(all_results),"primary_validation_tests":len(primary),
+        "result_rows":len(all_results),"primary_validation_random_tests":len(primary),
         "outputs":["research-results/candlestick-six-bar-breakout/candlestick-six-bar-results.json",
                    "research-results/candlestick-six-bar-breakout/candlestick-six-bar-summary.csv",
                    "research-results/candlestick-six-bar-breakout/candlestick-pattern-event-ledger.json"]}, indent=2))
