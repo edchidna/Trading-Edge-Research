@@ -945,3 +945,15 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - Catalogue search is bounded; expired/deleted artifacts and older/unlisted runs cannot be ruled out. Record the conclusion as unrecovered in currently accessible records, not proof the original work never existed.
 - Preserve the README summary as a historical claim with unrecovered provenance; do not treat it as reproducible evidence or approve volume features on its basis. No reconstruction from summary counts.
 - Read-only search; no artifact downloaded, no experiment run, no scripts/data/workflows/Pine changed.
+
+
+## 2026-12-27 — Target-projection / first-touch research status
+
+- Current-main recursive tree and code-index searches found no dedicated first-touch/target-projection protocol, simulator, event ledger, results directory or workflow.
+- Analytical specification SHA 582d98e5bb8abfecfb3cd5ce54630157b98be316 explicitly approves no target, stop, confidence score or projection formula.
+- Trailing-exit proposal SHA c5e0cab5bb2a7eda7a67fe8e5fb5f97cddeb70e6 and interim report SHA ad724ba813e025a419e65c3fa3a7a7708c7660ce use ATR(14) for a rejected trailing-exit experiment. They do not validate ATR-multiple target distances or first-touch forecasts.
+- Baseline 24/48-bar exits are research comparison horizons, not target prices or forecast horizons. SOL prospective forward test is entry-timing-only and does not establish target/stop/sizing rules.
+- The previously discussed first-touch outcome framework is a proposal only: no implementation, event ledger, calculation, random schedule or calibrated uncertainty result exists in the inspected repository.
+- Do not claim target-reach probabilities, T1/T2/T3, ATR projection multipliers or calibrated invalidation distances as research-supported. Do not transfer the trailing-exit 2.5–4.0 multipliers to projection levels.
+- Before first-touch implementation/calculation: approve data row/segment policy; freeze eligibility and detector-state contract; design and calibrate uncertainty for sparse dependent outcomes; implement/exhaustively test the no-spacing random schedule; obtain explicit approval for all formula choices not specified by the governing PDF.
+- Read-only audit only. No scripts, data, workflows, Actions, Pine code, calculations or event recounts were performed.
