@@ -1,0 +1,280 @@
+# AI Trading Edge — Research Master Reference
+
+**Purpose:** This is the central working reference for continuing AI Trading Edge research across conversations. Read this file before proposing or running a new experiment. It summarizes essential methods, findings, decisions, unresolved questions, and pointers to primary evidence. It is not a substitute for the original protocols, scripts, datasets, or workflow artifacts.
+
+**Last consolidated:** 2026-12-27  
+**Research status:** Ongoing. No final Pine implementation is authorized by this document.  
+**Governing foundation:** The user's uploaded study-case PDF, *How to Use AI to Win at Trading*. The PDF governs research discipline. Any formula or methodology not specified by the PDF must be identified as a proposal, with rationale and trade-offs, and approved by the user before implementation.
+
+## 1. How to use this reference
+
+At the start of each research continuation:
+
+1. Read this file and `RESEARCH_DECISION_LOG.md`.
+2. Read the specific experiment protocol and source script before interpreting or repeating that experiment.
+3. Verify the latest GitHub Actions run and artifact if the result is time-sensitive or an artifact is available.
+4. Check the status of any prospective validation separately; never treat a historical validation partition as an untouched holdout.
+5. Update this reference and the decision log after every completed experiment or material correction.
+6. Preserve negative, null, inconclusive, and superseded results. Do not silently delete history.
+7. Do not change Pine code, source market data, or unrelated repository files without explicit user authorization. Research scripts/workflows should be isolated and documented.
+
+**Evidence hierarchy:** original dataset and executable code → approved protocol → workflow run and raw artifact → committed result report → this summary → conversation recollection. If sources disagree, investigate and correct the record rather than choosing the most favorable result.
+
+## 2. Project constraints and intended product
+
+- Platform: TradingView Free; one all-in-one indicator; Pine Script v6.
+- Typical review: 4H execution/context chart and 1D wider overview.
+- Markets emphasized: BTC, ETH, BNB; SOL may be included as a volatility/diversity check.
+- Spot-long scope only. No futures, leverage, or short-selling logic.
+- UP means a bullish continuation hypothesis. DOWN means bearish structural weakness and, only if independently validated, a possible contrarian spot-long reversal hypothesis. DOWN is never a short signal.
+- The indicator is for forecasts/projections and context. The user personally decides entries and exits. Do not invent an automated entry/exit engine.
+- Desired analytical outputs include directional UP/DOWN/WAIT context, ATR-based projections, invalidation reference, consolidated support/resistance, Bollinger Bands, and a compact information panel. Manual position/average-cost context may be optional.
+- Keep the chart uncluttered: avoid dozens of duplicate lines, labels, and overlapping zones. Consolidate overlapping support/resistance rather than counting duplicate levels as separate evidence.
+- Visual customization is a presentation requirement, not predictive evidence.
+- V1.1/V1.2 are audit/reference history, not the design blueprint. Do not merge old V1.2 into a new engine merely because it exists.
+- No automated entries/exits, shorting, position sizing, or portfolio allocation rules are approved.
+- No Pine implementation until the final research-backed specification and implementation-critical formulas are explicitly approved.
+
+## 3. Research standards
+
+Use the governing PDF's principles:
+- Form measurable hypotheses before testing.
+- Use completed candles and avoid lookahead/future leakage.
+- Preserve chronological train/validation boundaries and purge leakage around split edges.
+- Compare against simple baselines and suitable randomized benchmarks.
+- Include realistic costs: default spot fee assumption used in most later research is 0.10% per side; slippage is tested in basis-point scenarios, commonly 1 bp primary and 5 bp stress.
+- Report sample sizes, asset-level results, uncertainty, costs, and limitations.
+- Control multiple comparisons; do not promote isolated winners.
+- Treat previously exposed recent historical partitions as descriptive, not as fresh holdouts.
+- Prefer the smallest feature set that demonstrates incremental predictive value. A familiar indicator or attractive chart pattern is not evidence by itself.
+- Correlated features must not be counted as independent votes without evidence of incremental value.
+- Do not turn raw historical return into a forecast probability or confidence score without calibration and out-of-sample validation.
+
+For each experiment record: question/hypothesis; approval status; assets/timeframe; dataset version; event definition; features and exact settings; entry/exit convention; fee/slippage; split/purge; benchmark; sample counts; results per asset and aggregate; uncertainty/multiple-testing treatment; limitations; decision; code/protocol/run/artifact links.
+
+## 4. Data and baseline context
+
+- Main research data: Binance Spot 4H OHLCV CSVs for BTCUSDT, ETHUSDT, SOLUSDT, BNBUSDT.
+- OHLC price data was considered usable for price-only research after integrity checks; unresolved volume archive discrepancies mean questionable volume records should not be used to make claims.
+- Missing 4H intervals require rolling calculations and event windows to reset. Do not bridge gaps as if candles were continuous.
+- Spot fee assumption: 0.10% per side. No slippage is not a safe default; 1 bp primary and 5 bp stress are commonly used in later studies. Earlier baseline tests also examined 0/1/5/10 bp per side.
+- Baseline structural event family includes first completed close beyond prior Donchian high/low at lookbacks 20/40/55/80; these are research settings, not a selected production parameter.
+- Entry for historical event tests commonly occurs at next 4H open. Fixed 24/48-candle horizons are research comparators, not approved live exit rules.
+- UP continuation-long and DOWN contrarian reversal-long are separate hypotheses. Never pool their results to claim one has edge.
+- Some early benchmark designs were unconditional random timing; later designs matched broad trend/volatility regime sequences. Read the relevant protocol to know which null was used. A benchmark from one experiment must not be described as if it applied to another.
+
+### Data-integrity findings (DATA-01 and related checks)
+
+Recorded audit of the four 4H CSVs:
+- BTC: 20,462 rows; ETH: 13,999; SOL: 13,938; BNB: 14,000.
+- Missing volume, non-finite volume, negative volume: zero in the audited CSVs.
+- Zero-volume/trade candle: one BTC candle at 2017-09-06 16:00 UTC.
+- Shortened candles: BTC 21; ETH/SOL/BNB 6 each.
+- Missing intervals: BTC 16 candles across 8 gaps; ETH/SOL/BNB none in that audit.
+- No duplicates or malformed records in that audit.
+- BTC/ETH monthly archive discrepancy at 2021-01-21 08:00 UTC: monthly archive volume/quote/trade counts differ from CSV, while daily archive/current REST matched CSV. Discrepancy remained unresolved.
+- OHLC can still support price-only work; unresolved volume provenance must remain explicitly caveated. Reset rolling windows at gaps.
+
+DATA-01 workflow reference: GitHub Actions run `51936708607`, artifact `17907802160`. Re-fetch artifact/report if raw records are needed; do not assume the artifact remains available.
+
+## 5. Completed research — consolidated findings
+
+The summaries below are decision-level notes. For exact definitions and per-configuration output, follow the linked repository source or retrieve the corresponding workflow artifact. Where a primary source path/run is not known in this record, that uncertainty is explicitly stated rather than inventing a link.
+
+### 5.1 Structural breakout and baseline/random-entry research
+
+- Donchian lookbacks 20/40/55/80 were examined with fixed 24/48-bar holding horizons.
+- Both UP continuation-long and DOWN contrarian reversal-long hypotheses were studied separately.
+- Baseline comparisons included buy-and-hold and unconditional random timing; later tests added regime-matched random schedules.
+- General conclusion: a bare structural breakout does not by itself establish a universal, robust predictive edge across assets and horizons. The actual timing often failed to outperform appropriate random schedules.
+- Do not treat any tested Donchian lookback as selected for the indicator solely because it appears in the earlier V1.2 or baseline simulator.
+- Repository starting point: root `README.md`, `scripts/run-baseline-spot-breakout-simulator.mjs`, `scripts/run-random-entry-benchmark.mjs`, `scripts/run-regime-matched-random-benchmark.mjs`, and related workflows. Inspect exact current paths before rerunning.
+
+### 5.2 Swing/structure validation
+
+- Pivot swing parameters k=3,5,8 and ATR zigzag multipliers 1.0,1.5,2.0 were evaluated with 24/48-bar horizons, 48-bar de-clustering, and matched random schedules.
+- Only 2 of 48 observed 48-bar directional hit-rate metrics exceeded the random 95th percentile: ETH pivot-3 bullish (73.1% vs 69.2%) and BTC ATR-1.5 bearish (56.3% vs 55.1%).
+- These were isolated results, not repeatable across markets and directions.
+- Decision: no swing method promoted as a predictive entry filter. Structural swings may remain descriptive context only.
+
+### 5.3 Warning and recovery behaviour
+
+Historical partition (2023-03-27 to 2025-02-06):
+- UP: no-warning 84.3%; unresolved 14.5%; recovered 68.8%.
+- DOWN: no-warning 78.6%; unresolved 15.2%; recovered 70.0%.
+- Recovered vs unresolved showed about +54 percentage points, but recovered vs no-warning was not consistently favorable.
+
+Previously exposed recent partition (2025-02-06 to 2026-12-21; descriptive only):
+- UP: no-warning 87.9%; unresolved 14.0%; recovered 61%.
+- DOWN: no-warning 90.3%; unresolved 12%; recovered 79.5%.
+- False re-cross after recovery: UP 48.1%, DOWN 26%.
+- Structural reclaim and RSI did not show reliable incremental value.
+- Decision: no recovery warning/reclaim rule promoted into core. Do not interpret the percentages as live probabilities.
+
+### 5.4 Target projection and first-touch research
+
+- Compared statistical price-path targets, direct target-reach probabilities, and structure-adjusted targets.
+- Distances: 0.5, 1.0, 1.5, 2.0 ATR; horizons 24/48 bars.
+- 1 ATR reach within 24/48 bars:
+  - BTC UP 79.1%/85.1%; DOWN 75.4%/77.6%.
+  - ETH UP 70.5%/77.3%; DOWN 70.4%/77.4%.
+  - BNB UP 72.6%/76.2%; DOWN 73.0%/76.6%.
+  - SOL UP 76.5%/84.2%; DOWN 77.6%/81.4%.
+- Structural breakout alone did not consistently improve 1 ATR reach versus ordinary periods; matched differences were mostly negative, with 0/64 intervals positive.
+- Unconditional first-touch at 1 ATR within 24 bars was close to even between favourable and adverse first touch (roughly 48–50%).
+- Training first-touch estimates were numerically stable out of time in 61/64 validation and 64/64 recent comparisons; median absolute differences about 1.5pp and 1.2pp. This is not evidence of condition-specific predictive power; it is a broadly stable unconditional estimate.
+- Relative-ATR grouping worsened macro Brier score.
+- Structure-adjusted target caps worsened error in all four markets/directions; support/resistance proximity predictor produced 0/32 clear improvements.
+- Decision: projections may be shown as measured reference levels only after formula approval; do not label them calibrated hit probabilities or claim structural target adjustment improves prediction. No universal asymmetric target/invalidation pair justified.
+
+### 5.5 Feature ablation
+
+- Compared incremental feature groups including price/volatility, structure, support/resistance, pattern/daily context.
+- 96 configurations; validation comparisons used 28-day paired moving-block bootstrap (1,000 replicates), lower pinball loss better.
+- Incremental loss differences (negative favours the added feature):
+  - Price + volatility: -0.000225 (95% CI -0.000710 to +0.000269).
+  - Add structure after volatility: -0.000009 (-0.000510 to +0.000498).
+  - Add S/R after structure: +0.000771 (+0.000344 to +0.001210), worse.
+  - Add S/R without structure: +0.000335.
+  - Pattern + daily context: +0.001405 (+0.000538 to +0.002283), worse.
+- No clear confidence interval established incremental benefit for price+volatility or structure. S/R and pattern+daily context worsened results in tested design.
+- Caveat: the ablation's pattern+daily group is not identical to the later TA-Lib six-bar experiment; do not conflate them.
+- Decision: no feature is promoted from ablation alone; structure may remain event/context definition, not evidence of predictive increment. Avoid adding S/R or pattern/daily context as predictive filters on these results.
+
+### 5.6 Volume research
+
+- Four assets; Donchian 20/40/55/80; horizons 24/48; 96 configurations; fee 0.10% per side; 1 bp primary slippage.
+- Base-volume comparisons: 13/32 improved; zero intervals wholly positive; 2 negative.
+- Quote-volume comparisons: 16/32 improved; zero intervals wholly positive; 3 negative.
+- Trade-count comparisons: 16/32 improved; only 2 positive intervals, both SOL.
+- BNB had lower average trade returns across all 24 configurations.
+- Decision: no volume feature promoted. Data archive discrepancy also remains a provenance caveat. Treat volume as optional descriptive context only unless new, independent evidence emerges.
+
+### 5.7 Relative volatility / ATR research
+
+- Relative ATR was explored as a candidate contextual feature.
+- It showed some market-specific historical behavior but failed to provide a stable universal improvement; SOL validation did not reproduce its training advantage.
+- Relative-ATR grouping worsened macro Brier in target/first-touch research.
+- Decision: no universal relative-ATR threshold/filter approved. ATR remains useful as a volatility-normalization/projection measurement candidate, not a validated directional signal or stop formula.
+
+### 5.8 DOWN breakdown/reversal and reclaim research
+
+- DOWN was tested as a separate contrarian spot-long hypothesis, not a short.
+- Immediate breakdown entry did not establish a reliable edge.
+- Reclaim variants using 1/3/6 completed candles back above the frozen breakdown boundary were studied; no reliable return improvement was established.
+- One-candle reclaim improved drawdown in some configurations but beat immediate entry in compounded return in only 14/32 and exceeded regime-matched random 95th percentile in only 1/32; no bootstrap interval established positive improvement.
+- Decision: no automatic DOWN BUY and no mandatory reclaim condition. DOWN remains an unresolved separate research hypothesis.
+
+### 5.9 Trailing ATR exit research — rejected
+
+- Chandelier-style ATR(14) trailing exit multipliers 2.5, 3.0, 3.5, 4.0 were tested against fixed 24/48-bar exits.
+- Across 256 configurations: 218 reduced max drawdown; 91 improved compounded return; only 1 bootstrap interval was clearly positive; 235 crossed zero; 20 were negative; median stop-out rate about 79.7%.
+- No configuration survived multiple-comparison correction against unconditional or regime-matched random benchmarks.
+- Decision: trailing ATR exit rejected from core. Do not continue parameter tuning as if a winner exists.
+
+### 5.10 Protective stop / MAE-MFE research
+
+Historical 48-bar median adverse excursion:
+- BTC -4.08% all trades; -1.73% among eventual winners.
+- ETH -4.87%; -2.01% among eventual winners.
+- SOL -5.43%; -3.01% among eventual winners.
+- BNB -4.26%; -1.77% among eventual winners.
+
+A 2.5×ATR(14) stop-out study found median stop-out rates around 42.1%–60.8%; some stopped trades later revisited entry before the 48-bar horizon, but this does not prove eventual profitability.
+- Decision: no universal 2.5×ATR or other stop distance approved. Structural invalidation, execution stop, and ATR projection must remain distinct concepts.
+
+### 5.11 Shared-capital portfolio cap research
+
+- Corrected joint benchmark completed; full report: [shared-capital portfolio results](research-results/shared-capital-portfolio/README.md).
+- Run 50991512213; artifact 17519777990; code commit 5a6b1f8c0c60f19d4925ceb7977f7870918c6e97.
+- Four markets, UP only; 28-day UTC blocks; regime sequence preserved per asset; 5,000 randomized joint schedules per lookback/horizon; 40,000 total draws across eight configurations.
+- Zero duplicates and zero exact copies of actual schedule.
+- At 1 bp and 5 bps slippage, zero of 32 lookback × horizon × cap configurations beat randomized 95th percentile. Only two exceeded randomized median at either cost.
+- 25% cap showed relatively better drawdown in some comparisons, but no timing edge; higher caps generally increased drawdown.
+- Decision: no 25/50/75/100% shared-capital cap or 10/15/20% drawdown throttle approved.
+
+### 5.12 Candlestick six-bar prior-pattern experiment — completed 2026-12-27
+
+- User-approved six-candle window: six completed 4H candles before the UP breakout; breakout candle excluded.
+- Seven grouped families: Harami, Hikkake, Engulfing, Hammer, Hanging Man, Doji Star, Inverted Hammer. Bullish/bearish polarity retained; Hikkake setup/confirmation phases tracked separately.
+- Actual TA-Lib implementation; TA-Lib 0.6.8; trend qualification preserved; gap resets; 48-bar de-clustering.
+- Markets BTC/ETH/SOL/BNB; Donchian 20/40/55/80; horizons 24/48; next 4H open entry; fee 0.10% per side; 1 bp primary and 5 bp stress.
+- Validation primary tests: 32 market/lookback/horizon matched-random comparisons; 5,000 matched schedules intended per config; Holm correction across 32 tests; 48-bar purge at both partition edges; 1,000 paired 48-bar block bootstrap replicates.
+- Important correction: bootstrap positive share is descriptive only, not a calibrated p-value. Holm applies to matched-random p-values. Missing/unavailable planned tests are conservatively included as p=1 in the 32-test family.
+- Results at primary 1 bp: 1,417 baseline breakout trades across 32 configurations; 429 flagged (30.3% retention). 19/32 flagged mean returns higher; zero configurations had positive 95% bootstrap intervals; two had negative intervals; two raw random tests below 5%; zero Holm-adjusted below 5%.
+- Average flagged-minus-baseline difference about +0.40 percentage points/trade, inconsistent by asset. BTC 5/8 improved (+1.33pp average), ETH 6/8 (+0.12pp), SOL 8/8 (+1.97pp), BNB 0/8 (-1.83pp). Recent descriptive partition improved 16/32 and showed market disagreement.
+- Two primary configurations produced fewer than 2,500 valid random schedules (one only 75), weakening those comparisons.
+- Decision: do not add a six-bar candlestick filter to the indicator. It discards about 70% of baseline opportunities without reliable incremental value.
+- Repository PR #1 merged into main. Merge commit `e3296982506c9b912dff6c1316123a7098d59c04`; workflow run `52076730765`; artifact ID `17964340452`.
+- Files: `research-protocols/candlestick-six-bar-breakout-test-v1.md`, `scripts/run-candlestick-six-bar-breakout-test.py`, `.github/workflows/run-candlestick-six-bar-breakout-test.yml`.
+
+## 6. Current feature disposition
+
+| Feature / concept | Current disposition | Reason |
+|---|---|---|
+| Donchian structural event | Research/context candidate | Bare breakout not proven universally superior to matched random |
+| Swing pivots / ATR zigzag | Descriptive only | Isolated, non-repeatable results |
+| Body strength | Not promoted | No robust incremental evidence |
+| Breakout distance | Not promoted | No robust incremental evidence |
+| Volume / quote volume / trade count | Not promoted | Inconsistent, asset-dependent, weak intervals; volume provenance caveat |
+| Relative ATR regime filter | Not promoted | Market-dependent and not stable OOT |
+| Support/resistance target cap | Rejected for prediction | Worsened target error in tested design |
+| Candlestick six-bar filter | Rejected | Large opportunity reduction, no corrected statistical support |
+| Daily context / pattern combo | Rejected in tested ablation | Worse pinball loss |
+| RSI recovery / reclaim | Not promoted | No reliable incremental return benefit |
+| DOWN reclaim | Not a core requirement | No robust edge vs immediate or random |
+| ATR trailing exit | Rejected from core | No corrected evidence of reliable improvement |
+| Universal ATR stop | Not approved | Material stop-out and no validated setting |
+| Fixed 24/48-bar exit | Research comparator only | Not a live exit recommendation |
+| Shared-capital cap / drawdown throttle | Not approved | No timing advantage vs joint random benchmark |
+| Bollinger Bands | Visual/context candidate only | No incremental predictive proof in this record |
+| ATR projections | Measurement candidate | Reach rates are not calibrated conditional probabilities |
+| Manual average-cost/position context | Optional UI requirement | User retains control; not an automated decision rule |
+
+## 7. Outstanding work and current queue
+
+### A. Pooled asset-stratified candlestick family isolation — awaiting user approval
+
+A proposed follow-up would study 13 pattern variants separately (bullish/bearish variants; Hikkake setup and confirmation distinct), pool evidence across four assets while calculating each market's contribution separately, and equal-weight the four markets so SOL cannot dominate by volatility or event count. It would retain the six-bar window, completed candles only, breakout candle excluded, next-open entry, 24/48 horizons, same costs, and matched random schedules preserving per-market event counts, 28-day block, prior trend and 48-bar spacing. Holm correction would cover the pre-registered 13-hypothesis family per primary comparison family, with all asset effects reported.
+
+**Status: NOT APPROVED. Do not implement or run until user explicitly approves this methodology.** Equal-market weighting and pooled matching are proposed methods not specified by the governing PDF. Explain power-versus-market-masking trade-offs and obtain explicit approval.
+
+### B. Other remaining research
+
+- Audit whether any material research topic from earlier conversations is absent from this master record before declaring research coverage complete.
+- Verify original scripts/protocols and raw artifacts for each summary where exact values or implementation details are needed.
+- Refresh the SOL UP prospective forward-validation workflow and inspect its current untouched sample before making any current-status claim. Do not tune against this prospective sample.
+- Continue investigating only questions with a clear incremental-value hypothesis and adequate expected sample size. Avoid broad 416-comparison sweeps with sparse events.
+- Complete the final evidence-backed architecture and identify which calculations are measurements/context rather than predictive filters.
+- Before implementation, propose each missing formula explicitly, with source, rationale, trade-offs and user approval.
+
+## 8. Prospective validation caution
+
+The repository root README describes a locked SOLUSDT 4H UP prospective candidate: Donchian 20, next-open entry, 48-candle exit, 0.10% fee per side, 1/5 bp slippage, historical baseline boundary at 2026-12-21 00:00 UTC. This is an isolated research experiment, not approval of an indicator entry or exit rule. The earlier recorded forward sample was too small to evaluate. Check latest workflow and ledger before reporting progress. Do not tune parameters or filters using this forward sample.
+
+## 9. Primary repository references
+
+- Repository root README: `README.md` (market data, baseline simulator, random benchmarks, regime-matched benchmark, prospective validation).
+- Consolidated analytical specification: `research-protocols/ai-trading-edge-analytical-specification-v1.md`.
+- Corrected shared-capital report: `research-results/shared-capital-portfolio/README.md`.
+- Candlestick six-bar protocol: `research-protocols/candlestick-six-bar-breakout-test-v1.md`.
+- Candlestick script: `scripts/run-candlestick-six-bar-breakout-test.py`.
+- Candlestick workflow: `.github/workflows/run-candlestick-six-bar-breakout-test.yml`.
+- DATA-01 run: `51936708607`; artifact `17907802160`.
+- Candlestick run: `52076730765`; artifact `17964340452`.
+- Shared-capital run: `50991512213`; artifact `17519777990`.
+
+For any experiment not linked to a committed report above, search the repository and GitHub Actions history before reconstructing it from memory. Never fabricate a path, run ID, artifact, exact date, or sample count.
+
+## 10. Non-negotiable implementation gate
+
+This reference does not authorize Pine changes. Before implementation:
+1. Research record is reconciled against original protocols, scripts, artifacts, and the governing PDF.
+2. All unresolved research questions are either closed or explicitly accepted as limitations.
+3. Predictive features are supported by incremental, cost-aware, out-of-sample evidence.
+4. Forecast/projection, structural invalidation, execution risk, and user trade decisions remain separate.
+5. Every formula and parameter not specified by the PDF is proposed transparently and approved by the user.
+6. Final behavior is frozen before prospective validation.
+7. The indicator remains compatible with TradingView Free and avoids chart clutter.
+
+**Core principle:** Keep only what the evidence supports. Preserve everything else as documented research, not as hidden indicator logic.
