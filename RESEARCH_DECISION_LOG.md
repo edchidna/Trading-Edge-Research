@@ -1018,3 +1018,15 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - The model must generate one shared OHLC path per asset for all events, preserving exact overlap. Cross-market common shocks remain latent-factor driven; candles/labels must not be copied across assets.
 - Limits: valid OHLC geometry does not establish realistic market dynamics; latent path ordering is not historical OHLC information. Numeric laws, parameters, calibration and executable generator require explicit protocol approval and validated empirical support.
 - No distributions, parameters, empirical fit, candles, tests, calculations, simulations, code, workflows, data or Pine changes. No method approved.
+
+
+## 2026-12-28 — First-touch OHLC classification contract drafted; censoring decision remains open
+
+- Formalized the candidate event clock: signal on completed candle i, entry reference at open i+1, and H outcome candles i+1 through i+H inclusive. The entry candle is outcome candle 1; the Hth candle counts. This is a proposed indexing contract, not approved.
+- Defined direction-normalized barrier notation x(P)=d·(P-E), with d=+1 UP and -1 DOWN, favourable threshold +τ_F and adverse threshold -τ_A. No barrier distance, ATR anchor, multiplier, tick rule or numeric value selected.
+- Drafted a candle scan that checks open first, then the OHLC range. Inclusive equality is a candidate rule. An open already at/beyond one barrier takes precedence; otherwise a range touching only one barrier is directional, touching both is ambiguous, and touching neither continues.
+- Explicitly prohibited candle colour, close location, wick shape or hidden latent-path order from resolving a same-candle dual touch. OHLC-observable dual range touch remains U.
+- Mapped outcomes to paired contribution: F=+1, A=-1, U=0, N=0. U and completed-horizon N remain distinct categories and both remain in the event denominator. Censored/invalid events are not N and are excluded with reason codes.
+- Identified a material unresolved issue in the earlier complete-horizon eligibility rule: if a first touch is observed before a later invalid candle or boundary, must the event still be excluded because the full H candles are unavailable? Recorded two mutually exclusive candidates: A, require all H candles valid even after early touch (consistent with prior gate but potentially wasteful/selection-sensitive); B, stop observation once first touch is determined and censor only if boundary occurs before any touch (changes prior gate and requires approval). No silent choice.
+- Added boundary precedence, event audit fields and deterministic fixture requirements, including mirrored UP/DOWN, equality, gap opens, both barriers, horizon edge, missingness, split boundaries and early-touch/later-invalid contrasts.
+- No labels, recount, calculation, test, simulation, code, workflow, data or Pine changes. Equality, precision, censoring policy, barrier formula and upstream data policy remain unapproved.
