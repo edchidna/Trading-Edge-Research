@@ -1832,8 +1832,8 @@ This audit matched recorded GitHub Actions runs to the exact generating commit, 
 - These are source-derived accounting identities and proposed audit requirements, not evidence that the new first-touch protocol has adopted the historical detector.
 
 ### Interpretation limits and open choices
-- The current source's exact transition identity is clear, but the new research still has to choose D0/D1/D2 post-boundary behavior, full-duration candle validation, channel equality/precision, handling of malformed/duplicate/off-grid rows and the detector version/lookback set.
-- If D1 or D2 is selected, the transition partition remains usable but reset/warm-up semantics and the exact definition of re-arm/fresh crossing must be versioned. Do not retrofit those rules into historical outputs.
+- The current source's exact transition identity is clear. The distinct post-boundary policy choice is D0 versus D1; D2's crossing inequalities are an audit invariant already implied by valid OHLC geometry, not a separate event policy. Other unresolved choices include full-duration candle validation, channel equality/precision, malformed/duplicate/off-grid row handling and detector version/lookback set.
+- If D1 is selected, the transition partition remains usable but reset/warm-up initialization must be versioned. D2 alone adds no new transition rule. Do not retrofit any future policy into historical outputs.
 - No detector state was reconstructed over the dataset; no counts, event ledger, tests, simulations, calculations, code, workflow, data or Pine changes were performed. No detector policy approved.
 
 
