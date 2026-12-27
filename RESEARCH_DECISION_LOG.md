@@ -896,3 +896,13 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - This matrix is a proposal. Exact full-duration rule, prospective close-time/clock-skew gate, invalid-row batch policy, out-of-order recovery, volume validity scope and detector armed-state treatment remain unapproved.
 - No fixture files or tests were created or run; no scripts, datasets, workflows or Pine code changed.
 - Next read-only task: inspect SOL forward workflow write semantics and repository CI conventions to specify a safe future validation gate without implementing it.
+
+
+## 2026-12-27 — SOL prospective collector and CI write-path audit
+
+- Workflow inspection: SOL forward collector runs on a four-hour cron, manual dispatch and relevant main pushes; it has contents: write permission and commits/pushes the forward CSV to main. Baseline research and historical verifier workflows inspected are read-only and artifact-producing. No root package.json/central test command or shared validator test harness was found in the inspected repository tree.
+- Collector source 99e5c61: incoming rows need only nine array fields, finite OpenTime and CloseTime earlier than local Date.now(); exact 4H duration, explicit UTC parameter, OHLC geometry, flow-field quality and grid alignment are not validated. CloseTime is parsed but unused in continuity checks.
+- Incoming rows are sorted before append, hiding original payload order. Gap checks can stop a bad batch before CSV write, but no complete row validation or dedicated duplicate diagnostics exist. Existing forward rows rejected by the parser are silently filtered and may disappear when the CSV is rewritten after a new batch.
+- The forward CSV is written before signal/outcome evaluation; workflow then commits/pushes that CSV if changed. Result ledgers are uploaded as artifacts. Partial rows can consequently enter committed prospective data and OpenTime-only signal/outcome calculations.
+- Safeguard proposal only: preserve raw payload/order; explicitly request UTC; validate every row and cross-batch continuity; write temp + atomic replace after full-batch approval; quarantine rejected rows/batches with diagnostics; add read-only validator CI and synthetic fixtures; never silently rewrite away existing raw evidence.
+- Workflow was not dispatched, disabled or modified. No Actions run, data collection, data mutation, code change or permissions change was performed. Scheduled execution remains independently active and may commit future rows until separately changed by an authorized action.
