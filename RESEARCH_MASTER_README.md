@@ -1264,3 +1264,41 @@ This audit matched recorded GitHub Actions runs to the exact generating commit, 
 - Audited current-main source files: validate-binance-market-data.mjs (36196ed), test-tardis-orderbook-reconstruction.mjs (9c913b9), validate-collected-orderbook-snapshots.mjs (4ca7704), verify-binance-4h-candles.mjs (2f48c4d), and their inspected workflows.
 - This is a repository-convention audit and architecture proposal. No test harness, fixtures, package files, workflow or scripts were created or modified; no Actions were run.
 - Before implementation, the row-validation contract and unresolved policy decisions still require approval. A read-only test workflow is a candidate first implementation step only after authorization.
+
+
+## 2026-12-27 — Additional historical pipeline audit: candlestick context and SOL contribution
+
+### Sources inspected on current main
+- `scripts/run-candlestick-six-bar-breakout-test.py`, SHA `9fd301591a9c356e191f56eeea260548d14bed08`.
+- `scripts/analyze-sol-up-contributions.mjs`, SHA `62453b585071ae7aecf4cfb4fc06527d829a410c).
+
+### Six-bar candlestick-context study
+- Reads all four market CSVs with Python DictReader and retains OpenTime plus OHLCV; CloseTime is not read or checked.
+- Accepts rows with finite OHLCV, positive OHLC and nonnegative volume, but does not enforce OHLC geometry or full 4H duration.
+- Sorts accepted rows by OpenTime before building contiguous segments. Thus source ordering is not preserved as an audit diagnostic; duplicate timestamps remain possible and are not explicitly classified.
+- Trend SMA, TA-Lib candlestick-pattern detection, six-bar context windows, Donchian breakout detection, trade eligibility and matched-random candidate eligibility all rely on OpenTime-based 4H continuity. A shortened row on the normal grid can therefore enter pattern inputs, rolling context, Donchian boundaries and outcome windows.
+- Pattern detections are calculated across each OpenTime-contiguous segment. No duration-based segment boundary is applied.
+- The study's own 48-bar pattern spacing and partition purge are research design choices, not data-quality controls; they do not protect against partial candles that remain on-grid.
+
+### SOL UP contribution analysis
+- Reads SOL CSV rows using a simple comma split, keeps OpenTime and the first five OHLCV fields, filters non-finite/non-positive prices, then sorts by OpenTime. It does not parse CloseTime, validate OHLC geometry or retain rejected-row reasons.
+- Its signal detector, lookback, entry/exit path and continuity gate use only adjacent OpenTime differences of exactly four hours. A shortened row can influence the Donchian upper boundary, signal close, entry/exit prices and reported trade-contribution diagnostics.
+- It is explicitly exploratory and re-examines a previously examined validation period; it is not an independent holdout. Correcting its input data would be a separate versioned descriptive rerun, not new confirmation.
+
+### Combined implication
+- The shortened-interval defect propagates beyond baseline, random benchmarks, regime labels, trailing exits, DOWN research, shared-capital portfolio and SOL prospective validation. It also reaches candlestick pattern/context features and SOL contribution analysis.
+- The full set of affected research families should be included in a future revalidation inventory. The same approved validator and segment policy should feed each family; feature-specific eligibility (especially volume) remains separate.
+- This source audit establishes exposure paths, not the number of affected signals/trades or the direction/magnitude of result changes. No scripts were executed and no output metrics were recalculated.
+
+### Revalidation inventory update — proposal
+1. Data layer: four historical CSVs plus SOL forward CSV; raw-row manifest, exact duration, geometry, ordering, duplicate and flow diagnostics.
+2. Core timing: baseline, unconditional random and regime-matched random.
+3. Feature evidence: evidence ablation and six-bar candlestick-context.
+4. Directional/management variants: DOWN reversal/reclaim and trailing-exit.
+5. Portfolio: shared-capital portfolio.
+6. Descriptive/forward: SOL contribution decomposition and prospective SOL UP validation.
+7. For every rerun, retain original artifacts and provenance; publish a separately named corrected version, retention/censor counts, per-family result deltas and changed interpretations.
+
+### Scope
+- Read-only source inspection only. No calculations, event recounts, test runs, data changes, workflow changes or Pine changes.
+- The proposed common validator and corrected rerun inventory remain unapproved and unimplemented.
