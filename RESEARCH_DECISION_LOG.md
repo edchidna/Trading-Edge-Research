@@ -596,3 +596,14 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - The approved 28-day UTC blocks belong to the shared-capital conditional-randomization protocol only. They are not automatically valid hierarchical groups or first-touch bootstrap blocks.
 - No minimum group count or block length selected. No counts, block diagnostics, inference or simulations run.
 - References: Cameron & Miller (2015), https://doi.org/10.3368/jhr.50.2.317; MacKinnon, Nielsen & Webb (2021), https://www.econstor.eu/bitstream/10419/247198/1/qed-wp-1456.pdf; Hall, Horowitz & Jing (1995), https://doi.org/10.1111/j.1467-937X.1995.tb00063.x; Politis & White (2004), https://public.econ.duke.edu/~ap172/Politis_White_2004.pdf.
+
+
+## 2026-12-27 — Cross-market dependence and pooled inference
+
+- BTC, ETH, BNB and SOL may share market-wide shocks. Treating their outcomes in the same time period as independent observations can overstate pooled effective sample size. Dependence exists both within each asset over time and across assets at common times.
+- Finance-panel literature identifies these as separate dependence dimensions and discusses two-way clustering / joint dependence approaches. Such methods rely on adequate cluster support in both dimensions; the smaller dimension is limiting in the usual asymptotic framework.
+- With only four assets, treating the asset dimension as four independent clusters is not a credible default for conventional multiway cluster-robust inference. Do not call the four assets four independent confirmations.
+- Preserve asset-specific outcome counts and event-weighted theta. Any pooled estimand needs an explicit weighting target and a dependence-aware model; pooling must not hide asset heterogeneity.
+- Shared time effects/factor structures are possible research directions only, not approved models. They require adequate time support, predeclared structure, prior sensitivity, and chronological predictive/calibration checks.
+- No pooled model or pooled estimand approved. No calculations, data changes, model fits, simulations, scripts, workflows or Pine changes.
+- References: Thompson (2011), https://doi.org/10.1016/j.jfineco.2010.08.016; finance-panel inference review, https://onlinelibrary.wiley.com/doi/10.1111/1475-679X.12219; Cameron & Miller (2011), https://www.econstor.eu/bitstream/10419/58373/1/635883198.pdf; Menzel (2021), https://doi.org/10.3982/ECTA15383.
