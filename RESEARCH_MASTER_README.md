@@ -2079,3 +2079,35 @@ Reconciliation must retain raw detector events even when measurement eligibility
 7. Apply identical full-duration and split gates to actual events and random candidates; do not assume this establishes exchangeability.
 
 No first-touch labels, raw-event counts, ATR values, affected-event lists, backtests, simulations, calculations, scripts, validators, workflows, market data or Pine code were created or changed. This is a source-path and estimand audit only; all corrected treatment remains proposal-only.
+
+### Source-boundary position and raw-event retention precedence (proposal refinement)
+
+A partial/invalid row's position relative to an event determines which population it affects. This prevents the phrase "retain every raw event" from being misapplied to detector evaluations that were never valid.
+
+| Defect location | Detector opportunity / raw event | Measurement eligibility for an otherwise valid earlier event |
+|---|---|---|
+| Partial/invalid row in the detector signal candle | No valid completed-4H detector evaluation under the proposed full-bar contract; do not create a raw event from its partial close | Not applicable to an event generated on that row |
+| Partial/invalid row inside the detector's prior-N lookback | No valid detector opportunity until a complete lookback is rebuilt inside the next approved segment; do not create a raw event using that row | Not applicable unless it also lies in an earlier event's entry/outcome path |
+| Partial/invalid row outside Donchian lookback but inside ATR reference history | A Donchian raw event may still be valid only if the shared price-segment policy permits independent feature-family segments; if partial rows are hard price boundaries, the detector also requires fresh lookback | ATR target scaling is unavailable until ATR is validly rebuilt; preserve the raw event and record ATR-stage failure if ATR is not part of the detector |
+| Valid raw event followed by invalid/missing next-open entry row | Raw event remains in the raw ledger | Entry-reference stage fails; do not classify as N |
+| Valid raw event with observed next open but partial entry candle | Raw event remains; open-price availability and full entry-candle range validity are separate | Candidate A excludes the incomplete outcome path; Candidate B can only retain a known unique touch observed before interruption, otherwise censor |
+| Valid raw event with partial/invalid row later in H window | Raw event remains | Candidate A excludes if any required H row is incomplete; Candidate B retains an earlier known unique touch, otherwise right-censors at the boundary |
+| Valid raw event with boundary only after its Hth outcome candle | Raw event remains | No effect on that event's already-complete H-window, provided all H rows were valid and within split |
+
+The shared price-series boundary policy is upstream of both Donchian and ATR. The third row in the table is therefore conditional: independent feature-family segments could preserve detector validity while ATR is unavailable, but a hard price-series boundary invalidates both feature histories until their respective warm-ups are rebuilt. This dependency must be explicit in the approved validator/feature contract.
+
+The raw-event population must therefore be defined as emissions from valid detector opportunities, not every hypothetical close crossing visible in an unvalidated file. Source rows rejected before detector evaluation remain in the source audit and opportunity-exclusion ledger; they are not raw emissions. Once a valid detector emission exists, later split, entry, ATR or outcome failures must not erase it.
+
+### Primary exclusion/censor reason precedence
+
+For each valid raw event, record all relevant stage flags, but assign one primary terminal measurement disposition using the first failed required stage in the frozen protocol. Candidate ordered sequence:
+1. split membership / signal-time assignment;
+2. next-open entry row and entry reference;
+3. approved ATR reference availability and validity;
+4. entry/outcome segment and full-duration path validity;
+5. same-split H-window containment;
+6. outcome classification or right-censoring under the selected estimand.
+
+This is a proposed reporting order, not a final choice of whether split is checked before entry or ATR. The implementation must not double-count one event as several independent exclusions; secondary diagnostics may retain multiple failure flags. Under Candidate B, a known F/A/U touch before a later boundary is not overridden by that later boundary; unresolved follow-up is censored at the first boundary. Under Candidate A, any required incomplete row makes the fixed-H path incomplete even if a barrier was touched earlier.
+
+No event-level dispositions were reconstructed. This refinement changes only the proposed population/ledger specification, not historical results or code.
