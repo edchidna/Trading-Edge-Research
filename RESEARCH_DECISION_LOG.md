@@ -151,3 +151,14 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - The leading configuration has 63 trades, actual compounded return 70.21%, random median -30.06%, random p95 11.37%. This is historical and not a forward expectation. DOWN is contrarian spot-long, not short.
 - Critical caveat: p=0.0006 is based on only 2 exceedances among 5,000 schedules (add-one p=(2+1)/(5000+1)). Exact 95% binomial interval for schedule exceedance probability is about 0.000048–0.001444; conservative 64× upper bound about 0.092. Monte Carlo uncertainty therefore prevents calling the nominal Holm survivor robust.
 - Decision: no feature/parameter promoted. BNB DOWN Donchian-20/24 is a provisional research lead only. Recommend a high-replication precision audit (e.g. 100,000 schedules per primary configuration or a justified sequential precision rule) with the same locked algorithm and 64-test family, then require independent prospective validation before any rule consideration.
+
+
+## 2026-12-27 — Compared unconditional and regime-sequence-matched random benchmarks
+
+- Sources: run 50848079184, artifacts 17459060114 (unconditional) and 17459115020 (regime-matched). Joined the same 64 validation configurations at 1 bp; actual trade counts and actual compounded returns matched exactly for all configurations.
+- Unconditional random: 5/64 nominal p<0.05 / above random p95; 0/64 survive Holm across 64. Leading p-values: BNB DOWN-20/48 0.0040; SOL UP-20/48 0.0154; BNB UP-20/48 0.03039; BTC DOWN-80/48 0.04619; SOL UP-80/48 0.04719.
+- Regime matched: 3/64 nominal p<0.05 / above random p95; BNB DOWN-20/24 plug-in Holm p=0.0384 but Monte Carlo precision remains insufficient; BNB DOWN-20/48 Holm p=0.063; SOL UP-20/48 Holm p=1.
+- BNB DOWN-20/24: same actual +70.21%, 63 trades; unconditional random median +8.53%, p95 +90.50%, p=.09198; regime random median -30.06%, p95 +11.37%, p=.0006. This is a large null-model sensitivity.
+- BNB DOWN-20/48: same actual +223.42%, 47 trades; p=.0040 unconditional and .0010 regime, but no Holm survival across 64 regime comparisons.
+- SOL UP-20/48: same actual +1,130.29%, 48 trades; p=.0154 unconditional and .0246 regime; no Holm survival.
+- Decision: treat regime-matched as the primary conditional timing null and unconditional random as a secondary baseline; never select whichever null produces a favorable result. No feature/parameter promoted. The BNB DOWN-20/24 result remains provisional and needs higher-replication precision plus untouched prospective validation.
