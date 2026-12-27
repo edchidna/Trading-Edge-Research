@@ -3,16 +3,23 @@ import { readFile, mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 const ROOT = process.cwd(), DATA = join(ROOT, "market-data");
-const OUT = join(ROOT, "research-results", "random-entry-benchmark");
+const OUT = process.env.BENCHMARK_OUTPUT_DIR || join(ROOT, "research-results", "random-entry-benchmark");
 const SYMBOLS = ["BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT"];
 const LOOKBACKS = [20, 40, 55, 80], HORIZONS = [24, 48];
-const SLIPPAGES = [0, 1, 5, 10], FEE = 0.001, REPS = 5000;
+const SLIPPAGES = process.env.BENCHMARK_SLIPPAGES
+  ? process.env.BENCHMARK_SLIPPAGES.split(",").map(x => Number(x.trim()))
+  : [0, 1, 5, 10];
+const FEE = 0.001, REPS = Number.parseInt(process.env.BENCHMARK_REPS || "5000", 10);
+if (!Number.isSafeInteger(REPS) || REPS < 1) throw Error("BENCHMARK_REPS must be a positive safe integer");
+if (!SLIPPAGES.length || SLIPPAGES.some(x => !Number.isFinite(x) || x < 0)) throw Error("BENCHMARK_SLIPPAGES must be comma-separated non-negative numbers");
 const FOUR_HOURS = 4 * 60 * 60 * 1000;
-const SPLITS = [
+const ALL_SPLITS = [
   { name: "train", start: "2017-01-01T00:00:00Z", end: "2023-03-27T16:00:00Z" },
   { name: "validation", start: "2023-03-27T20:00:00Z", end: "2025-02-06T19:59:59Z" },
   { name: "previously_exposed_recent", start: "2025-02-06T20:00:00Z", end: "2100-01-01T00:00:00Z" }
 ];
+const SPLITS = process.env.BENCHMARK_SPLIT ? ALL_SPLITS.filter(x => x.name === process.env.BENCHMARK_SPLIT) : ALL_SPLITS;
+if (!SPLITS.length) throw Error(`Unknown BENCHMARK_SPLIT: ${process.env.BENCHMARK_SPLIT}`);
 function parseCsv(text) {
   const lines = text.trim().split(/\r?\n/), rows = [];
   for (let i = 1; i < lines.length; i++) {
