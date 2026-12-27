@@ -1005,3 +1005,16 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - Added required diagnostics for outcome-window overlap, signal-plus-outcome information overlap, arrival episodes, paired contribution dependence, per-market and cross-market dependence, and matched contrasts between independent marks, persistent marks and shared-path marks.
 - Primary per-signal estimand retains every eligible overlapping event. Overlap changes dependence/effective information, not the event denominator. Neither non-overlap filtering nor a hierarchical conditional-independence assumption is accepted as an automatic fix.
 - The shared-path design does not establish realistic OHLC, intrabar execution, exchange microstructure, fees/slippage or Donchian selection. No numerical parameters, simulations, calculations, code, workflows, data or Pine changes. No inferential method approved.
+
+
+## 2026-12-28 — Synthetic OHLC and intrabar-identifiability specification (proposal only)
+
+- Continued the shared-path DGP design by separating opening gap, open-to-close body and within-candle upper/lower excursions. In log-price coordinates: prior close c_(t-1), open o_t=c_(t-1)+g_t, close c_t=o_t+r_t, high h_t=max(o_t,c_t)+u_t and low l_t=min(o_t,c_t)-d_t, with u_t,d_t>=0. Exponentiation guarantees positive prices and valid OHLC geometry.
+- Kept gap, body and joint upper/lower excursion laws separate and symbolic. Upper/lower excursions must not be assumed independent; possible dependence on body, volatility state, prior state and common shocks remains a model-family choice. No distribution or parameter selected.
+- Distinguished latent intrabar path from observable OHLC. The latent path may support an optional oracle-order diagnostic, but the primary classifier receives only OHLC. If both barriers are within one candle's range and neither was touched earlier, classify ambiguous; do not infer ordering from candle colour, body, wick or a fabricated path.
+- If only one barrier is touched in a candle, OHLC identifies the touched barrier for that candle but not exact touch time or fill price. A later candle open already beyond a barrier is recorded as an open touch; gap-through execution price/slippage remains a separate unapproved convention.
+- Specified an identifiability fixture: two latent paths with identical OHLC and opposite high/low ordering must yield the same OHLC-observable ambiguous label. This guards against hidden-path leakage.
+- Added geometry, latent-path consistency, barrier-touch, opening-gap, split/boundary, equality, direction-symmetry and fixed-seed reproducibility fixture requirements. These are design requirements only; no tests were created or run.
+- The model must generate one shared OHLC path per asset for all events, preserving exact overlap. Cross-market common shocks remain latent-factor driven; candles/labels must not be copied across assets.
+- Limits: valid OHLC geometry does not establish realistic market dynamics; latent path ordering is not historical OHLC information. Numeric laws, parameters, calibration and executable generator require explicit protocol approval and validated empirical support.
+- No distributions, parameters, empirical fit, candles, tests, calculations, simulations, code, workflows, data or Pine changes. No method approved.
