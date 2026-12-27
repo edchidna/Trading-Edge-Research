@@ -162,3 +162,13 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - BNB DOWN-20/48: same actual +223.42%, 47 trades; p=.0040 unconditional and .0010 regime, but no Holm survival across 64 regime comparisons.
 - SOL UP-20/48: same actual +1,130.29%, 48 trades; p=.0154 unconditional and .0246 regime; no Holm survival.
 - Decision: treat regime-matched as the primary conditional timing null and unconditional random as a secondary baseline; never select whichever null produces a favorable result. No feature/parameter promoted. The BNB DOWN-20/24 result remains provisional and needs higher-replication precision plus untouched prospective validation.
+
+
+## 2026-12-27 — 100,000-schedule regime-matched precision audit completed
+
+- Source: run 52090745806, artifact 17968552999. All 64 validation configurations completed with 100,000 random schedules each, 1 bp slippage, same locked regime-sequence matching method.
+- BNB DOWN-20/24: 63 trades, actual +70.21%, random median -30.77%, p95 +11.35%, p=.00132 (131 exceedances). BNB DOWN-20/48: 47 trades, actual +223.42%, random median +34.35%, p95 +115.80%, p=.00098 (97 exceedances). SOL UP-20/48: actual +1,130.29%, random median +368.61%, p95 +951.60%, p=.02396.
+- Three of 64 raw p-values are below .05, but none survive Holm correction across the complete 64-test family: BNB DOWN-20/48 adjusted p=.06272; BNB DOWN-20/24 adjusted p=.08316; SOL UP-20/48 adjusted p=1.00000.
+- The exact 95% binomial intervals for the two BNB exceedance rates are approximately .000787–.001183 (97/100,000) and .001095–.001554 (131/100,000). Precision is improved over 5,000 simulations, but multiplicity-adjusted significance is still not established.
+- Decision: no feature/parameter promoted. BNB DOWN-20/48 is the strongest historical lead, not a validated rule. Independent prospective evidence is still required. Keep the SOL forward sample locked and untouched; no tuning against this validation result.
+- Audit correction: artifact method metadata displayed 5,000 schedules although all 64 configuration rows recorded 100,000. The script's reported metadata string is being made dynamic; the simulation count itself was correctly driven by REPS.
