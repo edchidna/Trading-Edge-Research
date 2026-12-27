@@ -1440,3 +1440,59 @@ This audit matched recorded GitHub Actions runs to the exact generating commit, 
 - Keep method development, simulation calibration and eventual empirical first-touch evaluation as separate stages. Do not use the same empirical outcomes both to tune a method and to claim independent validation.
 - A candidate advances only if it has defensible calibration across the predeclared relevant scenario families and an explicit operating region in which it returns informative intervals. Otherwise retain “uncertainty not reliably identified” as the conclusion.
 - This design does not authorize simulations, event-ledger generation, code/tests, data access beyond read-only inspection, workflow/Actions runs, or Pine work. It selects no inferential method and no first-touch formula.
+
+
+## 2026-12-28 — Synthetic first-touch DGP mathematical specification (proposal only)
+
+### Scope and notation
+- This is a formal specification for calibrating uncertainty methods on synthetic calendar contributions. It is not a market simulator, a Donchian detector implementation, an OHLC generator, or a claim that any parameter values describe BTC/ETH/BNB/SOL.
+- Let t index the complete 4H calendar slots in one market/configuration/chronological partition. Let A_t be the number of eligible synthetic events in slot t, and let C_{t,j} be the four-category mark for event j in that slot: F=favourable first, A=adverse first, U=same-candle ambiguous, N=completed-horizon no-touch.
+- Define X_{t,j}=+1 for F, -1 for A, and 0 for U or N. Then n_t=A_t and y_t=Σ_j X_{t,j}. The finite-window event-weighted truth for a generated evaluation set T is theta_T = [Σ_{t∈T} E(y_t)]/[Σ_{t∈T} E(n_t)], provided the denominator is positive. For a stationary homogeneous case this reduces to p_F-p_A. For a realized finite synthetic population, also record the realized ratio Σy_t/Σn_t when its denominator is positive; do not confuse this realization with the DGP truth.
+- Keep the full time index. A_t=0 means (y_t,n_t)=(0,0), not a missing row. Missing/invalid intervals and split edges are represented separately by a validity mask and segment IDs; they are not zero-event observations.
+
+### Arrival-process specifications
+1. **Independent Bernoulli reference:** A_t ~ Bernoulli(λ_t), with constant λ_t=λ in the stationary reference. This is the minimal discrete-time event-arrival baseline; λ is a per-slot probability, not a market-estimated value.
+2. **Markov-modulated Bernoulli:** introduce latent state S_t in {1,...,K}, with a predeclared transition matrix P and state-specific arrival probabilities λ_s. Conditional on S_t, A_t ~ Bernoulli(λ_{S_t}). This creates clustered high/low event-rate periods while retaining at most one event per slot. It is the simplest cluster-arrival stress case.
+3. **Multi-event slot extension:** if multiple eligible signals can occur in one 4H slot under the eventual event definition, use a state-modulated count model such as A_t|S_t ~ Poisson(λ_{S_t}) or an explicitly overdispersed count distribution. This is a separate stress case; do not assume multiple same-slot events if the actual ledger contract permits at most one.
+4. **Self-exciting arrival stress:** optionally define λ_t through a bounded link of baseline state and recent arrivals, e.g. logit(q_t)=α_{S_t}+Σ_{ℓ=1}^L β_ℓ A_{t-ℓ}, with q_t in (0,1). This tests stronger local burst dependence. It is not a claim that a Hawkes model describes deterministic breakout signals and must not be used as the default DGP.
+5. **Zero-event and sparse support:** choose arrival parameters that create long quiet runs and few event-bearing groups. Parameter selection must be based on later descriptive support mapping or clearly labelled abstract stress levels; no arbitrary “realistic” numerical event rates are fixed here.
+
+### Outcome-mark specifications
+- Conditional on an event, define category probabilities p_{t}=(p_{F,t},p_{A,t},p_{U,t},p_{N,t}), all nonnegative and summing to one. In the stationary independent reference, p_t=p is constant and category marks are independent conditional on arrivals.
+- The stationary truth is theta=p_F-p_A. Ambiguous and no-touch categories remain in the denominator; they are not discarded or renormalized away.
+- **Heterogeneous group marks:** let group g have a latent category-probability vector p_g. One candidate is p_g ~ Dirichlet(κ m), followed by C_{t,j}|g ~ Categorical(p_g). Here m is a four-category mean vector and κ controls concentration. This creates within-group mark dependence/overdispersion; independent p_g across groups does not create serial dependence between groups.
+- **Serially dependent marks:** use a latent vector process η_t with a declared transition law and map it to category probabilities by softmax: p_{t,c}=exp(η_{t,c})/Σ_d exp(η_{t,d}). A simple candidate is η_t=μ+Φ(η_{t-1}-μ)+ε_t, with a constrained stable transition matrix Φ and declared innovation covariance. This is a model family for stress testing, not a selected estimator or evidence-backed market model.
+- **Cluster-persistent marks:** alternatively assign an episode-level latent probability vector shared by events in the same generated episode, with optional within-episode evolution. This isolates dependence of outcomes within event clusters from dependence in the arrival count itself.
+- The four-category mark is a reduced-form synthetic outcome. It does not generate candle paths or validate the proposed first-touch classification, same-candle ambiguity rule, horizon or ATR anchor. Those belong to the separate outcome-protocol and OHLC-validity stages.
+
+### Nonstationarity and finite-window truth
+- **Arrival-only change:** allow λ_t or the arrival-state transition law to change while p_t remains constant. This tests whether event-weighting is implemented correctly when event frequency shifts but conditional mark quality does not.
+- **Mark-only change:** allow p_t to change while the arrival rate remains fixed. Include shifts in favourable/adverse balance and shifts among ambiguous/no-touch categories.
+- **Joint change:** allow both arrival intensity and mark probabilities to change, including a sign reversal in p_F,t-p_A,t.
+- **Gradual drift:** define deterministic or stochastic time-varying latent parameters with a declared transition/slope. The finite-window truth is theta_T = Σ_t E[A_t]·(p_F,t-p_A,t) / Σ_t E[A_t], adjusted for the stated validity mask. It is not the unweighted time-average of p_F,t-p_A,t unless arrival intensity is constant.
+- If an evaluation window contains multiple regimes, report the finite-window event-weighted target and regime-specific targets as separate quantities. A constant-parameter interval may be answering an inappropriate question; record this model-adequacy failure rather than relabeling the target after seeing results.
+
+### Gaps, shortened rows, censoring and split boundaries
+- Generate a calendar validity mask V_t and segment ID G_t independently of event and mark draws in baseline boundary tests. Additional stress cases may make missingness depend on latent regime, but label these as informative-missingness scenarios.
+- A slot with V_t=0 is unavailable and contributes neither event nor zero-event evidence. A contiguous segment ends at every invalid/missing/shortened boundary and at each chronological partition boundary. No block resampling, state transition, or outcome-window construction may bridge segments.
+- For boundary-only inference calibration, generate valid contributions directly and mask slots. For detector/measurement-pipeline tests, a separate raw-event ledger must distinguish event detection from downstream censoring; do not conflate an invalid outcome window with absence of a raw event.
+- Split membership is fixed before generation/evaluation. An event whose required outcome window crosses the split boundary is censored from that split's outcome denominator under the proposed first-touch protocol, while its raw event record remains auditable. This is a candidate contract pending explicit approval.
+
+### Cross-market joint generation
+- For markets m in {BTC, ETH, BNB, SOL}, define market-specific arrival and mark latent processes plus optional common latent factors. One candidate factor structure is η_{m,t}=μ_m+B_m f_t+u_{m,t}, where f_t is a shared market factor and u_{m,t} is asset-specific. A parallel latent factor can drive arrival probabilities.
+- Independent, partially shared and strongly shared factors form distinct scenarios. Correlation must be applied to latent shocks or explicitly defined copula variables, not imposed by copying event labels or outcome marks across assets.
+- Preserve each market's marginal truth and report per-market coverage. Joint procedures must additionally report joint coverage and the distribution of cross-market error dependence. A pooled estimate is a separate estimand and cannot replace asset-specific reporting.
+- SOL may be included as an optional volatility/dependence stress series; its inclusion does not authorize pooling it with BTC/ETH/BNB.
+
+### Parameterization, ranges and calibration order
+- Keep parameters symbolic at this stage: arrival rates/probabilities, state persistence, mark probabilities, Dirichlet concentration, latent persistence, innovation covariance, common-factor loadings, gap rate/placement and segment lengths.
+- Do not assign numeric ranges by intuition. First obtain a validated event ledger and data-quality/segment manifest under an approved shortened-candle and detector-state policy. Then derive empirical descriptive support ranges without using outcome performance to tune the inferential method. Add wider out-of-support stress values explicitly labelled as adversarial robustness cases.
+- Separate parameters governing event frequency from parameters governing category contrast; otherwise a method may appear calibrated only because the same parameter controls both sparsity and the target.
+- Use a staged matrix: (i) one-factor baselines and nulls; (ii) arrival-only and mark-only dependence; (iii) their interactions; (iv) gaps/short segments and nonstationarity; (v) cross-market factors; (vi) overlapping-window dependence. Freeze the matrix before simulation.
+- A synthetic replication should record its complete parameter vector, random seed, validity mask/segments, generated arrival sequence, category marks, exact DGP truth, realized truth, method output and all failure/inconclusive flags. This is a future reproducibility requirement, not an implementation request.
+
+### Explicit limitations and approval gates
+- The DGPs above calibrate uncertainty procedures conditional on an abstract event/mark process. They do not validate the real detector's event schedule, OHLC first-touch labels, exchange data integrity, ATR reference, random-candidate eligibility or exchangeability.
+- The reduced-form four-category generator must not be used to infer target distances, target probabilities from ATR multiples, or T1/T2/T3.
+- Before numerical parameter ranges or executable code: approve the first-touch estimand and event eligibility; resolve shortened/invalid candle and detector-state policies; establish a reproducible event ledger and support manifest; review the DGP families and parameter-mapping rules; freeze calibration metrics and decision thresholds.
+- Status: symbolic mathematical specification only. No numerical DGP parameters selected, no market outcomes fitted, no simulations/calculations run, no code/workflow/data/Pine changes, and no inferential method approved.
