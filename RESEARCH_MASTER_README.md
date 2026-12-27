@@ -1594,3 +1594,55 @@ This audit matched recorded GitHub Actions runs to the exact generating commit, 
 - OHLC first-touch labels intentionally lose intrabar ordering information. The ambiguous category is a measurement limitation, not a defect to be “fixed” with assumed candle direction.
 - Before executable generation: approve the event/entry/horizon and equality conventions; approve full-duration/segment handling; define whether the DGP is OHLC-only or includes a latent-path oracle diagnostic; select and justify symbolic distribution families; map numeric support from a validated ledger; and freeze diagnostics/calibration criteria.
 - Status: symbolic specification and identifiability design only. No distributions, numeric parameters, empirical fit, OHLC generation, tests, calculations, simulations, scripts, workflows, data or Pine changes. No first-touch or uncertainty methodology approved.
+
+
+## 2026-12-28 — First-touch OHLC classification contract and unresolved censoring policy (proposal only)
+
+### Event clock and horizon indexing
+- Retain the candidate event clock already specified: signal is detected on completed candle i; entry reference is the open of the immediately following candle i+1; the H outcome candles are i+1 through i+H inclusive. The entry candle is therefore outcome candle 1, not an extra candle before the horizon. This is a consistent indexing proposal, not an approved protocol.
+- Require the entry candle to be the immediate next 4H grid candle within the same valid full-duration segment and evaluation split. Missing next candle, invalid/partial next candle, split crossing, or segment break before entry means no valid next-open entry and the raw event is retained with a specific censor/exclusion reason.
+- Evaluate each outcome candle in chronological order. Within a candle, inspect its open first, then its range. Stop at the first candle that produces a unique or ambiguous first-touch result. A later candle cannot override an earlier touch or ambiguity.
+- The horizon endpoint is candle i+H inclusive. A touch on that candle counts. A touch after that endpoint is outside the event's defined horizon and does not change its completed-horizon no-touch result.
+
+### Direction-normalized barrier contract
+- Let E be the next-candle open entry reference, d=+1 for UP and d=-1 for DOWN, and let x(P)=d·(P-E). Define favourable barrier distance τ_F>0 and adverse barrier distance τ_A>0. The corresponding normalized thresholds are x>=τ_F and x<=-τ_A. This is notation only; no ATR anchor, distance formula, multiplier, tick rounding or numeric value is approved.
+- For each candle, normalize its open and extremes using the same d. If the open is already at or beyond one threshold, count that barrier as touched at the open before examining the range. Inclusive equality is the candidate convention: x_open>=τ_F is favourable touch; x_open<=-τ_A is adverse touch. Equality policy remains pending approval.
+- If the open is not beyond either barrier, define the candle's normalized maximum and minimum from OHLC: for UP, max uses High and min uses Low; for DOWN, max uses -Low relative to E and min uses -High relative to E. Equivalently, compute max/min of d·(P-E) over the candle's High and Low.
+- Favourable-only range touch: max(x_high,x_low)>=τ_F while min(x_high,x_low)>-τ_A. Adverse-only range touch: min<=-τ_A while max<τ_F. Neither: max<τ_F and min>-τ_A. Both: max>=τ_F and min<=-τ_A; classify U because OHLC does not identify intrabar order.
+- Since the open is checked first and the barriers are on opposite sides, an open can trigger at most one barrier. If it triggers one, do not label the candle ambiguous merely because the later range also spans the other barrier; the open establishes the first observed touch. Intrabar ordering after that first touch is irrelevant.
+- A same-candle dual-range touch with neither barrier reached at the open is ambiguous even if the close lies on one side, or the candle body/wick visually suggests an order. The close is not a reliable ordering witness.
+
+### Four-category ledger mapping
+- Favourable first touch maps to mark +1; adverse first touch maps to -1; same-candle dual touch maps to 0 with category U; completed H-candle observation with no touch maps to 0 with category N.
+- U and N remain distinct audit categories despite sharing zero contribution. Both remain in the eligible-event denominator for the event-weighted first-touch contrast. Do not discard them or renormalize the directional-first share into the primary estimand.
+- A raw event that fails entry, ATR/barrier availability, candle validity, split containment or required horizon observation is not category N. It is censored/excluded from the outcome denominator with a stage-specific reason, while remaining in the raw-event audit ledger.
+- Preserve separate fields for raw event, forecast direction, signal timestamp, entry timestamp/reference, barrier specification/version, each candle's open/range touch flags, first-touch candle, first-touch mode (open versus range), final category, censor reason, segment/split identity and source-data version.
+
+### Censoring after an early touch: unresolved policy
+- There is a genuine protocol choice when a first touch is observed before a later gap, invalid candle or split boundary but the full H-candle path is not available.
+- Candidate A — full-horizon eligibility: require all H outcome candles to be valid and inside the same segment/split before admitting the event to the outcome denominator, even if a barrier was touched earlier. This is simple and matches the currently documented complete-horizon eligibility gate, but discards already-observed first-touch outcomes and may create avoidable selection if later data availability is informative.
+- Candidate B — stopping-time eligibility: once a unique or ambiguous first touch is observed, the event outcome is fully determined and later missing candles do not censor it; if no touch has occurred before a gap/invalid/split boundary, censor the event. This uses the observed first-touch stopping time, but changes the previously documented full-horizon gate and requires careful split-boundary treatment.
+- Do not silently mix A and B or choose after seeing outcome performance. Compare their eligible populations and missingness implications only after the data/segment policy is approved. User approval is required before either becomes the primary contract.
+- Under either candidate, a missing/invalid candle before any observed touch prevents declaring completed-horizon no-touch. A partial observation is not N.
+
+### Boundary and data-quality precedence
+- The upstream validator/segment contract has precedence over barrier arithmetic. A partial-duration candle, malformed OHLC row, duplicate/ambiguous timestamp, off-grid row or missing interval cannot be silently used as a full candle.
+- If a segment or split boundary occurs before entry, entry is invalid. If it occurs during the outcome path, apply the explicitly selected censoring policy above; never bridge the boundary or count unobserved candles as no-touch.
+- For each event, preserve the earliest failure stage and all subsequent not-evaluated stages separately. Do not relabel detector-state suppression, raw-event absence or measurement censoring as an outcome.
+- A first touch exactly at a barrier is a touch under the inclusive candidate convention. Tick-size normalization, floating-point tolerance, rounding and source precision are still unresolved; do not introduce an arbitrary epsilon.
+
+### Required deterministic fixture matrix
+- UP and DOWN mirrored tests for open touch, high/low range touch, dual range touch, neither touch, and exact equality.
+- Open-gap tests where the outcome candle opens beyond favourable or adverse barrier; verify open takes precedence over the rest of that candle's range.
+- A candle whose open is between barriers and whose range touches both must be U under both possible hidden intrabar orderings.
+- Earlier unique touch followed by a later opposite touch must retain the earlier category.
+- Touch on candle i+H must count; no touch through i+H must map to N only if all required observations are valid under the chosen eligibility policy.
+- Missing/partial/invalid candle before any touch must censor, not N. Add paired fixtures for an early observed touch followed by a later invalid boundary to distinguish Candidate A and B.
+- Split boundary before entry, inside the horizon, and exactly after the Hth outcome candle; no event may borrow candles from another split.
+- Duplicate timestamps, off-grid timestamps, non-monotonic rows, invalid OHLC geometry and shortened duration must fail upstream validation, not enter the classifier.
+- Every fixture must assert the complete audit record and contribution pair (y,n), not only the displayed category.
+
+### Status and approval gates
+- This contract makes the candidate candle scan and category mapping explicit but does not approve equality, tick precision, barrier formula, ATR reference, full-horizon versus stopping-time censoring, or the data validator policy.
+- Before implementation or empirical calculation, approve: (1) entry/horizon indexing; (2) inclusive equality and precision handling; (3) open-gap touch semantics versus execution fills; (4) Candidate A or B censoring; (5) valid full-duration segment/split contract; and (6) barrier formula/anchor.
+- Status: proposal-only classification specification. No event labels were generated, no data recounted, no calculations/tests/simulations/code/workflows/Pine changes performed, and no first-touch method approved.
