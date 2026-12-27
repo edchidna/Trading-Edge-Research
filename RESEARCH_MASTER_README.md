@@ -679,3 +679,20 @@ No numerical sensitivity, recalculation, new experiment, data change, script cha
 - The meaningful concern is schedule support and diversity beyond the actual schedule. If the feasible schedule count is one, or Monte Carlo draws overwhelmingly reproduce a tiny set of schedules, the benchmark has no useful randomization resolution and must be reported inconclusive. Report log-count/support, unique schedules, duplicate rate, exact-actual frequency and timestamp displacement.
 - This invariant depends on not excluding actual breakout timestamps from the candidate pool. If a design deliberately excludes them, it changes the null and must be specified and justified before any outcome calculation; it is not the current source precedent.
 - Static source/logic audit only. No candidate schedules, feasibility counts, target outcomes, p-values, scripts, workflows, market data or Pine code were generated or changed. First-touch protocol remains unapproved.
+
+
+### Regime-matching timing audit — signal-candle contamination (2026-12-27)
+
+Static source review found an additional limitation in the existing regime-matched benchmark. The Donchian event is timestamped at candle i when its completed close breaks the prior n-bar high/low. However, calculateRegimes(rows) also calculates the regime at index i using that same candle's high, low and close: current true range, directional movement, Wilder ATR/DI/ADX, and current relative ATR are incorporated before actualStarts() and candidatesFor() read regimes[i].
+
+This is causal but not strictly pre-signal. It uses no future information, yet the breakout candle itself can change its ADX/DI/volatility bucket. Matching actual and random timestamps on a feature partly affected by the event can condition on a consequence or component of the event, potentially attenuating or distorting the incremental value attributed to the breakout trigger. The same issue applies to any proposed finer matching of signal-candle ADX, relative ATR, DI strength or breakout-candle range.
+
+**Proposed correction for a future first-touch / incremental-trigger benchmark (not approved or implemented):** classify each candidate timestamp i using the last fully completed candle strictly before the candidate signal candle, i.e. regime state at i-1. Apply this identical lag to actual and random candidate timestamps. Keep the existing event definition and all candidate eligibility gates otherwise unchanged. If a different research question intentionally asks for performance conditional on the completed breakout candle's observed characteristics, label that as a separate post-event-conditional benchmark rather than pre-signal regime control.
+
+Implications for additional matching covariates:
+- Pre-signal ADX level/strength and pre-signal relative ATR are plausible context controls, but should first be examined as continuous diagnostics; they are not automatically required matching dimensions.
+- Pre-signal directional trend state (e.g. DI relationship at i-1) may be considered as a small number of predeclared strata, but it is correlated with ADX/trend labels and can sharply reduce schedule support.
+- Breakout-candle return, range, true range, current DI/ADX/ATR and any feature computed using candle i are post-event or event-affected for this question; do not add them as pre-signal matching controls.
+- Recent returns or price displacement ending at i-1 are temporally pre-signal, but may be very close proxies for the Donchian setup. They risk overmatching away the structural condition being tested; keep them diagnostic unless a separate estimand and rationale are specified.
+
+This is a static audit only. No schedule generation, outcome calculation, script/workflow/data/Pine change, or protocol approval occurred. The current regime-matched results must not be retroactively described as strictly pre-signal regime-conditioned evidence.
