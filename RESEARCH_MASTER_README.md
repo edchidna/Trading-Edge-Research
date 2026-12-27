@@ -1236,3 +1236,31 @@ This audit matched recorded GitHub Actions runs to the exact generating commit, 
 - The scheduled workflow may run independently; this audit did not dispatch, disable, pause or modify it. Its current code remains capable of committing a future shortened candle if that candle is reported as closed and its OpenTime is on the expected grid.
 - No changes to workflow permissions, cron, collector, data or CI were made. No Actions run or data collection was triggered.
 - The candidate safeguards require explicit policy approval and implementation authorization. This audit does not recommend silently disabling an existing workflow or modifying main.
+
+
+## 2026-12-27 — Repository CI and test-harness convention audit
+
+### Existing patterns inspected on main
+- The repository uses standalone Node.js scripts invoked directly by GitHub Actions; inspected workflows select Node 22 and do not run an npm install/build step.
+- No root package.json, package-lock, or dedicated tests directory was found in the inspected repository tree. No common unit-test command or shared test harness was identified.
+- Existing validation workflows are mostly live integration/smoke checks:
+  - validate-market-data-sources.mjs requests live Binance depth and Tardis historical feed endpoints.
+  - test-tardis-orderbook-reconstruction.mjs retrieves live historical order-book messages and validates reconstructed books.
+  - validate-collected-orderbook-snapshots.mjs validates actual collected NDJSON and writes a summary.
+  - verify-binance-4h-candles.mjs performs selected remote archive/REST comparisons and writes reports; it is not a deterministic synthetic fixture suite.
+- These are useful integration/source checks, but they are unsuitable as the sole unit-test layer for a shared 4H row validator: network availability, remote source changes and sample coverage can affect results, while synthetic edge cases need fixed expected outcomes.
+- Existing read-only validation workflows use contents: read and generally upload or print results. The SOL prospective workflow is materially different: contents: write plus a commit/push step to persist forward CSV updates.
+
+### Candidate future test architecture — proposal only
+1. Keep the validator and fixture tests dependency-free under the existing Node 22 runtime unless a concrete need for dependencies is demonstrated.
+2. Use Node's built-in test/assert facilities for deterministic local fixtures covering every row and sequence case in the matrix above. No live network access in unit tests.
+3. Make the validator a pure transformation over raw rows plus explicit configuration: return per-row flags/disposition, segment IDs and a reconciled manifest; do not read/write files or fetch data inside the core validation function.
+4. Add separate file-adapter tests for CSV parsing/source-line retention and API-adapter tests for Binance response shape. Keep source retrieval tests separate from row-classification tests.
+5. First add a manual/push-triggered, contents: read-only CI workflow that runs fixtures against the validator and uploads a deterministic report. Do not connect it to the scheduled SOL writer yet.
+6. Require fixture tests and parity tests to pass before any approved integration into the forward collector. The collector must validate its full incoming batch and existing file before persistence; rejected input must not rewrite or partially append.
+7. Keep the existing live endpoint smoke tests as a separate optional integration layer. A live-source pass must not substitute for deterministic fixture coverage.
+
+### Scope and confidence
+- Audited current-main source files: validate-binance-market-data.mjs (36196ed), test-tardis-orderbook-reconstruction.mjs (9c913b9), validate-collected-orderbook-snapshots.mjs (4ca7704), verify-binance-4h-candles.mjs (2f48c4d), and their inspected workflows.
+- This is a repository-convention audit and architecture proposal. No test harness, fixtures, package files, workflow or scripts were created or modified; no Actions were run.
+- Before implementation, the row-validation contract and unresolved policy decisions still require approval. A read-only test workflow is a candidate first implementation step only after authorization.
