@@ -171,4 +171,10 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - Three of 64 raw p-values are below .05, but none survive Holm correction across the complete 64-test family: BNB DOWN-20/48 adjusted p=.06272; BNB DOWN-20/24 adjusted p=.08316; SOL UP-20/48 adjusted p=1.00000.
 - The exact 95% binomial intervals for the two BNB exceedance rates are approximately .000787–.001183 (97/100,000) and .001095–.001554 (131/100,000). Precision is improved over 5,000 simulations, but multiplicity-adjusted significance is still not established.
 - Decision: no feature/parameter promoted. BNB DOWN-20/48 is the strongest historical lead, not a validated rule. Independent prospective evidence is still required. Keep the SOL forward sample locked and untouched; no tuning against this validation result.
-- Audit correction: artifact method metadata displayed 5,000 schedules although all 64 configuration rows recorded 100,000. The script's reported metadata string is being made dynamic; the simulation count itself was correctly driven by REPS.
+- Audit correction: artifact method metadata displayed 5,000 schedules although all 64 configuration rows recorded 100,000. The reporting string has since been corrected in the separate research-only PR #3 branch; the original artifact retains the stale description, but the simulation count itself was correctly driven by REPS.
+
+
+## 2026-12-27 — Higher-replication unconditional null audit started
+
+- A separate research-only branch and PR #4 were created to run the existing unconditional random-entry secondary benchmark at 100,000 schedules per configuration, using the same 64 validation configurations and 1 bp slippage. This does not change signal logic or the regime-matched primary null.
+- GitHub Actions run 52092347891 was verified in progress at the time of this note. No unconditional 100,000-schedule result is available yet; do not infer its outcome.
