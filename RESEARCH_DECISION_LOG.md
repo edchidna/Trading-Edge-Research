@@ -968,3 +968,15 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - Required before use: exhaustive subset enumeration on small candidate sets, exact count and probability checks, repeated/rare/impossible label sequences, actual inclusion, duplicate/order checks, empty/oversized schedule cases, and large-count numerical-stability checks.
 - This only defines a candidate conditional random-timing sampler. It does not establish exchangeability, address outcome dependence, or estimate uncertainty around actual theta.
 - No code, tests, schedule generation, calculations, bootstrap, simulations, data, workflow or Pine changes. No methodology approved.
+
+
+## 2026-12-28 — First-touch uncertainty calibration design specified (proposal only)
+
+- Specified a simulation-calibration plan for the unresolved direct paired-ratio bootstrap, estimating-equation test inversion and hierarchical categorical-model candidates. No candidate is selected.
+- The synthetic data structure separates the eligible-event arrival process from the four-category outcome-mark process, while preserving full calendar slots, zero-event periods, valid segments, gaps and split boundaries. The target remains the event-weighted paired ratio theta = E[y_t]/E[n_t]; ambiguous and completed-horizon no-touch events remain in the event denominator and contribute zero to y_t.
+- Predeclared scenario families for future protocol drafting: independent reference/null/alternative cases; clustered arrivals; dependent outcome marks; heterogeneous and overdispersed groups; zero-event/weak-support cases; abrupt/gradual nonstationarity including sign reversal; gaps/shortened/invalid boundaries and censoring; cross-market common shocks; and overlapping outcome windows.
+- Defined staged evaluation: truth/bookkeeping checks; identical-replication candidate comparison; misspecification stress; one-factor and interaction sensitivity; and empirical-support mapping only after a valid event ledger exists.
+- Required outputs include nominal coverage with Monte Carlo uncertainty, type-I error/power, interval width/informativeness, zero-denominator and zero-score/variance frequencies, numerical failure, event-bearing block support, and explicit inconclusive rate. Report unconditional and support-stratified calibration; do not hide failure by dropping degenerate replications.
+- Candidate-specific safeguards: paired calendar resampling for ratio bootstrap; explicit zero-score treatment for inversion; event-weighted marginal estimand, serial-dependence stress and prior sensitivity for hierarchical models; and no automatic transfer of 48-bar or 28-day block lengths.
+- No arbitrary minimum event/group counts, calibration tolerances, DGP parameter values or method-selection thresholds are chosen here. These require a frozen protocol, rationale and user approval. The plan does not authorize simulation, calculation, implementation, Actions, data changes or Pine work.
+- Status: design derivation/documentation only; no simulations or empirical event outcomes generated; no uncertainty method approved.
