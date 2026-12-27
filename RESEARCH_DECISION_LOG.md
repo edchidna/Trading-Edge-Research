@@ -214,3 +214,11 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - Half-year returns: 2023-H1 7 trades -12.43%; 2023-H2 13 +9.67%; 2024-H1 12 +162.88%; 2024-H2 13 +32.72%; 2025-H1 2 -3.49%. Gains cluster heavily in 2024-H1; 2025-H1 sample is too small.
 - Neighboring settings: Donchian-20/24 +70.21% (63 trades), but removing top 3 turns it to -3.25%; Donchian-40/48 +68.19% (31), remove top 3 -15.43%; Donchian-55/48 +89.29% (22), remove top 3 -6.57%; Donchian-80/48 -5.62% (15).
 - **Decision:** no parameter promoted. The 20/48 historical result is not solely one trade, but remains concentrated in one half-year and a small sample. This is descriptive only, not an independent test or holdout. Independent prospective evidence is still required.
+
+
+## 2026-12-27 — V1.2 re-anchoring / invalidation logic audit (static)
+
+- Existing V1.2 rule: re-anchor when absolute close-to-reference distance reaches 0.50 of reference ATR; update reference price to close and reference ATR to current ATR. Invalidation is 1.00 reference ATR adverse from the reference.
+- Finding: absolute-distance re-anchoring also responds to adverse movement. UP can re-anchor downward after a 0.50-ATR decline; DOWN can re-anchor upward after a 0.50-ATR rise. This can move the invalidation boundary farther away before the 1.00-ATR breach and extend a directional state against price.
+- Scope: static mathematical audit of the recorded formulas, not a full Pine execution-order replay or historical performance test. Large-gap behavior may depend on statement order; the ordinary 0.50-to-1.00 ATR adverse-move weakness follows directly from the thresholds.
+- Decision: do not inherit V1.2 re-anchoring into the new engine. No replacement formula approved. Any proposed replacement must be direction-aware and prevent adverse movement from loosening invalidation; disclose its formula, rationale and trade-offs and obtain approval before implementation.
