@@ -3,7 +3,7 @@ name: Run Six-Bar Candlestick Before UP Breakout Research
 on:
   workflow_dispatch:
   push:
-    branches: [research/candlestick-six-bar-breakout-test]
+    branches: [main]
     paths:
       - 'scripts/run-candlestick-six-bar-breakout-test.py'
       - 'research-protocols/candlestick-six-bar-breakout-test-v1.md'
@@ -25,6 +25,9 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+
+      - name: Check Python syntax
+        run: python -m py_compile scripts/run-candlestick-six-bar-breakout-test.py
 
       - name: Install TA-Lib
         run: python -m pip install --upgrade pip && python -m pip install numpy TA-Lib==0.6.8
