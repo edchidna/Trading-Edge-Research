@@ -1553,3 +1553,44 @@ This audit matched recorded GitHub Actions runs to the exact generating commit, 
 - The shared-path DGP can create mechanical overlap dependence, but does not by itself reproduce Donchian detector selection, actual Binance candle construction, partial intervals, execution costs or exchange microstructure.
 - Before implementation, approve the outcome convention and barrier definitions, establish the valid historical candle/segment contract, and decide whether an end-to-end detector-conditioned synthetic generator is required. No simulation or code is authorized by this note.
 - Status: read-only conceptual derivation and documentation only; no parameter fitting, calculations, simulations, scripts, workflows, data or Pine changes; no inferential method approved.
+
+
+## 2026-12-28 — Synthetic OHLC generation and intrabar-identifiability specification (proposal only)
+
+### Candle construction from symbolic components
+- Separate the candle's opening gap, open-to-close body, and within-candle excursions. In log-price coordinates, let prior close be c_{t-1}, opening gap g_t, open o_t=c_{t-1}+g_t, close c_t=o_t+r_t, and nonnegative upper/lower excursions u_t,d_t. Define h_t=max(o_t,c_t)+u_t and l_t=min(o_t,c_t)-d_t. Mapping all four coordinates through the exponential produces positive prices and guarantees h>=max(o,c), l<=min(o,c), and h>=l by construction.
+- Treat g_t, r_t, and the joint pair (u_t,d_t) as distinct components. Do not assume independent upper/lower excursions: their joint law may depend on body direction, latent volatility/regime, prior state and common market shocks. This is a model family, not a selected distribution.
+- A volatility scale/state may govern the joint distribution of body and excursions, but no ATR multiplier, distribution family, tail shape, leverage coefficient or parameter value is selected. Empirical calibration requires the approved full-duration candle dataset and valid segment manifest; adversarial tails remain separately labelled stress cases.
+- The OHLC construction is a support/geometry guarantee, not evidence that the generated candles resemble Binance returns, gaps, wick/body ratios or volatility clustering.
+
+### Intrabar path versus observable OHLC
+- Distinguish (A) a latent intrabar path used by the synthetic generator from (B) the OHLC tuple available to the first-touch classifier. A latent path may be represented as ordered sub-candle price states constrained to start at open, end at close, attain the generated high and low, and remain within the candle range. Its construction law remains unspecified.
+- The observed classifier must receive only OHLC and the approved event/entry/barrier information. It must not receive the latent high/low ordering or hidden sub-candle states.
+- If both favourable and adverse barriers lie within the same candle's observed high-low range and neither was reached in an earlier candle, classify that candle as same-candle ambiguous (U). Do not infer which barrier was first from candle colour, body direction, wick size, or a fabricated path.
+- If only one barrier is touched in the candle, the observed OHLC identifies which barrier was touched in that candle, although it does not identify the exact touch time or fill price. If neither is touched, continue to the next candle.
+- The latent path can optionally provide an oracle ordering label for a separately reported information-limit diagnostic. That oracle result must never replace the OHLC-observable label in the primary research result; report the gap between oracle and observable classification rather than pretending OHLC contains the missing order.
+
+### Opening gaps and barrier checks
+- Evaluate the next-open entry convention and subsequent candle opens explicitly. If a subsequent open is already beyond one barrier in forecast-adjusted coordinates, record that barrier as reached at the open before using that candle's high/low. Do not assume execution at the barrier price: gap-through fill/slippage is a separate execution model and is not part of the first-touch label unless explicitly approved.
+- Since the favourable and adverse barriers are on opposite sides of entry, a single scalar open cannot be beyond both positive-distance barriers simultaneously. Keep this invariant explicit in generator and classifier fixtures.
+- The entry candle is the next candle after the signal; the outcome horizon and barrier anchor must follow the separately approved event protocol. Do not silently count the signal candle or shift H by one.
+- A candle with invalid/shortened duration, malformed OHLC, or a continuity boundary cannot be treated as an ordinary full observation. The data-validity and segment policy remains an upstream gate; the synthetic candle model does not resolve that policy.
+
+### Dependence and market structure
+- Generate one shared candle path per asset and let all eligible events read from that same OHLC sequence. This preserves exact shared-candle overlap. Generate cross-asset paths from separately specified idiosyncratic and common latent factors; do not copy candles or labels between assets.
+- To isolate dependence mechanisms, first hold the candle path fixed while varying event schedules; then hold schedules fixed while varying path persistence/common shocks. Only after those contrasts should combined stress scenarios be specified.
+- If detector events are generated from the same synthetic path, use a separately specified detector-state process. Exogenous event schedules remain appropriate only for isolating path/overlap dependence and must not be described as Donchian detector simulations.
+
+### Required correctness and information-limit fixtures
+- Geometry invariants: positive prices after exponentiation; open/close inside [low,high]; high>=low; finite values; deterministic reproducibility for a fixed seed and parameter vector.
+- Path consistency: latent sub-candle states begin at open, end at close, attain both extrema, and never leave [low,high]. A separate path-generation diagnostic should verify these properties without exposing path order to the observed classifier.
+- Barrier fixtures: favourable-only touch; adverse-only touch; neither touch; both touch in one candle; one barrier touched in an earlier candle and the other later; opening gap through a barrier; boundary at exactly the barrier; and a gap/invalid candle splitting the horizon.
+- Identifiability fixtures: construct two different latent intrabar paths with identical OHLC but opposite high/low ordering. The OHLC classifier must return the same ambiguous category for both when both barriers are inside the range. This directly tests that hidden ordering cannot leak into the primary label.
+- Direction symmetry: transform price movement by forecast direction d in {+1,-1}; mirrored UP/DOWN fixtures should produce equivalent favourable/adverse classifications under the same transformed geometry.
+- Keep equality-at-barrier, tick precision, price rounding, gap-through handling, and any execution fill convention explicit in a future approved protocol; none is selected here.
+
+### Limits and approval gates
+- OHLC generation with symbolic body/excursion components can guarantee valid candle geometry but cannot, without empirical calibration, claim realistic market dynamics. A latent path is a simulation device, not observable historical evidence.
+- OHLC first-touch labels intentionally lose intrabar ordering information. The ambiguous category is a measurement limitation, not a defect to be “fixed” with assumed candle direction.
+- Before executable generation: approve the event/entry/horizon and equality conventions; approve full-duration/segment handling; define whether the DGP is OHLC-only or includes a latent-path oracle diagnostic; select and justify symbolic distribution families; map numeric support from a validated ledger; and freeze diagnostics/calibration criteria.
+- Status: symbolic specification and identifiability design only. No distributions, numeric parameters, empirical fit, OHLC generation, tests, calculations, simulations, scripts, workflows, data or Pine changes. No first-touch or uncertainty methodology approved.
