@@ -1061,3 +1061,14 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - Existing historical trade counts cannot stand in for first-touch per-signal denominators; they are strategy-specific subsets under original assumptions. This narrows interpretation only; no historical output was recalculated or retroactively changed.
 - Open decisions remain: full candle validator, detector state behavior at invalid/partial boundaries, ATR/barrier reference, A versus properly adjusted B, split/horizon contract, precision/equality and event identity.
 - No counts, ledger, tests, simulations, calculations, code, workflow, data or Pine changes. Proposal only; no method approved.
+
+
+## 2026-12-28 — Post-boundary detector re-arming alternatives recorded (proposal only)
+
+- Separated outcome censoring for an existing raw event from detector reset/re-arming for future raw emissions. A single boundary can affect both populations independently.
+- Source audit confirms baseline simulator main SHA d7d9950e3087cb84daf185a3caf2465c2425bdae resets UP/DOWN armed flags to true on a 4H discontinuity, skips that candle, then may emit after a fresh lookback if the close is already outside the prior channel. It does not require a fresh post-gap inside-to-outside crossing.
+- Recorded D0 current-source reset-and-arm; D1 reset disarmed until an in-channel close re-arms; D2 explicit fresh in-segment crossing; D3 carry prior state across boundary (not a defensible default because unseen re-arm conditions may have occurred).
+- D0 preserves historical behavior but can emit a persistent outside condition rather than a newly observed crossing. D1 suppresses until observed re-entry. D2 most explicitly targets a fresh crossing but requires exact moving-channel/equality semantics. No policy selected.
+- Full-duration validation must treat shortened on-grid candles as boundaries even though OpenTime continuity alone cannot detect them.
+- Added mirrored UP/DOWN transition fixtures and required audit fields for segment, lookback validity, channel relation, armed state, transition, event identity and boundary reason. Detector state must be frozen independently of later entry/ATR/outcome censoring.
+- No event counts, tests, simulations, code, workflow, data or Pine changes. Proposal only.
