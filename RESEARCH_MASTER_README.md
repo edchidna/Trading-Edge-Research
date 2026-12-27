@@ -262,6 +262,18 @@ A 2.5×ATR(14) stop-out study found median stop-out rates around 42.1%–60.8%; 
 - SOL UP Donchian-20/48 remains nominal under both nulls (unconditional p=0.0154; regime p=0.0246) but does not survive Holm. Its actual historical compounded return is +1,130.29% over 48 trades, an exposed validation slice and not a prospective expectation.
 - Interpretation: conditioning on broad regime sequence materially changes the random baseline for some hypotheses. This is a model-sensitivity finding, not a reason to choose whichever null makes a candidate look strongest. Keep the more conservative regime-matched benchmark as the primary conditional timing comparison and retain unconditional random as a secondary baseline. No parameter promoted pending higher-replication precision audit and independent prospective evidence.
 
+## 5.18 Higher-replication regime-matched null precision audit (100,000 schedules)
+
+- Source: GitHub Actions run 52090745806, artifact 17968552999; generated 2026-12-27 09:57 UTC. All 64 validation configurations completed with exactly 100,000 random schedules each, 1 bp slippage, same four markets, four Donchian lookbacks, two horizons, two directions, and same broad regime-sequence matching method.
+- BNB DOWN Donchian-20/24: 63 actual trades; actual compounded return +70.21%; random median -30.77%; random p95 +11.35%; empirical upper-tail p=0.00132 (131 random schedules at least as strong, using add-one p=(131+1)/(100000+1)).
+- BNB DOWN Donchian-20/48: 47 actual trades; actual compounded return +223.42%; random median +34.35%; random p95 +115.80%; empirical upper-tail p=0.00098 (97 exceedances under the same add-one calculation).
+- SOL UP Donchian-20/48: actual compounded return +1,130.29%; random median +368.61%; random p95 +951.60%; empirical upper-tail p=0.02396.
+- Across the complete 64-test family, 3/64 raw p-values are below .05; none survive Holm correction. Independently recalculated Holm adjusted p-values: BNB DOWN-20/48 .06272; BNB DOWN-20/24 .08316; SOL UP-20/48 1.00000. The lowest raw p is therefore not family-wise significant at .05.
+- Monte Carlo precision is improved materially: BNB DOWN-20/48's 97 exceedances have an exact two-sided 95% binomial interval of approximately .000787–.001183; BNB DOWN-20/24's 131 exceedances approximately .001095–.001554. A conservative 64× upper bound for the first remains approximately .0757, still above .05. This is not a multiplicity-adjusted confidence procedure, but it reinforces that the current evidence does not justify promotion.
+- Comparison with the earlier 5,000-schedule audit: BNB DOWN-20/24 moved from p=.0006 to .00132; BNB DOWN-20/48 moved from .0010 to .00098; SOL UP-20/48 moved from .0246 to .02396. The higher-replication results are broadly consistent in identifying the same three nominal candidates, but the full-family Holm test rejects all three.
+- Decision: no feature or parameter promoted. Retain BNB DOWN-20/48 as the strongest historical research lead, not a validated trading rule. Both BNB candidates and SOL UP-20/48 still require independent prospective evidence; the existing locked SOL prospective sample must remain untouched. Do not tune or choose a candidate based on this validation result.
+- Audit note: the generated artifact's method description incorrectly said "5,000 deterministic seeded schedules" even though every configuration recorded 100,000 simulations. The script metadata string is being corrected to derive the reported count from REPS; the simulation loop itself used REPS and the 100,000 result rows independently confirm the executed replication count.
+
 ## 6. Current feature disposition
 
 | Feature / concept | Current disposition | Reason |
