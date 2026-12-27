@@ -886,3 +886,13 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - Candidate full 4H predicate is CloseTime equals OpenTime plus 14,400,000 minus 1 ms, subject to confirmation against Binance documentation and user approval. Partial intervals should be classified and retained in audit evidence, not silently removed and bridged.
 - Decisions still needed: whether invalid flow fields affect only volume-based studies; whether any canonical sorting is allowed after source-order auditing; whether one invalid API row blocks a whole batch; raw event/detector reset versus measurement censor behavior. No formula or implementation policy is approved by this audit.
 - The proposal has trade-offs: conservative full-duration boundaries may reduce sample size and discard partial interval information. Any separate partial-candle research would need a distinct estimand.
+
+
+## 2026-12-27 — Proposed synthetic test matrix for shared validator
+
+- Checked current Binance Spot REST kline documentation: timestamps are milliseconds; kline OpenTime identifies the row; timeZone defaults to UTC; response includes CloseTime as inclusive final millisecond. Candidate UTC 4H duration check remains CloseTime = OpenTime + 14,400,000 - 1 ms. Source: https://github.com/binance/binance-spot-api-docs/blob/master/rest-api.md
+- Defined candidate fixture classifications for: full candle, shortened candle, missing interval, duplicate OpenTime, out-of-order rows, off-grid timestamp, malformed row, non-positive/non-finite OHLC, invalid OHLC geometry, invalid flow fields, unclosed prospective candle, and a valid row following a boundary.
+- Required invariants: preserve and reconcile all raw rows; do not silently sort/deduplicate/repair; deterministic classification; explicit sequence diagnostics; segment isolation for rolling indicators and outcomes; separate price/flow eligibility; parity across consumers; atomic prospective append; source/config/version manifest.
+- This matrix is a proposal. Exact full-duration rule, prospective close-time/clock-skew gate, invalid-row batch policy, out-of-order recovery, volume validity scope and detector armed-state treatment remain unapproved.
+- No fixture files or tests were created or run; no scripts, datasets, workflows or Pine code changed.
+- Next read-only task: inspect SOL forward workflow write semantics and repository CI conventions to specify a safe future validation gate without implementing it.
