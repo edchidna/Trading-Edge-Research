@@ -45,7 +45,7 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 
 ## Date not preserved in this consolidated record — Evidence ablation
 
-- **Research:** Incremental feature groups assessed using 96 configurations and paired 28-day moving-block bootstrap (1,000 replicates).
+- **Research:** Incremental feature groups assessed using 96 configurations and a paired 48-consecutive-4H-bar (8-day) moving-block bootstrap (1,000 replicates), as implemented in `scripts/run-evidence-ablation.mjs`. Blocks are anchored at the split's first candle, not UTC-calendar-aligned; same sampled block indices are applied to baseline and filtered samples.
 - **Results:** Price+volatility difference -0.000225 (95% CI -0.000710,+0.000269); structure added after volatility -0.000009 (-0.000510,+0.000498); S/R added after structure +0.000771 (+0.000344,+0.001210), worse; pattern+daily +0.001405 (+0.000538,+0.002283), worse.
 - **Decision:** No incremental predictive feature promoted. S/R and pattern/daily group rejected in tested design. Preserve caveat that this pattern/daily group is not identical to the later TA-Lib six-bar study.
 
@@ -288,5 +288,5 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - Corrected terminology: classify forecast-direction-first versus opposing-direction-first. “Favourable/adverse” risks conflating a DOWN price forecast with the user's spot-long trade P&L; DOWN reversal-long is a separate hypothesis.
 - **Important estimand correction:** full descriptive ledger may retain overlapping event windows, but primary actual-vs-random inference must compare a non-overlapping actual-event schedule against random schedules using the same non-overlap rule and exact event count. The initial proposal's full-overlap actual statistic versus non-overlap random controls was not an apples-to-apples comparison. Keep descriptive and inferential samples distinct.
 - Touch rules clarified: inclusive high/low touch; a gap open beyond one threshold counts at the open; if open is between thresholds and both are hit in one candle, classify ambiguous. Incomplete split-edge horizons are excluded, not no-touch; gaps inside required windows are invalid/censored, not no-touch.
-- Remaining pre-execution decisions: exact bootstrap block convention/length (including whether 28-day UTC blocks from feature ablation transfer appropriately), target-study non-overlap convention, and final frozen protocol. No target calculations or implementation authorized.
+- Remaining pre-execution decisions: exact bootstrap block convention/length for first-touch categorical outcomes; whether a data-driven selector is suitable for sparse event outcomes; target-study non-overlap convention; and final frozen protocol. The feature-ablation paired return bootstrap is 48 consecutive 4H bars (8 days), not 28-day UTC blocks; neither that bootstrap nor the separate 28-day UTC portfolio randomization convention is automatically transferable. No target calculations or implementation authorized.
 
