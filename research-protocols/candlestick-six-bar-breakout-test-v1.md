@@ -52,7 +52,7 @@ The earlier screening's trend qualification is retained: six-day SMA calculated 
 ## Evaluation
 
 - Report M0 and M1 event counts, retention rate, mean/median net trade return, win rate, and fixed-horizon outcome distributions.
-- Use 5,000 unconditional random schedules and 5,000 matched schedules for each validation configuration. Match M1 event count, 28-day calendar block, preceding six-day-SMA trend direction, and 48-bar minimum spacing; preserve the existing non-overlap constraint. Also report the exact-regime-sequence matched schedule benchmark from the evidence-ablation methodology as a secondary robustness check if a feasible schedule exists.
+- Use 5,000 random schedules for each validation configuration and cost scenario. Match M1 event count, UTC-aligned 28-day calendar block, preceding six-day-SMA trend direction, and 48-bar minimum spacing; preserve the existing non-overlap constraint. Report the number of valid schedules if fewer than 5,000 can be generated.
 - Use paired 48-bar calendar-block bootstrap with 1,000 replicates for M1 versus M0; report valid replicate count and 95% interval. The baseline M0 event schedule remains unchanged; M1 is a strict subset of M0.
 - Correct for the 32 primary market/lookback/horizon comparisons (4 markets × 4 lookbacks × 2 horizons) using Holm's step-down procedure. Pattern family/polarity breakdowns are descriptive and cannot be used to select a winner.
 - Report all configurations, including null/negative results and low-sample groups. Do not select a best market, lookback, horizon, or pattern after seeing results.
