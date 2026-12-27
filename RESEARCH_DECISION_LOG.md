@@ -1165,3 +1165,12 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - Random schedules must share corrected timestamp-specific gates with actual events; symmetric OpenTime-only eligibility does not fix partial-candle contamination. Existing non-overlap schedule null remains a separate estimand mismatch for overlapping per-signal first-touch.
 - Added event-ledger reconciliation fields for source provenance, duration/geometry, segment/boundary, lookback/ATR, entry reference/range, per-horizon row status, split containment, touch/censor state and random-candidate eligibility.
 - No labels, counts, ATR values, affected-event lists, backtests, simulations, calculations, scripts, validators, workflows, market data or Pine code. Candidate A/B and all boundary policies remain unapproved.
+
+### 2026-12-28 — Boundary location versus raw-event retention precedence (proposal refinement)
+
+- Clarified that "retain raw events" applies only after a valid detector opportunity emits. A partial/invalid signal candle or partial/invalid row in the prior-N detector lookback cannot produce an eligible raw emission under the proposed full-bar segment contract; those rows remain in the source audit/opportunity-exclusion ledger.
+- A valid raw event is retained if a later next-open, ATR, entry-candle, outcome-horizon or split gate fails. Those are downstream measurement dispositions, not reasons to erase the raw event.
+- Separated a partial entry candle's observed open from full-range outcome validity. Candidate A excludes incomplete H paths; Candidate B may retain a unique observed touch before interruption and right-censors unresolved follow-up.
+- Clarified that ATR failure is downstream of the raw detector when ATR only scales outcome barriers. If the approved shared price-segment policy makes the partial row a hard boundary, both Donchian and ATR histories must rebuild; independent feature-family segments would be a distinct explicit architecture.
+- Proposed primary disposition as first failed required measurement stage, with all secondary flags retained and no double-counting. Candidate A and B handle early touches followed by later boundaries differently. The exact stage order remains open.
+- No event-level dispositions, counts, labels, ATR values, calculations, tests, simulations, code or data changes.
