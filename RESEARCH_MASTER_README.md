@@ -1496,3 +1496,60 @@ This audit matched recorded GitHub Actions runs to the exact generating commit, 
 - The reduced-form four-category generator must not be used to infer target distances, target probabilities from ATR multiples, or T1/T2/T3.
 - Before numerical parameter ranges or executable code: approve the first-touch estimand and event eligibility; resolve shortened/invalid candle and detector-state policies; establish a reproducible event ledger and support manifest; review the DGP families and parameter-mapping rules; freeze calibration metrics and decision thresholds.
 - Status: symbolic mathematical specification only. No numerical DGP parameters selected, no market outcomes fitted, no simulations/calculations run, no code/workflow/data/Pine changes, and no inferential method approved.
+
+
+## 2026-12-28 — Overlapping-window and shared-path dependence specification (proposal only)
+
+### Why the reduced-form mark generator is not enough
+- The prior four-category categorical generator can test arbitrary serial dependence in event marks, but it does not mechanically create the dependence caused when two signals observe overlapping future market candles.
+- A separate path-driven DGP is therefore required. It must share the same underlying candle innovations across all events whose entry-to-horizon windows overlap. Generating each event's four-category mark independently—even if marks are later assigned to the same episode—would fail to reproduce this mechanical dependence.
+- Keep two complementary DGP layers: (A) reduced-form event/mark processes for isolating arrival and mark dependence; (B) shared-path first-passage processes for mechanically inducing outcome-window overlap. Do not treat them as interchangeable.
+
+### Shared latent market path
+- For market m and calendar candle t, define a latent directional log-price increment r_{m,t}. A candidate factor decomposition is r_{m,t}=μ_{m,t}+b_m f_t+u_{m,t}, where f_t is a common market shock and u_{m,t} is market-specific. The common factor may itself be serially dependent; asset-specific shocks may also be serially dependent. This is a symbolic DGP family, not an estimated return model.
+- Define a synthetic candle path from the shared increments and a separate within-candle excursion component. For each candle, retain enough information to decide whether a favourable barrier, adverse barrier, both barriers, or neither barrier was reached. A close-only return series is insufficient to reproduce same-candle dual-touch ambiguity.
+- For an event e in market m with signal slot s_e and forecast direction d_e∈{+1,-1}, define entry at the next candle's open, and evaluate the same subsequent H candle slots for every event according to the proposed first-touch convention. Transform price movement by d_e so positive movement is favourable regardless of UP/DOWN direction.
+- Let the favourable and adverse barriers be symbolic positive distances τ_F and τ_A from entry. Scan candles in chronological order. If only the favourable barrier is touched in the first touched candle, mark F; if only adverse is touched, mark A; if both are touched in the same candle and intrabar ordering is unavailable, mark U; if neither is touched by the end of H, mark N. These barrier distances and OHLC-generation rules are not selected or calibrated here.
+- All events use the same market candle path. Therefore events with overlapping outcome windows share one or more exact candle innovations and excursions. This creates dependence even if their event-arrival times were generated independently and even if no latent mark-persistence process was added.
+- This path-driven construction is still synthetic. It does not establish realistic OHLC dynamics, exchange execution, intrabar ordering, gaps, spread, fees or slippage; those require separate data and protocol validation.
+
+### Four mechanisms that must remain separable
+1. **Mechanical overlap dependence:** two event outcome windows share future candle innovations/excursions. Isolate by using independent event times and no persistent latent regime, then compare overlapping versus non-overlapping windows on the identical generated path.
+2. **Repeated signals within an episode:** event arrivals cluster in calendar time, potentially around one latent episode or trigger. Isolate by changing the arrival process while holding the shared path law fixed. Preserve each signal in the per-signal estimand; episode grouping remains a diagnostic, not an automatic event collapse.
+3. **Persistent market/outcome regime:** the drift, volatility, barrier-hit tendency or category probabilities persist through a latent state. Isolate by adding serially persistent latent path parameters or mark probabilities while holding event arrivals fixed. This dependence can remain even after outcome windows cease to overlap.
+4. **Cross-market common shocks:** BTC/ETH/BNB/SOL paths share a common factor, causing correlated outcomes across assets even when their event times and idiosyncratic shocks differ. Isolate by varying common-factor loadings while keeping each asset's marginal path specification fixed.
+- These four mechanisms may interact in combined stress cases, but first calibrate them separately. Do not attribute all observed dependence to one “cluster” parameter.
+
+### Event schedule and direction generation
+- The event schedule must be an independent input to the path-driven mark engine. Candidate schedules can be (i) independent sparse events, (ii) Markov-modulated clustered events, or (iii) fixed schedules designed to create controlled overlap patterns. This isolates path-induced mark dependence from arrival dependence.
+- UP/DOWN direction labels can be assigned by a predeclared balanced/random design for pure dependence tests, or supplied by a separately validated detector schedule in a later end-to-end test. Do not claim that exogenous event times/directions reproduce the deterministic Donchian detector.
+- If the same path both generates detector events and determines outcomes, the detector-selection mechanism may condition on recent path history. That end-to-end selection effect is a distinct scenario and cannot be represented by independent exogenous event arrivals. It requires an explicit detector-state simulator and a separate approval gate.
+- For DOWN, transform returns by d_e=-1 so favourable/adverse barriers retain the same semantic meaning. The synthetic DOWN label is not a short-position or leveraged trading simulation.
+
+### Dependence diagnostics the future calibration should record
+- For each pair of events, record signal-time separation, overlap length of entry-to-horizon candle sets, overlap fraction, and whether signal candles themselves fall inside another event's outcome window. Distinguish overlap of outcome sets from overlap of the broader signal-plus-outcome information sets.
+- Record event-cluster membership under a predeclared arrival diagnostic separately from actual shared-candle overlap. Two events may be in one arrival episode without overlapping outcome windows, or overlap windows without belonging to the same arrival cluster.
+- Record per-market and cross-market dependence of the paired contributions, event counts and four-category marks; report dependence conditional on common latent state and unconditional dependence.
+- Compare (a) independent event-level marks, (b) serially dependent reduced-form marks, and (c) shared-path marks on matched event schedules. This reveals whether a method is robust to mechanical overlap beyond generic mark autocorrelation.
+- In shared-path tests, changing one event's timestamp changes which candles its outcome window consumes; all event marks must be regenerated from the same unchanged path rather than independently redrawn. This is necessary for the overlap mechanism to be coherent.
+
+### Estimand and inferential implications
+- The primary per-eligible-signal estimand remains event-weighted: every valid event contributes once, including overlapping events. Do not discard overlapping events merely to simplify an uncertainty method; that would change the target population.
+- Overlap affects dependence and effective information, not the arithmetic denominator. A calendar-time paired-contribution series naturally places multiple event marks into the same slot only if multiple eligible events per slot are permitted; otherwise event marks are assigned to their signal slots and the resulting series retains shared-path dependence across nearby slots.
+- A block method must preserve enough calendar context to capture dependence induced by overlapping windows. Its block length cannot be justified solely from event-arrival clustering; it must be stress-tested against the outcome horizon and longer persistent regimes, while respecting gaps and segment boundaries.
+- A hierarchical model that treats event marks as conditionally independent given coarse groups can miss exact shared-candle dependence. It needs either path/latent dependence structure or a calibration demonstration that its marginal uncertainty remains valid despite this misspecification.
+- The conditional random-schedule benchmark is a separate question: moving event times over a fixed path changes which path segments each event samples. Its null interpretation requires a justified conditional exchangeability argument; matching regime labels alone does not provide that argument.
+
+### Required synthetic test contrasts
+- Same event schedule and same generated path: overlapping windows allowed versus a predeclared non-overlap subset, used only as a dependence diagnostic—not as a replacement primary estimand.
+- Same event schedule: independent four-category marks versus shared-path marks.
+- Same path law: independent versus clustered event schedules.
+- Same marginal market paths: zero versus partial versus strong common-factor loadings.
+- Same stationary baseline: no regime persistence versus persistent volatility/drift/barrier-hit tendency.
+- Each contrast must report the event-weighted truth, realized event ratio, pairwise overlap diagnostics, dependence diagnostics, interval coverage, interval width and inconclusive/failure rate. Do not compare methods on different event populations without explicitly labelling the estimand change.
+
+### Limitations and status
+- This is a symbolic design extension. No numerical return process, OHLC excursion law, barrier distance, event schedule, dependence parameter, or realistic market calibration is selected.
+- The shared-path DGP can create mechanical overlap dependence, but does not by itself reproduce Donchian detector selection, actual Binance candle construction, partial intervals, execution costs or exchange microstructure.
+- Before implementation, approve the outcome convention and barrier definitions, establish the valid historical candle/segment contract, and decide whether an end-to-end detector-conditioned synthetic generator is required. No simulation or code is authorized by this note.
+- Status: read-only conceptual derivation and documentation only; no parameter fitting, calculations, simulations, scripts, workflows, data or Pine changes; no inferential method approved.
