@@ -2,7 +2,7 @@
 
 **Purpose:** This is the central working reference for continuing AI Trading Edge research across conversations. Read this file before proposing or running a new experiment. It summarizes essential methods, findings, decisions, unresolved questions, and pointers to primary evidence. It is not a substitute for the original protocols, scripts, datasets, or workflow artifacts.
 
-**Last consolidated:** 2026-12-27  
+**Last consolidated:** 2026-12-28  
 **Research status:** Ongoing. No final Pine implementation is authorized by this document.  
 **Governing foundation:** The user's uploaded study-case PDF, *How to Use AI to Win at Trading*. The PDF governs research discipline. Any formula or methodology not specified by the PDF must be identified as a proposal, with rationale and trade-offs, and approved by the user before implementation.
 
