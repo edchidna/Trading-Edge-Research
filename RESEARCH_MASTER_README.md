@@ -1990,3 +1990,92 @@ The 2017-09-06 16:00 UTC row is accepted by the historical parsers and is not is
 - DOWN reversal and shared-capital studies: their parsers retain the row; it can enter the lower/upper Donchian and regime/ATR-derived context used by those studies.
 - Python six-bar study: its parser retains the zero-volume row (zero is non-negative) and the OHLC series can feed candle-pattern and trend calculations; it does not validate duration.
 - These are source-path consequences only. No event was identified as affected, no rolling values or trades were recalculated, and no result delta is known. Do not infer the magnitude or direction of historical bias from this source inspection.
+
+## 2026-12-28 — Shortened/invalid-duration candles and first-touch population pathways (read-only; policy open)
+
+### Scope and implementation boundary
+
+A recursive main-branch source-tree inspection found no dedicated first-touch, ATR-target, target-reach or barrier-outcome implementation. The historical baseline and ablation studies use fixed-horizon close-to-close/entry-open trade returns; they are not first-touch outcome ledgers. Historical first-touch figures (378-event and rebuilt 376-event versions) remain exploratory and unreproducible from a recovered event ledger/generator. The analysis below therefore maps the documented proposed first-touch contract onto the verified source/data behavior; it does not claim that a first-touch implementation currently exists.
+
+### Why OpenTime continuity is insufficient
+
+All 21 BTC shortened records and the six shared ETH/SOL/BNB shortened timestamps identified in the prior DATA-01 audit retain normal 4H OpenTime grid positions. Historical parsers ignore CloseTime and sort by OpenTime. Historical continuity tests compare only adjacent OpenTime differences with four hours. Consequently, a shortened row can pass both parser acceptance and continuity checks as if it were a complete 4H bar.
+
+The consequence is not confined to the candle's own outcome range. A partial row may affect every downstream role that consumes its OHLC:
+- prior-N Donchian high/low and therefore the breakout boundary for later signals;
+- the partial row's own close as a detector evaluation close, potentially creating or suppressing a raw event;
+- ATR true range and subsequent Wilder-smoothed ATR values;
+- ATR/relative-ATR, DI/ADX and regime features;
+- entry and outcome-candle OHLC if the row falls after a signal;
+- any candle-pattern, wick, body, MAE/MFE or stop logic using its incomplete range.
+
+No affected signal, entry or outcome was reconstructed or counted. The magnitude and direction of any historical effect are unknown.
+
+### First-touch stage-by-stage implications
+
+| First-touch stage | How a partial/invalid-duration row can enter under historical OpenTime-only parsing | Corrected research implication (candidate, not approved) |
+|---|---|---|
+| Source/price-row validity | Row passes finite positive OHLC tests; CloseTime is ignored | Validate full duration before it is eligible as a completed 4H price candle |
+| Segment membership | Adjacent OpenTimes are exactly 4h, so continuity remains true | A partial/invalid-duration row must not be silently bridged; segment treatment needs approval |
+| Detector lookback | Partial high/low can enter the previous-N channel | No Donchian lookback may include an unapproved partial bar |
+| Signal candle | Partial candle's last observed close can be treated as a completed 4H close | A partial bar cannot be treated as a completed-close detector evaluation |
+| Raw event ledger | A breakout emitted from or influenced by the partial bar may be counted as an ordinary raw event | Preserve source evidence and rejection reason; do not promote the partial-bar evaluation to an eligible completed-bar event |
+| Split assignment | Split bounds use candle OpenTime; they do not test whether the interval is complete within the split | Signal timestamp can assign the event, but full entry/outcome interval containment must be independently validated |
+| Next-open entry | A row at i+1 supplies its open even if its interval is partial | The open is an observed price, but the associated outcome candle is incomplete; entry-price availability and outcome-path validity must be separate flags |
+| ATR reference | Historical ATR code resets only on OpenTime gaps; a partial bar can contribute its abbreviated true range and alter later smoothed ATR | ATR must be rebuilt from approved full-duration bars within a segment. Proposed ATR[i-1] is still contaminated if any contributing prior bar is partial |
+| Outcome horizon | Partial row can pass isContiguous/contiguous because its OpenTime is on-grid | A fixed-H complete-case path must require every outcome candle to be full-duration and valid |
+| First-touch label | A partial candle's observed high/low may show a touch, while absence of a touch says nothing about the unobserved remainder | Apply the approved censoring estimand; never label an incomplete no-touch candle as N |
+| Random schedule eligibility | Existing random benchmark gates also use OpenTime spacing and may admit the same partial rows | Actual and random candidates must share the corrected, timestamp-specific full-duration and segment gates |
+
+### Entry candle versus full-duration outcome validity
+
+The candidate entry reference is the open of candle i+1. That opening print may be observed even when the candle later ends early. It is therefore important not to conflate:
+1. whether the next-open entry price is observed and usable as a reference;
+2. whether the entry candle's complete high/low path is observed;
+3. whether the entire H-candle fixed outcome window is complete.
+
+Under a fixed-H complete-case policy (Candidate A), the entry candle and all H outcome candles must be valid full-duration observations; otherwise the event is excluded from the fixed-H outcome denominator with a specific reason. This remains the simple uniform-window candidate.
+
+Under a stopping-time policy (Candidate B), a unique first touch already observed before a later interruption may remain classifiable; an interruption before any touch right-censors the unresolved event. If the partial candle itself contains exactly one barrier touch in its observed range, that touch is known to have occurred before the recorded interruption. If neither barrier is observed, follow-up is censored at the partial interval's end, not N. If both barriers are inside the same observed candle range without a previously resolved touch, retain U ambiguity under the OHLC-only classifier. This candidate still requires an explicit time-to-event/competing-risk or censoring-adjusted estimand; it is not a fixed-H four-category result by simply dropping unresolved events.
+
+A partial signal candle is different: because the proposed signal requires a completed 4H close, its detector evaluation itself is not valid. A later partial outcome candle affects follow-up/censoring for an already-valid raw event; it must not retroactively rewrite the event.
+
+### Split-boundary and random-candidate consequences
+
+- The signal timestamp assigns the event to a chronological split, but timestamp membership alone does not prove that the signal, next-open entry and complete outcome window are inside that split.
+- A partial candle near a split boundary can have an OpenTime inside the split while its scheduled interval extends beyond the split or its actual observation ends early. Full-duration and same-split checks are separate gates.
+- Under Candidate A, every entry/outcome candle must be full-duration, continuous and contained in the event's split. Split-crossing events remain raw detector events but are not classified in that split's fixed-H denominator.
+- Under Candidate B, split edges are censoring boundaries for unresolved follow-up; an already-observed unique touch before the edge is a known event time, but cannot be mixed naively with full-H complete cases.
+- Random schedule candidates must use the same per-timestamp full-duration, segment, ATR, entry, horizon and split gates as actual events. Applying identical but flawed OpenTime-only gates to both schedules does not repair the underlying validity defect.
+- Existing random schedules that enforce non-overlap answer a different population question from the proposed overlapping per-signal first-touch population. The full-duration correction does not resolve that separate sampler/estimand mismatch.
+
+### ATR contamination details
+
+The historical trailing-exit ATR(14) computes true range from each accepted row and resets only when adjacent OpenTimes are not four hours apart. The evidence-ablation and regime calculations likewise use OpenTime-based continuity. A partial candle therefore contributes an abbreviated high-low/previous-close range as though it were a full 4H true range; Wilder smoothing carries that contribution into later ATR values. A proposed pre-signal ATR[i-1] anchor avoids using the signal candle itself but does not remove contamination from earlier partial bars in the ATR seed/smoothing history. Full-duration segment validation must precede ATR initialization, and ATR warm-up must restart within each approved segment.
+
+### Required event-ledger reconciliation fields
+
+For every raw event, preserve:
+- source file/hash, original row provenance, source-row validation status and exact rejection reason;
+- segment ID and the exact boundary reason preceding each feature/outcome row;
+- signal row full-duration/geometry status and detector-evaluation eligibility;
+- lookback rows' full-duration/geometry status and ATR seed/history validity;
+- next-open reference availability separately from entry-candle full-range validity;
+- each horizon candle's duration, OHLC and segment status;
+- split containment of signal, entry and each outcome interval;
+- first-touch state before/inside/after a partial or invalid interval, censor timestamp/reason, and Candidate A/B disposition;
+- random-candidate eligibility under the identical timestamp-specific gates.
+
+Reconciliation must retain raw detector events even when measurement eligibility fails. It must distinguish: invalid signal candle, invalid lookback, missing/invalid next-open row, invalid ATR reference, partial/invalid horizon row, split crossing, observed F/A/U, completed no-touch N, and right-censored unresolved follow-up. None of the invalid/censored cases may be relabelled N.
+
+### Open choices — still no selection
+
+1. Confirm the full-duration CloseTime contract and whether all six shared and 21 BTC shortened rows are hard price-series boundaries.
+2. Decide treatment of a partial row's observed open and any observed pre-interruption touch under the first-touch estimand.
+3. Approve Candidate A complete-H eligibility or Candidate B stopping-time/censoring estimand before any labels are rebuilt.
+4. Approve the rule for partial intervals at split boundaries and same-split full-window containment.
+5. Freeze the segment policy before choosing D0/D1 detector re-arming and ATR warm-up.
+6. Define whether next-open entry availability is recorded even when the entry candle's range is incomplete.
+7. Apply identical full-duration and split gates to actual events and random candidates; do not assume this establishes exchangeability.
+
+No first-touch labels, raw-event counts, ATR values, affected-event lists, backtests, simulations, calculations, scripts, validators, workflows, market data or Pine code were created or changed. This is a source-path and estimand audit only; all corrected treatment remains proposal-only.
