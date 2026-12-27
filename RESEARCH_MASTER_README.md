@@ -1978,3 +1978,15 @@ No validator, parser, collector, workflow, data, event ledger, test, simulation,
 - All these parsers accept zero volume (the JavaScript parsers because zero is finite; Python because zero satisfies its non-negative check; SOL because volume is not an acceptance condition). None validates full duration before acceptance, so the known BTC zero-volume/zero-duration row passes each relevant price parser.
 - The independent snapshot audit found no negative, blank or non-finite base/quote volume rows; one zero-volume/zero-trade BTC row was found, and that row is the zero-duration record documented above. Thus the parser-policy differences are real code-contract differences, but no negative/non-finite volume row was found in this snapshot to quantify their historical effect.
 - Corrected architecture should validate price eligibility and volume/flow eligibility independently after duration and row integrity are established. Do not infer that historical volume results used a consistent volume-quality policy across all scripts. No results were recalculated.
+
+### Zero-duration BTC row — downstream feature pathways (source audit only)
+
+The 2017-09-06 16:00 UTC row is accepted by the historical parsers and is not isolated to the volume feature:
+
+- Baseline breakout detector: its high/low can enter subsequent prior-N Donchian channels; its close is also available as a detector evaluation close. The parser does not read CloseTime.
+- Regime-matched benchmark: the row enters the Wilder true-range, directional-movement, ATR, DI/ADX and relative-ATR calculations. Regime labels are read at the signal index, so the same-candle conditioning caveat remains separate and unchanged.
+- Evidence ablation: the row enters ATR/relative-ATR and Donchian calculations; its zero range affects candle-body/range feature handling; its zero volume can enter the preceding-20-volume mean for later events, and it can be the current signal candle's volume numerator.
+- Trailing-exit research: the row enters ATR(14) and Donchian calculations; ATR at a signal index is used by the historical initial-stop calculation.
+- DOWN reversal and shared-capital studies: their parsers retain the row; it can enter the lower/upper Donchian and regime/ATR-derived context used by those studies.
+- Python six-bar study: its parser retains the zero-volume row (zero is non-negative) and the OHLC series can feed candle-pattern and trend calculations; it does not validate duration.
+- These are source-path consequences only. No event was identified as affected, no rolling values or trades were recalculated, and no result delta is known. Do not infer the magnitude or direction of historical bias from this source inspection.
