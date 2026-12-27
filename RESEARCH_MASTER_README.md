@@ -281,7 +281,7 @@ A proposed follow-up would study 13 pattern variants separately (bullish/bearish
 
 ## 8. Prospective validation caution
 
-The repository root README describes a locked SOLUSDT 4H UP prospective candidate: Donchian 20, next-open entry, 48-candle exit, 0.10% fee per side, 1/5 bp slippage, historical baseline boundary at 2026-12-21 00:00 UTC. This is an isolated research experiment, not approval of an indicator entry or exit rule. The earlier recorded forward sample was too small to evaluate. Check latest workflow and ledger before reporting progress. Do not tune parameters or filters using this forward sample.
+The repository root README describes a locked SOLUSDT 4H UP prospective candidate: Donchian 20, next-open entry, 48-candle exit, 0.10% fee per side, 1/5 bp slippage, historical baseline boundary at 2026-12-21 00:00 UTC. This is an isolated research experiment, not approval of an indicator entry or exit rule. Latest verified snapshot (run 52065209521, artifact 17957394924; 2026-12-27 05:52 UTC) contained 36 prospective 4H candles through the candle opening 2026-12-27 00:00 UTC, zero qualifying signals and zero completed trades. Status remains collecting forward data; no conclusion can be drawn. Refresh the latest workflow and ledger before making a newer status claim. Do not tune parameters or filters using this forward sample.
 
 ## 9. Primary repository references
 
