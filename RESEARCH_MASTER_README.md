@@ -218,6 +218,17 @@ A 2.5×ATR(14) stop-out study found median stop-out rates around 42.1%–60.8%; 
 - Concentration diagnostic: top trade accounted for about 9.1%–16.1% of positive log-growth contribution; top five accounted for about 36.9%–48.1%. Removing the best three trades still left positive compounded return in most combinations, but turned it negative for Donchian-55/24 and Donchian-80/24. The strongest half-year bucket was often 2023-H2; the 2025-H1 bucket had only 2–3 trades and is not a meaningful stability estimate.
 - Purpose/decision: characterize concentration and fragility of an already-examined SOL validation result, not select parameters or filters. It adds no predictive feature and does not change the core decision that breakout timing has not established a universal edge. Preserve as descriptive context only.
 
+
+
+### 5.14 Binance order-book execution-cost sampling — preliminary only
+
+- Two-hour public REST snapshot collection: [workflow run 50810395428](https://github.com/edchidna/Trading-Edge-Research/actions/runs/50810395428), artifact 17452242318. Collected 2026-12-21 13:24–15:24 UTC; 5,760 total snapshots, 1,440 per symbol (BTCUSDT, ETHUSDT, SOLUSDT, BNBUSDT), approximately 5-second spacing, 100 visible levels per side.
+- Independent raw-file audit: 1,440 records per market; no duplicate sample timestamps; median sample interval 5.0 seconds and maximum 5.003 seconds. Median / 95th-percentile quoted spread: BTC 0.0022 / 0.0022 bps; ETH 0.0674 / 0.0678 bps; SOL 1.7348 / 1.7408 bps; BNB 2.2792 / 2.2860 bps.
+- Hypothetical sweep through the visible book at USD 25,000 notional: median / 95th-percentile spread-plus-impact round-trip estimate was BTC 0.0031 / 1.2718 bps; ETH 0.2306 / 1.3868 bps; SOL 1.8757 / 3.1359 bps; BNB 3.5995 / 4.5559 bps. Simulated visible-book full-fill rate was 100% at tested notional tiers, but this is not an actual execution/fill rate.
+- Separate WebSocket reconstruction validation: [run 50810713625](https://github.com/edchidna/Trading-Edge-Research/actions/runs/50810713625), artifact 17440474267; 48 samples total (12 per market) over roughly 56 seconds. Sequence synchronization succeeded; snapshot age median ranged 10–31 ms and 95th percentile 13–420 ms. This is a connectivity/data-integrity check, not a representative cost sample.
+- Limitations: one two-hour period cannot represent different volatility, liquidity, or news regimes. Static visible-book sweeps omit actual queue position, order arrival latency, adverse selection, partial-fill behavior, price movement during execution, and fees. The order-book estimates are not actual fills and should not be treated as a durable slippage model.
+- Decision: retain 1 bp primary and 5 bp stress as research sensitivity assumptions for now; do not replace them with these short-sample estimates or infer a universal market-specific cost. Further sampling across independent sessions/regimes would be needed before recalibrating costs.
+
 ## 6. Current feature disposition
 
 | Feature / concept | Current disposition | Reason |
