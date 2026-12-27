@@ -562,3 +562,10 @@ Read-only source review of `scripts/run-baseline-spot-breakout-simulator.mjs`, `
 5. Do not rerun entire 64-configuration benchmark families solely because training contains shortened rows. Preserve original results with this limitation until targeted sensitivity establishes materiality.
 
 No numerical sensitivity, recalculation, new experiment, data change, script change, workflow run, or Pine implementation was performed. Conservative shortened-candle treatment remains unapproved.
+
+
+## 2026-12-27 — Prospective SOL forward-duration snapshot check
+
+- Read-only inspection of `market-data/forward-validation/SOLUSDT_4H_forward.csv` found 36 rows from 2026-12-21 04:00 UTC through 2026-12-27 00:00 UTC. All 36 rows have `CloseTime = OpenTime + 4 hours - 1 millisecond`; no shortened or wrong-duration candle was present in this checked snapshot.
+- This confirms only the currently stored rows. The collector still does not enforce that duration when appending future rows, so it is not a permanent integrity guarantee. No prospective data was changed and no new workflow was run.
+- Repository search across main scripts, research protocols and interim notes did not recover the original calculation artifact for the 1.03032 BTC-training relative-ATR threshold. The documented provenance is limited to the statement that it was calibrated on BTC training data and fixed across markets. Keep this source gap explicit; do not infer a percentile or recreate the threshold without a separately justified, approved method.
