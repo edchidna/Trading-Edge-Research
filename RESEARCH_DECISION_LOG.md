@@ -1046,3 +1046,18 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - Conditional random schedules must use identical timestamp-specific eligibility gates; this does not establish exchangeability or cure censoring bias.
 - Current sequencing proposal: retain complete-horizon fixed-H analysis as a clearly labelled baseline candidate, inspect its selection/support after a validated event ledger exists, and evaluate stopping-time/competing-risk as a separate synthetic-calibration candidate. No user approval or method selection implied.
 - No event recount, numerical adjustment, survival estimator, weighting, purge, calculation, tests, simulations, code, workflow, data or Pine changes.
+
+
+## 2026-12-28 — Raw-signal and first-touch denominator contract drafted (proposal only)
+
+- Separated seven populations: received source rows (including rejects); validated candles/segments; detector evaluation opportunities; raw detector emissions; measurement-eligible events; classified outcomes; and strategy-executable trades.
+- Defined the primary first-touch denominator as measurement-eligible raw detector emissions under the approved outcome contract—not executed trades and not all detector evaluation candles. Raw signals remain auditable when entry, ATR/barrier, horizon, data-quality or split gates fail.
+- Preserved all overlapping measurement-eligible events for the per-signal estimand. Busy-position, cooldown, capital and execution filters belong to a separate trade population and must not silently remove first-touch events.
+- Noted that a future detector hazard/risk-set estimand would instead use eligible armed detector opportunities, requiring explicit reconstruction of armed/rearmed state.
+- Specified source-row provenance before sort/dedupe/filter; segment IDs; detector-state audit; per-event pass/fail/not-evaluated stages; earliest terminal failure reason; immutable source/config identity; and a reconciliation invariant that every raw emission maps exactly once to a split/out-of-split bucket and exactly once to either a classified outcome or one primary exclusion reason.
+- Required stage counts by asset/config/direction/split, including source rejects, segments, detector opportunities/state, raw signals, entry/ATR/horizon exclusions, F/A/U/N counts and final denominator. Later-stage not-evaluated records are not extra exclusions; overlapping flags must not be summed as unique failures.
+- Kept calendar-time zero-event slots (y,n)=(0,0) distinct from censored raw events; censored events are not N. U and N remain separate categories although both contribute zero to y when admitted.
+- Read-only source audit: baseline simulator SHA d7d9950e3087cb84daf185a3caf2465c2425bdae silently filters malformed rows, sorts accepted candles, detects events over full chronology, then applies split/direction/busy/entry/horizon/continuity filters with silent skips. Regime-matched benchmark SHA dcf0e37d3367df236977f43b23f0237782b20b38 similarly lacks raw-to-final schedule stage reconciliation and explicitly uses non-overlapping schedules.
+- Existing historical trade counts cannot stand in for first-touch per-signal denominators; they are strategy-specific subsets under original assumptions. This narrows interpretation only; no historical output was recalculated or retroactively changed.
+- Open decisions remain: full candle validator, detector state behavior at invalid/partial boundaries, ATR/barrier reference, A versus properly adjusted B, split/horizon contract, precision/equality and event identity.
+- No counts, ledger, tests, simulations, calculations, code, workflow, data or Pine changes. Proposal only; no method approved.
