@@ -65,7 +65,13 @@ def split_bounds(rows, split):
     last = first
     while last + 1 < len(rows) and rows[last+1]["t"] <= z:
         last += 1
-    # Purge 48 completed candles at both partition edges so pattern lookbacks and trade outcomes\n    # cannot straddle adjacent chronological partitions. The final horizon is also bounded below.\n    first += PARTITION_PURGE_BARS\n    last -= PARTITION_PURGE_BARS\n    return (first, last) if last > first else None\n\ndef contiguous_segments(rows):
+    # Purge 48 completed candles at both partition edges so pattern lookbacks and trade outcomes
+    # cannot straddle adjacent chronological partitions. The final horizon is also bounded below.
+    first += PARTITION_PURGE_BARS
+    last -= PARTITION_PURGE_BARS
+    return (first, last) if last > first else None
+
+def contiguous_segments(rows):
     if not rows:
         return []
     starts = [0]
@@ -232,7 +238,8 @@ def bootstrap_diff(base, flagged, bounds, seed):
         "metric": "mean_net_trade_return_flagged_minus_all_baseline",
         "block_bars": 48, "repetitions": 1000, "valid_replicates": len(diffs),
         "ci95": [percentile(diffs, .025), percentile(diffs, .975)] if diffs else None,
-        # Bootstrap sign share is descriptive, not a calibrated null-hypothesis p-value.\n        "positive_share_descriptive": mean([1.0 if x > 0 else 0.0 for x in diffs])
+        # Bootstrap sign share is descriptive, not a calibrated null-hypothesis p-value.
+        "positive_share_descriptive": mean([1.0 if x > 0 else 0.0 for x in diffs])
     }
 
 def matched_random(rows, bounds, horizon, actual, trend, seed, slip_bps, reps=5000):
