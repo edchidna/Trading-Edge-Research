@@ -195,6 +195,14 @@ def percentile(xs, p):
     lo, hi = int(math.floor(pos)), int(math.ceil(pos))
     return a[lo] + (a[hi]-a[lo])*(pos-lo)
 
+def spaced_subset(ts, minimum_bars=48):
+    kept, last = [], -10**9
+    for t in sorted(ts, key=lambda z: z["i"]):
+        if t["i"] - last >= minimum_bars:
+            kept.append(t)
+            last = t["i"]
+    return kept
+
 def summarize(ts):
     x = [t["net_return"] for t in ts]
     return {
@@ -285,16 +293,15 @@ def matched_random(rows, bounds, horizon, actual, trend, seed, slip_bps, reps=50
     }
 
 def holm_adjust(rows):
-    valid = [x for x in rows if x.get("p_raw") is not None]
-    ordered = sorted(valid, key=lambda x: x["p_raw"])
+    # Missing/untestable configurations count as p=1, keeping the full 32-test family.
+    ordered = sorted(rows, key=lambda x: x.get("p_raw") if x.get("p_raw") is not None else 1.0)
     m = len(ordered)
     running = 0.0
     for rank, item in enumerate(ordered):
-        adj = min(1.0, (m-rank)*item["p_raw"])
+        raw_p = item.get("p_raw") if item.get("p_raw") is not None else 1.0
+        adj = min(1.0, (m-rank)*raw_p)
         running = max(running, adj)
         item["p_holm"] = running
-    for item in rows:
-        item.setdefault("p_holm", None)
 
 def main():
     os.makedirs(OUT, exist_ok=True)
@@ -330,7 +337,7 @@ def main():
                 for horizon in HORIZONS:
                     for slip in SLIPS:
                         base = trades_for_split(rows, flagged_events, bounds, horizon, slip)
-                        selected = [t for t in base if t["pattern_flag"]]
+                        selected = spaced_subset([t for t in base if t["pattern_flag"]], MIN_PATTERN_SPACING)
                         row = {
                             "symbol": symbol, "lookback": n, "horizon_bars": horizon,
                             "split": split[0], "slippage_bps_per_side": slip,
@@ -363,7 +370,7 @@ def main():
             "patterns": list(PATTERN_FUNCTIONS),
             "default_candle_settings": "TA-Lib library defaults; no custom settings",
             "trend_filter": "36-bar SMA; six consecutive SMA slope changes ending before pattern candle; bullish after downtrend, bearish after uptrend",
-            "pattern_spacing": "48 candles per family and polarity; Hikkake setup/confirmation codes retained",
+            "pattern_spacing": "48 candles per family/polarity/phase; Hikkake setup and confirmation retained separately; flagged breakout subset also de-clustered to 48 bars",
             "breakouts": "Existing UP Donchian close breakout; lookbacks 20/40/55/80; entry next open",
             "horizons": HORIZONS,
             "markets": SYMBOLS,
