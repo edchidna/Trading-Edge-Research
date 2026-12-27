@@ -993,3 +993,15 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - Kept all parameters symbolic. Numeric ranges must be mapped only after a validated event ledger and support manifest exist; abstract adversarial stress ranges must be separately labelled. No intuition-based “realistic” values chosen.
 - The reduced-form DGP tests uncertainty methods only. It does not simulate OHLC paths, validate first-touch labels, infer ATR target distances or establish projection levels.
 - Status: mathematical specification/documentation only. No parameter estimation, simulation, calculation, code, data, workflow, Actions or Pine changes. No inferential method approved.
+
+
+## 2026-12-28 — Shared-path overlapping-window dependence specified (proposal only)
+
+- Identified a limitation in the prior reduced-form categorical DGP: serially correlated marks do not mechanically reproduce dependence from two first-touch events observing the same future market candles.
+- Added a separate shared-path DGP candidate. A single latent market path per asset supplies candle increments and within-candle excursions; every event reads its own entry-to-H window from that same path. Overlapping windows therefore share exact underlying innovations and excursion observations.
+- Defined the symbolic event-level first-passage mapping: forecast direction d∈{+1,-1}; next-open entry; favourable/adverse barriers τ_F and τ_A; chronological first-touch; same-candle dual touch classified ambiguous when intrabar order is unavailable; no touch by H classified no-touch. All thresholds and OHLC-generation rules remain unspecified/unapproved.
+- Kept four dependence mechanisms separate: (1) mechanical shared-candle overlap; (2) repeated event arrivals within an episode; (3) persistent latent market/outcome regimes; (4) cross-market common shocks. Each must first be isolated on matched schedules/paths, then combined in stress cases.
+- Event arrivals and direction labels are independent inputs for the pure path-dependence test. A path-conditioned Donchian detector is a separate end-to-end selection scenario requiring its own detector-state specification and approval.
+- Added required diagnostics for outcome-window overlap, signal-plus-outcome information overlap, arrival episodes, paired contribution dependence, per-market and cross-market dependence, and matched contrasts between independent marks, persistent marks and shared-path marks.
+- Primary per-signal estimand retains every eligible overlapping event. Overlap changes dependence/effective information, not the event denominator. Neither non-overlap filtering nor a hierarchical conditional-independence assumption is accepted as an automatic fix.
+- The shared-path design does not establish realistic OHLC, intrabar execution, exchange microstructure, fees/slippage or Donchian selection. No numerical parameters, simulations, calculations, code, workflows, data or Pine changes. No inferential method approved.
