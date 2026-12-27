@@ -936,3 +936,12 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - The broader three-measure volume result remains a historical record, but its exact source/run/artifact provenance is not independently established by the current repository tree. Do not claim reproduction by evidence-ablation. Recover the original evidence or mark it as an unverified historical summary; do not recreate it and label it original.
 - Inspected protocol SHA: 2f09a3ead3aa7f37caa69d03a279907e4fc88c58; script SHA: 287e2bfbfec991833dd3bd3a34103ab559735644; interim interpretation SHA: b5200f1445b7c3954800085fab0d1198add4cddf; workflow SHA: 80320b301bf5c469cc48dd502642cb654801627b.
 - Read-only audit only. No experiment, calculation, Actions run, script/data/workflow/Pine change or new volume methodology was performed or authorized.
+
+
+## 2026-12-27 — Extended recovery search for three-measure volume experiment
+- Searched current branch inventory, recursive current-main tree, code index, first page of Actions run history (109 total reported) and first page of artifact inventory (86 total reported).
+- No dedicated volume/quote-volume/trade-count workflow or matching artifact was found. No current source contains the queried field identifiers for base volume, quote volume or trade count.
+- The final evidence-ablation artifact is identifiable as run 50957165301 / artifact 17504023535 / source commit 66bbdce90a9db3d283c87e89d95f6b72b5d42a9e. It implements only base-volume ratio. It cannot substantiate the separate 13/32, 16/32, 16/32 three-measure summary.
+- Catalogue search is bounded; expired/deleted artifacts and older/unlisted runs cannot be ruled out. Record the conclusion as unrecovered in currently accessible records, not proof the original work never existed.
+- Preserve the README summary as a historical claim with unrecovered provenance; do not treat it as reproducible evidence or approve volume features on its basis. No reconstruction from summary counts.
+- Read-only search; no artifact downloaded, no experiment run, no scripts/data/workflows/Pine changed.
