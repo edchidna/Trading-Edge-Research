@@ -1895,3 +1895,69 @@ This audit matched recorded GitHub Actions runs to the exact generating commit, 
 - Under valid channel geometry, UP and DOWN cannot both be outside at the first evaluation. Thus I0 can add at most one initial raw event total per asset/lookback; it cannot add one event in each direction.
 - A source loader that silently filters malformed leading rows and sorts accepted candles can shift the effective left edge. The proposed source-row audit must preserve rejected rows and define the first valid segment origin before assigning detector initialization.
 - No initial-origin policy selected. No market-data state reconstruction/counts, calculations, tests, simulations, code, workflow, data or Pine changes.
+
+## 2026-12-28 — Source-row and 4H-series boundary taxonomy (proposal only)
+
+### Why the taxonomy must be layered
+
+A source-row defect and a price-series segment boundary are different concepts. A record can be rejected for one feature family while remaining usable for another; a source-order defect can be repaired by chronological ordering without implying a market-time gap; and an incomplete candle can have valid OHLC geometry while still not representing a complete 4H observation.
+
+The audit therefore separates:
+1. **Source-row audit:** preserve every original record, source file/version, original row number, raw fields and parse/validation results before sorting, deduplication or filtering.
+2. **Feature-family eligibility:** determine whether the row is valid for price, volume/flow or other fields independently.
+3. **Chronological series construction:** establish unique UTC 4H slots and explicit continuous-segment IDs only after the source audit.
+4. **Detector/indicator state:** apply the separately approved reset, warm-up and initialization rules to those segments.
+5. **Outcome follow-up:** apply the separately approved censoring rule to an existing event whose entry or horizon encounters a boundary.
+
+These layers must not be collapsed into one generic valid/invalid flag.
+
+### Boundary and defect classes
+
+| Class | Source/series meaning | Candidate price-series treatment | Volume/flow treatment |
+|---|---|---|---|
+| Missing expected 4H slot | No row exists for a grid slot | Segment boundary; do not bridge | Missing observation |
+| Malformed row with parseable OpenTime | A source record exists but required fields/schema cannot be parsed or validated | Treat its expected slot as unavailable and start a new segment around it; preserve exact rejection reason | Independently mark unavailable |
+| Malformed/unparseable timestamp | Row cannot be reliably assigned to a 4H slot | Source-integrity failure; do not silently infer where it belongs or bridge an unknown span | Unavailable |
+| Invalid OHLC values or geometry | Price observation is unusable (non-finite/non-positive prices, or impossible candle geometry) | Reject the price candle and create a boundary at its known slot | Also unusable for candle-derived flow studies unless a separate field-only use is justified |
+| Volume-only defect | OHLC and duration are valid, but base/quote volume or trade count is invalid | Candidate: retain the price candle in price-only series | Exclude that row from the affected volume/flow feature; do not impute |
+| Shortened/partial interval | Valid-looking OHLC but CloseTime ends before the scheduled 4H interval ends | Candidate: do not treat as a full 4H bar; create a boundary before and after it for full-bar studies | Do not treat partial volume as full-interval volume |
+| Missing/invalid CloseTime or duration metadata | Full interval cannot be established | Duration is unknown, not presumed full; candidate exclusion/boundary for full-4H research | Full-interval flow is also unknown |
+| Overlong/impossible duration | CloseTime exceeds the expected interval or is otherwise inconsistent | Reject/quarantine pending source explanation; do not merge it into a full 4H segment | Same |
+| Duplicate OpenTime | More than one source row claims the same interval | Preserve all duplicates; do not silently choose first/last or let a Map overwrite one. Candidate: quarantine that slot and make it a boundary unless authoritative deduplication evidence is approved | Same ambiguity |
+| Off-grid OpenTime | Timestamp is not aligned to the UTC 4H grid, even if adjacent rows are exactly four hours apart | Candidate: reject/quarantine the off-grid slot and split the segment; a uniformly shifted file must fail the grid audit rather than pass on spacing alone | Same |
+| Out-of-order source rows | File order differs from timestamp order, while timestamps may still be unique and valid | This is a source-order defect, not automatically a market-time boundary. Preserve original order; only sort after audit if all timestamps are unique and otherwise valid. Strict file rejection remains an alternative | Same |
+
+The full-duration candidate for a Binance 4H kline is CloseTime = OpenTime + 14,400,000 - 1 ms, using the documented inclusive close-time convention. A row with valid OHLC but an earlier CloseTime is partial, not a full 4H candle. A missing or unparsable CloseTime is unknown duration, not evidence of a full interval. This duration rule remains a candidate contract pending approval.
+
+A parseable invalid row and the missing slot it creates must be separately visible in the audit, but reconciliation must not double-count them as two independent rejected source rows. Report source-row counts and expected-grid-slot counts as different measures.
+
+### Consequences for indicators, detector and outcomes
+
+- A missing slot, invalid price candle, partial interval, unresolved duplicate, or off-grid candle is a candidate price-series boundary. ATR, Donchian, moving averages, regime features and any rolling feature must rebuild from valid observations inside the next segment; no lookback may bridge the boundary.
+- The first valid detector evaluation after such a boundary requires a complete approved lookback inside the new segment. The D0/D1 post-boundary armed-state choice remains unresolved and must be applied only after the segment boundary is defined.
+- The initial dataset left edge remains a separate left-truncated state-origin question, not an internal gap.
+- An out-of-order file can potentially be restored to chronological order after recording the defect and proving timestamps are unique; it does not, by itself, prove missing market time.
+- A volume-only defect should not break price-only continuity if the OHLC and full-duration checks pass. Volume/flow studies must exclude it. This is a proposed separation of eligibility, not a decision to accept questionable volume data.
+- For an already-emitted event, a later boundary affects outcome follow-up/censoring under the still-unresolved first-touch Candidate A versus B. It must not retroactively erase the raw event or be confused with detector reset for future emissions.
+
+### Source-specific audit confirmed
+
+- scripts/run-baseline-spot-breakout-simulator.mjs (main blob d7d9950e3087cb84daf185a3caf2465c2425bdae) parses OpenTime and OHLCV, silently skips rows with fewer than nine fields or failed finite/positive checks, sorts accepted rows, and never reads CloseTime. Its finite-value gate includes volume, so a volume-only parse defect can remove a price row. Its detector resets on non-4H adjacent timestamps or a non-contiguous lookback, then skips that evaluation.
+- scripts/run-regime-matched-random-benchmark.mjs (main blob dcf0e37d3367df236977f43b23f0237782b20b38) has the same essential parser limitation: accepted rows are sorted; CloseTime, full duration, OHLC geometry, duplicate identity and UTC-grid alignment are not validated. Its continuity rule is adjacent OpenTime spacing.
+- The DOWN, trailing-exit, shared-capital and evidence-ablation historical parsers also use OpenTime-based continuity and do not enforce full-duration CloseTime. Their existing outputs remain records of their original data contract, not corrected full-candle results.
+- scripts/run-candlestick-six-bar-breakout-test.py uses CSV DictReader, filters positive OHLC and non-negative volume, sorts by OpenTime and builds continuity from 4H spacing. It does not validate CloseTime/full duration or OHLC geometry.
+- scripts/update-sol-up-forward-validation.mjs (main blob 99e5c61626f839dc396e659fb8331bd5e4d1e6a3) retains CloseTime but accepts rows based on parseable OpenTime and positive finite OHLC; it does not enforce expected CloseTime, OHLC geometry, duplicate source identity or a complete raw-row audit. It sorts incoming rows and checks 4H spacing from the last known OpenTime, which does not establish full duration. Its scheduled workflow remains unchanged.
+- scripts/validate-binance-market-data.mjs (main blob 36196edcfc4ff3c8d6b205324df3dd5ec3f4a854) checks availability/shape of public depth-data sources; it is not a historical OHLCV candle validator.
+- scripts/verify-binance-4h-candles.mjs is a selected-record source comparison, not a complete source-row/series validator. Its OpenTime-keyed Maps can overwrite duplicate keys and it does not establish full-file order, geometry, duration or continuity.
+
+### Open policy choices — no selection made
+
+1. Whether invalid/malformed price rows, partial candles, duplicates and off-grid timestamps all create hard segment boundaries, or whether any class has a separately justified recovery rule.
+2. Whether duplicate timestamps are always quarantined as ambiguous, or can be reconciled only when independent source evidence proves equivalence.
+3. Whether out-of-order but otherwise valid unique rows are sorted after audit or cause strict file rejection.
+4. Whether volume-only defects preserve the row for price-only research while excluding it from volume/flow studies.
+5. Whether unknown CloseTime is a hard exclusion for every 4H price study or whether any source can establish full duration independently.
+6. How to treat a row whose OpenTime is parseable but whose other fields are malformed, including exact slot accounting and segment boundaries.
+7. The D0/D1 detector reset policy after the resulting segments are frozen, and Candidate A/B censoring for existing event horizons.
+
+No validator, parser, collector, workflow, data, event ledger, test, simulation, calculation or Pine code was changed or run. This taxonomy is a read-only source audit and proposal only; no data or detector policy is approved.
