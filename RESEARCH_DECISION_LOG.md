@@ -189,3 +189,11 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - **Decision:** No feature/parameter promoted. BNB DOWN-20/48 is the strongest historical lead but is not validated. Keep regime-matched as the primary conditional null and unconditional as secondary; never choose whichever null is favorable. Independent prospective evidence is required; do not tune against exposed validation. SOL forward sample remains locked.
 - **PR #4:** https://github.com/edchidna/Trading-Edge-Research/pull/4 remains open/unmerged. Workflow: https://github.com/edchidna/Trading-Edge-Research/actions/runs/52092347891 ; artifact 17969382418.
 - **Supersedes status note:** The earlier entry “Higher-replication unconditional null audit started” is historical only; the run is now complete and successful.
+
+
+## 2026-12-27 — Full-family cross-null audit of the two 100k benchmarks
+
+- Independently joined all 64 unconditional and 64 regime-matched rows by market/lookback/horizon/direction. Both artifacts were complete (64/64, 100,000 schedules per row, no missing symbols); actual trade counts and compounded returns matched exactly in every row.
+- Raw p-value rank correlation: Spearman rho 0.800 (descriptive). Unconditional p was smaller in 40/64 configurations; regime-matched p smaller in 24/64. Raw p<.05: 5/64 unconditional, 3/64 regime-matched. Holm survivors: 0/64 in both families.
+- Median unconditional-minus-regime random median return: -5.17 percentage points; median p95 difference: +3.78 percentage points. Regime p was smaller in 12/16 DOWN-24 configs, while unconditional p was smaller in 13/16 UP-24 and 9/16 UP-48. Descriptive only; not independent new hypothesis tests.
+- **Decision unchanged:** retain regime-sequence matching as the primary conditional null and unconditional timing as secondary. Do not select whichever is favorable. No feature/parameter promoted; all candidate findings remain historical and require independent prospective evidence.
