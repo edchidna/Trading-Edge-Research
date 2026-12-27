@@ -278,6 +278,7 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - **Status: awaiting user approval.** Documentation only. No new script, workflow, data collection, target calculation, Pine code, or main-branch change.
 
 ## 2026-12-27 — First-touch protocol static audit clarifications
+- Inspected the separate `scripts/run-evidence-ablation.mjs` bootstrap implementation: it uses 48-bar (8-day) blocks anchored at the validation split's first row, resamples shared block indices for baseline/filtered samples, and estimates mean net trade-return difference. It is not a UTC-calendar-aligned 28-day bootstrap and is not the same estimand as first-touch directional outcome. Do not treat it as an automatically approved block convention for target projection.
 
 - Read-only source review of the baseline breakout, regime-matched random benchmark, and trailing ATR scripts; no code, workflow, market data, or Pine changes.
 - Confirmed split behavior: the baseline detector is run continuously over the full chronological series, then signal events are assigned to a split. The detector does not reset at split start. Eligible target outcomes must have signal candle inside the split and the complete next-open 24/48-bar window inside the same split and contiguous. Prior split candles may supply causal lookback/re-arm context.
