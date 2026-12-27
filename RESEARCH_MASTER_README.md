@@ -1335,3 +1335,13 @@ This audit matched recorded GitHub Actions runs to the exact generating commit, 
 - Read-only repository-tree, protocol, script, interim-report and workflow inspection.
 - No experiment was executed; no historical volume metrics were recalculated.
 - No scripts, data, workflows, Actions, or Pine code were changed. This documentation records a provenance gap and does not approve a new volume experiment.
+
+
+### 2026-12-27 — Extended Actions and artifact recovery search for volume comparison
+- Inspected the first page of the repository's GitHub Actions run catalogue (109 total runs reported) and first page of its artifact catalogue (86 total artifacts reported).
+- No workflow run is named for volume research, quote-volume research, trade-count research or a comparable three-measure volume experiment. No artifact in the available catalogue is named for that experiment.
+- The identifiable `evidence-ablation-results` artifact for final run 50957165301 is artifact 17504023535. Its run is pinned to source commit `66bbdce90a9db3d283c87e89d95f6b72b5d42a9e`; the corresponding script and protocol test base-volume ratio only. This artifact is evidence for the base-volume ablation, not the separate three-measure volume summary.
+- Searched the current repository tree/code index for `baseVolume`, `quoteVolume`, `tradeCount`, `takerBuyQuoteAssetVolume` and `numberOfTrades`; no matching implementation was located. Checked current branch inventory; no separate volume research branch is present.
+- The Actions/artifact catalogue is a bounded, currently available inventory, not proof that an old run/artifact never existed. Artifacts may have expired or been deleted; earlier runs may no longer be represented in the first page. Therefore the correct finding is: **not recoverable from the currently accessible repository code, branches, run catalogue and artifact catalogue inspected**, rather than proof of nonexistence.
+- No further defensible reconstruction can be made from the three summary counts alone. The 13/32, 16/32 and 16/32 figures remain historical claims with unrecovered methodology/provenance. Preserve them with this qualification; do not use them to approve a volume feature.
+- Read-only search only. No artifact was downloaded, no experiment was run, and no code, workflow, data or Pine changes were made.
