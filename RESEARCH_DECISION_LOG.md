@@ -336,3 +336,10 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 
 - Reconciled the complete artifact summary: all 94 daily-archive row comparisons matched; all four current-REST comparisons at the four special timestamps matched; monthly-archive comparisons had two matches (BTC and ETH at 2021-04-23 00:00 UTC) and two flow-only discrepancies (BTC and ETH at 2021-01-21 08:00 UTC).
 - Thus no OHLC discrepancy was found anywhere in this workflow's selected sample. This is not a full historical archive comparison: monthly archive was checked only at four special timestamps, while daily archive covered 90 selected correction-date rows plus the four special timestamp rows.
+
+
+## 2026-12-27 — ATR and breakout parser audit: shortened-candle handling gap
+- Static read-only review of `run-trailing-exit-research.mjs` confirms its Wilder ATR(14) skips the first candle after a contiguous-segment boundary, seeds from the next 14 true-range observations, then applies Wilder recurrence. The baseline Donchian detector resets its directional armed states at missing 4H timestamps and requires a contiguous lookback.
+- Both parsers discard CSV close-time values and do not test full 4H candle duration. Thus shortened-but-adjacent rows are treated as full bars; timestamp-gap handling alone does not exclude them.
+- If the proposed conservative shortened-candle rule is approved, it must interrupt ATR, Donchian event/re-arm continuity, and outcome-window eligibility consistently. Prior experiments must not be described as having applied this rule.
+- Static audit only; no calculations, data, scripts, workflows, or Pine code changed. First-touch protocol and shortened-candle handling remain pending approval.
