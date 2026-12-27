@@ -330,3 +330,9 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - **Interpretation:** this sampled discrepancy is specifically a monthly-archive flow-field conflict, not an OHLC/price discrepancy. The project CSV's values are corroborated by the daily archive and current REST for these timestamps. The evidence does not establish why the monthly archive differs, whether it reflects a historical archive revision/correction, or which version is the original historical truth. Do not generalize this two-row check to all historical volume records or claim the full dataset's volume provenance is settled.
 - **Research consequence:** retain the broader volume-data provenance caution. Do not use these two monthly-archive values as price evidence; keep volume-derived conclusions qualified and do not silently overwrite source CSVs.
 - No market data, research script, workflow, Pine code, or main-branch file was changed. Only the research notes branch documentation was updated.
+
+
+## 2026-12-27 — Selected archive verification scope totals
+
+- Reconciled the complete artifact summary: all 94 daily-archive row comparisons matched; all four current-REST comparisons at the four special timestamps matched; monthly-archive comparisons had two matches (BTC and ETH at 2021-04-23 00:00 UTC) and two flow-only discrepancies (BTC and ETH at 2021-01-21 08:00 UTC).
+- Thus no OHLC discrepancy was found anywhere in this workflow's selected sample. This is not a full historical archive comparison: monthly archive was checked only at four special timestamps, while daily archive covered 90 selected correction-date rows plus the four special timestamp rows.
