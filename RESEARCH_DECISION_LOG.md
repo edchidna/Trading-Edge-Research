@@ -222,3 +222,11 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - Finding: absolute-distance re-anchoring also responds to adverse movement. UP can re-anchor downward after a 0.50-ATR decline; DOWN can re-anchor upward after a 0.50-ATR rise. This can move the invalidation boundary farther away before the 1.00-ATR breach and extend a directional state against price.
 - Scope: static mathematical audit of the recorded formulas, not a full Pine execution-order replay or historical performance test. Large-gap behavior may depend on statement order; the ordinary 0.50-to-1.00 ATR adverse-move weakness follows directly from the thresholds.
 - Decision: do not inherit V1.2 re-anchoring into the new engine. No replacement formula approved. Any proposed replacement must be direction-aware and prevent adverse movement from loosening invalidation; disclose its formula, rationale and trade-offs and obtain approval before implementation.
+
+
+## 2026-12-27 — V1.2 score, confirmation and Bollinger components audit
+
+- Recorded V1.2 score: breakout 2 points; momentum, candle strength and volume 1 point each; candidate requires score >=3 and greater than opposing score; direction requires two consecutive confirmed candidate bars.
+- Prior body-strength, volume, candlestick-pattern and feature-ablation studies did not establish reliable incremental value for these components as a combined weighted score. The exact legacy weights, threshold, opposing-score rule and two-bar timing were not isolated and validated as one system.
+- Recorded V1.2 Bollinger context: selectable moving-average basis, length 20, 2.0 standard-deviation multiplier, band-width percentage, 20-period width average, contraction/expansion and price-location descriptions. No completed study establishes incremental directional predictive value from these outputs.
+- **Decision:** do not inherit V1.2 score/weights, two-bar confirmation or Bollinger-derived signal weighting into the new engine. Bollinger may remain optional descriptive display context only. No replacement formula or new scoring method approved.
