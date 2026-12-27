@@ -28,7 +28,7 @@ Use only the seven previously screened pattern families, preserving the earlier 
 
 Retain pattern identity and polarity in the event ledger for audit. The primary comparison uses one pooled binary flag: at least one qualifying pattern of either polarity in the preceding six candles. This avoids adding several separately tuned pattern filters. Family/polarity counts are descriptive only and are not separate confirmatory tests.
 
-The earlier screening's trend qualification is retained exactly where it was part of a pattern definition. A pattern signal is timestamped only on its confirmed candle.
+The earlier screening's trend qualification is retained: six-day SMA calculated on 4H data (36-bar SMA), with six consecutive SMA slope changes in the preceding direction ending before the pattern candle; bullish reversal patterns require the preceding downtrend and bearish reversal patterns require the preceding uptrend. Apply only the same pattern-specific trend qualification used in the earlier screen. All rolling calculations reset across missing 4H intervals. Hikkake initial and confirmed outputs are retained as separate ledger event types; only a fully confirmed output is eligible for the six-bar lookback flag. A pattern signal is timestamped only on its confirmed candle.
 
 ## Comparison
 
@@ -52,8 +52,8 @@ The earlier screening's trend qualification is retained exactly where it was par
 ## Evaluation
 
 - Report M0 and M1 event counts, retention rate, mean/median net trade return, win rate, and fixed-horizon outcome distributions.
-- Use the existing unconditional random schedule and exact-regime-sequence matched schedule approach, matching the M1 event count and respecting the same non-overlap constraint.
-- Use paired 48-bar calendar-block bootstrap with 1,000 replicates for M1 versus M0; report valid replicate count and 95% interval.
+- Use 5,000 unconditional random schedules and 5,000 matched schedules for each validation configuration. Match M1 event count, 28-day calendar block, preceding six-day-SMA trend direction, and 48-bar minimum spacing; preserve the existing non-overlap constraint. Also report the exact-regime-sequence matched schedule benchmark from the evidence-ablation methodology as a secondary robustness check if a feasible schedule exists.
+- Use paired 48-bar calendar-block bootstrap with 1,000 replicates for M1 versus M0; report valid replicate count and 95% interval. The baseline M0 event schedule remains unchanged; M1 is a strict subset of M0.
 - Correct for the 32 primary market/lookback/horizon comparisons (4 markets × 4 lookbacks × 2 horizons) using Holm's step-down procedure. Pattern family/polarity breakdowns are descriptive and cannot be used to select a winner.
 - Report all configurations, including null/negative results and low-sample groups. Do not select a best market, lookback, horizon, or pattern after seeing results.
 
@@ -64,7 +64,7 @@ No candlestick feature is promoted solely because its raw mean or one isolated c
 ## Reproducibility and change control
 
 - Do not edit the existing baseline or evidence-ablation scripts.
-- Implement this as a separate research script and manually triggered GitHub Actions workflow.
+- Implement this as a separate research script and manually triggered GitHub Actions workflow. Prefer the actual TA-Lib implementation with default candle settings over a hand-coded approximation; record the exact TA-Lib package/version and detector output codes in the artifact.
 - Do not modify source OHLCV data.
 - Save the full event ledger, per-configuration results, summary CSV, detector definitions/settings, and run metadata as an artifact.
 - No indicator/Pine changes and no live-trading changes.
