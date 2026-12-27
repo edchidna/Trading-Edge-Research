@@ -1961,3 +1961,11 @@ A parseable invalid row and the missing slot it creates must be separately visib
 7. The D0/D1 detector reset policy after the resulting segments are frozen, and Candidate A/B censoring for existing event horizons.
 
 No validator, parser, collector, workflow, data, event ledger, test, simulation, calculation or Pine code was changed or run. This taxonomy is a read-only source audit and proposal only; no data or detector policy is approved.
+
+### DATA-01 volume/zero-duration clarification (2026-12-28)
+
+- The single BTC zero-volume/zero-trade record in the audited snapshot is OpenTime 2017-09-06T16:00:00 UTC. Its OHLC fields are all 4619.43000000; its CloseTime is also 2017-09-06T16:00:00 UTC; base volume, quote volume and trade count are all zero.
+- This record is not a clean volume-only defect. Its CloseTime equals OpenTime, so it has zero recorded duration and belongs to the partial/invalid-duration class before any volume-only classification. The volume-only candidate policy applies only after full-duration and OHLC validity have passed.
+- The baseline and evidence-ablation parsers accept zero volume as finite; their OpenTime-only continuity checks see the expected 4H spacing around this row and do not detect its zero duration. Consequently, historical processing can treat it as a full price candle as well as a zero-volume observation. The risk is not confined to the volume feature.
+- For corrected full-4H research, this row is a candidate invalid-duration boundary: exclude it from full-bar price and flow inputs, split the series around it, and rebuild rolling warm-up. This remains a proposed treatment, not an approved data-policy change.
+- Do not describe the audited zero-volume count as one valid full-duration zero-volume 4H observation. The known record fails the duration check. No source data, historical result or workflow was changed or recalculated.
