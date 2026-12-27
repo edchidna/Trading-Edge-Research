@@ -1790,3 +1790,48 @@ This audit matched recorded GitHub Actions runs to the exact generating commit, 
 ### Status
 - D0 is observed in the historical source, not approved for the new first-touch protocol. D1 and D2 are alternatives; D3 is weakly identified across missing intervals.
 - The data-boundary detector policy, equality behavior, partial-candle handling and detector specification/version remain unresolved. No event counts, tests, simulations, code, workflow, data or Pine changes were made.
+
+
+## 2026-12-28 — Detector opportunity and state-transition accounting (proposal only)
+
+### Exact state-machine interpretation of the audited source
+- For a valid directional evaluation candle t, let U_t be the maximum high and L_t the minimum low over the preceding N valid contiguous candles; C_t is the completed close. These are prior-channel boundaries; the signal candle is excluded from the channel calculation.
+- Let A^U_t and A^D_t be the UP and DOWN armed flags immediately before evaluating candle t.
+- UP re-arm-side indicator: R^U_t = 1[C_t <= U_t]. UP outside-channel condition: B^U_t = 1[C_t > U_t].
+- DOWN re-arm-side indicator: R^D_t = 1[C_t >= L_t]. DOWN outside-channel condition: B^D_t = 1[C_t < L_t].
+- On a valid evaluation, the source emits S^U_t = A^U_t * B^U_t and S^D_t = A^D_t * B^D_t. After evaluation, A^U_(t+1) = R^U_t and A^D_(t+1) = R^D_t. This captures the source's independent directional armed flags exactly for valid evaluations.
+- On a continuity break or invalid evaluation, the audited source resets both flags to armed and skips the candle. A proposed full-duration validator would extend boundary detection to shortened/invalid rows; that extension is not implemented or approved.
+- The state update is driven by close relative to the channel on each valid evaluation. Because the channel itself moves, an outside close after an armed close is not necessarily a crossing of one fixed price level. It is a detector-state re-arm followed by an outside-channel condition under the current prior channel.
+- With valid OHLC and U_t >= L_t, UP and DOWN outside conditions cannot both hold on the same candle. Their state transitions remain independent: one direction can re-arm on a candle where the other direction emits.
+
+### Four-way transition partition and count identities
+- For each direction and each valid detector evaluation, exactly one mutually exclusive transition occurs:
+  1. Armed + re-arm-side close: no emission; remains armed.
+  2. Armed + outside-channel close: emits one raw directional signal; becomes disarmed.
+  3. Disarmed + re-arm-side close: no emission; re-arms.
+  4. Disarmed + outside-channel close: no emission; remains disarmed (suppressed outside condition).
+- For direction d and split/asset/configuration, the directional evaluation count must reconcile exactly:
+  N_eval,d = N_armed_inside,d + N_emitted,d + N_rearmed,d + N_suppressed_outside,d.
+- Outside-condition count must reconcile as N_outside,d = N_emitted,d + N_suppressed_outside,d. Emission count is therefore not the count of all outside-channel closes; it is the count of outside closes occurring while armed.
+- Armed-state opportunity count is N_armed,d = N_armed_inside,d + N_emitted,d. Disarmed-state opportunity count is N_disarmed,d = N_rearmed,d + N_suppressed_outside,d. These sum to N_eval,d.
+- Every valid evaluation candle creates one UP and one DOWN directional evaluation record. Do not sum directional evaluation counts and report them as unique candle count; unique valid evaluation candles are counted once, directional evaluations twice.
+- Every raw emission has exactly one direction and one signal timestamp. With valid channel geometry, same-candle dual directional emissions should be impossible; treat any occurrence as a data/implementation invariant failure, not as an ordinary market event.
+
+### No-opportunity states are not zero-signal states
+- A candle with no valid contiguous lookback is not a detector evaluation opportunity. Distinguish initial warm-up, post-boundary warm-up, current boundary candle skipped, invalid source row, and detector evaluation.
+- The first valid evaluation after a boundary requires the full preceding N-candle channel plus the current candle to be valid and contiguous under the chosen data contract. Do not treat all post-gap candles as eligible or allow a partial window.
+- A valid evaluation with no emitted signal is still an evaluated state transition. It can be armed-inside, disarmed-rearm, or disarmed-suppressed. In particular, disarmed-suppressed is not missing data.
+- Detector opportunity counts are not the first-touch outcome denominator. Raw emissions are the starting population for outcome measurement; later entry/ATR/horizon gates determine measurement eligibility. A detector hazard estimand, if separately approved, would use a predeclared at-risk state/opportunity definition.
+
+### Required reconciliation tables
+- Per asset, lookback, detector version, segment and split, report unique source rows, valid full-duration rows, skipped boundary rows, warm-up rows, valid evaluation candles, UP/DOWN directional evaluations, and all four transition counts by direction.
+- Separately report raw UP/DOWN emissions, split assignment, and subsequent measurement-stage classifications/exclusions. Detector counts must reconcile before outcome gates are applied.
+- Reconcile the state sequence itself: each valid evaluation's armed-before value must equal the previous valid evaluation's armed-after value within a segment; the first evaluation after an approved reset uses the approved reset state. No state may be carried across a boundary unless the selected policy explicitly says so.
+- Preserve event-level records for emitted signals and candle-level records for non-emission transitions. An event-only table cannot explain why a detector did not emit.
+- Add invariants: no emission while disarmed; every armed outside condition emits; every valid evaluation has exactly one transition per direction; no evaluation on invalid/warm-up rows; no channel uses the signal candle; no same-candle UP/DOWN dual emission with valid U>=L; every boundary and reset is explicit.
+- These are source-derived accounting identities and proposed audit requirements, not evidence that the new first-touch protocol has adopted the historical detector.
+
+### Interpretation limits and open choices
+- The current source's exact transition identity is clear, but the new research still has to choose D0/D1/D2 post-boundary behavior, full-duration candle validation, channel equality/precision, handling of malformed/duplicate/off-grid rows and the detector version/lookback set.
+- If D1 or D2 is selected, the transition partition remains usable but reset/warm-up semantics and the exact definition of re-arm/fresh crossing must be versioned. Do not retrofit those rules into historical outputs.
+- No detector state was reconstructed over the dataset; no counts, event ledger, tests, simulations, calculations, code, workflow, data or Pine changes were performed. No detector policy approved.
