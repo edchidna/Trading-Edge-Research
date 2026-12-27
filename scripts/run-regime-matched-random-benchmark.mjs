@@ -258,7 +258,7 @@ const report={
       smoothing:"Wilder smoothing for ATR, directional movement and ADX; all indicator state resets after a missing 4H candle."
     },
     matching:"For each actual strategy schedule, random schedules preserve the exact chronological sequence of its regime labels, exact trade count, holding horizon, one-position-at-a-time rule, and missing-candle exclusions. Random candidate signal candles are sampled from all eligible timestamps with matching regime labels.",
-    randomization:"5,000 deterministic seeded schedules, sampled uniformly from feasible non-overlapping schedules matching the actual regime-label sequence using dynamic-programming counts in log space.",
+    randomization:`${REPS.toLocaleString("en-US")} deterministic seeded schedules, sampled uniformly from feasible non-overlapping schedules matching the actual regime-label sequence using dynamic-programming counts in log space.`,
     entries:"UP is a spot-long continuation hypothesis; DOWN is a separate spot-long reversal hypothesis, not a short.",
     execution:"Signal candle close, entry next 4H candle open, exit after 24 or 48 entry candles at close.",
     costs:`Regular Spot fee assumption ${FEE*100}% per side; slippage sensitivity ${SLIPPAGES.join(", ")} bps per side applied equally to actual and random schedules.`,
