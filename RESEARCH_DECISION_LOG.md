@@ -197,3 +197,11 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - Raw p-value rank correlation: Spearman rho 0.800 (descriptive). Unconditional p was smaller in 40/64 configurations; regime-matched p smaller in 24/64. Raw p<.05: 5/64 unconditional, 3/64 regime-matched. Holm survivors: 0/64 in both families.
 - Median unconditional-minus-regime random median return: -5.17 percentage points; median p95 difference: +3.78 percentage points. Regime p was smaller in 12/16 DOWN-24 configs, while unconditional p was smaller in 13/16 UP-24 and 9/16 UP-48. Descriptive only; not independent new hypothesis tests.
 - **Decision unchanged:** retain regime-sequence matching as the primary conditional null and unconditional timing as secondary. Do not select whichever is favorable. No feature/parameter promoted; all candidate findings remain historical and require independent prospective evidence.
+
+
+## 2026-12-27 — Random-schedule sampler logic audit
+
+- Static-reviewed the unconditional and regime-sequence-matched dynamic-programming samplers. The recurrence counts feasible completions in log space; take/skip selection probabilities are proportional to the number of feasible completions, which yields uniform sampling over the defined feasible schedule set.
+- Independent toy exhaustive checks: unconditional case had 10 valid schedules and 200,000 draws across all 10 (counts 19,810–20,430); regime-sequence case had 3 valid schedules and 200,000 draws across all 3 (counts 66,376–66,917). Frequencies were consistent with uniform sampling.
+- Checked entry/exit and non-overlap indexing: signal index i enters at i+1 open, exits at i+horizon close; next signal at i+horizon is valid and its entry follows the prior exit.
+- Limitation: this was a static review plus an independent toy translation, not execution of repository JS functions under a formal unit-test harness. No sampler defect identified; no claim of predictive validity follows.
