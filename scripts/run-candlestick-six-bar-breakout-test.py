@@ -65,56 +65,65 @@ def split_bounds(rows, split):
         last += 1
     return (first, last) if last > first else None
 
+def contiguous_segments(rows):
+    if not rows:
+        return []
+    starts = [0]
+    for i in range(1, len(rows)):
+        if rows[i]["t"] - rows[i-1]["t"] != FOUR_HOURS_MS:
+            starts.append(i)
+    starts.append(len(rows))
+    return [(starts[k], starts[k+1]) for k in range(len(starts)-1)]
+
 def trend_directions(rows):
-    close = np.asarray([x["c"] for x in rows], dtype=np.float64)
-    sma = talib.SMA(close, timeperiod=36)
     out = [None] * len(rows)
-    for i in range(7, len(rows)):
-        if not contiguous(rows, i-7, i-1):
-            continue
-        prior = sma[i-7:i]
-        if not np.all(np.isfinite(prior)):
-            continue
-        diffs = np.diff(prior)
-        if np.all(diffs < 0):
-            out[i] = "down"
-        elif np.all(diffs > 0):
-            out[i] = "up"
-        else:
-            out[i] = "mixed"
+    for start, end in contiguous_segments(rows):
+        close = np.asarray([x["c"] for x in rows[start:end]], dtype=np.float64)
+        sma = talib.SMA(close, timeperiod=36)
+        for local_i in range(7, len(close)):
+            prior = sma[local_i-7:local_i]
+            if not np.all(np.isfinite(prior)):
+                continue
+            diffs = np.diff(prior)
+            if np.all(diffs < 0):
+                out[start+local_i] = "down"
+            elif np.all(diffs > 0):
+                out[start+local_i] = "up"
+            else:
+                out[start+local_i] = "mixed"
     return out
 
 def detect_patterns(rows, trend):
-    o = np.asarray([x["o"] for x in rows], dtype=np.float64)
-    h = np.asarray([x["h"] for x in rows], dtype=np.float64)
-    l = np.asarray([x["l"] for x in rows], dtype=np.float64)
-    c = np.asarray([x["c"] for x in rows], dtype=np.float64)
     raw = []
-    for family, fn in PATTERN_FUNCTIONS.items():
-        values = fn(o, h, l, c)
-        last_kept = {}
-        for i, value in enumerate(values):
-            if value == 0:
-                continue
-            direction = "bullish" if value > 0 else "bearish"
-            if family in BULL_ONLY and direction != "bullish":
-                continue
-            if family in BEAR_ONLY and direction != "bearish":
-                continue
-            # Preserve the prior screen's preceding-trend qualification.
-            required_trend = "down" if direction == "bullish" else "up"
-            if trend[i] != required_trend:
-                continue
-            # TA-Lib Hikkake emits +/-100 for setup and +/-200 for confirmation.
-            phase = "confirmed" if family == "hikkake" and abs(int(value)) == 200 else ("setup" if family == "hikkake" else "pattern")
-            key = (family, direction)
-            if i - last_kept.get(key, -10**9) < MIN_PATTERN_SPACING:
-                continue
-            last_kept[key] = i
-            raw.append({
-                "index": i, "time": datetime.fromtimestamp(rows[i]["t"]/1000, timezone.utc).isoformat(),
-                "family": family, "direction": direction, "phase": phase, "talib_code": int(value)
-            })
+    for start, end in contiguous_segments(rows):
+        o = np.asarray([x["o"] for x in rows[start:end]], dtype=np.float64)
+        h = np.asarray([x["h"] for x in rows[start:end]], dtype=np.float64)
+        l = np.asarray([x["l"] for x in rows[start:end]], dtype=np.float64)
+        c = np.asarray([x["c"] for x in rows[start:end]], dtype=np.float64)
+        for family, fn in PATTERN_FUNCTIONS.items():
+            values = fn(o, h, l, c)
+            last_kept = {}
+            for local_i, value in enumerate(values):
+                if value == 0:
+                    continue
+                i = start + local_i
+                direction = "bullish" if value > 0 else "bearish"
+                if family in BULL_ONLY and direction != "bullish":
+                    continue
+                if family in BEAR_ONLY and direction != "bearish":
+                    continue
+                required_trend = "down" if direction == "bullish" else "up"
+                if trend[i] != required_trend:
+                    continue
+                phase = "confirmed" if family == "hikkake" and abs(int(value)) == 200 else ("setup" if family == "hikkake" else "pattern")
+                key = (family, direction)
+                if local_i - last_kept.get(key, -10**9) < MIN_PATTERN_SPACING:
+                    continue
+                last_kept[key] = local_i
+                raw.append({
+                    "index": i, "time": datetime.fromtimestamp(rows[i]["t"]/1000, timezone.utc).isoformat(),
+                    "family": family, "direction": direction, "phase": phase, "talib_code": int(value)
+                })
     raw.sort(key=lambda x: (x["index"], x["family"], x["phase"]))
     return raw
 
@@ -132,14 +141,19 @@ def detect_up_breakouts(rows, n):
             armed = False
     return events
 
-def make_pattern_flags(events, patterns):
+def make_pattern_flags(rows, events, patterns):
     by_index = defaultdict(list)
     for p in patterns:
         by_index[p["index"]].append(p)
     out = []
     for e in events:
         i = e["i"]
-        hits = [p for k in range(i-WINDOW, i) for p in by_index.get(k, [])]
+        start = max(0, i-WINDOW)
+        # A missing 4H candle resets the six-bar lookback; never carry patterns across a gap.
+        for k in range(start+1, i+1):
+            if rows[k]["t"] - rows[k-1]["t"] != FOUR_HOURS_MS:
+                start = k
+        hits = [p for k in range(start, i) for p in by_index.get(k, [])]
         out.append({**e, "pattern_flag": bool(hits), "pattern_hits": hits})
     return out
 
@@ -225,7 +239,7 @@ def matched_random(rows, bounds, horizon, actual, trend, seed, reps=5000):
         targets[(block, trend[t["i"]])] += 1
     candidates = defaultdict(list)
     for i in range(max(first+1, 80), last-horizon):
-        if trend[i] not in ("up", "down") or not contiguous(rows, i-1, i+horizon):
+        if trend[i] is None or not contiguous(rows, i-1, i+horizon):
             continue
         block = (rows[i]["t"] - rows[first]["t"]) // BLOCK_MS
         key = (block, trend[i])
@@ -302,7 +316,7 @@ def main():
             k = "|".join((p["family"], p["direction"], p["phase"]))
             detector_counts[symbol]["by_family_direction_phase"][k] = detector_counts[symbol]["by_family_direction_phase"].get(k, 0)+1
         for n in LOOKBACKS:
-            flagged_events = make_pattern_flags(detect_up_breakouts(rows, n), patterns)
+            flagged_events = make_pattern_flags(rows, detect_up_breakouts(rows, n), patterns)
             for e in flagged_events:
                 all_ledger.append({
                     "symbol": symbol, "lookback": n, "signal_index": e["i"],
