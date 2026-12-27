@@ -393,7 +393,7 @@ def main():
         json.dump(report, f, indent=2)
     cols = ["symbol","lookback","horizon_bars","split","slippage_bps_per_side","baseline_trades","flagged_trades",
             "retention_fraction","baseline_mean_net","flagged_mean_net","flagged_median_net","bootstrap_ci_low",
-            "bootstrap_ci_high","bootstrap_p_raw","bootstrap_p_holm","random_valid","random_p95","random_upper_tail"]
+            "bootstrap_ci_high","bootstrap_p_raw","bootstrap_p_holm","random_valid","random_p95","random_upper_tail","random_p_holm"]
     with open(os.path.join(OUT, "candlestick-six-bar-summary.csv"), "w", newline="") as f:
         w = csv.writer(f); w.writerow(cols)
         for x in all_results:
