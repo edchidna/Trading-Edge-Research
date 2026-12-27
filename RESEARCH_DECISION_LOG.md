@@ -125,3 +125,12 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - Locked test: SOLUSDT 4H, Donchian-20 first completed close above prior 20-bar high; next 4H open; close of 48th entry candle; 0.10% fee per side; 1/5 bp slippage.
 - Data: 36 prospective 4H candles since immutable boundary 2026-12-21 00:00 UTC; latest candle open 2026-12-27 00:00 UTC. Zero qualifying signals and zero completed trades.
 - Status: Collecting forward data only. No edge conclusion is possible. No tuning or parameter changes are permitted during the prospective test.
+
+
+## 2026-12-27 — Reconciled Binance order-book execution-cost samples
+
+- Two-hour REST collection: run 50810395428, artifact 17452242318; 5,760 snapshots, 1,440 per BTC/ETH/SOL/BNB, approximately 5-second spacing, 100 visible levels per side. Independent raw audit found no duplicate sample timestamps and a maximum sample interval of 5.003 seconds.
+- Median / 95th-percentile spread in bps: BTC 0.0022/0.0022; ETH 0.0674/0.0678; SOL 1.7348/1.7408; BNB 2.2792/2.2860.
+- At USD 25,000 notional, hypothetical visible-book round-trip spread-plus-impact median / 95th-percentile estimates in bps: BTC 0.0031/1.2718; ETH 0.2306/1.3868; SOL 1.8757/3.1359; BNB 3.5995/4.5559. Reported 100% full-fill is a static-book simulation, not an actual fill rate.
+- Short WebSocket reconstruction validation: run 50810713625, artifact 17440474267; 48 samples total, 12 per market, about 56 seconds. Sequence synchronization succeeded; snapshot age p95 ranged 13–420 ms.
+- Interpretation/decision: these samples show asset-level spread differences but cover only a short period and omit queue position, execution latency, adverse selection, dynamic book changes and fees. They are not a durable slippage model. Keep 1 bp primary and 5 bp stress assumptions unchanged; do not infer market-specific settings from this sample.
