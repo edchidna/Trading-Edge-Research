@@ -513,3 +513,10 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - First-touch inference therefore needs a calendar-indexed paired (y_t,n_t) series, preservation of valid zero-event slots, segment-aware non-circular block resampling, and a predeclared rule for zero-denominator replicates and short segments. The ratio must be recomputed in each replicate.
 - Candidate block lengths must be selected/declared before outcome inspection and assessed against both event-count dependence and the influence series y_t - θ n_t. Existing 48-bar and 28-day methods are not automatically transferable.
 - No first-touch bootstrap code or results were found. Audit was read-only; no method or block length approved.
+
+
+### Literature qualification — Politis–White block-length selection
+
+- Politis & White (2004), *Automatic Block-Length Selection for the Dependent Bootstrap*, formulate their selector in a stationary weakly dependent time-series framework and target dependent-bootstrap inference for a sample mean/long-run variance. The paper's assumptions and estimand do not automatically establish validity for this project's sparse, segmented first-touch ratio statistic.
+- The selector may be examined as a diagnostic, but must not be treated as an automatic answer unless its assumptions are justified for the paired numerator/denominator contribution process and segment handling. Preserve a predeclared block-length sensitivity analysis.
+- Source: https://public.econ.duke.edu/~ap172/Politis_White_2004.pdf
