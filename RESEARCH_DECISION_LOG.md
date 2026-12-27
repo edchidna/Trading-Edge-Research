@@ -1139,3 +1139,12 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - Corrected the classification: this is not a volume-only defect. It is a zero-duration/invalid-duration row and must be assessed under the duration/segment policy before volume eligibility.
 - Baseline and evidence-ablation parsers accept zero volume as finite, ignore CloseTime and use OpenTime spacing; therefore they can include this row as a full 4H price and volume observation. Its potential effect is broader than the volume feature.
 - Candidate corrected treatment is exclusion from full-bar price and flow inputs with a segment boundary and fresh rolling warm-up. Not approved; no recalculation, parser, data, workflow or Pine changes.
+
+## 2026-12-28 — Cross-script volume-field eligibility audit recorded (read-only)
+
+- Confirmed the historical JavaScript parser family (baseline, regime-matched, DOWN, trailing, shared-capital, evidence-ablation) requires finite volume but does not require non-negative volume. Non-finite volume can drop a price-valid row; negative finite volume would pass.
+- Confirmed the Python six-bar parser requires finite, non-negative volume, so negative/non-finite volume drops the whole price row.
+- Confirmed the SOL forward collector's row filter checks OpenTime and positive finite OHLC but not volume validity; its current signal logic does not use volume.
+- Zero volume passes all these acceptance rules. The sole audited BTC zero-volume/zero-trade row is also zero-duration, and no parser validates that duration; see the preceding DATA-01 clarification.
+- The audited snapshots contain no negative, blank or non-finite base/quote volume rows, so this establishes inconsistent parser contracts, not a measured result difference. A corrected pipeline should separate price eligibility from volume/flow eligibility after row/duration validation.
+- No volume results recalculated and no source, data, workflow or Pine changes.
