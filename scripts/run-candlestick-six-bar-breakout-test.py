@@ -44,7 +44,8 @@ def read_rows(symbol):
         for x in csv.DictReader(f):
             t = iso_ms(x["OpenTime"])
             vals = [float(x[k]) for k in ("Open", "High", "Low", "Close", "Volume")]
-            if all(math.isfinite(v) and v > 0 for v in vals):
+            if (all(math.isfinite(v) for v in vals) and
+                all(v > 0 for v in vals[:4]) and vals[4] >= 0):
                 rows.append({"t": t, "o": vals[0], "h": vals[1], "l": vals[2], "c": vals[3], "v": vals[4]})
     rows.sort(key=lambda z: z["t"])
     return rows
@@ -292,16 +293,16 @@ def matched_random(rows, bounds, horizon, actual, trend, seed, slip_bps, reps=50
         "upper_tail": ((sum(v >= actual_mean for v in vals)+1)/(len(vals)+1)) if vals and actual_mean is not None else None
     }
 
-def holm_adjust(rows):
+def holm_adjust(rows, p_field, adjusted_field):
     # Missing/untestable configurations count as p=1, keeping the full 32-test family.
-    ordered = sorted(rows, key=lambda x: x.get("p_raw") if x.get("p_raw") is not None else 1.0)
+    ordered = sorted(rows, key=lambda x: x.get(p_field) if x.get(p_field) is not None else 1.0)
     m = len(ordered)
     running = 0.0
     for rank, item in enumerate(ordered):
-        raw_p = item.get("p_raw") if item.get("p_raw") is not None else 1.0
+        raw_p = item.get(p_field) if item.get(p_field) is not None else 1.0
         adj = min(1.0, (m-rank)*raw_p)
         running = max(running, adj)
-        item["p_holm"] = running
+        item[adjusted_field] = running
 
 def main():
     os.makedirs(OUT, exist_ok=True)
@@ -355,12 +356,15 @@ def main():
                                 row["p_raw"] = row["bootstrap_vs_baseline"]["one_sided_p_unadjusted"]
                         all_results.append(row)
     primary = [x for x in all_results if x["split"] == "validation" and x["slippage_bps_per_side"] == 1]
-    holm_adjust(primary)
+    holm_adjust(primary, "p_raw", "p_holm")
+    for x in primary:
+        x["random_p_raw"] = (x.get("matched_random_28d_trend") or {}).get("upper_tail")
+    holm_adjust(primary, "random_p_raw", "random_p_holm")
     # Copy adjusted p-values back into the main results.
-    adj = {(x["symbol"], x["lookback"], x["horizon_bars"]): x["p_holm"] for x in primary}
+    adj = {(x["symbol"], x["lookback"], x["horizon_bars"]): (x["p_holm"], x["random_p_holm"]) for x in primary}
     for x in all_results:
         if x["split"] == "validation" and x["slippage_bps_per_side"] == 1:
-            x["p_holm"] = adj.get((x["symbol"], x["lookback"], x["horizon_bars"]))
+            x["p_holm"], x["random_p_holm"] = adj.get((x["symbol"], x["lookback"], x["horizon_bars"]), (None, None))
     report = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "status": "completed",
@@ -378,7 +382,7 @@ def main():
             "slippage_bps_per_side": SLIPS,
             "random_benchmark": "5,000 schedules per validation configuration and cost scenario, matched by UTC 28-day block and preceding SMA trend direction, with 48-bar spacing",
             "bootstrap": "1,000 paired 48-bar calendar-block replicates; flagged subset minus unchanged baseline",
-            "multiple_testing": "Holm correction across 32 validation market/lookback/horizon tests at 1 bp slippage",
+            "multiple_testing": "Separate Holm corrections across the same 32 validation market/lookback/horizon tests at 1 bp slippage: bootstrap-vs-baseline p-values and matched-random upper-tail p-values",
             "recent_partition": "Previously exposed; descriptive only",
             "research_only": True
         },
@@ -399,7 +403,7 @@ def main():
             w.writerow([x["symbol"],x["lookback"],x["horizon_bars"],x["split"],x["slippage_bps_per_side"],
                 b["trades"],p["trades"],x["pattern_retention_fraction"],b["mean_net_return"],p["mean_net_return"],
                 p["median_net_return"],ci[0],ci[1],boot.get("one_sided_p_unadjusted"),x.get("p_holm"),
-                rnd.get("valid"),rnd.get("p95"),rnd.get("upper_tail")])
+                rnd.get("valid"),rnd.get("p95"),rnd.get("upper_tail"),x.get("random_p_holm")])
     with open(os.path.join(OUT, "candlestick-pattern-event-ledger.json"), "w") as f:
         json.dump({"library_version": getattr(talib, "__version__", "unknown"),
                     "detector_counts": detector_counts, "patterns": all_ledger}, f, indent=2)
