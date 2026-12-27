@@ -569,3 +569,12 @@ No numerical sensitivity, recalculation, new experiment, data change, script cha
 - Read-only inspection of `market-data/forward-validation/SOLUSDT_4H_forward.csv` found 36 rows from 2026-12-21 04:00 UTC through 2026-12-27 00:00 UTC. All 36 rows have `CloseTime = OpenTime + 4 hours - 1 millisecond`; no shortened or wrong-duration candle was present in this checked snapshot.
 - This confirms only the currently stored rows. The collector still does not enforce that duration when appending future rows, so it is not a permanent integrity guarantee. No prospective data was changed and no new workflow was run.
 - Repository search across main scripts, research protocols and interim notes did not recover the original calculation artifact for the 1.03032 BTC-training relative-ATR threshold. The documented provenance is limited to the statement that it was calibrated on BTC training data and fixed across markets. Keep this source gap explicit; do not infer a percentile or recreate the threshold without a separately justified, approved method.
+
+
+### Relative-ATR threshold provenance — source-history recovery (2026-12-27)
+
+- Recovered the original implementation commit `3d1f27c3a6014bd329e26f7b9e662db787e90338` and its documentation commit `678e97a18d7fb8548e00099f6d07cd7b58b4b425`. The original script defines relative ATR as current Wilder ATR(14) divided by the arithmetic mean of the **previous 20 ATR(14) values**, excluding the current value. It hard-codes `HIGH_REL_ATR_THRESHOLD = 1.03032`.
+- The original script contains no derivation, percentile, objective function, candidate-threshold sweep, or calibration output for 1.03032. The report and README only state that it was calibrated on BTC training data and fixed across markets. Commit-history search found no matching calibration commit or separate calculation artifact.
+- **Provenance status:** feature formula recovered; threshold derivation not recovered. Treat 1.03032 as an unresolved legacy hard-coded parameter, not a reproducibly calibrated threshold and not a PDF-prescribed formula. Do not infer its percentile or recreate it by guess.
+- Consequence: any result conditioned on high/low relative-ATR regime inherits this unresolved parameter provenance. Shortened-candle handling may also have affected the unknown original BTC-training calibration; this cannot be established from surviving evidence.
+- No research calculation, workflow, data, Pine code, or main-branch file was changed. Documentation only.
