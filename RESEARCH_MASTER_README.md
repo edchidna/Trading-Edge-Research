@@ -1646,3 +1646,51 @@ This audit matched recorded GitHub Actions runs to the exact generating commit, 
 - This contract makes the candidate candle scan and category mapping explicit but does not approve equality, tick precision, barrier formula, ATR reference, full-horizon versus stopping-time censoring, or the data validator policy.
 - Before implementation or empirical calculation, approve: (1) entry/horizon indexing; (2) inclusive equality and precision handling; (3) open-gap touch semantics versus execution fills; (4) Candidate A or B censoring; (5) valid full-duration segment/split contract; and (6) barrier formula/anchor.
 - Status: proposal-only classification specification. No event labels were generated, no data recounted, no calculations/tests/simulations/code/workflows/Pine changes performed, and no first-touch method approved.
+
+
+## 2026-12-28 — Censoring, chronological split and event-denominator implications (proposal only)
+
+### The estimand must be separated from observed follow-up
+- The intended fixed-horizon target is the event-weighted contrast over a predeclared population of eligible raw signals: each event is classified by what happens over the complete H-candle horizon. A full-horizon category is known only if the required observations are available through the horizon, unless an absorbing first-touch outcome has already been established and the inferential treatment of remaining censored events is explicitly defined.
+- Distinguish three quantities: (1) the target fixed-horizon estimand in the intended event population; (2) the complete-case ratio among events whose full required observation is available; (3) a time-to-first-touch cumulative-incidence estimand under right censoring. These are not interchangeable.
+- For paired contributions, a completed event contributes (y,n)=(+1,1), (-1,1), (0,1) for U or N. A censored event with no established touch has no observed fixed-horizon category; it must not be assigned (0,1). Excluding it changes the denominator to an observed subset unless a valid censoring adjustment is used.
+- A raw event count, fully observed event count, early-determined touch count and right-censored-before-touch count must be reported separately. A single eligible-events count conceals the distinction.
+
+### Candidate A — complete-horizon / complete-case analysis
+- Candidate A requires every outcome candle through i+H to be valid and within the same data segment and chronological split, even if a touch occurred earlier.
+- Its advantage is a uniform fixed observation window and straightforward four-category event ledger; no event receives a shorter follow-up period.
+- Its limitation is selection: events near gaps, segment ends or split boundaries are removed. If missingness/segment termination is related to market state, volatility, exchange activity or event timing, the complete-case event population may differ systematically from the intended signal population.
+- Candidate A therefore estimates the fixed-horizon contrast among events with complete observable horizons unless a defensible argument establishes that complete-horizon availability does not distort the target population. It does not automatically recover the target over all raw eligible events.
+- Report complete-case inclusion and exclusion by asset, direction, split, time, regime, signal cluster, event-window overlap and censor reason. These are diagnostics, not proof that missingness is ignorable.
+
+### Candidate B — stopping-time / right-censoring analysis
+- Under Candidate B, a first-touch result observed before a later boundary is absorbing and remains known: F, A or U is recorded. If no touch has occurred before a boundary, the event is right-censored; it is not N.
+- The tempting shortcut—include all early observed touches in the denominator and drop all events censored before touch—does not generally estimate the fixed-H event-weighted contrast. Events with early touches have a greater chance of becoming classifiable than events that remain unresolved; this creates outcome-dependent ascertainment even when the calendar boundary itself is externally fixed.
+- Candidate B therefore needs an explicit time-to-event/competing-risks estimand and an estimator that handles right censoring, or a justified censoring-adjustment model for the fixed-H target. Favourable and adverse first touches are competing events; same-candle dual touch U is an observed classification state whose treatment in a time-to-event formulation must be predeclared. No survival/competing-risk estimator is selected.
+- Independent/non-informative censoring cannot simply be assumed. Gaps and shortened intervals may be related to exchange maintenance, trading activity, volatility or calendar period; split boundaries are deterministic by design. Any adjustment requires its assumptions, positivity/support requirements, diagnostics and sensitivity analysis to be stated.
+- If a touch is observed before a split boundary, the event's category may be known without reading future-split candles. However, using that early touch while censoring unresolved events at the boundary still creates unequal follow-up. It is not equivalent to a complete fixed-H outcome for every event in the split.
+
+### Chronological split containment
+- Keep the signal assigned to exactly one split by its signal timestamp. Do not move an event into another split because its entry or outcome occurs later.
+- For a conventional fixed-horizon train/validation/recent comparison, the cleanest leakage-control rule is to require entry and the entire H-candle outcome horizon to remain inside the signal's split and valid segment. An event crossing the split edge is retained in the raw ledger but excluded from that split's fixed-horizon outcome analysis with reason split_horizon_crossing.
+- This rule prevents labels from borrowing future candles assigned to a later split. It also creates deterministic edge censoring, so split-specific complete-case estimates refer to the interior events with full horizons, not necessarily all signals in each split.
+- A stopping-time analysis could observe an absorbing touch before the split edge without using later-split candles, but that changes the observation design and requires right-censoring methodology. It must be reported separately and must not silently replace the fixed-horizon split analysis.
+- Purging/embargo rules from other studies (including the existing 48-bar evidence-ablation design) are not automatically transferable. Any additional purge must be tied to the first-touch horizon, feature lookback, shared outcome windows and the specific train/test leakage question; do not apply a generic buffer by convention.
+- Overlapping event windows may span multiple events within one split. Retain all eligible signals for the primary per-signal estimand; account for their dependence in uncertainty calibration. Do not delete overlapping events to simplify split accounting.
+
+### Gaps and shortened candles
+- A gap/invalid/shortened candle before any first touch terminates observable follow-up. It cannot be bridged, treated as a zero-event slot, or converted to completed-horizon N.
+- Under Candidate A, any such boundary within the H-candle horizon excludes the event from the complete-case outcome denominator, even after an earlier touch.
+- Under Candidate B, an already observed first touch remains an absorbing observed outcome; otherwise the event is right-censored at the last valid observation. The event contributes to a fixed-H estimate only through a separately justified censoring adjustment, not by naive complete-case ratio arithmetic.
+- Missingness diagnostics should distinguish scheduled split edge, exchange-maintenance/partial interval, unexplained data gap, malformed row and other validator rejection. Do not combine them into one generic censored label for analysis.
+
+### Consequences for uncertainty and benchmarking
+- Bootstrap or other uncertainty procedures must reproduce the actual sampling/observation design: preserve valid segments, split edges, event clusters, overlapping outcome windows and paired contributions. A bootstrap of only observed completed event rows does not repair selection caused by censoring.
+- A future censoring-adjusted estimator would need its own simulation scenarios: independent censoring, censoring associated with observed covariates, latent/informative censoring, positivity failures, split-edge censoring, and dependence between events through shared paths. Compare calibration and bias against known synthetic fixed-H truth.
+- The conditional random-schedule benchmark must apply identical timestamp-specific measurement gates and split/segment constraints to actual and candidate schedules. If outcome completeness differs with timestamp, matching candidate eligibility alone does not justify exchangeability or remove censoring bias.
+- Report the intended population, observed population, event denominator, censoring fraction/reasons and estimand for every split and asset. Never compare two ratios if their denominators target different populations without explicitly identifying that change.
+
+### Current methodological position
+- No candidate is approved. Candidate A is simpler but may estimate a selected complete-case population. Candidate B preserves known early touches but requires right-censoring/competing-risk treatment; naive inclusion of early touches and deletion of unresolved events is not acceptable as a fixed-H estimator.
+- The most defensible next step is to keep the fixed-horizon complete-case contract as a clearly labelled baseline candidate, quantify its selection/support implications only after a validated event ledger exists, and evaluate a separate stopping-time/competing-risk candidate in synthetic calibration before any approval. This is a research sequencing proposal, not a user-approved decision.
+- No numerical censoring adjustment, survival estimator, weighting scheme, split purge, event recount, calculation, test, simulation, code, workflow, data or Pine change has been selected or performed.
