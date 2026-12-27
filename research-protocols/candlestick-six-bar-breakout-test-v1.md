@@ -28,12 +28,12 @@ Use only the seven previously screened pattern families, preserving the earlier 
 
 Retain pattern identity and polarity in the event ledger for audit. The primary comparison uses one pooled binary flag: at least one qualifying pattern of either polarity in the preceding six candles. This avoids adding several separately tuned pattern filters. Family/polarity counts are descriptive only and are not separate confirmatory tests.
 
-The earlier screening's trend qualification is retained: six-day SMA calculated on 4H data (36-bar SMA), with six consecutive SMA slope changes in the preceding direction ending before the pattern candle; bullish reversal patterns require the preceding downtrend and bearish reversal patterns require the preceding uptrend. Apply only the same pattern-specific trend qualification used in the earlier screen. All rolling calculations reset across missing 4H intervals. Hikkake initial and confirmed outputs are retained as separate ledger event types; only a fully confirmed output is eligible for the six-bar lookback flag. A pattern signal is timestamped only on its confirmed candle.
+The earlier screening's trend qualification is retained: six-day SMA calculated on 4H data (36-bar SMA), with six consecutive SMA slope changes in the preceding direction ending before the pattern candle; bullish reversal patterns require the preceding downtrend and bearish reversal patterns require the preceding uptrend. Apply only the same pattern-specific trend qualification used in the earlier screen. All rolling calculations reset across missing 4H intervals. Hikkake initial and confirmed outputs are retained as separate ledger event types; each must be complete by its own candle close to be eligible for the six-bar lookback flag. The pooled flagged breakout subset is de-clustered to 48 bars, consistent with the prior pattern research. A pattern signal is timestamped only on its confirmed candle.
 
 ## Comparison
 
 - M0: every eligible structural UP event (the unchanged baseline).
-- M1: the subset of those same events with the pooled six-candle prior-pattern flag.
+- M1: the subset of those same events with the pooled six-candle prior-pattern flag, then de-clustered to 48 bars.
 - Do not alter the structural breakout event definition, entry timing, exit horizon, or market data.
 - Entry: next 4H candle open.
 - Fixed holding horizons: 24 and 48 entry candles.
