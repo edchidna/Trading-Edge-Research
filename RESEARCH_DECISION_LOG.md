@@ -1082,7 +1082,7 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - Each valid candle creates one UP and one DOWN directional evaluation; directional counts must not be mistaken for unique candle counts. With valid channel geometry upper >= lower, simultaneous UP and DOWN outside conditions/emissions are impossible; any dual emission is an invariant failure.
 - Distinguished no-opportunity rows (initial warm-up, post-boundary warm-up, boundary skip, invalid source) from valid evaluations with no emission. Disarmed-suppressed outside conditions are evaluated states, not missing data.
 - Required candle-level transition records as well as event-level emission records, state-sequence reconciliation within segments, and explicit boundary/reset records. Reconciliation precedes entry/ATR/outcome gates; detector opportunity counts are not first-touch denominators.
-- Current source semantics are documented, not approved for new research. D0/D1/D2, full-duration validation, equality/precision and invalid-row behavior remain open.
+- Current source semantics are documented, not approved for new research. D0 versus D1 remains open; D2 is an audit invariant rather than a distinct policy. Full-duration validation, equality/precision and invalid-row behavior also remain open.
 - No state reconstruction, counts, event ledger, tests, simulations, calculations, code, workflow, data or Pine changes. Proposal only.
 
 
