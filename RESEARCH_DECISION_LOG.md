@@ -1110,3 +1110,14 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - Scope excludes the unresolved initial dataset-origin rule, full-duration validator, partial/invalid-row policy, equality/precision, lookback selection and detector version. D0/D1 comparison requires these to be held identical.
 - If later authorized, audit first eligible evaluation status and D0-only event IDs per segment, then assert state/emission identity from the second valid evaluation onward. No state reconstruction or event count was run.
 - No policy selected or approved; no market-data calculations, tests, simulations, code, workflow, data or Pine changes.
+
+
+## 2026-12-28 — Left-truncated dataset-origin initialization remains a separate policy (proposal only)
+
+- Baseline source initializes both directional armed flags to true before its first evaluation. The first evaluation occurs only after N prior candles are available; the current signal candle is excluded and the immediately preceding candle is included in the channel.
+- With valid OHLC geometry, a first-evaluation outside close is necessarily a close-to-close crossing of its current prior-channel boundary. What is unknown at the dataset's left edge is the detector state before the available history, not whether the current close crossed its channel.
+- Distinguished the initial dataset origin from internal gap/partial/invalid boundaries. It is left-truncated state history; do not infer an unobserved prehistory or treat the file's first row as a market re-entry.
+- Candidate I0 initializes armed, matching source. Candidate I1 initializes disarmed until an in-channel evaluation. Because both use the same state-after update on the first valid evaluation, their state sequences converge immediately afterward; only a first-evaluation outside close can create a difference, bounded to one raw event total per asset/lookback under valid channel geometry.
+- I0/I1 startup choice is separate from D0/D1 internal-boundary choice. If selected differently, first segment and later segments have intentionally different initialization rules and must be reported separately.
+- The current parser silently filters invalid rows and sorts accepted candles, so a future source-row audit must establish the true first valid segment origin before applying either startup policy.
+- No policy selected, no market-data state reconstruction/counts, and no calculations/tests/simulations/code/workflow/data/Pine changes.
