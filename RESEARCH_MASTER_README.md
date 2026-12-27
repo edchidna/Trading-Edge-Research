@@ -1204,3 +1204,35 @@ This audit matched recorded GitHub Actions runs to the exact generating commit, 
 - This is a proposed specification/test matrix, not an implemented validator or approved data policy.
 - No fixture files were created, no tests were run, and no datasets, scripts, workflows or Pine code were changed.
 - Next read-only audit should inspect existing SOL forward workflow write semantics and repository CI conventions to identify how a future atomic validation gate could be introduced. Implementation remains unauthorized.
+
+
+## 2026-12-27 — SOL prospective collector and CI write-path audit
+
+### Workflow behaviour (read-only inspection)
+- .github/workflows/sol-up-forward-validation.yml runs on a four-hour cron (minute 17), manual dispatch, and pushes to main affecting the collector/workflow. It grants contents: write, uses a non-cancelling concurrency group, executes the collector, then stages and commits the forward CSV and pushes to main if changed.
+- This means the collector is an active data-writing path, not a read-only report job. A future validation defect can become a committed main-branch data defect without a human reviewing each candle.
+- The historical baseline workflow is manual/push-triggered, grants contents: read and uploads result artifacts. The historical candle verifier is manual-only, grants contents: read and uploads its report with if: always(). Neither writes repository data.
+- No root package.json or central test command was found in the repository tree inspected. The workflows invoke individual Node scripts directly. No existing shared test harness or validator CI gate was identified in the inspected paths.
+
+### Collector write-path findings
+- Collector source inspected at 99e5c61626f839dc396e659fb8331bd5e4d1e6a3. It parses the baseline and forward CSV, filtering rows with invalid timestamps or non-positive/non-finite OHLC but does not retain rejection reasons. CloseTime is parsed but not validated for exact 4H duration.
+- Incoming API rows are admitted when array length is at least nine, OpenTime is finite and CloseTime is earlier than the local machine clock. It does not validate OHLC geometry, volume/quote-volume/trade-count quality, UTC 4H grid alignment, or exact duration. The request relies on the endpoint default timezone rather than explicitly sending timeZone=0.
+- New rows are sorted by OpenTime before append. This makes the append loop's sequence check unable to report the API payload's original ordering. Duplicate newly collected timestamps generally cause the subsequent 4H-spacing check to throw before the forward CSV write, but duplicates are not surfaced as a dedicated row-level diagnostic.
+- The script builds the in-memory forward array and writes the full CSV only after the incoming loop passes. This avoids writing a partial batch when a gap check throws, but it is not a fully atomic filesystem replacement (no validated temp file + rename), and the entire batch has no row-level validation gate.
+- Existing forward rows that fail the parser are silently filtered from the in-memory array. If new rows are collected, the script rewrites the forward CSV from that filtered array, potentially removing previously present malformed rows without preserving their original raw evidence.
+- After the forward CSV write, signal detection and outcome evaluation continue using OpenTime-only continuity. Partial rows already present in baseline/forward data can influence Donchian state, signal events and 48-candle outcome windows.
+- The workflow commits only the forward CSV; JSON/CSV evaluation ledgers are uploaded as artifacts. A successful workflow run can therefore persist raw candle additions to main even though there is no human review or full-duration/geometry manifest gate.
+
+### Proposed future safeguards — not approved or implemented
+1. Separate collection from persistence: fetch a batch, preserve raw payload and source order, validate every row, validate cross-batch continuity, then write a temporary file and atomically replace only after all checks pass.
+2. Explicitly request UTC timeZone=0 and record endpoint, symbol, interval, retrieval time and source payload hash.
+3. Validate full inclusive 4H duration, closed status with a documented clock reference/skew rule, grid alignment, OHLC geometry and distinct flow-field quality before append.
+4. Reject or quarantine duplicates/out-of-order/malformed rows with row-level diagnostics; never sort away the source ordering before recording it.
+5. Keep a rejected-batch artifact and do not mutate the committed forward CSV unless the entire batch passes the approved policy.
+6. Add a read-only validator CI workflow and synthetic fixture tests before enabling a write-capable collector gate.
+7. Preserve existing raw forward-file rows; never silently rewrite away rejected historical records during an append operation.
+
+### Operational caution and scope
+- The scheduled workflow may run independently; this audit did not dispatch, disable, pause or modify it. Its current code remains capable of committing a future shortened candle if that candle is reported as closed and its OpenTime is on the expected grid.
+- No changes to workflow permissions, cron, collector, data or CI were made. No Actions run or data collection was triggered.
+- The candidate safeguards require explicit policy approval and implementation authorization. This audit does not recommend silently disabling an existing workflow or modifying main.
