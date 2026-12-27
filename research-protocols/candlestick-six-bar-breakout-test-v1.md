@@ -47,14 +47,14 @@ The earlier screening's trend qualification is retained: six-day SMA calculated 
 - Primary inference: validation partition. The recent partition is descriptive only and is not an untouched holdout.
 - Spot fee: 0.10% per side.
 - Slippage: 1 bp per side primary; 5 bps per side stress.
-- Keep the existing 48-bar purge/gap handling and missing-candle exclusions.
+- Apply a 48-bar purge at both edges of every chronological partition; additionally require each complete trade outcome to remain inside its effective partition. Reset all rolling calculations and six-bar pattern windows across missing 4H candles.
 
 ## Evaluation
 
 - Report M0 and M1 event counts, retention rate, mean/median net trade return, win rate, and fixed-horizon outcome distributions.
 - Use 5,000 random schedules for each validation configuration and cost scenario. Match M1 event count, UTC-aligned 28-day calendar block, preceding six-day-SMA trend direction, and 48-bar minimum spacing; preserve the existing non-overlap constraint. Report the number of valid schedules if fewer than 5,000 can be generated.
-- Use paired 48-bar calendar-block bootstrap with 1,000 replicates for M1 versus M0; report valid replicate count and 95% interval. The baseline M0 event schedule remains unchanged; M1 is a strict subset of M0.
-- Apply separate Holm step-down corrections across the 32 primary market/lookback/horizon comparisons (4 markets × 4 lookbacks × 2 horizons) for the bootstrap-vs-baseline p-values and the matched-random upper-tail p-values. Pattern family/polarity breakdowns are descriptive and cannot be used to select a winner.
+- Use paired 48-bar calendar-block bootstrap with 1,000 replicates for M1 versus M0; report valid replicate count and 95% interval. The baseline M0 event schedule remains unchanged; M1 is a strict subset of M0. Report the share of bootstrap differences above zero as descriptive only; do not interpret that share as a calibrated p-value.
+- Apply Holm step-down correction across the 32 primary market/lookback/horizon matched-random upper-tail tests (4 markets × 4 lookbacks × 2 horizons). Do not manufacture a bootstrap p-value from the proportion of bootstrap replicates above or below zero. Pattern family/polarity breakdowns are descriptive and cannot be used to select a winner.
 - Report all configurations, including null/negative results and low-sample groups. Do not select a best market, lookback, horizon, or pattern after seeing results.
 
 ## Decision rule
