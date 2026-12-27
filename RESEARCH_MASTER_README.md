@@ -71,11 +71,13 @@ Recorded audit of the four 4H CSVs:
 - Zero-volume/trade candle: one BTC candle at 2017-09-06 16:00 UTC.
 - Shortened candles: BTC 21; ETH/SOL/BNB 6 each.
 - Missing intervals: BTC 16 candles across 8 gaps; ETH/SOL/BNB none in that audit.
-- No duplicates or malformed records in that audit.
-- BTC/ETH monthly archive discrepancy at 2021-01-21 08:00 UTC: monthly archive volume/quote/trade counts differ from CSV, while daily archive/current REST matched CSV. Discrepancy remained unresolved.
-- OHLC can still support price-only work; unresolved volume provenance must remain explicitly caveated. Reset rolling windows at gaps.
+- A prior consolidated note recorded no duplicates or malformed records, but the original full-CSV audit script/report that supports that statement has not yet been recovered in the current repository evidence. Treat that specific full-dataset claim as provisional until its source is located.
+- The currently cited run `51936708607` / artifact `17907802160` is **Verify Historical Binance 4H Candles**, not the full DATA-01 volume-quality audit. Its script `scripts/verify-binance-4h-candles.mjs` checks selected correction dates and four special timestamps against Binance daily/monthly archives and current REST; it does not audit every row for OHLC invariants or reproduce the full volume-quality counts.
+- That selected-timestamp verification found daily archive matches and current REST matches, while two BTC/ETH monthly archive checks had flow discrepancies at 2021-01-21 08:00 UTC; this is a source-consistency check, not proof of original truth.
+- OHLC remains a candidate for price-only research, but before any first-touch calculation each row must pass explicit candle-shape checks: finite positive O/H/L/C; `high >= max(open, close)`; `low <= min(open, close)`; and `high >= low`. Invalid rows must be counted and excluded/quarantined under a frozen rule, not silently passed through. The existing baseline parser checks finite positive fields but does not enforce these OHLC relationships.
+- Until the original full-CSV DATA-01 evidence is recovered, retain the recorded volume and malformed-row findings as provisional and keep the unresolved volume provenance caveat. Reset rolling windows at gaps.
 
-DATA-01 workflow reference: GitHub Actions run `51936708607`, artifact `17907802160`. Re-fetch artifact/report if raw records are needed; do not assume the artifact remains available.
+Selected-timestamp source-verification workflow: GitHub Actions run `51936708607`, artifact `17907802160`. This is not the missing full-CSV DATA-01 audit artifact.
 
 ## 5. Completed research — consolidated findings
 
@@ -326,7 +328,7 @@ The repository root README describes a locked SOLUSDT 4H UP prospective candidat
 - Candlestick six-bar protocol: `research-protocols/candlestick-six-bar-breakout-test-v1.md`.
 - Candlestick script: `scripts/run-candlestick-six-bar-breakout-test.py`.
 - Candlestick workflow: `.github/workflows/run-candlestick-six-bar-breakout-test.yml`.
-- DATA-01 run: `51936708607`; artifact `17907802160`.
+- Selected-timestamp Binance archive/REST verification: run `51936708607`; artifact `17907802160`. The full-CSV DATA-01 audit source/artifact remains to be recovered; do not cite this run as that audit.
 - Candlestick run: `52076730765`; artifact `17964340452`.
 - Shared-capital run: `50991512213`; artifact `17519777990`.
 
@@ -493,7 +495,7 @@ This reference does not authorize Pine changes. Before implementation:
 
 **Reconciliation and approval gate**
 - First attempt to reconstruct historical 378/376 ledgers only if original timestamp/source evidence is recovered. Otherwise mark both unreconciled and create a new versioned ledger from this proposal only after approval.
-- Before implementation, perform a static ATR implementation check and freeze the exact bootstrap block convention, regime-label source, dual-direction same-candle treatment, and treatment of signals at split boundaries.
+- Before implementation, perform a static ATR implementation check; validate full OHLC candle-shape invariants and document invalid-row handling; and freeze the exact bootstrap block convention, regime-label source, dual-direction same-candle treatment, and treatment of signals at split boundaries.
 - No T1/T2/T3 level, target probability, structural cap, stop, invalidation formula, or Pine behaviour is approved by this proposal.
 - **Decision status: awaiting user approval. No new script, workflow, data collection, or target calculation has been run.**
 
