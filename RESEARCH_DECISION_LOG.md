@@ -55,7 +55,7 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - **Results:** Base volume 13/32 improved; quote volume 16/32; trade count 16/32, with only two positive intervals (both SOL). BNB was lower across all 24 configurations.
 - **Decision:** No volume feature promoted.
 - **Data caveat:** BTC/ETH monthly archive discrepancy at 2021-01-21 08:00 UTC unresolved; do not rely on affected volume records without resolving provenance.
-- **Audit run:** `51936708607`; artifact `17907802160`.
+- **Provenance correction (2026-12-27):** the previously cited run `51936708607` / artifact `17907802160` is the selected-timestamp Binance archive/REST verification workflow, not the full-CSV volume-quality audit. Its script does not reproduce the full volume statistics or test all-row OHLC candle-shape invariants. The original full-CSV audit source/artifact has not yet been recovered; retain the earlier volume-quality findings as provisional pending provenance recovery.
 
 ## Date not preserved in this consolidated record — Target projection and first-touch study
 
@@ -292,3 +292,12 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - Source-grounded non-overlap candidate: independently per market × lookback × direction × horizon, accept a subsequent signal only if its signal index is at least the previous accepted signal index + H. Existing code enters at signal+1 open and exits at signal+H close, so this makes the next entry occur after the prior exit candle closes. This matches the simulator's `busy = i + H` and random sampler's next-candidate lower bound at `i + H`. Configurations are not pooled or cross-excluded; actual and random schedules must use identical rules and counts. Pending final protocol approval.
 - Remaining pre-execution decisions: exact bootstrap block convention/length for first-touch categorical outcomes; whether a data-driven selector is suitable for sparse event outcomes; and final frozen protocol. The feature-ablation paired return bootstrap is 48 consecutive 4H bars (8 days), not 28-day UTC blocks; neither that bootstrap nor the separate 28-day UTC portfolio randomization convention is automatically transferable. No target calculations or implementation authorized.
 
+
+
+## 2026-12-27 — DATA-01 provenance and OHLC validation gate correction
+
+- **Correction:** the previously cited run `51936708607` / artifact `17907802160` is titled **Verify Historical Binance 4H Candles**. Read-only inspection of its workflow logs and `scripts/verify-binance-4h-candles.mjs` confirms it compares selected correction dates and four special timestamps with Binance daily/monthly archives and current REST. It is not the full-CSV DATA-01 volume audit.
+- The selected-timestamp workflow found daily archive/current REST matches and two monthly archive flow discrepancies for BTC/ETH at 2021-01-21 08:00 UTC. Its scope does not establish all-row OHLC validity or reproduce the recorded full-CSV volume-quality counts.
+- The baseline simulator parser accepts finite positive OHLCV values but does not enforce candle-shape relationships. A first-touch study must add a pre-analysis integrity gate: finite positive O/H/L/C; high >= max(open, close); low <= min(open, close); high >= low. Invalid rows must be counted and handled by a frozen exclusion/quarantine rule, with gap resets preserved.
+- **Status:** original full-CSV DATA-01 audit source/artifact remains unlocated. The earlier volume-quality and “no malformed records” summary is retained as provisional, not discarded, but must not be attributed to run 51936708607. No market data, research script, workflow, or Pine code was changed in this audit.
+- **Documentation:** corrected the master README's workflow pointer and added the OHLC validation gate to the pending first-touch protocol requirements.
