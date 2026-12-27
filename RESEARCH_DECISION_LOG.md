@@ -1072,3 +1072,15 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - Full-duration validation must treat shortened on-grid candles as boundaries even though OpenTime continuity alone cannot detect them.
 - Added mirrored UP/DOWN transition fixtures and required audit fields for segment, lookback validity, channel relation, armed state, transition, event identity and boundary reason. Detector state must be frozen independently of later entry/ATR/outcome censoring.
 - No event counts, tests, simulations, code, workflow, data or Pine changes. Proposal only.
+
+
+## 2026-12-28 — Detector opportunity and state-transition accounting formalized (proposal only)
+
+- Expressed audited baseline detector state in directional notation. For valid evaluation t, prior channel is built from preceding N contiguous candles; UP re-arm side is close <= upper and outside condition close > upper; DOWN re-arm side is close >= lower and outside condition close < lower.
+- With armed-before state A, raw emission is A times the direction's outside-condition indicator. After each valid evaluation, armed-after equals the direction's re-arm-side indicator. This reproduces the source's independent UP/DOWN armed flags on valid evaluations.
+- Partitioned every direction-specific valid evaluation into exactly one of four transitions: armed-inside/no emission; armed-outside/emission; disarmed-inside/re-arm; disarmed-outside/suppressed. Count identities: directional evaluations equal the sum of these four; outside conditions equal emissions plus suppressed outside conditions; armed and disarmed opportunities partition evaluations.
+- Each valid candle creates one UP and one DOWN directional evaluation; directional counts must not be mistaken for unique candle counts. With valid channel geometry upper >= lower, simultaneous UP and DOWN outside conditions/emissions are impossible; any dual emission is an invariant failure.
+- Distinguished no-opportunity rows (initial warm-up, post-boundary warm-up, boundary skip, invalid source) from valid evaluations with no emission. Disarmed-suppressed outside conditions are evaluated states, not missing data.
+- Required candle-level transition records as well as event-level emission records, state-sequence reconciliation within segments, and explicit boundary/reset records. Reconciliation precedes entry/ATR/outcome gates; detector opportunity counts are not first-touch denominators.
+- Current source semantics are documented, not approved for new research. D0/D1/D2, full-duration validation, equality/precision and invalid-row behavior remain open.
+- No state reconstruction, counts, event ledger, tests, simulations, calculations, code, workflow, data or Pine changes. Proposal only.
