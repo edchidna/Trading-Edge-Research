@@ -250,6 +250,18 @@ A 2.5×ATR(14) stop-out study found median stop-out rates around 42.1%–60.8%; 
 - The second BNB DOWN/48 result has 4 exceedances (p=0.0010) and Holm adjusted p=0.063; it does not pass the 64-test family. SOL UP/48 does not survive correction.
 - Decision: do not promote any Donchian configuration from this audit. Mark BNB DOWN Donchian-20/24 as a provisional, post-hoc research lead only. Before drawing any conclusion, rerun a predeclared high-replication Monte Carlo check (suggest 100,000 random schedules per primary configuration or a statistically justified sequential precision rule), preserving the exact existing regime-sequence matching algorithm and the 64-test family. This is a precision audit of an existing test, not a new parameter search; any future use as evidence still requires independent prospective validation and a complete risk plan.
 
+
+
+### 5.17 Direct comparison: unconditional vs regime-sequence-matched random timing
+
+- Reconciled both original artifacts from run 50848079184: unconditional random artifact 17459060114 and regime-sequence-matched artifact 17459115020. Compared the same 64 validation configurations at 1 bp slippage (all four assets, four lookbacks, two horizons, UP/DOWN). Actual trade counts and actual compounded returns matched exactly between the two benchmark methods for every configuration.
+- Unconditional random timing: 5/64 configurations exceeded random p95 and had nominal p<0.05; none survived Holm correction across 64 tests. The smallest p-values were BNB DOWN Donchian-20/48 = 0.0040, SOL UP Donchian-20/48 = 0.0154, BNB UP Donchian-20/48 = 0.03039, BTC DOWN Donchian-80/48 = 0.04619 and SOL UP Donchian-80/48 = 0.04719.
+- Regime-sequence matching: 3/64 exceeded random p95 and had nominal p<0.05; one nominally survived plug-in Holm (BNB DOWN Donchian-20/24, adjusted p=0.0384), subject to the severe 5,000-draw Monte Carlo precision caveat in section 5.16.
+- The largest change is BNB DOWN Donchian-20/24: actual return +70.21% with 63 trades in both comparisons; unconditional random median +8.53%, p95 +90.50%, p=0.09198; regime-matched random median -30.06%, p95 +11.37%, p=0.0006. This demonstrates why the null model materially changes the inference. It does not establish that the regime model is correct or that the apparent edge is stable.
+- BNB DOWN Donchian-20/48 is more consistent across both nulls: actual +223.42% over 47 trades; unconditional p=0.0040, regime-matched p=0.0010, but its 64-test Holm adjusted regime p=0.063 and it does not survive the full family.
+- SOL UP Donchian-20/48 remains nominal under both nulls (unconditional p=0.0154; regime p=0.0246) but does not survive Holm. Its actual historical compounded return is +1,130.29% over 48 trades, an exposed validation slice and not a prospective expectation.
+- Interpretation: conditioning on broad regime sequence materially changes the random baseline for some hypotheses. This is a model-sensitivity finding, not a reason to choose whichever null makes a candidate look strongest. Keep the more conservative regime-matched benchmark as the primary conditional timing comparison and retain unconditional random as a secondary baseline. No parameter promoted pending higher-replication precision audit and independent prospective evidence.
+
 ## 6. Current feature disposition
 
 | Feature / concept | Current disposition | Reason |
