@@ -266,3 +266,13 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - Baseline simulation enters next candle open and exits after 24/48 entry candles at close; it skips overlapping signals and any non-contiguous holding window. This is not a first-touch target protocol.
 - **Decision:** this detector is a reproducible candidate source definition only. Do not attribute the historical 378/376 first-touch ledgers to it without original source/timestamp evidence. Do not pool the four lookbacks without an explicit deduplication rule. No target research rerun or code change authorized by this static audit.
 - Before a new first-touch script is created, disclose a proposed protocol and obtain approval for the event source/lookback, timestamp, ATR calculation/reset, target distances, horizons, same-candle dual-touch treatment, no-touch censoring, event overlap, and control family. Then reconcile timestamp-level event counts by market before outcomes are computed.
+
+
+## 2026-12-27 — Proposed first-touch target-projection protocol v1 (approval pending)
+
+- Drafted a proposed protocol using the source-verifiable baseline breakout detector as a candidate event source, with independent lookbacks 20/40/55/80 and UP/DOWN separated.
+- Proposed frozen signal-candle Wilder ATR(14), next-candle-open reference, 0.5/1/1.5/2 ATR thresholds, 24/48 entry-candle horizons, explicit favourable-first/adverse-first/ambiguous/no-touch/invalid classifications, and no inference of intrabar ordering from OHLC.
+- Proposed full descriptive ledger retaining overlaps plus a separate non-overlapping schedule for 100,000-schedule regime-sequence-matched and unconditional random controls. Proposed primary statistic is favourable-first minus adverse-first across all valid events; conditional favourable-first among unambiguous touches is secondary.
+- Proposed time-block bootstrap and Holm correction across the complete predeclared market × lookback × direction × horizon × distance family. Exact block convention, regime-label source and edge-case policies must be frozen before execution.
+- The proposal explicitly does not claim to reconstruct historical 378/376 event ledgers. Those remain unreconciled unless original timestamps/source evidence is recovered.
+- **Status: awaiting user approval.** Documentation only. No new script, workflow, data collection, target calculation, Pine code, or main-branch change.
