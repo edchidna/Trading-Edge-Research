@@ -313,3 +313,10 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - **Interpretation:** the OHLC-shape and CSV-structure integrity checks pass for these exact snapshots. This does not validate source authenticity for every row. The selected-timestamp Binance verification run 51936708607 still has unresolved BTC/ETH monthly archive flow discrepancies at 2021-01-21 08:00 UTC.
 - **First-touch implication:** shortened candles are valid-shaped but incomplete-duration bars. Proposed conservative handling is to classify them as incomplete intervals and predeclare whether to exclude them and any windows crossing them, with rolling/event state reset where required. This handling is not yet approved; no target/ATR calculation was performed.
 - The original full-CSV audit script/report remains unlocated. The earlier summary is now independently reproduced from the committed CSV blobs, so its counts are no longer merely conversation-recorded, but the provenance of the original audit itself remains unresolved.
+
+
+## 2026-12-27 — Shortened-candle clustering and proposed handling
+
+- Detailed timestamp inspection shows the six shortened-candle timestamps in ETH, SOL and BNB are identical and are also present in BTC: 2020-12-21 12:00, 2021-02-11 00:00, 2021-04-20 00:00, 2021-04-25 04:00, 2021-08-13 00:00 and 2021-09-29 04:00 UTC. BTC has 15 additional shortened rows. The shared cross-market pattern is observed; its cause is not established by the CSV audit.
+- **Candidate conservative rule (not approved):** classify every shortened candle as an incomplete interval; exclude it from ATR and Donchian input; reset ATR and breakout/re-arm continuity; require fresh contiguous ATR warm-up and full lookback history after it; invalidate/censor any target horizon containing a shortened interval. This sacrifices partial-period price information but avoids treating incomplete-duration bars as full 4H observations.
+- This rule must be included in the final first-touch protocol for explicit approval or replaced with another justified method. No first-touch outcomes or ATR values were calculated.
