@@ -239,6 +239,17 @@ A 2.5×ATR(14) stop-out study found median stop-out rates around 42.1%–60.8%; 
 - UP is continuation spot-long; DOWN is a separate contrarian spot-long hypothesis, never a short. The recent historical split was previously exposed and is not an untouched holdout. Matching broad regime buckets does not match exact ADX/relative-ATR values within each bucket.
 - Decision: no universal Donchian lookback or UP/DOWN timing rule is promoted from this benchmark. Preserve the three nominal winners as hypotheses only; do not select them without a new pre-registered test and independent prospective evidence.
 
+
+
+### 5.16 Post-hoc Holm audit of regime-matched benchmark — provisional finding, Monte Carlo precision insufficient
+
+- Source artifact: workflow run 50848079184, artifact 17459115020; 5,000 randomized schedules per configuration. Re-read the original JSON and independently applied Holm step-down correction to the 64 validation configurations at the pre-existing primary 1 bp slippage assumption (4 assets × 4 lookbacks × 2 horizons × 2 directions).
+- The three smallest empirical upper-tail p-values were BNB DOWN Donchian-20/24 bars: 0.0006; BNB DOWN Donchian-20/48: 0.0010; SOL UP Donchian-20/48: 0.0246. Holm adjusted values are 0.0384, 0.0630 and 1.0000 respectively. Thus only BNB DOWN Donchian-20/24 nominally crosses 0.05 under the plug-in 64-test Holm calculation.
+- The leading result used 63 trades; actual compounded return 70.21%, random median -30.06%, random 95th percentile 11.37%. These are historical validation-period compounding outputs, not forward expectations or deployable system returns. DOWN is a contrarian spot-long hypothesis, not a short.
+- Monte Carlo precision is weak at this tail: p=0.0006 corresponds to only 2 of 5,000 random schedules matching/exceeding the actual result (add-one estimate 3/5,001). The exact 95% binomial interval for the underlying schedule exceedance probability is approximately 0.000048–0.001444. Multiplying its upper endpoint by 64 gives a conservative family-wise bound of about 0.092, above 0.05. The nominal Holm survivor is therefore not robustly established given simulation error.
+- The second BNB DOWN/48 result has 4 exceedances (p=0.0010) and Holm adjusted p=0.063; it does not pass the 64-test family. SOL UP/48 does not survive correction.
+- Decision: do not promote any Donchian configuration from this audit. Mark BNB DOWN Donchian-20/24 as a provisional, post-hoc research lead only. Before drawing any conclusion, rerun a predeclared high-replication Monte Carlo check (suggest 100,000 random schedules per primary configuration or a statistically justified sequential precision rule), preserving the exact existing regime-sequence matching algorithm and the 64-test family. This is a precision audit of an existing test, not a new parameter search; any future use as evidence still requires independent prospective validation and a complete risk plan.
+
 ## 6. Current feature disposition
 
 | Feature / concept | Current disposition | Reason |
