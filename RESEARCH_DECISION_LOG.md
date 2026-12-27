@@ -906,3 +906,12 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - The forward CSV is written before signal/outcome evaluation; workflow then commits/pushes that CSV if changed. Result ledgers are uploaded as artifacts. Partial rows can consequently enter committed prospective data and OpenTime-only signal/outcome calculations.
 - Safeguard proposal only: preserve raw payload/order; explicitly request UTC; validate every row and cross-batch continuity; write temp + atomic replace after full-batch approval; quarantine rejected rows/batches with diagnostics; add read-only validator CI and synthetic fixtures; never silently rewrite away existing raw evidence.
 - Workflow was not dispatched, disabled or modified. No Actions run, data collection, data mutation, code change or permissions change was performed. Scheduled execution remains independently active and may commit future rows until separately changed by an authorized action.
+
+
+## 2026-12-27 — CI and deterministic test-harness audit
+
+- Existing repository convention is standalone Node 22 scripts invoked directly by GitHub Actions; no root package manifest, dedicated tests directory, shared test command or common unit-test harness was found in the inspected tree.
+- Existing "validation" scripts primarily perform live integration/source checks or validate collected order-book data. They are not deterministic synthetic 4H candle fixtures and should not be treated as a substitute for row-validator unit tests.
+- Existing read-only workflows generally use contents: read. SOL prospective collector workflow is the exception: contents: write and a commit/push step for the forward CSV.
+- Proposed future design: dependency-free Node built-in test/assert fixtures; pure validator function over raw rows/config; separate CSV/API adapter tests; manual/push-triggered read-only CI first; live endpoint smoke tests separate; only integrate with forward writer after fixture/parity coverage and approved validation policy.
+- No files, tests, workflows or scripts were changed; no Actions were run. Proposal only; implementation not authorized.
