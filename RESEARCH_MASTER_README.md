@@ -208,6 +208,16 @@ A 2.5×ATR(14) stop-out study found median stop-out rates around 42.1%–60.8%; 
 - Repository PR #1 merged into main. Merge commit `e3296982506c9b912dff6c1316123a7098d59c04`; workflow run `52076730765`; artifact ID `17964340452`.
 - Files: `research-protocols/candlestick-six-bar-breakout-test-v1.md`, `scripts/run-candlestick-six-bar-breakout-test.py`, `.github/workflows/run-candlestick-six-bar-breakout-test.yml`.
 
+
+
+### 5.13 SOL UP trade-contribution / concentration audit — exploratory, not an edge test
+
+- Existing workflow run: [50853002286](https://github.com/edchidna/Trading-Edge-Research/actions/runs/50853002286); artifact ID 17460796844; generated 2026-12-21.
+- Single-market SOLUSDT 4H analysis over the already-examined validation period 2023-03-27 20:00 UTC to 2025-02-06 16:00 UTC. Eight combinations: Donchian 20/40/55/80 × 24/48-bar fixed horizons; next 4H open entry; 0.10% fee per side; 1 bp slippage per side.
+- 28–73 trades per configuration. Reported compounded returns were highly positive in this historical slice, but the analysis is not a matched-random benchmark, inferential test, or independent holdout; it must not be interpreted as evidence of a deployable edge.
+- Concentration diagnostic: top trade accounted for about 9.1%–16.1% of positive log-growth contribution; top five accounted for about 36.9%–48.1%. Removing the best three trades still left positive compounded return in most combinations, but turned it negative for Donchian-55/24 and Donchian-80/24. The strongest half-year bucket was often 2023-H2; the 2025-H1 bucket had only 2–3 trades and is not a meaningful stability estimate.
+- Purpose/decision: characterize concentration and fragility of an already-examined SOL validation result, not select parameters or filters. It adds no predictive feature and does not change the core decision that breakout timing has not established a universal edge. Preserve as descriptive context only.
+
 ## 6. Current feature disposition
 
 | Feature / concept | Current disposition | Reason |
