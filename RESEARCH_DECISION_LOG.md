@@ -533,3 +533,15 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - **No method selected:** calendar-time segment-aware resampling remains the design family under consideration. MBB versus segmented geometric blocks, numerical lengths, segment weighting and zero-denominator handling remain undecided and require a predeclared protocol plus explicit approval before implementation/calculation.
 - Read-only literature/source review only; no first-touch series, ACFs, occupancy diagnostics, bootstrap results, scripts, data, workflows or Pine code generated or changed.
 - References: Politis & Romano (1994), The Stationary Bootstrap, https://doi.org/10.1080/01621459.1994.10476870; arch time-series bootstrap method notes, https://bashtage.github.io/arch/bootstrap/timeseries-bootstraps.html.
+
+
+## 2026-12-27 — First-touch ratio inference: denominator degeneracy
+
+- The first-touch estimand is a ratio of paired calendar-time totals, theta = sum(y_t)/sum(n_t). Ratio inference is not equivalent to an ordinary mean interval. NIST's paired ratio-of-means reference notes that Fieller intervals can be unbounded when denominator uncertainty includes zero.
+- A calendar bootstrap replicate with sum(n_t)=0 has an undefined ratio. Silently discarding it conditions the bootstrap distribution on at least one event and may understate uncertainty. Do not use an arbitrary epsilon denominator or assign a fabricated value.
+- Report zero-denominator replicate frequency as an information/support diagnostic, together with event-bearing block count and event-cluster concentration. Such replicates reveal that the resampling design sometimes generates pseudo-samples with no information about the per-event estimand.
+- **Candidate for future review, not approved:** invert tests based on the estimating equation sum_t(y_t - theta_0*n_t)=0, using a valid studentized statistic and paired calendar-block resampling. This avoids a ratio calculation in every replicate, but all-zero-event replicates yield degenerate zero contributions and do not solve the sparse-information problem. Studentization, degeneracy handling, and calibration require dedicated derivation and validation.
+- Classical Fieller theory is not directly transferable as an iid formula to a serially dependent segmented time series; retain its denominator-near-zero warning, not its assumptions.
+- No method chosen among direct ratio bootstrap with explicit degeneracy reporting, estimating-equation inversion, or alternatives. No replicate deletion, epsilon denominator, event-only resampling, or forced bounded interval.
+- Read-only literature audit; no calculations, event ledger, bootstrap, scripts, workflows, market data or Pine code generated or changed.
+- Sources: NIST Dataplot ratio-of-means reference, https://www.itl.nist.gov/div898/software/dataplot/refman1/auxillar/ratimean.htm; Politis & Romano (1994), https://doi.org/10.1080/01621459.1994.10476870.
