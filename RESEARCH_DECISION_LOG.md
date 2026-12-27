@@ -737,3 +737,12 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - Shared-capital benchmark does report log feasible schedules and candidate counts by asset plus unique/duplicate joint schedules, exact-actual frequency and mean displacement; do not assume those diagnostics exist in the separate regime-matched benchmark.
 - Future first-touch schedule comparison must predeclare and report candidate support, actual count/target labels, feasible schedule count, unique/duplicate draws, exact-actual frequency, displacement distribution, infeasibility reasons and stratum support. Low support means inconclusive; do not relax constraints. Monte Carlo replication count and schedule-space diversity are separate diagnostics.
 - No code, data, schedule generation, calculations, workflow or Pine changes. Read-only source audit and documentation only.
+
+
+## 2026-12-27 — First-touch OHLC ingestion requirements
+
+- Compared parser contracts across baseline, regime-matched/random-entry, trailing-exit and shared-capital scripts. Baseline explicitly checks minimum CSV field count; other parsers read required fields without the same explicit row-width check. Parsers silently discard rows failing timestamp/numeric/positive-OHLCV gates, then sort retained rows.
+- Inspected parsers do not consistently validate OHLC geometry (high/low enclosing open/close), duplicate timestamps, or retain raw row identifiers and exclusion reasons. A dropped timestamped row usually manifests later as a 4H gap but loses its source-level reason; a positive but inconsistent OHLC row may survive and corrupt first-touch high/low path classification.
+- Separate candle-verification script compares selected correction dates/special timestamps against official archives using timestamp-keyed Maps; it is not a complete invalid-row ledger for all future first-touch input candles. No validator was executed.
+- Future first-touch ingestion must retain raw row number/timestamp, parse and duplicate status, numeric validity, OHLC geometry validity, relevant volume validity, and explicit exclusion reason. Invalid rows create continuity boundaries; never silently bridge them or classify them as ordinary no-event candles.
+- Read-only parser/source audit only. No CSV data, validation, calculations, code, workflow or Pine changes.
