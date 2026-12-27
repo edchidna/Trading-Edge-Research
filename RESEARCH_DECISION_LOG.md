@@ -476,3 +476,12 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - The substantive feasibility issue is low support/diversity. One feasible schedule means only the actual schedule exists; very low unique-schedule counts or high exact-actual frequency mean the benchmark has insufficient randomization resolution. Report these as inconclusive.
 - Excluding actual signal timestamps from the candidate pool would remove this invariant and define a different null. Do not do so without an explicit pre-outcome rationale and approval.
 - Static source/logic audit only; no schedule generation, feasibility counts, outcomes, p-values, code, workflow, data or Pine changes. First-touch protocol remains unapproved.
+
+
+## 2026-12-27 — Regime-matching timing audit: signal-candle contamination
+
+- **Static source finding:** The Donchian signal is recorded at candle i using its completed close against the prior Donchian boundary. The regime classifier also uses candle i high/low/close to update TR, directional movement, Wilder ATR/DI/ADX and relative ATR. Both actual and random candidate builders then read regimes[i].
+- **Interpretation:** The label is causal (no future data) but not strictly pre-signal. The event candle can affect the regime stratum used to choose comparison timestamps. Matching on that label, or finer signal-candle ADX/DI/ATR/range values, can condition on an event-affected variable and distort the incremental-trigger comparison.
+- **Proposed future correction, not approved or implemented:** For an incremental-breakout benchmark conditioned on prior market context, assign candidate timestamp i the regime calculated at i-1, identically for actual and random candidates. A benchmark intentionally conditioned on completed breakout-candle properties would be a distinct post-event-conditional estimand and must be labelled separately.
+- **Covariate guidance:** Pre-signal ADX and relative ATR may be useful diagnostics; pre-signal DI state may be a limited optional stratum but is correlated with the regime categories and can reduce support. Features ending at i-1 that closely proxy the Donchian setup (recent displacement/returns) risk overmatching. Current-candle return/range/TR/DI/ADX/ATR are not pre-signal controls for this question.
+- **Status:** Static audit only. No schedule generation, outcome calculation, code/workflow/data/Pine modification, or protocol approval. Existing regime-matched outputs are not strictly pre-signal regime-conditioned evidence.
