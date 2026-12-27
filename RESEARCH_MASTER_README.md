@@ -229,6 +229,16 @@ A 2.5×ATR(14) stop-out study found median stop-out rates around 42.1%–60.8%; 
 - Limitations: one two-hour period cannot represent different volatility, liquidity, or news regimes. Static visible-book sweeps omit actual queue position, order arrival latency, adverse selection, partial-fill behavior, price movement during execution, and fees. The order-book estimates are not actual fills and should not be treated as a durable slippage model.
 - Decision: retain 1 bp primary and 5 bp stress as research sensitivity assumptions for now; do not replace them with these short-sample estimates or infer a universal market-specific cost. Further sampling across independent sessions/regimes would be needed before recalibrating costs.
 
+
+
+### 5.15 Regime-matched random-entry benchmark — key validation result
+
+- Primary source: [workflow run 50848079184](https://github.com/edchidna/Trading-Edge-Research/actions/runs/50848079184), regime-matched artifact 17459115020. The artifact contains 5,000 deterministic randomized schedules per configuration. It preserves the actual chronological sequence of broad regime labels, exact trade count, holding horizon, non-overlap rule, and missing-candle exclusions. Regime labels use ADX(14)/DI and relative ATR(14); the high-volatility threshold 1.03032 was calibrated on BTC training data and fixed across markets.
+- Validation at 1 bp slippage: 64 configurations (4 assets × 4 Donchian lookbacks × 2 horizons × UP/DOWN). Only 3/64 actual schedules exceeded the random 95th percentile: BNB DOWN Donchian-20 at 24 bars (nominal upper-tail p=0.0006), BNB DOWN Donchian-20 at 48 bars (p=0.0010), and SOL UP Donchian-20 at 48 bars (p=0.0246). No BTC or ETH configuration beat the random 95th percentile; SOL UP at 24 bars had 0/4 lookbacks beat it.
+- These are nominal, unadjusted comparisons across a multiple-testing family; they are not three independently confirmed edges. The three isolated winners do not establish a universal Donchian timing advantage. The same broad conclusion held across 0/1/5/10 bp cost scenarios because costs were applied consistently to actual and random schedules.
+- UP is continuation spot-long; DOWN is a separate contrarian spot-long hypothesis, never a short. The recent historical split was previously exposed and is not an untouched holdout. Matching broad regime buckets does not match exact ADX/relative-ATR values within each bucket.
+- Decision: no universal Donchian lookback or UP/DOWN timing rule is promoted from this benchmark. Preserve the three nominal winners as hypotheses only; do not select them without a new pre-registered test and independent prospective evidence.
+
 ## 6. Current feature disposition
 
 | Feature / concept | Current disposition | Reason |
