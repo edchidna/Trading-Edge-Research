@@ -1694,3 +1694,68 @@ This audit matched recorded GitHub Actions runs to the exact generating commit, 
 - No candidate is approved. Candidate A is simpler but may estimate a selected complete-case population. Candidate B preserves known early touches but requires right-censoring/competing-risk treatment; naive inclusion of early touches and deletion of unresolved events is not acceptable as a fixed-H estimator.
 - The most defensible next step is to keep the fixed-horizon complete-case contract as a clearly labelled baseline candidate, quantify its selection/support implications only after a validated event ledger exists, and evaluate a separate stopping-time/competing-risk candidate in synthetic calibration before any approval. This is a research sequencing proposal, not a user-approved decision.
 - No numerical censoring adjustment, survival estimator, weighting scheme, split purge, event recount, calculation, test, simulation, code, workflow, data or Pine change has been selected or performed.
+
+
+## 2026-12-28 — Raw-signal, measurement-eligibility and outcome-denominator contract (proposal only)
+
+### Distinct populations and denominators
+- Do not use "signals", "eligible events", "trades" and "outcomes" interchangeably. Maintain separate populations:
+  1. Source rows received, including rejected rows.
+  2. Valid full-duration price candles assigned to explicit continuous segments.
+  3. Detector evaluation opportunities: candles with valid prior lookback and valid detector state.
+  4. Raw detector emissions: every UP/DOWN event actually emitted by the predeclared detector state machine, before outcome-measurement gates.
+  5. Measurement-eligible events: raw emissions passing the predeclared signal/entry/ATR/barrier and fixed-horizon observation gates for the chosen estimand.
+  6. Classified outcomes: eligible events with F/A/U/N categories.
+  7. Strategy-executable trades: a separate downstream subset subject to portfolio/position constraints, fees, fills and execution rules.
+- The primary first-touch per-signal denominator is the number of measurement-eligible raw detector events under the approved outcome contract, not the number of executed trades and not the number of detector evaluation candles.
+- A raw detector event remains in the raw ledger even if entry, ATR/barrier reference, horizon, data quality or split containment fails. Such failure does not erase the signal and does not convert it to N.
+- No-spacing primary per-signal analysis retains all measurement-eligible events, including overlapping outcome windows. Do not apply a busy-position rule, trade cooldown or horizon-spacing filter to this estimand. Those define a different executable-trade/episode population.
+- If a separate detector hazard/risk-set analysis is later proposed, its denominator is eligible armed detector opportunities, not all candles and not raw emitted signals. Reconstruct detector armed/rearmed state and continuity explicitly.
+
+### Stage-by-stage ledger contract
+- Preserve a source-row audit before any sorting, deduplication or filtering: source file/version/hash, original row number or API response index, raw timestamp and fields, parse status and every validation reason. A rejected row must remain visible.
+- After validation, assign each valid candle a segment ID. Gaps, shortened intervals, malformed rows, duplicate/ambiguous timestamps, off-grid timestamps and invalid OHLC geometry must create explicit boundary/rejection records; never bridge or silently drop them.
+- For every detector configuration, preserve the detector version, lookback, market, direction/state, signal index/time, prior channel boundary, armed state before/after, rearm/emission/suppression reason and continuity segment. Record evaluation opportunities as well as emitted events so disarmed state is not mistaken for missing data.
+- For every raw event, record independent stage outcomes with status pass, fail or not_evaluated, plus reason code. Preserve the earliest terminal failure as the primary exclusion reason and all later stages as not evaluated; do not invent cascading failures for stages that were never reached.
+- Candidate ordered stages:
+  A. source/price-row validity and segment membership;
+  B. detector lookback and detector-state eligibility;
+  C. raw detector emission and signal timestamp;
+  D. chronological split assignment by signal timestamp;
+  E. next-candle entry existence, full validity and segment continuity;
+  F. approved ATR reference availability and barrier construction;
+  G. fixed-H outcome path validity, full-duration candles and same-split containment;
+  H. OHLC first-touch classification F/A/U/N.
+- Keep stage outcomes separate from execution-only filters: position busy/overlap, capital availability, order/fill model, fee/slippage assumptions and portfolio constraints. Those must not change the primary per-signal outcome denominator.
+- Use deterministic event identity derived from immutable source version, asset, detector specification/version, lookback, signal timestamp and direction. If source content or detector specification changes, the identity/version must make the changed research population traceable; do not rely on row index alone across revisions.
+
+### Count reconciliation and reporting
+- For each asset, detector version/lookback, direction and split, report:
+  - source rows received, valid rows, rejected rows by reason, duplicate/off-grid/partial counts;
+  - valid segment count and segment-length distribution;
+  - detector evaluation opportunities, warm-up/continuity exclusions, armed and disarmed opportunities, rearm events, raw UP and DOWN emissions;
+  - raw events assigned to each split, outside-split events, and events crossing a split/segment boundary;
+  - next-open failures, ATR/barrier failures, full-horizon/split-containment failures and outcome-classification counts F/A/U/N;
+  - final measurement denominator and all excluded raw events by primary reason.
+- Reconciliation invariant: every raw detector emission must appear exactly once in a split/out-of-split bucket and exactly once in the measurement ledger. It must end as either a classified outcome or a single primary measurement-exclusion reason. No raw event may disappear, be counted twice or be relabelled as no-touch.
+- Stage counts are nested only where the stage contract says they are. Do not add overlapping failure flags and call their sum the number excluded; later-stage not-evaluated records are not additional exclusions.
+- Preserve both event-weighted denominator and calendar-time paired contribution series. A timestamp with no eligible event is (y_t,n_t)=(0,0); a censored raw event is not a zero-event timestamp and is not an N outcome.
+- Report the four outcome categories separately even though U and N both contribute zero in y. The primary ratio denominator includes both only when the selected eligibility policy admits the event.
+
+### Source-code audit and interpretation boundary
+- Read-only audit of scripts/run-baseline-spot-breakout-simulator.mjs at main SHA d7d9950e3087cb84daf185a3caf2465c2425bdae:
+  - CSV parsing silently skips rows with fewer than nine fields or invalid/non-positive OHLC/invalid timestamp-volume fields, then sorts accepted rows. It does not preserve rejected-row audit records or validate CloseTime/full interval duration/OHLC geometry.
+  - The detector emits raw UP/DOWN events using separate armed states and resets both states on a 4H continuity break. It evaluates the full accepted chronology before split assignment.
+  - The downstream simulator then filters by split, direction, busy-position overlap, next entry, split-end horizon and continuity. Each failed event is skipped without a per-stage ledger.
+  - The busy-position rule advances after an admitted trade and excludes later same-direction events while the position is active. This is an execution/trade-population rule, not valid for the primary overlapping per-signal first-touch estimand.
+- Read-only audit of scripts/run-regime-matched-random-benchmark.mjs at main SHA dcf0e37d3367df236977f43b23f0237782b20b38:
+  - Its parser also filters invalid rows and sorts without retaining source-row rejection audit or validating full candle duration/CloseTime.
+  - actualStarts applies direction, split-end horizon, busy-position overlap, regime availability and continuity gates; candidates apply their own regime/lookback/horizon/entry/exit gates. The output does not provide a raw-event-to-final-actual-schedule stage reconciliation.
+  - Actual schedules are explicitly non-overlapping. They are not the proposed all-eligible-event first-touch population.
+- Existing historical trade counts/results therefore cannot be reused as first-touch eligible-event counts or denominators. They represent downstream strategy-specific subsets under their original parser, split, overlap and execution assumptions.
+- This audit does not retroactively invalidate or recalculate historical outputs; it narrows their interpretation and identifies missing provenance needed for a new first-touch ledger.
+
+### Open protocol decisions
+- Still unapproved: exact full-duration candle validator and handling of rejected source rows; detector behavior at partial/invalid boundaries; whether raw detector state resets or preserves/requires fresh crossing after a boundary; ATR reference/barrier formula; Candidate A versus a properly adjusted Candidate B; exact split boundaries and fixed-H containment; numerical precision/equality; event identity schema.
+- The raw-signal/measurement/execution separation and no-silent-drop reconciliation are proposed architecture, not an implementation authorization.
+- No counts were recomputed, no event ledger was generated, and no tests, simulations, calculations, code, workflow, data or Pine changes were made.
