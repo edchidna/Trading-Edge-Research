@@ -364,3 +364,10 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - SOL forward updater preserves Binance CloseTime but checks continuity only through open-time spacing; it does not assert full 4H duration. Future forward collection should validate close-time duration before appending, subject to approved code changes.
 - Prioritized sensitivity work: (1) recover original provenance of 1.03032; (2) if shortened-row handling is approved, test evidence-ablation training-threshold sensitivity; (3) only if still decision-relevant, compare ATR/ADX state carryover at validation boundary. Do not rerun all 64 benchmark configurations by default.
 - No numerical recalculation or experiment was performed; no code, data, workflow, or Pine file changed. Shortened-candle policy remains unapproved.
+
+
+## 2026-12-27 — SOL forward duration snapshot and regime-threshold provenance
+
+- The stored SOL forward CSV currently contains 36 rows from 2026-12-21 04:00 UTC through 2026-12-27 00:00 UTC. All 36 satisfy exact 4H duration by CloseTime. This is a snapshot check only; the updater does not enforce this condition on future rows.
+- A repository-wide review of main scripts, protocols and interim notes did not recover the original calculation artifact for the 1.03032 BTC-training relative-ATR threshold. Only the provenance statement “calibrated on BTC training data and fixed across markets” is documented. Do not infer the percentile or reconstruct the threshold without a separately justified and approved method.
+- Read-only only; no forward data, scripts, workflows or Pine code changed.
