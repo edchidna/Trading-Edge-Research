@@ -1882,3 +1882,16 @@ This audit matched recorded GitHub Actions runs to the exact generating commit, 
 - This is a source-derived logical comparison, not a market-data count or performance result. No D0/D1 event populations have been reconstructed or compared empirically.
 - If the user later authorizes a D0/D1 comparison, report first-evaluation inside/outside status and the exact D0-only event IDs by segment, then verify that all later state and emissions converge. Reconcile per segment and direction before applying split, ATR, entry or outcome gates.
 - No policy selected or approved. No counts, event ledger, calculations on market data, tests, simulations, code, workflow, data or Pine changes.
+
+
+## 2026-12-28 — Initial dataset-origin state is distinct from an internal boundary (proposal only)
+
+- The baseline source initializes UP and DOWN armed flags to true before its first detector loop. The first possible evaluation is after a complete N-row prior channel exists; the signal candle is excluded and the immediately preceding candle is included.
+- Therefore, under valid OHLC geometry, an outside close at the first eligible dataset evaluation is also a close-to-close crossing of that evaluation's current prior-channel boundary. The missing information is not the prior candle/channel crossing; it is detector state before the dataset begins.
+- Treat the dataset's left edge as a **left-truncated state origin**, not automatically as an observed market re-entry and not as identical to an internal gap/partial-candle boundary. No pre-dataset armed/re-armed history is available from the file.
+- Candidate I0 — initialize armed (historical source): permits a first-evaluation crossing to emit. It is transparent and reproducible, but assumes the detector starts eligible at the observed dataset origin.
+- Candidate I1 — initialize disarmed: suppresses a first-evaluation outside close until an in-channel evaluation occurs; after that first evaluation, the state update is the ordinary re-arm-side indicator. Like D0/D1, I0 and I1 states converge immediately after the first valid evaluation, so their only possible difference is one raw emission per asset/lookback at the left edge.
+- I0/I1 is a separate startup choice from D0/D1 at internal boundaries. A protocol could choose different policies, but doing so creates different first-segment versus later-segment treatment and must be explicit. Do not silently apply a post-gap rule to dataset start or infer prehistory.
+- Under valid channel geometry, UP and DOWN cannot both be outside at the first evaluation. Thus I0 can add at most one initial raw event total per asset/lookback; it cannot add one event in each direction.
+- A source loader that silently filters malformed leading rows and sorts accepted candles can shift the effective left edge. The proposed source-row audit must preserve rejected rows and define the first valid segment origin before assigning detector initialization.
+- No initial-origin policy selected. No market-data state reconstruction/counts, calculations, tests, simulations, code, workflow, data or Pine changes.
