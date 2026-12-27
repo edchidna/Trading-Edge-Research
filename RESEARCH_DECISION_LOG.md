@@ -727,3 +727,13 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - At j=i+H, outcome paths are disjoint but next signal candle is prior outcome's final candle. j>=i+H+1 makes combined signal-plus-outcome windows disjoint but changes event count/support. Both actual and random schedules must use same rule. Existing benchmark remains at j>=i+H.
 - Parser silently drops malformed rows before sorting; future first-touch implementation must retain invalid-row boundaries and exclusion reasons.
 - No data, detector, schedule, event count, feasibility count, first-touch outcome, bootstrap, simulation, script, workflow or Pine execution/change. Read-only source audit and documentation only.
+
+
+## 2026-12-27 — Regime-matched random schedule diversity diagnostics gap
+
+- Static review confirms the regime-matched benchmark DP stores log counts of feasible schedules and uses a take/skip probability ratio consistent with uniform draws over the modelled schedule set.
+- But its sampler returns only random schedule outcome values. It does not emit total feasible-schedule count/log count, unique schedules, duplicate rate, exact-actual schedule frequency, timestamp displacement, or per-stratum candidate support.
+- Thus 5,000 draws do not establish adequate randomization diversity. This is a reporting/validation gap, not proof of sampler bias or invalidity of prior historical outputs.
+- Shared-capital benchmark does report log feasible schedules and candidate counts by asset plus unique/duplicate joint schedules, exact-actual frequency and mean displacement; do not assume those diagnostics exist in the separate regime-matched benchmark.
+- Future first-touch schedule comparison must predeclare and report candidate support, actual count/target labels, feasible schedule count, unique/duplicate draws, exact-actual frequency, displacement distribution, infeasibility reasons and stratum support. Low support means inconclusive; do not relax constraints. Monte Carlo replication count and schedule-space diversity are separate diagnostics.
+- No code, data, schedule generation, calculations, workflow or Pine changes. Read-only source audit and documentation only.
