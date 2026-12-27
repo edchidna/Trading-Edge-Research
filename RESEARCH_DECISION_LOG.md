@@ -391,3 +391,11 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - Before approval, candidate diagnostics should include nonzero-event-block coverage and event counts by block length; dependence diagnostics for n_t and influence contributions y_t - theta*n_t; a predeclared block-length sensitivity grid; no block crossing invalid-data boundaries; and a check that uncertainty is not dominated by a few event clusters. Automatic block-length output may inform the candidate grid but should not be treated as a self-validating answer.
 - The evidence-ablation 48-bar paired bootstrap estimates a different mean-return contrast and is not automatically transferable. The portfolio 28-day UTC randomization blocks serve a different design and are likewise not transferable.
 - Status: literature/static audit only. No data calculations, target outcomes, scripts, workflows, or Pine code changed. First-touch protocol and shortened-candle policy remain unapproved.
+
+
+## 2026-12-27 — First-touch inference estimand separation
+
+- Clarified two separate questions: uncertainty around the observed actual-schedule directional contrast theta_actual, versus whether the actual schedule is unusually high under the conditional random-timing null. Candidate paired calendar-block bootstrap estimates uncertainty around theta_actual; the predeclared 100,000-schedule conditional randomization distribution supplies the null comparison and Monte Carlo p-value.
+- An interval for theta_actual alone is not an interval for theta_actual minus the random-null expectation/median. Report actual theta and its interval, random-null median/upper quantile, Monte Carlo p-value, and actual-minus-null descriptive effect size separately. Do not label the actual-only interval as an effect interval.
+- If an actual-minus-null confidence interval is later desired, it requires a separate joint resampling design representing uncertainty in both the observed event process and conditional null. It is not part of the current proposal. The randomization p-value remains the primary timing test under the specified null.
+- Static estimand audit only; no data calculations, protocol execution, scripts, workflows, or Pine changes.
