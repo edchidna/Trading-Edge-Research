@@ -361,6 +361,17 @@ def main():
     primary = [x for x in all_results if x["split"] == "validation" and x["slippage_bps_per_side"] == 1]
     for x in primary:
         x["random_p_raw"] = (x.get("matched_random_28d_trend") or {}).get("upper_tail")
+    # Preserve the full 4 x 4 x 2 confirmatory family even if a market/configuration is missing.
+    family = {(x["symbol"], x["lookback"], x["horizon_bars"]): x for x in primary}
+    for symbol in SYMBOLS:
+        for lookback in LOOKBACKS:
+            for horizon in HORIZONS:
+                key = (symbol, lookback, horizon)
+                if key not in family:
+                    placeholder = {"symbol": symbol, "lookback": lookback, "horizon_bars": horizon,
+                                   "random_p_raw": 1.0, "random_p_holm": 1.0, "untestable": True}
+                    primary.append(placeholder)
+                    family[key] = placeholder
     holm_adjust(primary, "random_p_raw", "random_p_holm")
     # Copy adjusted p-values back into the main results.
     adj = {(x["symbol"], x["lookback"], x["horizon_bars"]): x["random_p_holm"] for x in primary}
