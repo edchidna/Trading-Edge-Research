@@ -344,3 +344,19 @@ This reference does not authorize Pine changes. Before implementation:
 7. The indicator remains compatible with TradingView Free and avoids chart clutter.
 
 **Core principle:** Keep only what the evidence supports. Preserve everything else as documented research, not as hidden indicator logic.
+
+
+### 5.14 Unconditional random-entry 100,000-schedule precision audit — completed 2026-12-27
+
+- Source: GitHub Actions run 52092347891; artifact 17969382418 (unconditional-random-benchmark-100k). Artifact integrity: 64/64 expected validation configurations; each row records exactly 100,000 schedules; no missing symbols. Same 1 bp primary slippage, 0.10% fee per side, same actual event definitions/trade counts/horizons/non-overlap and missing-candle exclusions as the earlier unconditional benchmark.
+- Method: unconditional random timing across eligible timestamps; exact trade count and holding horizon; uniformly sampled feasible non-overlapping schedules using deterministic seeded PRNG and dynamic programming. Unlike the primary regime-matched null, this does not match trend/volatility regimes.
+- Across the 64-test family, 5/64 raw p-values were below .05; 0/64 survived Holm correction.
+- Strongest raw result: BNB DOWN Donchian-20/48; 47 trades; actual compounded return +223.42%; random median +28.04%; random p95 +132.29%; raw p=.00440; Holm-adjusted p=.28160. This is a historical research lead only, not a validated rule.
+- Other top raw results: SOL UP Donchian-20/48 p=.01489 (actual +1,130.29%, random median +230.31%, p95 +799.97%; Holm p=.93807); BNB UP Donchian-20/48 p=.03386 (Holm p=1); BTC DOWN Donchian-80/48 p=.04861 (Holm p=1); BNB DOWN Donchian-55/48 p=.04998 (Holm p=1).
+- Key null-sensitivity comparison for the shared candidate configurations:
+  - BNB DOWN-20/24: actual +70.21%, 63 trades. Unconditional 100k median +8.03%, p95 +88.33%, p=.08933; regime-matched 100k median -30.77%, p95 +11.35%, p=.00132. Same actual schedule, sharply different null inference.
+  - BNB DOWN-20/48: actual +223.42%, 47 trades. Unconditional 100k median +28.04%, p95 +132.29%, p=.00440; regime-matched 100k median +34.35%, p95 +115.80%, p=.00098. Both nulls show nominal tail rarity, but neither survives the complete 64-test Holm family.
+  - SOL UP-20/48: actual +1,130.29%, 48 trades. Unconditional 100k median +230.31%, p95 +799.97%, p=.01489; regime-matched 100k median +368.61%, p95 +951.60%, p=.02396. Neither survives Holm.
+- Interpretation: the 100k unconditional audit confirms the same broad pattern of null-model sensitivity seen in the 5k comparison. In particular, BNB DOWN-20/24 is not rare under unconditional timing, while it is nominally rare under regime-sequence matching. Do not choose the null that gives the preferred result. Retain regime-matched timing as the primary conditional null and unconditional timing as a secondary baseline.
+- Decision: no feature or parameter promoted. BNB DOWN-20/48 remains the strongest historical lead across both nulls, but it fails Holm correction in both 100k families and still requires independent prospective evidence. Do not tune or select using the already exposed validation split. The SOL prospective sample remains separately locked and untouched.
+- Workflow: https://github.com/edchidna/Trading-Edge-Research/actions/runs/52092347891 ; artifact ID 17969382418 ; PR #4 remains open/unmerged: https://github.com/edchidna/Trading-Edge-Research/pull/4.
