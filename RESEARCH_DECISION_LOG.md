@@ -466,3 +466,13 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - Maintain one non-overlap constraint across adjacent blocks. Block boundaries define signal-time strata, not data gaps; a candidate outcome window may cross a block boundary if it remains fully inside its split and a valid continuous data segment. Actual and random candidates must have identical ATR/reference/full-horizon eligibility.
 - Calendar-time stratification controls broad epoch more tightly but still does not establish exchangeability between deterministic Donchian events and random eligible timestamps. Unless separately justified, report these as descriptive random-timing benchmarks, not confirmatory randomization p-values.
 - Static arithmetic/design audit only. No schedules, feasibility counts, outcomes, intervals, p-values, scripts, workflows, data or Pine changes. First-touch protocol and shortened-candle policy remain unapproved.
+
+
+## 2026-12-27 — First-touch matched-schedule feasibility invariant
+
+- Static source comparison shows the existing regime-matched benchmark's accepted actual schedule is drawn from timestamps satisfying the candidate pool's core eligibility gates (split, valid lookback, regime label, full continuous horizon, and non-overlap). Candidate timestamps are not filtered to remove actual breakout times.
+- Carry this invariant into any proposed first-touch calendar/regime-matched benchmark: apply identical ATR/reference, shortened-candle/data-continuity, split-containment, horizon and non-overlap gates to actual and candidate timestamps; retain actual signal timestamps in the candidate pool; and match the actual schedule's `(calendar block, regime label)` sequence. The accepted actual schedule must then be one member of the feasible schedule set.
+- Consequently, zero feasible schedules means a construction/implementation mismatch (e.g. eligibility, block assignment, regime sequence or spacing differs), not an inherent lack of possible schedules. Do not relax constraints to hide it; diagnose and fix the mismatch before outcome analysis.
+- The substantive feasibility issue is low support/diversity. One feasible schedule means only the actual schedule exists; very low unique-schedule counts or high exact-actual frequency mean the benchmark has insufficient randomization resolution. Report these as inconclusive.
+- Excluding actual signal timestamps from the candidate pool would remove this invariant and define a different null. Do not do so without an explicit pre-outcome rationale and approval.
+- Static source/logic audit only; no schedule generation, feasibility counts, outcomes, p-values, code, workflow, data or Pine changes. First-touch protocol remains unapproved.
