@@ -178,3 +178,14 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 
 - A separate research-only branch and PR #4 were created to run the existing unconditional random-entry secondary benchmark at 100,000 schedules per configuration, using the same 64 validation configurations and 1 bp slippage. This does not change signal logic or the regime-matched primary null.
 - GitHub Actions run 52092347891 was verified in progress at the time of this note. No unconditional 100,000-schedule result is available yet; do not infer its outcome.
+
+
+## 2026-12-27 — 100,000-schedule unconditional random benchmark completed
+
+- **Source:** Workflow run 52092347891; artifact 17969382418. All 64 expected validation configurations completed; each has exactly 100,000 schedules; no symbols missing. Fee 0.10% per side and 1 bp primary slippage. Same signal/event configurations and actual trade counts as prior benchmarks.
+- **Method:** Existing unconditional random-entry method, preserving exact trade count, horizon, one-position-at-a-time/non-overlap and missing-candle exclusions. Random timestamps are not matched on market regime. This remains a secondary null, not a replacement for regime-matched testing.
+- **Results:** 5/64 raw p-values below .05; 0/64 survive Holm correction. Strongest: BNB DOWN Donchian-20/48, 47 trades, actual +223.42%, random median +28.04%, p95 +132.29%, raw p=.00440, Holm p=.28160. SOL UP-20/48 p=.01489 (Holm .93807); BNB UP-20/48 p=.03386 (Holm 1); BTC DOWN-80/48 p=.04861 (Holm 1); BNB DOWN-55/48 p=.04998 (Holm 1).
+- **Null sensitivity at 100k:** BNB DOWN-20/24 actual +70.21%, 63 trades; unconditional median +8.03%, p95 +88.33%, p=.08933, versus regime-matched median -30.77%, p95 +11.35%, p=.00132. BNB DOWN-20/48 actual +223.42%, 47 trades; unconditional p=.00440 versus regime-matched p=.00098; neither passes its 64-test Holm family. SOL UP-20/48 actual +1,130.29%, 48 trades; unconditional p=.01489 versus regime-matched p=.02396; neither passes Holm.
+- **Decision:** No feature/parameter promoted. BNB DOWN-20/48 is the strongest historical lead but is not validated. Keep regime-matched as the primary conditional null and unconditional as secondary; never choose whichever null is favorable. Independent prospective evidence is required; do not tune against exposed validation. SOL forward sample remains locked.
+- **PR #4:** https://github.com/edchidna/Trading-Edge-Research/pull/4 remains open/unmerged. Workflow: https://github.com/edchidna/Trading-Edge-Research/actions/runs/52092347891 ; artifact 17969382418.
+- **Supersedes status note:** The earlier entry “Higher-replication unconditional null audit started” is historical only; the run is now complete and successful.
