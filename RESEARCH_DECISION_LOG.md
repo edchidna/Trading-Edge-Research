@@ -485,3 +485,10 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - **Proposed future correction, not approved or implemented:** For an incremental-breakout benchmark conditioned on prior market context, assign candidate timestamp i the regime calculated at i-1, identically for actual and random candidates. A benchmark intentionally conditioned on completed breakout-candle properties would be a distinct post-event-conditional estimand and must be labelled separately.
 - **Covariate guidance:** Pre-signal ADX and relative ATR may be useful diagnostics; pre-signal DI state may be a limited optional stratum but is correlated with the regime categories and can reduce support. Features ending at i-1 that closely proxy the Donchian setup (recent displacement/returns) risk overmatching. Current-candle return/range/TR/DI/ADX/ATR are not pre-signal controls for this question.
 - **Status:** Static audit only. No schedule generation, outcome calculation, code/workflow/data/Pine modification, or protocol approval. Existing regime-matched outputs are not strictly pre-signal regime-conditioned evidence.
+
+
+## 2026-12-27 — Scope extension: shared-capital block/regime benchmark
+
+- Static review of scripts/run-shared-capital-portfolio-research.mjs confirms the same timing issue: calculateRegimes() uses candle i; actual schedules attach regimes at signalIndex; random candidates use labels[i].
+- The approved 28-day UTC calendar-block matching remains present, but the regime stratum is event-candle-conditioned, not strictly pre-signal. Therefore the historical result remains a valid report of the exact tested design, but it is not evidence conditioned only on pre-signal market regime.
+- Any future rerun using a lagged regime at i-1 requires a separately reviewed protocol and explicit user approval. Do not silently alter or rerun the approved experiment. Existing results are not recalculated; their interpretation is narrowed.
