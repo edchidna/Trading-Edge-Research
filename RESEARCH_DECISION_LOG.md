@@ -698,3 +698,15 @@ Do not silently rewrite an old decision when new evidence appears. Add a dated s
 - Do not reduce the raw event ledger to accepted trade schedules, and do not apply realized-exit busy filters or portfolio non-overlap to the primary per-signal first-touch sample. Any event-window overlap restriction is a separate predeclared design decision; preserve raw events and assess estimand/support impact.
 - ATR/reference availability is a separate measurement gate. ATR[i-1] versus ATR[i] remains unresolved and requires approval before calculations.
 - No detector or data was executed/read, no event rows/counts or first-touch outcomes generated, and no scripts, datasets, workflows or Pine changed. This was a read-only source/protocol audit.
+
+
+## 2026-12-27 — First-touch boundary: outcome-window overlap versus signal-window reuse
+
+- Re-audited scripts/run-regime-matched-random-benchmark.mjs on main (blob SHA dcf0e37d3367df236977f43b23f0237782b20b38). Actual scheduler accepts next signal at index >= prior signal index + H; randomized candidate DP uses the same lower-bound rule. This is the existing benchmark's exact non-overlap convention.
+- For signal i, next-open entry i+1 and H outcome candles i+1 through i+H inclusive, the earliest next signal j=i+H occurs on the final candle of the previous event's outcome path. The next outcome path begins at j+1. Thus outcome paths are disjoint, but the next signal's selection candle is reused as the previous event's final outcome candle.
+- Distinguish j>=i+H (disjoint entry-to-horizon outcomes) from j>=i+H+1 (disjoint combined signal-plus-outcome windows). Neither guarantees independence because broader market conditions can persist.
+- Keeping j=i+H preserves the current one-outcome-path-at-a-time convention and more valid signal opportunities, but admits a next signal selected on the prior outcome's final candle. H+1 removes that direct boundary reuse but changes event count, schedule support and target sample. It is not automatically more valid for per-signal forecast quality.
+- Future first-touch actual and random schedules must use identical boundary rules; rerun feasibility and unique-schedule diagnostics if rule changes. Existing regime-matched results remain under their original j>=i+H convention and must not be retroactively relabelled.
+- Recommendation only, not approved: retain j>=i+H as primary if estimand is per-signal forecast quality with disjoint outcome paths; if approved, report j>=i+H+1 as a separately predeclared sensitivity. Report retention, schedule support and count of exact-boundary subsequent signals for both; do not select based on apparent edge.
+- Candlestick protocol's 48-bar declustering/minimum spacing is feature-specific and not a basis for imposing 48-bar or H+1 spacing on first-touch.
+- No first-touch events, counts, paths, schedule feasibility, randomization or calculations were generated. Read-only audit only; no code, data, workflows or Pine changes.
