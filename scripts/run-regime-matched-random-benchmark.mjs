@@ -6,18 +6,27 @@ import { readFile, mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 const ROOT = process.cwd(), DATA = join(ROOT, "market-data");
-const OUT = join(ROOT, "research-results", "regime-matched-random-benchmark");
+const OUT = process.env.BENCHMARK_OUTPUT_DIR || join(ROOT, "research-results", "regime-matched-random-benchmark");
 const SYMBOLS = ["BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT"];
 const LOOKBACKS = [20, 40, 55, 80], HORIZONS = [24, 48];
-const SLIPPAGES = [0, 1, 5, 10], FEE = 0.001, REPS = 5000;
+const SLIPPAGES = process.env.BENCHMARK_SLIPPAGES
+  ? process.env.BENCHMARK_SLIPPAGES.split(",").map(x => Number(x.trim()))
+  : [0, 1, 5, 10];
+const FEE = 0.001, REPS = Number.parseInt(process.env.BENCHMARK_REPS || "5000", 10);
+if (!Number.isSafeInteger(REPS) || REPS < 1) throw Error("BENCHMARK_REPS must be a positive safe integer");
+if (!SLIPPAGES.length || SLIPPAGES.some(x => !Number.isFinite(x) || x < 0)) throw Error("BENCHMARK_SLIPPAGES must be comma-separated non-negative numbers");
 const ADX_PERIOD = 14, REL_ATR_PERIOD = 20, ADX_TREND_THRESHOLD = 25;
 const HIGH_REL_ATR_THRESHOLD = 1.03032;
 const FOUR_HOURS = 4 * 60 * 60 * 1000;
-const SPLITS = [
+const ALL_SPLITS = [
   { name: "train", start: "2017-01-01T00:00:00Z", end: "2023-03-27T16:00:00Z" },
   { name: "validation", start: "2023-03-27T20:00:00Z", end: "2025-02-06T19:59:59Z" },
   { name: "previously_exposed_recent", start: "2025-02-06T20:00:00Z", end: "2100-01-01T00:00:00Z" }
 ];
+const SPLITS = process.env.BENCHMARK_SPLIT
+  ? ALL_SPLITS.filter(x => x.name === process.env.BENCHMARK_SPLIT)
+  : ALL_SPLITS;
+if (!SPLITS.length) throw Error(`Unknown BENCHMARK_SPLIT: ${process.env.BENCHMARK_SPLIT}`);
 
 function parseCsv(text) {
   const lines = text.trim().split(/\r?\n/), rows = [];
@@ -249,7 +258,7 @@ const report={
       smoothing:"Wilder smoothing for ATR, directional movement and ADX; all indicator state resets after a missing 4H candle."
     },
     matching:"For each actual strategy schedule, random schedules preserve the exact chronological sequence of its regime labels, exact trade count, holding horizon, one-position-at-a-time rule, and missing-candle exclusions. Random candidate signal candles are sampled from all eligible timestamps with matching regime labels.",
-    randomization:"5,000 deterministic seeded schedules, sampled uniformly from feasible non-overlapping schedules matching the actual regime-label sequence using dynamic-programming counts in log space.",
+    randomization:`${REPS.toLocaleString("en-US")} deterministic seeded schedules, sampled uniformly from feasible non-overlapping schedules matching the actual regime-label sequence using dynamic-programming counts in log space.`,
     entries:"UP is a spot-long continuation hypothesis; DOWN is a separate spot-long reversal hypothesis, not a short.",
     execution:"Signal candle close, entry next 4H candle open, exit after 24 or 48 entry candles at close.",
     costs:`Regular Spot fee assumption ${FEE*100}% per side; slippage sensitivity ${SLIPPAGES.join(", ")} bps per side applied equally to actual and random schedules.`,
