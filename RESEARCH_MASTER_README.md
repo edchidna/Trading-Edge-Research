@@ -2137,3 +2137,41 @@ No event-level dispositions were reconstructed. This refinement changes only the
 - These clocks show why one shared readiness flag is insufficient. A detector opportunity may be Donchian-ready while ATR or regime context is not; the raw Donchian event should remain separately recorded if emitted, with downstream ATR/regime fields marked unavailable. If the target/barrier definition requires ATR, measurement eligibility must separately fail or wait under an explicitly selected protocol; it must not silently substitute another ATR anchor.
 - No extra ATR stabilization/settling bars are inferred from the source. Wilder smoothing's seed and subsequent recursion are exact source semantics; any additional burn-in is a separate proposed methodology requiring rationale and approval.
 - No data rows, event indices, labels, ATR values, counts, tests, simulations, scripts, validators, workflows, market data or Pine code were created or changed. First-touch ATR anchor and all readiness policies remain unapproved.
+
+
+## 2026-12-28 — ATR reference and actual/random eligibility symmetry audit (read-only; choices open)
+
+### What the current regime-matched source actually conditions on
+
+- Re-read `scripts/run-regime-matched-random-benchmark.mjs` at source blob `dcf0e37d3367df236977f43b23f0237782b20b38`. Its `calculateRegimes(rows)` calculates true range, +DM/-DM, Wilder-smoothed ATR/DI/ADX, and relative ATR using the current row `i` against row `i-1`; it writes `result[i]` only after processing row `i`. Thus `regimes[i]` includes the completed signal candle's OHLC, including its true range and directional movement.
+- Both `actualStarts` and `candidatesFor` use `regimes[i]`. The actual signal and its random alternatives are therefore classified with the same current-row convention. This avoids an actual-versus-random code-path mismatch, but it makes the conditioning variable contemporaneous with the signal candle rather than strictly known before the signal candle began.
+- This is not future leakage: the signal candle is complete when the breakout close is known. It is nevertheless a post-signal/at-signal conditioning choice for the question “does the trigger add information beyond the pre-existing market state?” Signal-candle range, close and directional movement contribute to both the trigger and the regime label. Matching on that label can condition on part of the trigger candle itself and alter the estimand. The source's own report describes the regime as available at the completed signal close; that wording is accurate, but should not be mistaken for pre-signal conditioning.
+- A strictly pre-signal alternative would use `regimes[i-1]` for both actual and random timestamps. Source-derived readiness then moves the first usable signal index one row later than the current-row convention (s+35 rather than s+34 after a clean segment start s). This is a different benchmark definition and must be run as a separately named sensitivity only after authorization; do not rewrite historical results as if they used it.
+
+### ATR anchor is a separate decision from regime timing
+
+- The regime benchmark's `atr14` is calculated at row i and used in the relative-ATR regime label at i. Its current-row relative ATR is `ATR[i] / mean(ATR[i-20..i-1])`; it is not a first-touch barrier implementation.
+- For a future first-touch barrier attached to a completed signal at i and next-open entry at i+1, the audited Wilder ATR implementation first offers a pre-signal reference as `ATR[i-1]`; `ATR[i]` includes the signal candle's TR. These are distinct anchor estimands, not interchangeable implementation details. `ATR[i-1]` also remains contaminated if an earlier partial/invalid candle was accepted into the recursive history; the validated-segment contract must precede ATR initialization.
+- No formula in the governing PDF selects either anchor. No anchor, barrier distance, ATR seed policy, or regime-conditioning convention is approved. Do not calculate or rebuild first-touch outcomes until the user approves the missing methodology.
+
+### Actual-versus-random gate comparison in the existing regime benchmark
+
+The audited source applies the following shared timestamp-level gates:
+
+1. regime label exists at timestamp i;
+2. the prior-N Donchian window plus signal row is contiguous (`i-N..i`);
+3. the signal/entry/outcome path is contiguous (`i-1..i+horizon`);
+4. the timestamp lies inside the split's usable bounds and has enough remaining horizon;
+5. entry open at i+1 and exit close at i+horizon are positive (already implied by the parser's positive-OHLC filter in the current code).
+
+- `actualStarts` adds the direction-specific raw detector-event condition and enforces the one-position-at-a-time schedule. `candidatesFor` deliberately does not require a Donchian event or direction: it forms the alternative-timing pool from otherwise eligible timestamps. This is the intended conditional timing comparison, not a claim that every random candidate is a detector event.
+- Every accepted actual timestamp satisfies the generic candidate timestamp gates, so it is present in the random candidate pool under the current implementation. The actual schedule and candidate pool use the same `regimes[i]` label. The DP sampler preserves the actual chronological label sequence and uses the same non-overlap spacing rule; its next-candidate index is the first candidate with index at least current index + horizon. `actualStarts` uses `i < busy` as the rejection test and sets `busy = acceptedIndex + horizon`, so the two paths permit the same boundary spacing (next start at i+horizon).
+- This establishes code-level gate symmetry for the current non-overlapping fixed-horizon benchmark, not exchangeability, and not eligibility symmetry for a future first-touch protocol. Parser filtering/sorting, OpenTime-only continuity, and absent CloseTime/full-duration checks remain common upstream defects; applying the same flawed gate to both sides does not repair them.
+- The existing non-overlap rule is integral to this benchmark's one-position-at-a-time estimand. It must not be carried into the primary per-signal first-touch population by default. For overlapping first-touch events, the actual event ledger and random schedule must instead use the same full event population and exact per-event measurement gates without the portfolio busy/cooldown restriction, unless a separately approved execution-population question is being tested.
+
+### Audit conclusion and unresolved choices
+
+- Existing benchmark: actual and random timestamps share the same current-row regime convention and generic continuity/horizon/price gates; actual events are a direction-specific subset of the candidate timestamps; schedule spacing is matched.
+- Limitation: `regimes[i]` includes signal-candle information. This answers a contemporaneous-regime-conditioned timing question, not the cleaner pre-signal-state incremental-trigger question. Preserve historical outputs under their original definition.
+- First-touch: no implementation exists in the inspected source. Its ATR anchor, full-duration segment policy, Candidate A versus Candidate B censoring estimand, overlap policy, and pre-signal versus contemporaneous regime conditioning remain unapproved. Actual and random eligibility must be specified at the same timestamp and event level once those choices are approved.
+- No market-data values, event populations, labels, ATR values, counts, benchmark runs, calculations, tests, simulations, scripts, validators, workflows, market data or Pine code were created or changed. This was a source-only audit and documentation update.
