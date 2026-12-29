@@ -3763,3 +3763,52 @@ Regenerative-process references define regeneration through independence of the 
 **Research conclusion:** natural re-arm events are not established regeneration points for the full process. They do provide an exact Boolean-state coupling mechanism and a candidate finite-past approximation inequality. Whether that inequality is useful depends on an as-yet-unproved re-arm waiting-time tail bound and separate assumptions for the market process. The current historical subsampling route therefore remains blocked; do not use the bound as if it were an established rate.
 
 **Status:** literature/theory review only. No re-arm frequencies, waiting-time distributions, market-data calculations, simulation, scripts, workflows, CSVs, event definitions, detector code or Pine code were changed. No fixed-age reset or altered detector is proposed. No regeneration, NED, mixing, stationarity, CLT or inference claim is approved. Research progress remains 80%; PRs remain open/unmerged.
+
+
+## 2026-12-29 — recurrence assumptions and what they do not establish (literature review; proposal only)
+
+### Qualitative recurrence versus a quantitative tail bound
+
+The detector's re-arm condition can be represented as a measurable event A in an augmented stationary state (market inputs plus the finite Donchian window and detector-relevant state), if such a stationary augmented process exists. Under a stationary ergodic measure-preserving model, positive probability μ(A)>0 gives almost-sure recurrence to A. Kac's lemma gives the mean return time under the conditional measure on A as 1/μ(A).
+
+These are qualitative / mean recurrence statements. They do not provide an exponential, geometric, polynomial, or other useful upper bound for
+P(no re-arm in the previous m bars).
+In particular, finite mean return time when observed from A does not by itself give a useful quantitative tail bound for the age since the last re-arm at an arbitrary stationary time. A tail rate requires additional assumptions about the process and the re-arm set.
+
+A candidate sufficient condition for a geometric tail would be a uniform conditional hazard lower bound: for some ε>0, at every step and every relevant no-rearm history, the conditional probability of re-arm on the next step is at least ε. Iterated conditioning then gives a no-rearm probability bounded by (1−ε)^m. This is a strong assumption; it is not implied by stationarity, ergodicity, or alpha-mixing alone, and is not established for crypto prices or this Donchian re-arm event. A time-varying hazard bound could instead yield a product bound, but it too must be justified uniformly over the intended process law and histories.
+
+### Why existing hitting-time results do not solve this project
+
+Abadi & Saussol (2011), “Hitting and returning to rare events for all alpha-mixing processes,” establish exponential asymptotics for suitably normalized hitting/return times of n-strings as n grows under their stated assumptions. That is not a universal finite-m geometric tail bound for an arbitrary fixed event A, nor does it identify the tail for this detector's re-arm condition. It cannot be imported as the missing rate.
+
+Davidson's NED treatment defines approximation to a mixing base process through a quantitative norm bound on the approximation error. The project has a pathwise Boolean coupling inequality, but it still needs a quantitative bound on the no-rearm probability to turn that inequality into a usable NED size. Naming the process NED without this rate would be circular.
+
+### A possible mathematical bridge, still unverified
+
+Let S_t be the actual binary armed state and S_t^(m) a copy initialized armed m bars ago and updated on the same last-m price inputs. The established pathwise implication is:
+P(S_t ≠ S_t^(m)) ≤ P(no re-arm in the preceding m bars).
+
+For any p≥1, since the state difference is bounded by one, this gives
+||S_t−S_t^(m)||_p ≤ P(no re-arm in the preceding m bars)^(1/p).
+If S_t^(m) is measurable with respect to a finite window of a proposed mixing base process, the best-Lp conditional-expectation projection is no worse than this particular finite-window approximant. Thus a proved tail rate could yield an Lp-NED approximation rate, subject to the exact NED definition and theorem's required rate/summability conditions.
+
+This bridge still requires:
+- a justified stationary base process and filtration;
+- a valid re-arm event with positive probability under that law;
+- a quantitative no-rearm tail bound for the relevant direction/configuration;
+- an NED rate strong enough for the intended CLT and criterion/subsampling theorem;
+- extension to the synchronized vector, data-integrity state and finite forward-outcome window;
+- a treatment of conditional-on-training versus marginal validation law.
+
+Qualitative recurrence only gives eventual forgetting almost surely under the assumed ergodic model. It does not give a uniform rate, a finite burn-in, or the summability needed for inference.
+
+### Literature reviewed
+
+- Kac recurrence / return-time mean: standard Kac lemma under measure-preserving ergodicity. A concise mathematical statement is in the lecture notes “Ergodic Theory,” Theorem 3.6.26: https://www.mat.uc.cl/~giommi/ET_notes_n.pdf (see the theorem around PDF page 60). Another set of notes explicitly observes that Poincaré recurrence gives almost-sure finiteness but says nothing about how large the return time is: https://dornsife.usc.edu/nicolai-haydn/wp-content/uploads/sites/220/2023/06/625Notes18.pdf.
+- Abadi, M. & Saussol, B. (2011), “Hitting and returning to rare events for all alpha-mixing processes,” *Stochastic Processes and their Applications* 121(2), 314–323, DOI https://doi.org/10.1016/j.spa.2010.11.001. Its rare n-string asymptotic is not a project-specific fixed-event tail bound.
+- Davidson, J. (2021), *Stochastic Limit Theory*, 2nd ed., Chapter 18 “Near-Epoch Dependence,” DOI https://doi.org/10.1093/oso/9780192844507.003.0018. NED is quantitative approximation to a mixing process; its required decay rate must be established.
+- Glynn, P. W. (1982), “Some New Results in Regenerative Process Theory,” Stanford technical report: https://web.stanford.edu/~glynn/papers/1982/G82d.html. Regenerative mixing/CLT results depend on additional cycle and recurrence conditions.
+
+**Conclusion:** Stationarity plus ergodicity and positive re-arm probability could justify almost-sure recurrence under a hypothetical model, but not the quantitative rate needed here. Alpha-mixing does not license an assumed geometric tail. The finite-past route remains conditional on an explicit, defensible recurrence-tail assumption; no such assumption is currently justified for this detector.
+
+**Status:** literature/theory review only. No empirical re-arm rate, waiting-time distribution, market-data calculation, simulation, script, workflow, CSV, event definition or detector code was changed. No geometric hazard, stationary market model, NED rate, CLT or inference procedure is approved. Research progress remains 80%; PRs remain open/unmerged.
