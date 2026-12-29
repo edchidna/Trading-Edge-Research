@@ -2272,3 +2272,21 @@ This is literature research and a leading-method proposal only; the user has not
 
 ### Next research step
 Work through the Andrews–Guggenberger and Politis–Romano–Wolf conditions against the exact robust endpoint functional and the project's partitioned, multi-asset timestamp process. Establish whether a valid unconditional subsampling design is defensible; if not, define the narrower conditional-on-training estimand and state its limitations before asking for approval.
+
+
+
+## 2026-12-29 — superseding qualification: direct subsampling of bounded endpoints is not accepted
+
+A deeper review identified a critical caveat to the preceding subsampling proposal:
+
+- Andrews & Han (2009), “Invalidity of the Bootstrap and the m out of n Bootstrap for Confidence Interval Endpoints Defined by Moment Inequalities,” *The Econometrics Journal* 12(s1):S172–S199, DOI 10.1111/j.1368-423X.2008.00265.x, demonstrate that directly constructing confidence interval endpoints by adding bootstrap or m-out-of-n quantiles of estimated identified-set endpoints can fail finite-sample and uniform asymptotic coverage. Resampling validity depends on the construction, not merely the resampling label.
+- Andrews & Guggenberger (2010), “Asymptotic Size and a Problem with Subsampling and with the m out of n Bootstrap,” *Econometric Theory* 26(2):426–468, DOI 10.1017/S0266466609100051, show that subsampling/m-out-of-n tests for statistics with discontinuous limit distributions can also be oversized in some cases. This prevents a blanket claim that subsampling automatically fixes non-smooth endpoint inference.
+- Chernozhukov, Hong & Tamer (2007), “Estimation and Confidence Regions for Parameter Sets in Econometric Models,” *Econometrica* 75(5):1243–1284, DOI 10.1111/j.1468-0262.2007.00794.x, develop criterion-function-based confidence regions for identified parameter sets. Tamer (2010), DOI 10.1146/annurev.economics.050708.143401, explains that subsampling can be used to calibrate such set-level procedures, but only when the objective-function conditions are satisfied.
+
+**Superseding decision status:** The previous entry's suggestion to recompute endpoint estimates on time blocks and use their direct subsampling distribution is downgraded to an unapproved exploratory idea and is **not recommended as the primary inference procedure**. The leading research direction is now:
+1. Formally represent the robust paired-loss identified set as a finite-dimensional criterion/moment-inequality problem, including the common training probability p, validation resolved outcomes, and admissible U/C assignments.
+2. Determine whether a criterion-inversion confidence region for the identified set or its endpoints can be constructed under the relevant literature.
+3. Only then select a dependence-aware critical-value method. Verify the exact statistic-specific conditions and potential size distortions; do not assume Andrews–Guggenberger (2009) or generic subsampling applies automatically.
+4. Preserve synchronized timestamp dependence, partition boundaries, integrity boundaries, and training-estimation uncertainty in any eventual method.
+
+No method is selected or approved. No calculations, tests, confidence intervals or resampling runs were performed. This correction does not change any earlier user-approved estimator or robust paired-loss identification interval; it only corrects the proposed sampling-inference route.
