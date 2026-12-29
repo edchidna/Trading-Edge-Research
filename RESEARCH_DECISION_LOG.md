@@ -4875,3 +4875,27 @@ whenever the covariance is nonzero. Consequently, there must exist a sign vector
 ### Status and next gate
 
 This is an inference-design proposal only. No bootstrap was run, no p-value or confidence interval was calculated, and no one-factor sign restriction has been accepted or rejected. Before execution, the procedure, selector transfer, studentization/fallback, simultaneous family and interpretation must be approved. No fitting, simulation, script, workflow, data or Pine change is authorized. Research progress remains 80%; PRs #2, #3 and #4 remain open/unmerged.
+
+
+## 2026-12-29 — refinement: influence function and cross-partition family-wise coverage (proposal only)
+
+Review of the proposed one-factor sign-constraint test found that a single max-statistic bootstrap over 84 correlations would need a justified joint bootstrap approximation across the three chronological partitions. Resampling each partition separately does not by itself establish that joint approximation, and chronological separation does not prove estimator-error independence.
+
+For a binary pair \((X,Y)\), with means \(\mu_X,\mu_Y\), variances \(v_X,v_Y\), covariance \(c\), and phi correlation \(\rho=c/\sqrt{v_Xv_Y}\), the proposed first-order influence value is:
+
+\[
+I_t=
+\frac{(x_t-\mu_X)(y_t-\mu_Y)-c}{\sqrt{v_Xv_Y}}
+-\frac{\rho}{2}\left[
+\frac{(x_t-\mu_X)^2-v_X}{v_X}
++\frac{(y_t-\mu_Y)^2-v_Y}{v_Y}
+\right].
+\]
+
+Use empirical moments consistently within each partition. This is a first-order linearization, not an exact finite-sample resampling identity.
+
+**Revised simultaneous inference proposal:** retain synchronized stationary-bootstrap blocks within each partition and the common block length selected over all 84 influence series. Within each partition, form a max-absolute-studentized statistic over its 28 correlations. Allocate family-wise error \(0.05/3\) to each partition-level family, giving 98.333...% simultaneous intervals within each partition. The union bound then controls the probability of any false interval exclusion across all 84 intervals at no more than 5%, without requiring cross-partition independence or a joint cross-partition bootstrap.
+
+Studentization requires a predeclared stable long-run-variance estimator and non-degenerate bootstrap variance. Do not switch to a fallback based on which result is more favorable. A non-studentized partition-wise max-deviation fallback is permissible only if its scale, critical-value construction and trigger are frozen before execution; otherwise mark that partition INCOMPLETE. Report all three critical values and diagnostics.
+
+This is still conditional on valid within-partition stationary-bootstrap approximation, block-length adequacy and the first-order influence approximation. No bootstrap or inference was run. The sign restriction remains neither accepted nor rejected; H remains unapproved for fitting. Long-run-variance estimation, fallback trigger, numerical tolerances and diagnostics remain to be specified and approved.
