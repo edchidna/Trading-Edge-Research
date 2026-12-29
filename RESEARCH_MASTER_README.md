@@ -6858,3 +6858,33 @@ so every origin receives the same unconditional predictive distribution. That in
 ### Decision status
 
 This is a scope clarification, not a model selection or implementation approval. H remains a proposal and is not fit-ready as a conditional forecast. No model was fitted, simulated or scored; no data, script, workflow, detector or Pine code changed. Research progress remains 80%.
+
+
+## 2026-12-29 — synchronized-time gap audit requirement for dependence inference (proposal only)
+
+A further review found that the synchronized 13,932-row sample is defined by retaining timestamps where all four assets have valid full-duration candles. It must not automatically be treated as a gap-free sequence of 13,932 consecutive 4H observations. The underlying integrity audit records shortened candles and BTC missing 4H slots; removing any timestamp from the synchronized sample can make adjacent rows in the compressed table non-consecutive in market time.
+
+This matters because the proposed block length is measured in 4H bars. Applying a stationary bootstrap to the compressed row index could join observations separated by one or more excluded 4H slots, creating artificial adjacency and misrepresenting serial dependence. A block of 48 compressed rows is not necessarily 48 consecutive 4H bars.
+
+### Mandatory time-index rule
+
+Before any sign-test resampling:
+1. Reconstruct the complete UTC 4H grid separately within each chronological partition.
+2. Mark each grid slot as jointly valid only if all four assets have an eligible full-duration candle at that exact open time; retain the exact timestamp and validity mask.
+3. Define a continuity break whenever the next jointly valid timestamp is not exactly 14,400,000 ms later, whenever any asset's integrity segment changes, or at a chronological partition boundary.
+4. Compute the eight-indicator influence vector only at jointly valid slots. Never compress the time axis and then interpret row adjacency as 4H adjacency.
+5. Report, per partition, the number of grid slots, jointly valid slots, invalid slots by reason, contiguous-run count, run-length distribution, and the number of candidate 48/96/192-bar blocks that fit wholly inside valid runs.
+
+### Resampling consequence — unresolved method choice
+
+The current stationary-bootstrap proposal is **not executable as written** until it specifies how to handle gaps. Three broad choices have different assumptions:
+
+- **Calendar-grid resampling with a validity mask:** resample time-indexed blocks on the full 4H grid and carry the validity mask with the eight-dimensional influence vector. The estimator must specify how missing slots enter the numerator and denominator and whether the missingness pattern is treated as stochastic or fixed. This preserves elapsed time but may impose an inappropriate missingness model if integrity exclusions are deterministic or informative.
+- **Within-run block resampling:** draw blocks only within contiguous jointly valid runs. This avoids artificial adjacency across gaps, but independently resampling runs can discard dependence across a gap. Treating a gap as a regeneration point is not justified by the current evidence.
+- **Gap-aware dependent bootstrap/HAC method:** preserve actual timestamp distances and the observed validity pattern without treating gaps as adjacent. This may be more principled but requires a separate method specification and validity argument; it cannot be assumed equivalent to the existing stationary-bootstrap implementation.
+
+Do not choose among these based on which produces narrower intervals or more significant edges. The next read-only task is to inventory the exact common-valid run structure in each partition, then select and document a method whose assumptions match that structure. If the data do not support the chosen method's block-length requirements, mark the affected partition INCOMPLETE rather than silently shortening the block length or bridging a gap.
+
+### Status
+
+This is a mandatory design correction. No run inventory, bootstrap, confidence interval or p-value was produced in this step. The 84-correlation sign test remains unrun and unapproved; H remains a proposal. No data, script, workflow, model, detector or Pine code changed. Research progress remains 80%.
