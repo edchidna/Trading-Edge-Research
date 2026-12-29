@@ -3462,3 +3462,30 @@ User approved the event/outcome identity rule:
 - Before future calculations, enforce unique composite outcome keys, expected eight-row expansion per eligible event, stable event-level attributes across the eight rows, reconstruction of event IDs from source fields, and reconciliation against the frozen ledger.
 
 This approval freezes identity only. It does not approve calculations or resolve sparse-cell eligibility, aggregation/weighting, joint versus cellwise worst-case assignments, dependence-aware inference for bounded endpoints, or multiplicity. No data or code changes authorized.
+
+
+## 2026-12-29 — sparse-cell eligibility research (proposal; approval required)
+
+### Research basis
+
+- Reviewed Tamer (2010), “Partial Identification in Econometrics,” *Annual Review of Economics* 2:167–195, DOI 10.1146/annurev.economics.050708.143401. It emphasizes reporting the information supplied by the data under explicit assumptions and treating finite-sample inference for identified sets as a separate problem; partial identification is not a reason to force a point estimate.
+- Reviewed Imbens & Manski (2004), “Confidence Intervals for Partially Identified Parameters,” *Econometrica* 72(6):1845–1857, DOI 10.1111/j.1468-0262.2004.00555.x. The paper distinguishes an identification region from a sampling confidence interval and shows that inference must account for sampling variation in its estimated bounds. This directly supports keeping our empirical [F/n, (F+U+C)/n] identification interval distinct from later uncertainty intervals.
+- Reviewed Horowitz & Manski (2006), “Identification and Estimation of Statistical Functionals Using Incomplete Data,” *Journal of Econometrics* 132(2):445–459, DOI 10.1016/j.jeconom.2005.02.007. Their abstract establishes that incomplete data can often yield sharp bounds without imposing untestable missingness assumptions, while inference and estimation remain separate considerations.
+- The literature does not supply a universal minimum event count for this project's exact statistic. A rule such as 5, 10 or 30 would be an arbitrary imported threshold unless justified by a design-specific precision/power analysis. No such analysis has been approved, and overlapping 4H outcomes mean raw row counts are not independent sample sizes.
+
+### Proposed sparse-cell policy
+
+1. **Do not filter cells by an arbitrary minimum count.** Keep every predeclared asset × lookback × direction × ATR-distance × horizon cell in the frozen research grid and report it. Do not pool assets, directions, lookbacks, distances or horizons merely to make a sparse cell look adequately populated.
+2. **Separate mathematical estimability from evidential strength.** For each cell report the number of unique structural event origins (using the approved event identity), the F/A/U/N/C counts, resolved count (F+A+N), unresolved count (U+C), resolved fraction, and training identification-interval width. The eight outcome rows per event are distinct target definitions, not eight independent origins.
+3. **Training denominator rule:** if a cell has zero eligible training origins, its training interval is undefined and the candidate is marked “not estimable — no training origins”; it is not assigned zero, one, a pooled value, or a favorable substitute. If the denominator is positive, compute the approved interval exactly, even if it is wide or equals [0,1]. An all-unresolved cell is mathematically bounded but supplies no resolved outcome information; label it “uninformative — all outcomes unresolved,” not as a useful probability estimate.
+4. **Validation comparison rule:** if a cell has zero eligible validation origins, its paired-loss interval is undefined and marked “not estimable — no validation origins”. If validation origins exist, retain the cell in the comparison and compute the approved robust paired-loss bounds, including U/C assignments. A wide or zero-crossing interval is inconclusive, not grounds for exclusion.
+5. **Sparse/informative labels are descriptive, not gates.** Report counts, resolved fraction and identification width. Do not create a binary “enough data” label from an unvalidated numeric cutoff. A cell may be mathematically estimable yet too weakly informative to support a useful conclusion; its uncertainty/bounds must show that directly.
+6. **No post-hoc pooling or shrinkage.** Do not merge cells, use hierarchical/Bayesian shrinkage, borrow strength across assets, or fit a new pooled model to rescue sparse cells. Any such method changes the estimator and requires a separately specified, sourced proposal and user approval before use.
+7. **No multiplicity escape.** Do not remove sparse, inconclusive or unfavorable cells from the predeclared family after seeing results. The eventual multiplicity procedure must explicitly state how genuinely non-estimable zero-denominator cells are represented; it must not silently shrink the family or treat them as null discoveries. This detail remains open for the multiplicity design.
+
+### Decision status and limits
+
+- This is a research proposal only; user approval is required. It is intended to preserve the complete frozen grid and prevent arbitrary small-sample exclusions, not to claim that every estimable cell has adequate power.
+- The identification interval is not a sampling confidence interval. Sparse-cell counts and widths are descriptive diagnostics; they do not replace dependence-aware inference for the paired-loss endpoints.
+- No event ledger, forecast, label, score, loss bound, test, confidence interval, or market-data calculation was run. No scripts, workflows, CSVs or Pine code changed. PR #2 remains open/unmerged; no merge/rebase. Research progress remains 80%.
+- Next unresolved items: cross-cell/asset aggregation and weighting; joint versus cellwise worst-case assignments; dependence-aware inference for bounded paired-loss endpoints; and multiplicity treatment, including zero-denominator cells.
