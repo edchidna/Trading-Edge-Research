@@ -3053,3 +3053,87 @@ This is a proposal, not a selection of SLSA, in-toto, a build platform, package 
 - in-toto verification: https://in-toto.readthedocs.io/en/stable/command-line-tools/in-toto-verify.html (layout, link signatures, authorized functionaries and material/product rules).
 
 **Status:** verifier provenance and bootstrap design proposal only. No verifier, build, dependencies, keys, workflow or archive operation created. PR #2 remains open/unmerged; no merge/rebase. Research progress remains 80%.
+
+
+## 2026-12-29 — archive acceptance matrix and restore-drill report specification
+
+**Decision status: RESEARCH DESIGN PROPOSAL ONLY — no acceptance policy, test cadence or provider configuration approved.**
+
+### Status vocabulary
+
+Each check and each layer uses exactly one status:
+- **PASS:** the test completed, every required assertion passed, and evidence is retained.
+- **FAIL:** a completed test contradicted a required assertion or found corruption, absence, unauthorized evidence or a dependency/independence violation.
+- **INCOMPLETE:** execution began but could not establish the assertion because evidence, access, capacity, time or a dependency was unavailable.
+- **NOT TESTED:** no execution was attempted. Never treat as PASS.
+
+A layer is PASS only if every mandatory child check is PASS. Any mandatory FAIL makes the layer FAIL. With no FAIL, any mandatory INCOMPLETE or NOT TESTED means the layer is not PASS; use INCOMPLETE if an attempted check was blocked, otherwise NOT TESTED. Optional/advisory checks are reported separately.
+
+### Acceptance matrix
+
+| ID | Layer / control | Required evidence | PASS | FAIL | INCOMPLETE / NOT TESTED |
+|---|---|---|---|---|---|
+| T-01 | Trust bootstrap | Offline trust-kit inventory, fingerprints, authorization and verifier identity | Expected trust materials present and independently authenticated | Missing/untrusted anchor or verifier mismatch | Material unavailable / no test |
+| T-02 | Signature | Exact signed manifest bytes, key ID and approved algorithm | Cryptographic verification succeeds under authorized key | Invalid signature, unknown key or disallowed algorithm | Verification blocked / not attempted |
+| T-03 | Signer/time validity | Authorization, lifecycle, revocation/compromise and trusted-time evidence | Supports signer authority and validity at evidenced time | Unauthorized signer, invalid key or compromised window | Evidence unavailable / not tested |
+| T-04 | Manifest/canonicalization | Encoding, canonicalization, duplicate keys/paths, lengths and digest | Unambiguous manifest; digest matches signed bytes | Ambiguity, unsupported format, duplicate/path traversal or mismatch | Parser/dependency unavailable / not tested |
+| T-05 | Chain/checkpoint | Sequence, predecessor digest, external witness and anti-rollback state | Links/checkpoint reconcile without fork or rollback | Fork, rollback, wrong predecessor or unexplained gap | Witness unavailable / not tested |
+| C-01 | Expected inventory | Signed expected inventory and required-member policy | Deterministic, unique, schema-complete inventory | Duplicate/ambiguous entries or omitted required member | Manifest incomplete / not tested |
+| C-02 | Provider inventory | Provider listing reconciliation and snapshot time | All differences explained; exact IDs pinned | Unexplained missing/extra/duplicate/conflicting object | Listing/metadata unavailable; consistency unresolved / not tested |
+| C-03 | Exact object identity | S3 version IDs, B2 file IDs, retention/version action | Every expected object resolves to exact version | Wrong ID, hide/delete marker, expired/missing version or wrong retention | Metadata inaccessible / not tested |
+| C-04 | Readback/hash | Download each object; local SHA-256 and byte length | Every object readable; hash/length match | Missing/truncated/altered object or mismatch | Transfer/access/capacity blocks completion |
+| C-05 | Cross-copy agreement | Primary/secondary logical identities and signed digests | Copies agree for every required object | Conflicting bytes or unresolvable identity | One copy unavailable / not tested |
+| S-01 | Bundle structure | Required raw, parsed, manifest, signature, provenance, checkpoint, revision and quarantine members | All required members/counts reconcile | Required evidence absent or malformed | Parser/format unavailable / not tested |
+| S-02 | Schema and identities | Schema, symbol/interval, UTC grid, unique candle keys and order | All admitted records satisfy declared constraints | Duplicate/conflicting keys, malformed schema or unexplained order | Parser/test vectors unavailable / not tested |
+| S-03 | DATA-01 | Exact duration, OHLC, missing slots, shortened/zero duration, provenance/quarantine | Restored classifications/counts match frozen DATA-01 | Unexplained mismatch or invalid row admitted | Reference/provenance unavailable / not tested |
+| S-04 | Revision/reconciliation | Raw-to-parsed counts, append-only revisions, exclusions and quarantine | Every difference has traceable reason/source row | Missing revision, unexplained count or silent repair | Evidence missing / not tested |
+| R-01 | Independence | No primary credentials/account/network, GitHub workflow/secrets or cached data | Only offline kit and secondary read access used | Prohibited dependency used | Independence cannot be established / not tested |
+| R-02 | Clean restore | Exact objects restored into empty isolated destination | All expected files restored and inventory rebuilt | Restore fails or inventory differs | Interrupted/blocked / not tested |
+| R-03 | Offline verification | Historical signatures verified without live signer/KMS/primary | All historical signatures verify from retained material | Verification fails or depends on unavailable live key service | Offline material unavailable / not tested |
+| R-04 | Usability | Open/parse with pinned dependencies; run read-only checks | Data/evidence usable without original environment | Cannot interpret/validate restored archive | Dependency unavailable / not tested |
+| R-05 | Drill evidence | Report, timings, gaps, dependencies, cost, corrective action and review | Evidence complete and independently retained | Required evidence omitted or report unverifiable | Report incomplete / not tested |
+
+T rows are authenticity/authorization; C rows completeness; S rows integrity/semantic validity; R rows recoverability. No layer compensates for another. Overall acceptance is PASS only when all four layers are PASS for the tested bundle and checkpoint chain.
+
+### Provider inventory caveat
+
+- S3 Inventory is an eventually consistent snapshot and may omit recent additions/deletions. Use it for discovery, then query exact version metadata (for example, HeadObject with version ID) and download the pinned version before asserting existence/retention. Inventory alone cannot pass C-03 or C-04.
+- B2 download-by-name resolves the latest version; a hide marker can make name-based retrieval fail while older versions remain. Use list-versions and exact file ID. Older versions can be permanently deleted and lifecycle rules can hide/delete them; verify the pinned ID and retention rather than assuming version history guarantees permanence.
+- Record inventory query time, request/response IDs, pagination completion and snapshot limitations.
+
+### Restore-drill report fields
+
+1. Report identity: drill ID, report schema version, UTC start/end, operator/reviewer, environment, report digest and independent retention reference.
+2. Scope: bundle ID, sequence, manifest/predecessor digest, checkpoint, coverage, expected object count/bytes, symbols/intervals, source run/commit and parser/schema versions.
+3. Independence declaration: primary account/network unavailable by design; primary credentials absent; GitHub workflow/secrets absent; no cached data; recovery-kit digest; secondary provider and read-only principal. Exceptions are failures or unresolved limitations.
+4. Toolchain trust: verifier source commit, release/binary digest, provenance, lockfile digest, runtime, trust-root/key fingerprints and known-answer tests.
+5. Per-check results: ID, status, timestamps, expected/observed values, evidence reference, error code, notes and mandatory flag.
+6. Inventory/retrieval: provider, object path, exact S3 version ID/B2 file ID, size, retention metadata, request ID, retrieval result, SHA-256 and provider checksum.
+7. Semantic reconciliation: raw/parsed counts, candle-key count, duplicates, revisions, exclusions/quarantine, missing slots, shortened/zero-duration counts and DATA-01 result.
+8. Recovery measurements: last fully recovered sealed sequence/coverage (RPO observation), elapsed restore time (RTO observation), transfer/verification/manual time, bytes, cost and interventions. These are observations, not target compliance absent approved targets.
+9. Findings: failed/incomplete/not-tested checks, limitations, root-cause status and research-use block.
+10. Corrective actions: unique ID, failure reference, owner/due date if assigned, corrective change, independent retest evidence and closure approval. A code/config change alone does not close an action.
+11. Conclusion: four layer statuses, overall status, accepted/rejected bundle, reviewer and evidence location.
+
+### Failure and retest policy
+
+- Preserve the first failed/incomplete report immutably; do not overwrite it with a later pass.
+- Corrections create a new bundle/revision and signed manifest/checkpoint; never rewrite bytes represented by an earlier accepted manifest.
+- Retest affected checks and downstream dependencies; rerun full acceptance if manifest, trust chain, inventory or restored content changes.
+- Any unexplained difference blocks acceptance. Do not downgrade mandatory checks to advisory to obtain PASS.
+- A reviewer must be able to reproduce outcomes from retained evidence without relying only on operator narrative.
+
+### Exercise governance
+
+NIST contingency planning guidance supports testing/exercising recovery procedures, reviewing results and initiating corrective actions; exercise depth can range from walkthroughs to simulations and full recovery. This is a design principle, not a claim of a regulatory obligation for this project or a prescribed fixed interval. Choose depth/frequency only after retention horizon, capture cadence, RPO/RTO and acceptable risk are known. Candidate triggers: initial pilot; material provider/key/format/verifier changes; and periodic risk-based testing. No interval selected.
+
+### Sources
+
+- NIST SP 800-53 Rev. 5 CP-4 and CP-9: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
+- NIST SP 800-34 Rev. 1: https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final
+- NIST SP 800-84: https://csrc.nist.gov/pubs/sp/800/84/final
+- AWS S3 Inventory consistency: https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-inventory.html
+- Backblaze B2 file versions: https://www.backblaze.com/docs/cloud-storage-file-versions
+- Backblaze B2 lifecycle rules: https://www.backblaze.com/docs/cloud-storage-lifecycle-rules
+
+**Status:** acceptance matrix and report schema are proposals only. No PASS is asserted because no drill has been performed. No cadence, RPO/RTO, verifier, provider, account, bucket, credentials or owner selected. No archive, restore, workflow, data, script, CSV or Pine code changed. PR #2 remains open/unmerged; no merge/rebase. Research progress remains 80%.
