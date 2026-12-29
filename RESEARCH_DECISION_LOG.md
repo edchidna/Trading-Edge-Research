@@ -1453,3 +1453,16 @@ These answer different questions and must be reported separately. A large number
 - Future bridge remains: compare the same technical-only baseline with the same baseline plus a predeclared pattern/phase feature, on the same eligible event population and first-touch outcome contract. Preserve opportunity retention, all outcome categories, censoring, uncertainty, multiplicity and out-of-sample safeguards. Do not infer target distances from conventional pattern lore.
 - The proposed 13-variant follow-up remains NOT APPROVED. No new pattern test, feature, scoring, weighting, target formula, script, workflow, dataset or Pine change is authorized by this audit.
 - Next static task: cross-check all prior pattern-result references and artifacts to determine whether any family/polarity breakdown was inferentially tested beyond the pooled flag. No new experiment should be run to fill gaps without explicit approval.
+
+
+
+## 2026-12-29 — Historical candlestick artifact and inferential-scope cross-check (read-only)
+
+- Verified successful GitHub Actions run 52076730765 (run 6) on main commit `e3296982506c9b912dff6c1316123a7098d59c04`; retrieved unexpired artifact 17964340452, `candlestick-six-bar-breakout-results`, created 2026-12-27.
+- Inspected the saved JSON results, CSV summary and pattern event ledger. Artifact metadata confirms TA-Lib 0.6.8 and the approved six-candle pre-UP-breakout study. No workflow was rerun and no market data or outcomes were recalculated.
+- The JSON has 192 aggregate rows. The 32 validation primary comparisons at 1 bp test the pooled six-candle pattern flag, not individual families. Family hit counts and event-level family/polarity/Hikkake-phase records are descriptive only.
+- The summary CSV contains no per-family/per-polarity return, first-touch outcome, matched-random tail, bootstrap interval or adjusted inferential result. Thus no individual family, polarity or Hikkake phase was inferentially tested for incremental predictive value in this experiment.
+- In the 32 validation rows, two unadjusted matched-random upper-tail values are below 0.05, but all 32 Holm-adjusted values are 1.0. No paired 48-bar bootstrap interval has a lower bound above zero (30 cross zero; two have upper bounds at or below zero). Mean pooled opportunity retention is approximately 30.8%.
+- This reinforces rejection of the pooled filter from the indicator, but does not prove each individual family is useless. Do not extract post-hoc family winners from descriptive counts.
+- The 13-variant follow-up remains NOT APPROVED. No new experiment, market-data calculation, code/workflow/data/Pine change was made.
+- Next: static traceability audit of the original study-case PDF against the research inventory, distinguishing explicit PDF requirements from proposed formulas and methods. Do not invent PDF rules or treat the audit as approval for new experiments.
