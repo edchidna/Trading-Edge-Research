@@ -5801,7 +5801,7 @@ Neither route currently qualifies as a justified inference framework for the act
 ### Literature reviewed
 
 - Wu, W. B. (2005), “Nonlinear system theory: Another look at dependence,” *PNAS* 102(40), 14150–14154, DOI https://doi.org/10.1073/pnas.0506715102. Introduces physical/predictive dependence for stationary causal processes and develops limit theory under quantitative dependence conditions. Full text: https://pmc.ncbi.nlm.nih.gov/articles/PMC1242319/.
-- Wu, W. B. (2009), “An asymptotic theory for sample covariances of Bernoulli shifts,” *Stochastic Processes and their Applications* 119, 453–467. Illustrates summable physical-dependence conditions for specific limit results: https://www.stat.uchicago.edu/~wbwu/papers/0506715102v1.pdf (Wu 2005 foundational article; 2009 paper located via literature search).
+- Wu, W. B. (2009), “An asymptotic theory for sample covariances of Bernoulli shifts,” *Stochastic Processes and their Applications* 119, 453–467. Illustrates summable physical-dependence conditions for specific limit results: https://doi.org/10.1016/j.spa.2008.02.008.
 - Geyer, C. J. (2023), “Geometric Ergodicity and the Markov Chain CLT,” lecture notes. Defines geometric ergodicity and notes the additional moment/function conditions and difficulty of proving it: https://www.stat.umn.edu/geyer/8054/notes/geometric.html.
 - Jones, G. L. (2004), “On the Markov chain central limit theorem,” *Probability Surveys* 1, 299–320. Reviews convergence rates, drift/minorization and CLT conditions: https://www.stat.rice.edu/~dcox/Stat552/Mcmc/JonesProvSurv2004.pdf.
 
