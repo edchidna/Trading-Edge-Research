@@ -56,7 +56,7 @@ def get(url):
    req=urllib.request.Request(url,headers={"User-Agent":"Trading-Edge-Research/1.0"})
    with urllib.request.urlopen(req,timeout=60) as r: return r.read()
   except urllib.error.HTTPError as e:
-   if e.code==404: raise
+   if e.code==404: raise RuntimeError(f"HTTP 404 for {url}") from e
    error=e
   except Exception as e: error=e
   if attempt<3: time.sleep(1.5*(attempt+1))
@@ -238,7 +238,7 @@ def main():
   for f in as_completed(fs): checks.append(f.result())
  checks.sort(key=lambda x:x["symbol"])
  provenance={"generated_at":datetime.now(timezone.utc).isoformat(),"project_csv_sha256":hashes,
-  "ta_lib_wrapper_version":talib.__version__,"ta_lib_c_runtime_version":getattr(talib,"__ta_version__","not_exposed"),
+  "ta_lib_wrapper_version":talib.__version__,"ta_lib_c_runtime_version":(getattr(talib,"__ta_version__","not_exposed").decode("utf-8","replace") if isinstance(getattr(talib,"__ta_version__","not_exposed"),bytes) else getattr(talib,"__ta_version__","not_exposed")),
   "numpy_version":np.__version__,"source_urls":SOURCE_URLS,
   "binance_full_history_verification":{"status":"passed" if all(x["status"]=="passed" for x in checks) else "failed",
    "method":"Every monthly Spot 4h archive spanning each CSV date range; verify supplied SHA-256, then compare every eligible full-duration project row across OHLCV, CloseTime, QuoteVolume and Trades.",
