@@ -2328,3 +2328,45 @@ The denominator must be represented explicitly; a ratio requires positive eligib
 This finite-dimensional representation makes criterion/set inversion a credible research candidate, but no project-specific coverage proof or implementation is established. Next, formalize the population parameter set and sample criterion, map the endpoint pair as an image of that set, and verify the dependent-time-series and simultaneous-coverage conditions against Romano–Shaikh (2010) and the underlying Politis–Romano–Wolf results.
 
 Proposal only; no user approval is implied. No market data, forecasts, endpoint values, paired-loss bounds, tests, confidence intervals or resampling runs were generated. No scripts, workflows, CSVs or Pine code changed. The 80% progress estimate and open/unmerged PR #2 status remain unchanged.
+
+
+## 2026-12-29 — population moment representation and train/validation distribution gap (research; proposal only)
+
+### Population moment representation
+
+For each frozen cell and partition (s\in\{T,V\}), define a timestamp-level vector of eligible structural-event origin counts cross-classified by the frozen baseline (b\in\{0,0.5,1\}) and outcome category (k\in\{F,A/N,U,C\}), plus the eligible-origin denominator. All assets and cells at a timestamp remain one synchronized vector. Existing event/outcome identity rules are unchanged.
+
+Let (q_{T,b,k}) be training population category proportions normalized by the eligible-origin denominator. The training-only candidate interval has population analogue
+- (L_T=\sum_b q_{T,b,F});
+- (U_T=\sum_b(q_{T,b,F}+q_{T,b,U}+q_{T,b,C})).
+
+Let (q_{V,b,k}) be the corresponding validation proportions. For common (p\in[L_T,U_T]), the validation lower/upper criteria sum resolved paired loss (d(p,y)=(p-y)^2-(b-y)^2) for F ((y=1)) and A/N ((y=0)), and the minimum/maximum over (y\in\{0,1\}) for U/C. The target endpoint pair is the minimum of the lower criterion and maximum of the upper criterion over the same interval. This formalizes the existing approved finite-sample statistic; it changes no estimator and imputes no unresolved outcomes.
+
+Keep U and C separate in the moment vector for diagnostics even though both are unresolved in the current robust endpoint. Denominators must be explicit. A zero eligible-origin probability makes the ratio target undefined; sparse/zero-cell treatment remains unapproved.
+
+### Candidate inference architecture
+
+A possible route is a simultaneous confidence region for the joint training and validation category-moment vector and denominators, mapped through the deterministic interval/extremum function. Its image could cover the paired-loss endpoint pair if the joint moment region has valid coverage and denominator/mapping conditions are satisfied. This is not endpoint-percentile resampling. It is only a candidate: it still needs a dependent-time-series approximation, a defensible treatment of different train/validation periods, and simultaneous coverage across the frozen cell family. The mapped set must retain latent U/C completion uncertainty; confidence about observed category moments does not resolve unknown labels.
+
+### Exact scope of Romano–Shaikh (2010)
+
+Romano & Shaikh, “Inference for the Identified Set in Partially Identified Econometric Models,” *Econometrica* 78(1):169–211, DOI 10.3982/ECTA6706, define confidence regions for identified sets and their images (pp. 170–172), using a familywise-error-controlled testing construction. Their main theorem is presented for i.i.d. observations. Section 2.1.4 extends the subsampling critical-value construction to consecutive observations from one distribution (P) with alpha-mixing coefficients tending to zero, while retaining the other theorem conditions (pp. 176–177). This does not directly prove coverage for the project's train-derived/validation-evaluated statistic when the chronological periods have different distributions or the data-generating process changes regime. It is a relevant framework, not a plug-in solution.
+
+### Nonstationarity and dependence
+
+- Dahlhaus (2012), “Locally Stationary Processes,” *Handbook of Statistics* 30:351–413, DOI 10.1016/B978-0-444-53858-1.00013-2, explains that locally stationary asymptotics require a specified smoothly evolving process structure; general nonstationarity has no automatic common asymptotic framework. This is only a possible model family if smooth evolution is defensible; it does not justify treating abrupt crypto regime changes as smooth.
+- Zhao (2015), “Inference for Local Autocorrelations in Locally Stationary Models,” *Journal of Business & Economic Statistics* 33(2):296–306, DOI 10.1080/07350015.2014.948177, illustrates time-varying dependence inference under a specified locally stationary Gaussian framework, not a general result for this project's event/outcome statistic.
+- The sampling process must be the synchronized four-asset OHLC timestamp vector with all cell/event contributions attached. Forward 24/48-bar outcomes are finite-window functions of future OHLC and induce overlap dependence; a valid mixing argument must include that transformation.
+- Different structural events may share timestamps and price paths. Eight target rows per event are distinct outcomes, not independent sampling units.
+- Train and validation are non-overlapping chronological periods, but non-overlap and the 48-bar future-model embargo do not prove stochastic independence or equal period distributions.
+- Invalid candles, missing 4H slots, and chronological partitions remain hard boundaries; no inferential block may bridge them or alter eligibility.
+
+### Assessment and next research step
+
+A joint moment-vector confidence-region/image approach is more explicit than a generic endpoint bootstrap. Romano–Shaikh set inversion may be useful only if the statistic is expressed as a suitable criterion-defined identified set and all theorem conditions are verified. A locally stationary framework is conditional on a defensible smooth-evolution model. A piecewise-regime model, prospective rolling evaluation, or narrower conditional-on-training estimand may prove more defensible than a single historical unconditional confidence claim; none is selected.
+
+The 768-cell simultaneous region remains unresolved: high dimension, sparse denominators and non-estimable cells, and the prior Romano–Wolf method for a different statistic prevent transfer. Identification/assignment bounds and sampling confidence regions remain separate.
+
+**Status:** literature and population formalization only; proposal not approved. No confidence procedure, stationarity assumption, regime model, conditional estimand, block length, multiplicity rule, sparse-cell policy or aggregation is selected. No market data, forecasts, endpoint values, paired-loss bounds, tests, confidence intervals or resampling runs were generated. No scripts, workflows, CSVs or Pine code changed. PR #2 remains open/unmerged; no merge/rebase. Research progress remains 80%.
+
+**Next:** compare a joint two-period moment-vector confidence region under explicit dependence/stability assumptions, a locally stationary or piecewise-regime formulation, and a conditional-on-training validation estimand. State the population claim and assumptions for each before proposing a method for approval.
