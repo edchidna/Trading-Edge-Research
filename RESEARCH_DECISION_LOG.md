@@ -1888,3 +1888,6 @@ Audit of the repository's existing `scripts/verify-binance-4h-candles.mjs`:
 ### Approval gate
 
 - Await explicit user approval or requested revisions to this proposal before implementing the bootstrap, calculating confidence intervals/p-values, or making inferential claims. Until then, preserve the current descriptive results and continue no statistical testing.
+
+
+- PR #2 metadata was corrected to describe the branch's actual contents: continuity documentation, DATA-01 verification scripts/workflow, and the completed descriptive pipeline. The PR remains open and unmerged; no code or research methodology was changed by this metadata update.
