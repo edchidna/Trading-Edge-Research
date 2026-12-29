@@ -3357,3 +3357,14 @@ Please review this protocol as a whole. No forecast or score calculation should 
 - Trade-off: the one-bar persistence rule is transparent, parameter-free and available at every eligible origin, but may be noisy and may be a weak/overconfident comparator. That is acceptable for a deliberately simple falsification baseline; it must not be tuned or replaced after seeing validation. If the user rejects it, define a different rule before any validation scoring.
 - Sources: Hewamalage et al. (2023), DOI 10.1007/s10618-022-00894-5; Grobys et al. (2020), DOI 10.1016/j.frl.2019.101396; Fang et al. (2014), DOI 10.1016/j.rfe.2013.05.004; Hudson & Urquhart (2021), DOI 10.1007/s10479-019-03357-1.
 - No forecast, labels, score, tests, confidence intervals or data calculations were run. The exact binary simple-rule definition above is a proposal requiring explicit user approval. No scripts/workflows/data/Pine changed.
+
+
+## 2026-12-29 — simplest-rule baseline explicitly approved
+
+- User explicitly approved the proposed one-candle directional-persistence rule as the binary simplest-rule baseline.
+- Frozen rule: at each eligible completed 4H forecast origin, use only the immediately preceding completed candle's close-to-close return. For each UP/DOWN favourable direction, issue p=1 if the last return sign agrees with that direction, p=0 if it opposes, and p=0.5 if exactly zero. No tuned lookback, threshold, pattern, volume, ATR or structural input.
+- Apply the same origins and exact binary target as the candidate forecast. Keep UP/DOWN separate. Preserve unknown U/C handling and the approved worst-case paired Brier-loss sensitivity; do not relabel unknown outcomes.
+- The separate no-change price-path benchmark remains \(\hat P_{t+h}=P_t\), scored only using a compatible price-path loss. It is not the binary simplest-rule forecast. The training-only unconditional base-rate reference, coin-flip p=0.5 and buy-and-hold economic benchmark also remain distinct.
+- The rule is a deliberately minimal and potentially noisy/overconfident comparator. It is frozen; do not tune or replace it based on validation/test performance.
+- This approval resolves the exact simplest-rule baseline gate, but does not by itself approve a particular candidate probability estimator, probability calibration method, update schedule, aggregation, or uncertainty/multiplicity implementation. Those must be fully specified and frozen before forecast scoring.
+- No forecast or scoring calculations were run in recording the approval. No labels, market data, scripts, workflows or Pine code were changed. Existing historical validation/recent periods remain exposed; the locked SOL prospective experiment remains separate.
