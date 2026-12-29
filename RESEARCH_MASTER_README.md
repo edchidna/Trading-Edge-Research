@@ -2351,3 +2351,32 @@ The audited source applies the following shared timestamp-level gates:
 - The most promising architecture is a no-spacing, exact-count, ordered-slot assignment with a single joint schedule draw reused across all compatible distance configurations and, where pre-outcome eligibility permits, horizons. It is not yet a complete sampler specification: candidate support across slots, horizon-dependent eligibility, context labels, calendar/segment constraints, and cross-market scope still require decisions.
 - Do not adopt the prior DP's horizon spacing. Do not assume common random seeds imply joint pairing. Do not use the prior independently randomized cross-market portfolio schedules as evidence of synchronous cross-asset dependence.
 - No event populations, candidate pools, schedules, feasible counts, outcome categories, simulations, p-values, confidence intervals, scripts, workflows, market data or Pine code were created or changed. This was a static source and methodology audit only. No sampler or statistical method is approved.
+
+
+## 2026-12-29 — Ordered-slot sampler feasibility and configuration-pairing audit (read-only; unresolved)
+
+### No-spacing ordered-slot recurrence
+
+- For a single fixed event-slot sequence and a common ordered candidate list, a no-overlap-window-restriction sampler can enforce unique chronological timestamps by allowing the next selected candidate at index i+1 rather than i+horizon. This prevents timestamp reuse while allowing future outcome windows to overlap.
+- For slot k and candidate index i, a log-space dynamic-programming count can be expressed as the sum of (a) schedules that skip candidate i and (b) schedules that take candidate i when its direction/context label matches slot k, then continue from candidate i+1 for slot k+1. This is a conceptual recurrence only; it has not been implemented, validated or approved.
+- This recurrence counts ordered, one-to-one assignments. It does not by itself solve different candidate-support sets by slot, calendar-block restrictions, event-specific covariate matching, or joint pairing across different detector configurations. Those constraints would need to be explicit in the state/transition definition.
+- Sampling uniformly over feasible schedules is not automatically the only defensible randomization target. Uniformity, candidate weighting, temporal/block constraints and schedule support are methodology choices; the old benchmark's uniform feasible-schedule sampler cannot be transferred without reviewing the new estimand.
+
+### Configuration identity is the harder dependency
+
+- Within one fixed event definition/lookback, changing barrier distance does not change the underlying event identities or timestamps. This is the clearest family for a shared schedule draw: retain the same event slots and evaluate every distance against each selected timestamp's same price path.
+- Under a pre-outcome eligibility contract, changing H may leave the event-slot population common while changing only how long follow-up is observed. Under complete-case eligibility, H changes which slots are measurable. The two cases cannot be treated as interchangeable.
+- Different Donchian lookbacks generally create different detector-event sequences and therefore different event identities, counts, directions and context sequences. A schedule for lookback 20 cannot simply be paired slot-for-slot with lookback 55 while claiming the same events. Taking the intersection of actual detector events would alter the event definitions; forcing a common candidate-time universe could also change each lookback's conditional benchmark.
+- UP and DOWN are distinct hypotheses but may be represented in one chronological slot sequence within a fixed event definition if the raw detector rule makes the combined event stream unambiguous. Separate direction-only schedules do not automatically preserve the dependence between direction populations or prevent timestamp collisions. Whether to combine directions in one family or keep them as separate strata remains an estimand decision.
+- A global max-statistic across lookbacks/directions therefore needs more than a no-spacing sampler. It needs a defined joint randomization over the shared calendar/price process that yields valid configuration-specific schedules while retaining their actual dependence. Independently sampling each configuration and reusing replicate numbers is not sufficient. A common candidate intersection may be feasible but can be restrictive and change the target; no such intersection has been evaluated.
+
+### Candidate staged family boundaries
+
+- The most defensible first technical specification to investigate is one fixed asset and one fixed event definition/lookback, with a joint family across distances and (if Candidate B is selected) horizons, using the same event slots and shared schedule draw.
+- Other lookbacks and markets could initially remain separate descriptive strata rather than being pooled into a single max-T family. This avoids claiming a global joint null before a valid cross-configuration coupling exists, but it leaves multiplicity across those strata unresolved and must not be described as full family-wise control.
+- A direction-combined or direction-stratified family should be decided explicitly. If direction is combined, preserve the actual chronological UP/DOWN slot sequence; if stratified, disclose that cross-direction dependence is not preserved by independent draws.
+- These are candidate boundaries for further design review, not approvals. Before a sampler can be specified, the event-slot population, Candidate A/B, horizon treatment, direction family, context labels, candidate support, temporal constraints and inferential scope must be fixed.
+
+### Audit boundary
+
+- No recurrence was coded or tested; no candidate supports, schedule counts, event identities, outcomes or simulations were calculated. No statistical method, schedule distribution, event-family boundary or configuration family is approved.
