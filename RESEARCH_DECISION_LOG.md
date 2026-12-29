@@ -2920,3 +2920,87 @@ A certificate's claimed signing-time attribute or a local timestamp is not indep
 - RFC 3161: https://www.rfc-editor.org/rfc/rfc3161 (Time-Stamp Protocol).
 
 **Status:** key lifecycle and long-term validation proposal only. No key, algorithm, signer, timestamp service, cryptoperiod, renewal schedule, certificate authority, witness, account, bucket or workflow selected or created. No signing, uploads, restores, API collection, scripts, datasets, CSVs or Pine code changed. PR #2 remains open/unmerged; no merge/rebase. Research progress remains 80%.
+
+
+## 2026-12-29 — archive verification automation and independent restore testing
+
+**Decision status: RESEARCH DESIGN PROPOSAL ONLY — no implementation or provider selection approved.**
+
+### Four distinct acceptance claims
+
+Do not report an archive as simply “verified.” Report four independent results:
+
+1. **Authenticity/authorization:** exact signed manifest bytes verify under an allow-listed key/algorithm, with signer authorization, key lifecycle, trusted-time evidence and independent checkpoint accepted. This does not prove source data truth or parser correctness.
+2. **Completeness:** every expected object exists at the exact pinned provider version/file ID; sequence, predecessor, coverage, revision and inventory reconciliation have no unexplained gaps or duplicates.
+3. **Integrity/semantic validity:** local SHA-256 and byte length match the signed manifest; schemas, record counts, identities, provenance and DATA-01 validation pass. A hash proves identity relative to the signed manifest, not market-data correctness.
+4. **Recoverability:** a clean restore from the secondary provider succeeds using the offline recovery kit and secondary-provider read credentials, without primary-account credentials, original GitHub workflow/secrets, cached files or original collector environment.
+
+Any failed mandatory claim blocks research use. Preserve separate results and failure reasons; no aggregate green result may hide a failed layer.
+
+### Proposed deterministic verification sequence
+
+1. Load offline trust kit, allow-listed algorithms, public-key fingerprints, signer authorization, key transitions, revocation/compromise records, timestamp/TSA or transparency evidence and latest independent checkpoint.
+2. Verify the exact signed manifest bytes before parsing/reserializing. Validate canonicalization version and reject duplicate JSON keys, ambiguous/duplicate paths, invalid encodings and path traversal.
+3. Verify sequence, predecessor digest, bundle identity, coverage, schema/parser version and checkpoint. Reject rollback, forks, missing sequence/predecessor links and unknown keys.
+4. Reconcile the signed logical inventory separately against each provider's inventory. Record missing, extra, duplicate and mismatched objects.
+5. Pin exact S3 object version IDs and B2 file IDs. Do not use a mutable “latest” object lookup when a version/file ID is recorded. Confirm object length and retention state; inventories are discovery aids and may lag.
+6. Read back every expected object and compute local SHA-256 plus byte length. Provider checksums are additional transport/storage checks, not substitutes for the signed manifest digest.
+7. For B2 large/multipart files, whole-file SHA-1 may be absent (“none”); full readback and local SHA-256 are mandatory. For S3, record checksum algorithm/type and do not assume multipart/composite checksum equals a locally computed full-object SHA-256.
+8. Compare provider copies by logical identity and signed digest. Quarantine discrepancies; do not choose newest/current copy automatically.
+9. Validate required bundle members, archive counts/bytes, record counts, schema, unique candle key (symbol|interval|openTime), UTC alignment, exact 4H close-time rule, append-only revisions, source/request provenance, response status, parser version and reconciliation/quarantine ledgers.
+10. Re-run DATA-01 read-only checks on restored files: OHLC shape/finite-positive values, timestamp order/grid/duplicates, missing-slot boundaries, shortened/zero-duration handling, daily archive/checksum provenance and quarantine rules. Never repair, fill, normalize or overwrite restored source files.
+11. Run semantic checks using separately pinned verifier/parser source revision, dependency lockfile, runtime and test vectors. A manifest's parser-version string alone is not proof that the executable matches.
+12. Produce machine-readable and human-readable reports with verifier version, trust-root/key fingerprints, provider object IDs, request IDs, results, failures and warnings.
+
+### Independent restore drill
+
+- Select a completed sealed bundle; record sequence, manifest digest, coverage and expected inventory before restore.
+- Start from a clean isolated environment with no cached data, primary credentials/network dependency or GitHub workflow secrets. Use only offline recovery material and narrowly scoped secondary-provider read credentials.
+- Retrieve exact secondary object versions/file IDs, record identity/request IDs/timestamps, and restore into a new empty destination.
+- Verify trust/signature/checkpoint/sequence first; then exact object inventory, hashes/lengths, archive structure and DATA-01 semantics.
+- Rebuild deterministic inventory and reconcile all included/excluded/quarantined/revised rows.
+- Verify historical signatures with offline public keys/trust material, not a live KMS call.
+- Record measured recovery time, last complete sealed sequence/coverage, missing objects, interventions, credentials, software/runtime/network dependencies, bytes transferred, cost, warnings and failures.
+- Preserve drill report and digest outside both archive providers. Failed mandatory check means not accepted for research use; preserve failure evidence and repeat only after documented corrective action.
+
+The drill is not independent if it consults primary account for expected inventory, fetches trust roots only from primary, calls original GitHub workflow, uses cached source files or requires primary credentials. The expected manifest/checkpoint and trust kit must be independently retained offline.
+
+### Disposable failure-injection cases
+
+A pilot should test a known-good bundle plus disposable fixtures for: missing/truncated/altered object; wrong hash/length; duplicate or unexpected path; duplicate/skipped sequence or wrong predecessor; wrong S3 version/delete-marker resolution; missing/hidden B2 file ID; invalid/untrusted/revoked signature key; missing timestamp or stale checkpoint; malformed schema; duplicate candle identity; invalid close time; broken revision chain; count mismatch; interrupted download; expired read credential; unavailable provider; and insufficient restore capacity.
+
+Failure injection must never mutate retained research archives, source CSVs, live credentials or collection workflows. The verifier must fail with explicit reason codes and must not silently repair or accept the fixture.
+
+### Recovery metrics and cadence
+
+Record:
+- Recovery point: last complete independently checkpointed bundle and coverage end; gap from expected capture.
+- Recovery time: start-to-verified-usable-restore, separating transfer, verification and manual intervention.
+- Completeness: expected/retrieved object count and bytes, plus missing/extra/quarantined records.
+- Integrity and semantic results: signature, manifest, version, hash, checkpoint, schema, identity, revision, provenance and DATA-01.
+- Dependencies and cost: credentials, keys, trust roots, software, runtime, network, capacity, human approvals, egress, requests, storage, compute and operator time.
+
+Do not set numeric RPO/RTO or fixed drill frequency before capture cadence, archive size, retention horizon, acceptable loss/delay and recovery environment are known. Proposed future triggers: initial pilot acceptance; material provider/format/key/verifier changes; and periodic drills at a risk-justified interval. Exact cadence and targets remain open.
+
+### Provider-specific constraints
+
+- S3 Inventory can aid object and Object Lock metadata discovery; exact version IDs and readback remain required. S3 supports checksums and Batch Operations at-rest checksum calculation. Object Lock is version-specific; new versions/delete markers can still exist. Encryption-key availability remains a separate dependency.
+- B2 download-by-file-ID exposes file ID, content length, SHA-1 and retention headers. Ordinary-file SHA-1 is an additional check; large-file whole-object SHA-1 may be “none”, requiring local SHA-256.
+- B2-to-S3 bundle copying is not assumed to be native replication. Provider object IDs, retention, inventory, checksums and access policies must be independently verified on each side.
+
+### Conclusion and boundaries
+
+Proposed acceptance chain: **signed expected inventory → independent provider inventory reconciliation → exact-version readback → local SHA-256/length verification → signature/checkpoint verification → semantic/DATA-01 validation → clean secondary-provider restore → independently retained drill report**.
+
+This is a research design proposal only. No verifier, fixture, account, bucket, provider, credential, restore environment, RPO/RTO, cadence, retention period or owner is selected. No workflow, upload, restore, data collection, source-data, script, CSV or Pine code changed.
+
+**Sources**
+- AWS S3 object integrity: https://docs.aws.amazon.com/AmazonS3/latest/userguide/checking-object-integrity.html
+- AWS S3 Object Lock: https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html
+- AWS S3 Object Lock considerations / Inventory / encryption: https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock-managing.html
+- AWS S3 Batch Operations checksum: https://docs.aws.amazon.com/AmazonS3/latest/userguide/batch-ops-compute-checksums.html
+- Backblaze B2 download by file ID: https://www.backblaze.com/apidocs/b2-download-file-by-id
+- Backblaze B2 large-file checksum behavior: https://help.backblaze.com/hc/en-us/articles/225719728-Why-Are-My-Files-Missing-a-SHA-1
+- NIST contingency planning: https://csrc.nist.gov/Topics/Security-and-Privacy/security-programs-and-operations/contingency-planning
+
+**Project state:** PR #2 remains open/unmerged; no merge/rebase. Research progress remains 80%. No implementation, restore, cloud resource or data change authorized or performed.
