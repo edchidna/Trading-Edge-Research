@@ -2758,3 +2758,73 @@ This freezes a provider-neutral planning formula and a proposed acceptance check
 - AWS IAM GitHub OIDC guidance: https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_create_for-idp_oidc.html (restrict repository/branch subject; environment protection rules).
 
 **Status:** independent-backup and recovery design only. No second provider selected; no account, bucket, role, OIDC trust, credentials, workflow, replication rule, upload or restore test created. No prospective collection started. No scripts, datasets, CSVs or Pine code changed. PR #2 remains open/unmerged; no merge/rebase. Research progress remains 80%.
+
+
+## 2026-12-29 — sealed-bundle signatures, manifest integrity and rollback resistance (proposal only)
+
+### Threat model and limits
+
+- A plain SHA-256 manifest detects accidental corruption only when the expected manifest/hash is held somewhere an attacker cannot replace. If an attacker can replace both bundle and checksum/manifest, the pair can be internally consistent but fraudulent.
+- A digital signature authenticates the manifest against a trusted public key and detects changes after signing. It does not prove that the underlying Binance response was genuine, that the collector parsed it correctly, or that the signer approved truthful content.
+- Object Lock protects retained object versions against deletion/overwrite within its documented scope. It does not by itself prove which version is authoritative, prevent creation of a newer version/delete marker, prove source truth, or stop a privileged actor from signing a false replacement manifest. Pin exact object version IDs in the signed manifest and use unique immutable keys.
+- A compromised signing identity can issue a new valid signature. A signed hash chain can expose missing/reordered prior batches only if the verifier retains a trusted prior checkpoint; it does not stop a compromised signer from creating a competing fork. Independent checkpoint witnessing or an external transparency log can help detect forks/rollback, but requires monitoring and trust in the witness/log.
+
+### Proposed sealed-bundle structure
+
+1. Bundle contains raw capture payloads, parsed canonical rows, immutable observation/revision records, reconciliation outcomes, parser/schema versions and a deterministic inventory.
+2. Inventory lists every file's relative path, byte length, SHA-256, logical object/candle identity, capture ID and source provenance. It also records archive format/version, batch sequence, UTC coverage interval, included/excluded/quarantined counts, source workflow run/commit and the preceding accepted manifest digest.
+3. Canonicalize the manifest before hashing/signing. RFC 8785 JSON Canonicalization Scheme is a candidate because cryptographic signing requires invariant serialization; alternatively use a fixed binary/canonical format. Do not sign arbitrary pretty-printed JSON bytes or leave number/string normalization unspecified.
+4. Compute SHA-256 over each exact bundle file; compute the manifest digest over the canonical manifest bytes; sign that digest. Store signature, algorithm, signer key ID/fingerprint, certificate or public-key reference, signing time evidence and verification instructions as a separate sidecar.
+5. Store the bundle, canonical manifest, signature sidecar and verification public-key material in both providers and a separate offline recovery set. Pin exact S3 version IDs and B2 file IDs where available; the manifest must identify the exact immutable objects rather than only mutable object keys.
+6. Keep a separate append-only batch index with monotonically increasing sequence and previous-manifest digest. Periodically export and independently retain the latest trusted checkpoint so that an attacker cannot silently roll back the archive to an older internally valid chain.
+
+### Signing-key separation options
+
+- **Preferred security property:** signing authority must be separate from the routine collector and archive-writer identity. The collector must not possess signing permission or private-key material. Signing happens only after an independent reconciliation/acceptance step.
+- **Offline/hardware-backed signing key:** strongest separation from cloud workflow compromise when the operator can reliably perform and document the signing ceremony. The private key is not present in GitHub Actions or either storage provider. Public key and fingerprint are distributed to at least two offline recovery locations. Operational friction and key-loss risk are higher.
+- **Dedicated AWS KMS asymmetric SIGN_VERIFY key:** viable if AWS is chosen for the second archive, but place the signer in a separately administered AWS account/role from the S3 writer. KMS private key material does not leave KMS unencrypted; public key can be downloaded for independent offline verification. The signer role should have only kms:Sign for the designated key, not key administration/deletion, bucket administration or IAM administration. The archive writer must not have kms:Sign. This still trusts AWS KMS and the signer account; a compromised authorized signer identity can request malicious signatures.
+- **Sigstore/Cosign keyless signing:** useful for verifiable identity-bound signatures and transparency-log evidence, and bundles can be verified offline when the required trusted root is retained. However, a workflow using the same compromised GitHub identity/repository can potentially produce a new valid signature. It is therefore not an independent human approval mechanism by itself. A public transparency log also exposes signature metadata/digests and timing; assess privacy before use.
+- Do not select an algorithm or provider-specific key configuration until the signature format, verification environment, retention horizon and recovery process are frozen. NIST FIPS 186-5 defines recognized digital-signature requirements; implementation must use a supported, maintained library/service and explicit algorithm/key identifiers.
+
+### Timestamp, key rotation and rollback controls
+
+- A local created_at field is not independent proof of time. For stronger evidence, attach a trusted timestamp token over the signed manifest digest (RFC 3161) or a transparency-log inclusion proof. Retain the token/proof and the trust roots needed to validate it offline.
+- A transparency log provides a tamper-evident append-only record and inclusion/consistency proofs, but clients must persist and compare trusted checkpoints; it is not a substitute for an independent witness or private backup. Avoid publishing raw market data; only publish a manifest digest and minimal non-sensitive signing metadata if privacy review permits.
+- Each signed manifest records sequence, previous_manifest_sha256, manifest_sha256, signer key ID, algorithm, signing time evidence and bundle coverage. Verification rejects gaps, duplicate sequence numbers, unexpected predecessor hashes, unrecognized keys and manifests older than the verifier's last trusted checkpoint.
+- Key rotation creates a new key ID and a signed key-transition record. Retain all historical public keys, fingerprints, validity periods, transition records and compromise/revocation cutoffs with the offline recovery kit. Never replace the old public key in place.
+- If a signing key is suspected compromised, freeze acceptance of new signatures under it, preserve logs, establish the last independently witnessed good checkpoint, and require a new key plus independent review. Signatures after the compromise window are suspect; an earlier timestamp is only as trustworthy as the TSA/transparency evidence and its own trust chain.
+- For AWS KMS, deletion is irreversible after its 7–30 day waiting period; disablement is reversible. Protect key deletion permissions and alert on scheduling/deactivation. Keep the public key and algorithm metadata outside AWS so old signatures remain independently verifiable even if the KMS key becomes unavailable.
+
+### Independent verification and recovery acceptance checklist
+
+1. Retrieve the bundle from each provider independently, using read-only recovery credentials; do not trust the primary provider's inventory as the sole expected state.
+2. Verify the signature against a previously pinned public key/fingerprint and allowed algorithm; validate signer identity, key validity/revocation state and timestamp/transparency evidence.
+3. Recompute every file SHA-256 and byte length; compare with the signed canonical manifest, not provider ETags or metadata alone.
+4. Verify exact provider object/version IDs, bundle sequence, previous-manifest digest, coverage interval, counts, schema/parser versions and revision chain.
+5. Compare both provider copies; differences are quarantined and investigated, never automatically resolved by choosing the newest timestamp.
+6. Verify the chain against the latest independently retained checkpoint and, where used, validate transparency-log inclusion and consistency proofs.
+7. Restore into a clean offline location and rerun the verification using only the recovery kit; no live AWS/B2 account or network access should be required for signature and file-hash verification.
+8. Record verification result, verifier software/version, trust-root/key fingerprints, checkpoint used, missing objects and discrepancies. A failed signature, chain gap or unexplained mismatch blocks research use.
+
+### Research conclusion
+
+The strongest practical design is not merely "hash then upload." It is **canonical manifest + SHA-256 inventory + detached digital signature + separately retained public key/trust material + sequence/previous-manifest chain + independently witnessed checkpoint + two provider copies + offline restore verification**. The signature key must be independent of the collector and archive writer. For the candidate B2/S3 architecture, an offline/hardware-backed signing key offers the clearest separation; a dedicated AWS KMS signing account is a more automatable alternative but adds AWS account trust. Sigstore is an optional transparency layer, not the core trust anchor.
+
+This remains a proposal. It does not select an exact manifest schema, canonicalization implementation, signature algorithm, signer, timestamp authority, transparency service, key-custody method, checkpoint witness, rotation cadence or operational owner. No signing keys, cloud resources, code, workflows, manifests, bundles or data have been created.
+
+### Sources
+
+- RFC 8785 JSON Canonicalization Scheme: https://www.rfc-editor.org/rfc/rfc8785 (deterministic JSON representation for hashing/signing).
+- NIST FIPS 186-5 Digital Signature Standard: https://csrc.nist.gov/pubs/fips/186-5/final (digital signatures detect unauthorized modification and authenticate signatory).
+- AWS KMS Sign API: https://docs.aws.amazon.com/kms/latest/APIReference/API_Sign.html (asymmetric SIGN_VERIFY key, signer permission, algorithm identification).
+- AWS KMS asymmetric keys: https://docs.aws.amazon.com/kms/latest/developerguide/symmetric-asymmetric.html (private key remains in KMS; public key can be downloaded; messages over 4 KB require external digest).
+- AWS KMS Verify API: https://docs.aws.amazon.com/kms/latest/APIReference/API_Verify.html (verification and algorithm/key requirements).
+- AWS KMS key deletion: https://docs.aws.amazon.com/kms/latest/developerguide/deleting-keys.html (7–30 day waiting period, irreversible deletion, disable/cancel options).
+- Sigstore Cosign blob signing: https://docs.sigstore.dev/cosign/signing/signing_with_blobs/ (detached/bundled signatures, keyless and self-managed signing).
+- Sigstore offline verification: https://github.com/sigstore/cosign (bundle and retained trusted root support offline verification).
+- Sigstore Rekor security model: https://docs.sigstore.dev/about/security/ (append-only log, signed Merkle checkpoints, monitoring and short-window timestamp caveat).
+- RFC 3161 Time-Stamp Protocol: https://www.rfc-editor.org/rfc/rfc3161 (trusted timestamp token demonstrates datum existed before a particular time).
+- Amazon S3 Object Lock: https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html (retention protects a specific version; new versions/delete markers can still be created).
+- Amazon S3 upload checksums: https://docs.aws.amazon.com/AmazonS3/latest/userguide/checking-object-integrity-upload.html (provider-side SHA-256 checksums available for upload/download integrity, not an independent signed manifest).
+
+**Status:** signature and rollback-resistance design only. No schema, key, algorithm, signer, timestamp authority, transparency service, checkpoint witness or rotation policy approved. No account, bucket, workflow, signing operation, bundle, upload, restore test or data collection created. No scripts, datasets, CSVs or Pine code changed. PR #2 remains open/unmerged; no merge/rebase. Research progress remains 80%.
