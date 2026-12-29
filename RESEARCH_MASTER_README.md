@@ -3943,3 +3943,61 @@ No database, file format, object-storage provider, retention duration, access-co
 - No storage provider, repository-based archive, release-asset scheme, retention period, backup policy or access-control model is selected. Do not assume the existing artifact workflow already provides a permanent archive.
 
 **Status:** GitHub Actions storage suitability review only. No repository visibility/settings were changed, no artifact or workflow was created, and no collection was started. PR #2 remains open/unmerged; no merge/rebase. Research progress remains 80%.
+
+
+## 2026-12-29 — durable archive provider comparison and retention-control assessment (research; proposal only)
+
+### Provider capabilities verified from current official documentation
+
+| Option | Retention / immutability controls | Cost / operational profile | Main limitation for this project |
+|---|---|---|---|
+| **Cloudflare R2** | Bucket-lock rules prevent object overwrite/deletion for a configured duration or indefinitely. Rules apply to existing and new objects, and locked objects are not removed by lifecycle rules. Rules can themselves be changed/removed by an identity with bucket-configuration permission. | Standard storage currently $0.015/GB-month through 2026-12-31; new subscriptions from 2027-01-01 pay $0.0185/GB-month. 10 GB-month free tier, 1M Class A and 10M Class B operations/month, no egress charge. S3-compatible API. | Low cost and practical, but bucket-lock administration must be isolated from the collector identity. This is not equivalent to a compliance-mode lock that even a root/admin cannot shorten. |
+| **Backblaze B2** | Object Lock supports governance and compliance modes, default bucket retention and legal hold. In compliance mode, retention cannot be removed by any user; retention may be extended. Object Lock cannot be disabled after enabled on a bucket. | Published starting price $6.95/TB/month, no minimum file-size or storage-duration fees, free egress up to 3× average monthly storage; S3-compatible API. | Strong WORM option, but introduces a separate provider/account and retention configuration. Confirm the exact API path/SDK behavior for Object Lock before implementation. |
+| **Amazon S3** | Versioning plus Object Lock; governance or compliance mode; retention period and legal hold. In compliance mode, a protected object version cannot be overwritten/deleted by any user, including root, during retention. | Pay-as-you-go storage, requests, retrieval and transfer costs; many storage classes and configuration options. | Strongest documented control here, but more configuration and billing complexity than the expected small dataset needs. |
+| **GitHub immutable Releases** | When enabled, published release assets and associated tags cannot be modified/deleted while the immutable release exists; release attestation is generated. The release itself can still be deleted, after which its tag can be deleted (tag name cannot be reused). | Uses existing GitHub repository and release workflow; suitable for periodic frozen bundles. | Not a substitute for a continuously writable object archive; repository/release deletion remains a recovery risk. Use as a secondary frozen-bundle mirror, not the sole archive. |
+| **GitHub Actions artifacts** | v4 artifacts are immutable after upload and have SHA-256 digest verification, but retention expires and run deletion deletes associated artifacts. | Already part of the workflow; easy staging/transfer. | Already rejected as sole long-term archive. |
+
+### Official sources
+
+- Cloudflare R2 bucket locks: https://developers.cloudflare.com/r2/buckets/bucket-locks/
+  - Locks prevent overwrites/deletes for a duration or indefinitely; rules can be added/removed through dashboard, CLI or API. Rules protect existing and future objects; lifecycle deletion does not bypass a lock.
+- Cloudflare R2 pricing: https://developers.cloudflare.com/r2/pricing/
+  - Current published pricing and the announced 2027 Standard storage rate change; free monthly allowance and no egress fees.
+- Backblaze B2 Object Lock: https://www.backblaze.com/docs/cloud-storage-object-lock
+  - Compliance mode cannot be removed by any user; governance mode can be changed by appropriately capable app keys; default retention and legal hold supported.
+- Backblaze B2 pricing: https://www.backblaze.com/cloud-storage/pricing
+  - Published $6.95/TB/month starting rate, no minimum file-size or storage-duration fee, free egress up to 3× monthly average storage.
+- Amazon S3 Object Lock: https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html
+  - Versioning prerequisite; retention and legal holds; compliance mode blocks deletion/overwrite by all users including root.
+- GitHub immutable releases: https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases
+  - Release assets and tags protected after publication; deleting the release permits tag deletion, so release immutability is not a complete independent backup guarantee.
+
+### Assessment for the expected archive
+
+The project stores four assets at 4H cadence, with small JSON/CSV records and occasional raw-response batches. Storage volume should be modest relative to multi-terabyte archival workloads, although actual byte volume must be measured during a separately approved pilot. The important design property is not raw capacity; it is append-only evidence, recoverability, and separation between upload and retention administration.
+
+**Candidate A — R2 with bucket locks:** likely the simplest low-cost operational candidate. Configure a lock rule on the prospective-data prefix, give the GitHub Actions collector only the minimum object-write permissions, and keep bucket-lock configuration/admin credentials outside the workflow. The workflow should not be able to remove locks, delete objects, or change lifecycle rules. This reduces accidental or compromised-workflow deletion risk. However, an account-level administrator who can alter bucket-lock rules remains a higher-trust authority. This is a guardrail, not the same threat model as compliance-mode WORM.
+
+**Candidate B — B2 Compliance Object Lock:** stronger fit if the requirement is that even a privileged operator cannot shorten retention for protected versions. Configure a dedicated bucket with Object Lock enabled and default compliance retention; ensure every upload inherits the intended retention. A separate app key should be used by the collector with only required upload/list permissions and no bucket-retention, lock-management, or delete capability. Confirm integration compatibility in a non-production test before relying on it.
+
+**Candidate C — S3 Compliance Object Lock:** strongest documented administrative resistance, including protection against root deletion during the retention period. It is technically robust but may be unnecessary complexity for this research scale. Use only if the project explicitly values this threat model enough to justify the additional setup and cost administration.
+
+**GitHub immutable Releases:** useful as a secondary monthly or milestone snapshot after the period is frozen, accompanied by a signed/verified manifest and checksums. Not primary live storage because each immutable release is a fixed bundle and the release can still be deleted. Keep Actions artifacts for transient workflow transfer only.
+
+### Proposed archive layout and recovery controls (provider-neutral)
+
+- Store immutable capture batches under deterministic keys, e.g. `raw/YYYY/MM/DD/<symbol>/<interval>/<openTime>/<capture-id>.json`; never update a prior object key. Revision observations receive a new capture ID/key.
+- Store a manifest alongside each batch, containing raw payload SHA-256, parsed-row hashes, candle keys, request metadata, workflow run ID/commit, upload timestamp, archive object version/ID, retention-until date and validation/reconciliation state.
+- Keep a signed or separately hashed top-level manifest/index so a missing object can be detected. The index itself must be versioned and backed up; do not rely on one mutable pointer file as the sole evidence.
+- Separate credentials: collector may upload new unique objects and read back/verify its own uploads; it may not delete objects, overwrite existing keys, alter retention rules, or change bucket configuration. Archive administrator credentials must not be stored as GitHub Actions secrets.
+- Verify each upload by downloading it through a separate read path and recomputing SHA-256. Periodically perform a full inventory/hash audit and a restore test to a clean location. Preserve a second independent copy or frozen milestone bundle in a different administrative boundary; provider durability alone does not protect against account closure, credential compromise, mistaken deletion after retention expires, or loss of the only manifest.
+- Preserve the raw source evidence, parsed row and reconciliation history. A corrected/revised candle is a new observation; never rewrite the prior one.
+- Retention duration must cover the entire prospective period, outcome-maturity tail, analysis, review and reproducibility window. Do not set a duration until the planned study duration and post-study retention are approved.
+
+### Recommendation and approval boundary
+
+Recommend taking **R2 bucket locks** and **B2 Compliance Object Lock** forward as the two practical finalists: R2 for lower complexity/cost with separated bucket administration; B2 for stronger compliance-mode WORM protection. S3 Compliance remains the stronger but more complex alternative. Do not select a provider or create an account/bucket yet.
+
+Before any implementation, approve the provider, retention duration, independent-copy policy, identity/credential boundaries, upload/read-back test, deletion/restore test, and whether a GitHub immutable Release should be used for periodic frozen snapshots. No account, bucket, credentials, workflow, archive, API call or data collection was created or changed.
+
+**Status:** official documentation comparison and recommendation only. No storage provider selected, no settings or repository visibility changed, no scripts/workflows/artifacts/data/CSVs/Pine changed, and no collection started. PR #2 remains open/unmerged; no merge/rebase. Research progress remains 80%.
