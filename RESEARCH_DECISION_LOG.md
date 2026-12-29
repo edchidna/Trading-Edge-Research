@@ -2828,3 +2828,95 @@ This remains a proposal. It does not select an exact manifest schema, canonicali
 - Amazon S3 upload checksums: https://docs.aws.amazon.com/AmazonS3/latest/userguide/checking-object-integrity-upload.html (provider-side SHA-256 checksums available for upload/download integrity, not an independent signed manifest).
 
 **Status:** signature and rollback-resistance design only. No schema, key, algorithm, signer, timestamp authority, transparency service, checkpoint witness or rotation policy approved. No account, bucket, workflow, signing operation, bundle, upload, restore test or data collection created. No scripts, datasets, CSVs or Pine code changed. PR #2 remains open/unmerged; no merge/rebase. Research progress remains 80%.
+
+
+## 2026-12-29 — signing-key loss, compromise, rotation and long-term signature validation (proposal only)
+
+### Core distinction: signing capability versus historical verification
+
+- A signing private key creates new signatures; the corresponding public key verifies existing signatures. Losing or retiring the private key does not by itself invalidate a previously created signature if the public key, signature bytes, signed content, algorithm parameters and necessary trust evidence have been preserved.
+- A public key alone proves only mathematical consistency with that key. It does not establish who controlled the private key, whether the key was authorized at signing time, or whether the private key had already been compromised.
+- Do not destroy old public keys, certificates, key identifiers, algorithm parameters, signer authorization records or historical validation evidence when rotating signing authority.
+- Private signing-key backup is a separate risk decision. Duplicating a signing private key increases compromise surface; losing it can stop future signing but need not prevent old signature verification. For this research archive, preserving the ability to verify old signatures is more important than preserving the ability to recreate signatures with a retired key.
+
+### Loss, compromise and retirement cases
+
+| Event | Required response | Treatment of historical signatures |
+|---|---|---|
+| Private key lost, no evidence of compromise | Stop signing with that key; preserve all public verification material; authorize a new key and record a transition. | Existing signatures remain mathematically verifiable; signer identity/time assurance depends on preserved certificates and evidence. |
+| Private key suspected or confirmed compromised | Immediately suspend acceptance of new signatures from it; preserve audit logs, access records and the last independent checkpoint; establish a conservative compromise window; create a new key under separate control. | Signatures with reliable independent proof of existence before the compromise window may remain supportable. Signatures without trustworthy time evidence, or potentially created during/after compromise, are indeterminate and must be quarantined pending review. |
+| Planned cryptoperiod end or algorithm deprecation | Introduce new key/algorithm before the old one becomes unacceptable; record signed key transition; continue retaining old verification material. | Revalidate and preserve existing evidence; add archival time evidence before old algorithms or timestamp chains become weak. |
+| KMS account/service unavailable | Use retained public keys and offline verification kit for old signatures; suspend new signing until signer recovery or replacement. | Old offline verification remains possible if the complete signature and trust evidence were exported and retained. |
+| Signing key deleted from KMS | Treat the private key as permanently unavailable; do not expect KMS recovery. | Public-key verification can remain possible if public key/certificate and algorithm metadata were exported before deletion. |
+
+NIST SP 800-57 says compromised keys should be revoked as soon as feasible and that a compromised private key must not be used to create new cryptographic protection. It allows controlled verification of signatures made under a compromised key when the signature was protected before compromise or reliable timestamp evidence exists; this is not a blanket assurance that every old signature is valid. RFC 5280 explains certificate revocation and the importance of retaining signed revocation evidence and its timing.
+
+### Long-term evidence package for every signed bundle
+
+Preserve the following in the bundle or a separately signed validation-evidence package, under the same retention and independent-copy policy:
+
+1. Exact signed manifest bytes and canonicalization format/version.
+2. Signature bytes, signature container format, algorithm identifier/parameters and signing key ID.
+3. Signer's public key and, if certificate-based, complete certificate chain, trust-anchor identity and certificate policy/identity claims.
+4. Signer authorization evidence: which independent reviewer/process authorized the signing identity and what scope it was permitted to sign.
+5. Trusted time evidence: RFC 3161 timestamp token and TSA certificate chain, or transparency-log signed entry/checkpoint and inclusion proof. A self-declared local created_at field is not trusted time evidence.
+6. Certificate status evidence available at signing/validation time, such as signed CRLs or OCSP responses, including issuer, thisUpdate, nextUpdate, serial numbers and retrieval/source provenance.
+7. Key lifecycle records: creation/activation, authorization, rotation, suspension, revocation, compromise discovery, retirement and destruction timestamps, plus reason and approving authority.
+8. Independent checkpoint evidence: sequence number, previous-manifest digest, accepted manifest digest, witness identity/signature and checkpoint time.
+9. Verification policy/version and the verifier implementation/version used, including supported algorithms and trust roots.
+10. Any later archival timestamp or preservation evidence that protects the original signature, certificate/revocation material and prior timestamp evidence.
+
+A certificate's claimed signing-time attribute or a local timestamp is not independent proof that the signature existed at that time. ETSI EN 319 102-1 treats a trusted time indication as evidence used in validation and distinguishes the earliest proven existence time from a claimed time. RFC 5280 CRLs carry signed revocation information, but status is time-sensitive; preserve the exact signed evidence used rather than assuming it can always be retrieved years later.
+
+### Archival timestamp renewal
+
+- ETSI long-term preservation guidance describes adding new time assertions before algorithms, keys or supporting certificates become weak or expire/revoke, and repeating the process using stronger algorithms or longer keys as needed.
+- For this project, treat archival renewal as a preservation event over the complete evidence set: original bundle, manifest, signature, signer certificate chain, revocation evidence, previous timestamp tokens and transparency proofs.
+- A renewal timestamp must cover the prior evidence package, not merely the original data file, otherwise later-added validation material could be substituted without being covered by the renewed proof.
+- Preserve every prior timestamp and validation package; never replace the original signature or claim that a later timestamp proves the original signer personally signed at the later time.
+- Set renewal triggers by cryptographic policy and algorithm-deprecation monitoring, not by an invented fixed number of years. The archive retention horizon and selected algorithms are not yet approved, so no calendar schedule can be set now.
+
+### AWS KMS asymmetric-signing implications
+
+- AWS KMS automatic/on-demand key-material rotation is not supported for asymmetric signing keys. AWS describes manual rotation as creating a new KMS key and updating key references.
+- Therefore each signing generation should have a distinct immutable key ID/fingerprint. Sign new manifests with the new key; retain old public keys and their evidence for verification of old manifests. A signed key-transition statement should bind old key ID, new key ID, activation time, reason and approving authority.
+- Do not schedule deletion of old KMS keys merely because a new key is active. Keep old KMS keys disabled or otherwise protected according to operational policy until no required KMS-side verification/audit operation depends on them; independently preserve public verification material so offline verification does not depend on KMS availability.
+- AWS states KMS key deletion is irreversible after the waiting period. For asymmetric keys, downloaded public keys can continue to be used even after KMS deletion, but the deleted private key cannot sign. Key deletion is therefore not a key-rotation procedure and must never be part of routine rotation.
+- A KMS asymmetric signing key should be separate from the S3 writer role and managed by a separately administered account. The signer identity must not be able to alter archive retention or object contents; the archive writer must not be able to sign.
+
+### Proposed key lifecycle and incident procedure
+
+1. **Provision:** generate a new signing key under separate administration; record key ID/fingerprint, algorithm/parameters, owner, permitted purpose, activation and policy version. Export public verification material immediately and test offline verification.
+2. **Authorize:** record independent approval of the signer identity and exact permitted scope. A collector upload or repository commit alone must not authorize signing.
+3. **Sign and preserve:** sign only after evidence-batch reconciliation; immediately attach trusted timestamp/transparency evidence and preserve certificate/revocation material.
+4. **Checkpoint:** publish the signed manifest digest to a separately administered witness/checkpoint store; independently retain a copy outside both archive accounts.
+5. **Monitor:** alert on signing events, key-policy changes, disablement/deletion scheduling, unusual signer requests and checkpoint gaps. Retain cloud audit logs outside the signer account.
+6. **Rotate:** create a new key with a new key ID; test it; issue a signed transition record; start new signatures under it; retain the old public key and complete evidence package.
+7. **Compromise:** suspend signer, preserve logs, revoke certificate/key authorization where applicable, identify earliest plausible compromise time, freeze affected bundles, compare independent checkpoints and require independent review before assigning historical validity.
+8. **Preserve:** before algorithm deprecation or timestamp/certificate expiry, validate existing signatures and add a new archival time assertion covering all prior validation evidence.
+9. **Recover:** restore public keys, certificates, revocation records, timestamp tokens, trust roots, transition records and checkpoints from the offline recovery kit; verify old signatures without live provider access.
+
+### Recommended minimum policy for this project
+
+- Prefer an offline/hardware-backed signing key for the initial design because the research collector and archive writer are not trusted to approve their own evidence. If operationally impractical, a separately administered KMS signer account is the alternative; do not place signer and uploader in the same GitHub Actions role.
+- Treat private-key loss as a signing continuity incident, not automatic loss of historical verifiability.
+- Treat suspected compromise as a validity incident: signatures without independent pre-compromise proof of existence are indeterminate, not automatically accepted.
+- Preserve old public verification keys and full validation evidence for at least as long as the corresponding bundles must remain reproducible.
+- Plan periodic archival timestamp renewal when the cryptographic policy requires it; do not choose a calendar interval before algorithms and retention horizon are frozen.
+- Do not use KMS automatic rotation as if it rotated asymmetric signing keys. Use explicit new key IDs and signed transition records.
+- This policy is proposed, not approved. No exact cryptoperiod, key algorithm, signer, timestamp service, renewal trigger, retention period or operational owner is selected.
+
+### Sources
+
+- NIST SP 800-57 Part 1 Rev. 5: https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final (key lifecycle, compromise, revocation, retention of public-key metadata and controlled verification where reliable time evidence exists).
+- AWS KMS key rotation: https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys.html (asymmetric KMS keys require manual rotation using a new key).
+- AWS KMS manual rotation: https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys-manually.html (new key ID and update references; retain old key as needed).
+- AWS KMS deletion: https://docs.aws.amazon.com/kms/latest/developerguide/deleting-keys.html (irreversible deletion, asymmetric public-key caveat, disable instead of delete when uncertain).
+- Sigstore bundle format: https://docs.sigstore.dev/about/bundle/ (verification material, transparency entry and RFC 3161 timestamp needed to validate short-lived certificate signatures after certificate expiry).
+- Sigstore Cosign offline verification: https://github.com/sigstore/cosign (offline verification requires artifact, signature bundle and retained trusted root).
+- RFC 5280: https://www.rfc-editor.org/rfc/rfc5280 (certificate revocation, CRLs, revocation dates and invalidity dates).
+- ETSI EN 319 102-1 V1.3.1: https://www.etsi.org/deliver/etsi_en/319100_319199/31910201/01.03.01_60/en_31910201v010301p.pdf (trusted signature-existence time, validation material and long-term validation).
+- ETSI TS 119 511 V1.2.1: https://www.etsi.org/deliver/etsi_ts/119500_119599/119511/01.02.01_60/ts_119511v010201p.pdf (long-term preservation evidence for signatures, timestamps, certification paths and revocation information).
+- RFC 3161: https://www.rfc-editor.org/rfc/rfc3161 (Time-Stamp Protocol).
+
+**Status:** key lifecycle and long-term validation proposal only. No key, algorithm, signer, timestamp service, cryptoperiod, renewal schedule, certificate authority, witness, account, bucket or workflow selected or created. No signing, uploads, restores, API collection, scripts, datasets, CSVs or Pine code changed. PR #2 remains open/unmerged; no merge/rebase. Research progress remains 80%.
