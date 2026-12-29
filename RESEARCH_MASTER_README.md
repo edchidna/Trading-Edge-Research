@@ -4001,3 +4001,41 @@ Recommend taking **R2 bucket locks** and **B2 Compliance Object Lock** forward a
 Before any implementation, approve the provider, retention duration, independent-copy policy, identity/credential boundaries, upload/read-back test, deletion/restore test, and whether a GitHub immutable Release should be used for periodic frozen snapshots. No account, bucket, credentials, workflow, archive, API call or data collection was created or changed.
 
 **Status:** official documentation comparison and recommendation only. No storage provider selected, no settings or repository visibility changed, no scripts/workflows/artifacts/data/CSVs/Pine changed, and no collection started. PR #2 remains open/unmerged; no merge/rebase. Research progress remains 80%.
+
+
+## 2026-12-29 — durable archive finalists: lock semantics and API implementation risk (proposal only)
+
+### New primary-source findings
+
+- Cloudflare R2 bucket locks are configured through Cloudflare's dashboard/CLI/API. The rules protect objects from overwrite/delete for a duration or indefinitely, including against lifecycle deletion. However, Cloudflare's current S3 API compatibility matrix explicitly marks S3 Object Locking / `x-amz-bucket-object-lock-enabled` as unimplemented. Therefore, do not assume an AWS S3 SDK's Object Lock configuration or retention-inspection calls will work on R2. A future R2 collector would need a separate Cloudflare control-plane integration for lock administration and verification.
+- R2 lock rules can be removed or replaced by an identity with bucket-configuration permission. The collector must not possess that permission; the administrator credential must remain outside GitHub Actions. This materially reduces workflow-compromise risk but does not protect against a sufficiently privileged Cloudflare account administrator changing the rule.
+- Backblaze B2 Object Lock supports both the Native API and S3-Compatible API. Compliance mode prevents any user from removing the retention setting; retention can be extended. Default bucket retention applies automatically to files uploaded/copied after the default is configured. Object Lock cannot be disabled after it is enabled on a bucket; supported retention range is 1–3,000 days.
+- Backblaze's current app-key documentation supports bucket-scoped and prefix-restricted standard keys, with expiry and limited capabilities. Retention configuration uses separate capabilities such as `readBucketRetentions` and `writeBucketRetentions`; file-retention operations have their own capabilities. A collector key should not receive bucket-retention administration, file-retention modification, governance bypass, delete, or account-management permissions. The exact minimum upload/read/list capabilities must be validated in a test bucket.
+- Backblaze warns that if an object is locked for longer than intended, the documented remedy may require closing the account. Treat enabling Object Lock and selecting default retention as effectively irreversible for operational planning; test the entire upload/read-back/recovery path before creating a production archive.
+
+### Updated candidate comparison
+
+| Criterion | Cloudflare R2 | Backblaze B2 Compliance |
+|---|---|---|
+| Prevent workflow overwrite/delete | Yes, if a matching bucket-lock rule is active | Yes, for objects covered by compliance retention |
+| Can a privileged account administrator shorten protection? | Bucket-lock rules can be changed by a sufficiently privileged identity | Compliance retention cannot be removed by any user; it can be extended |
+| Standard S3 Object Lock API | Not implemented in current R2 compatibility matrix; use Cloudflare control-plane API for bucket locks | Supported through S3-Compatible API |
+| Default protection of new uploads | Prefix-based bucket-lock rules cover new objects | Default bucket retention covers new uploads/copies once configured |
+| Irreversibility / setup risk | Lock rules can be removed by bucket-config admin | Object Lock cannot be disabled; mistaken retention can be operationally severe |
+| Operational burden | Two API/control planes if S3 upload plus Cloudflare lock administration | More standard S3 workflow; retention administration still separated by credentials |
+
+### Revised recommendation (still unapproved)
+
+**B2 Compliance Object Lock is now the preferred candidate for a future test-bucket pilot**, because it provides the stronger WORM property and supports the S3-compatible API. R2 remains a credible lower-complexity/cost alternative only if the project accepts Cloudflare-admin-controlled bucket-lock rules and the separate control-plane dependency. S3 Compliance remains a stronger but more complex alternative if the project later requires AWS's broader governance/retention ecosystem.
+
+This is a research recommendation, not provider approval. Before any real archive: (1) approve B2 or another provider; (2) choose a conservative retention duration that covers issuance, the 48-bar maturity tail, analysis and review; (3) create only a disposable test bucket first; (4) test default compliance retention, append-only unique keys, upload/read-back hashes, attempted overwrite/delete denial, object-retention inspection, restricted collector-key permissions, and restore to a clean location; (5) confirm billing, region, account recovery and independent-copy plan. Do not place API credentials in GitHub Actions until these tests pass and the user explicitly authorizes implementation.
+
+### Sources
+
+- Cloudflare R2 S3 API compatibility matrix: https://developers.cloudflare.com/r2/api/s3/api/ (Object Locking marked unimplemented; current page last updated 2026-11-10).
+- Cloudflare R2 bucket locks: https://developers.cloudflare.com/r2/buckets/bucket-locks/ (rules, protection behavior, and configuration/removal methods; last updated 2026-12-08).
+- Backblaze B2 Object Lock: https://www.backblaze.com/docs/en/cloud-storage-object-lock (compliance/governance, default retention, irreversible enablement, 1–3,000 day range, operational warning).
+- Backblaze S3-Compatible Object Lock: https://www.backblaze.com/docs/en/cloud-storage-enable-object-lock-with-the-s3-compatible-api.
+- Backblaze application keys: https://www.backblaze.com/docs/cloud-storage-application-keys and https://www.backblaze.com/docs/cloud-storage-application-key-capabilities.
+
+**Status:** provider comparison only. No provider chosen; no account, bucket, credentials, API request, test upload, storage configuration, workflow, script, dataset, CSV, forecast or Pine code created/changed. No prospective collection started. PR #2 remains open/unmerged; no merge/rebase. Research progress remains 80%.
