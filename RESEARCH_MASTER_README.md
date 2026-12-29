@@ -3786,3 +3786,62 @@ The frozen-candidate design is the cleanest first prospective test because no ro
 Keep the first prospective design frozen-candidate, rolling-origin, with no recalibration inside the evaluation block. Before any prospective collection or calculation, separately approve the operational freeze date/data snapshot, origin cadence, evaluation-block boundaries, and whether the same prospective protocol should be run for all four assets or only the three core assets with SOL supplemental. The approved estimator, one-candle baseline, outcome identity, and robust paired-loss definition remain unchanged.
 
 **Status:** protocol research only; proposal not approved. No prospective forecasts, labels, endpoint values, paired-loss bounds, scores, tests, confidence intervals, or market-data calculations were generated. No scripts, workflows, CSVs, or Pine code changed. Sparse-cell policy, aggregation, joint-vs-cellwise summaries, multiplicity, and sampling inference remain open. PR #2 remains open/unmerged; no merge/rebase. Research progress remains 80%.
+
+
+## 2026-12-29 — event-triggered forecast cadence, timestamp alignment, and reporting blocks (research; proposal only)
+
+### Forecast-origin cadence: event-triggered, not every 4H candle
+
+The approved candidate estimator and first-touch ledger are conditioned on structural breakout events. Therefore the prospective candidate should not emit a forecast on every 4H candle. Its origin population is the set of eligible, completed Donchian breakout events under the frozen 20/40/55/80 lookback and UP/DOWN definitions.
+
+- Create one structural forecast-origin record for each unique eligible event identity: symbol, lookback, direction, and signal-candle time.
+- A simultaneous event under another lookback and/or direction remains a distinct detector hypothesis, consistent with the approved event-identity decision.
+- Do not create eight forecast-origin records for the four ATR distances and two horizons. Preserve those as eight separate outcome definitions under the one structural event.
+- Non-event candles create no candidate forecast origin. This prevents the prospective population from silently changing to all bars.
+- Preserve all predeclared eligible events, including DOWN. Do not suppress an event because a later outcome is ambiguous or censored.
+- BTC, ETH and BNB remain the core assets; SOL is reported separately as supplemental volatility/diversity evidence, not silently pooled into the core result.
+
+This cadence follows the event-conditioned estimand already approved. It is not a new detector or signal rule.
+
+### Timestamp alignment: signal close versus next-open measurement
+
+The approved historical outcome convention confirms the breakout on completed signal candle i and measures the path from the open of candle i+1. A live prospective record must not use the next open before it exists.
+
+Proposed sequence:
+
+1. At the close of candle i, confirm and persist the structural event using only completed data through i. Record the signal time and all detector fields.
+2. At the first observable open of the immediately following valid 4H candle i+1, record that open and issue/finalize the event forecast record using the frozen candidate interval and frozen one-candle baseline. The preceding candle's return is already known at this point.
+3. If the next candle is missing, is not the immediately following 4H interval, or fails the full-duration integrity rule, mark the event as ineligible for the primary prospective outcome population with a reason. Do not shift the entry anchor forward to a later candle.
+4. Record both signal-candle close time and forecast/measurement timestamp. This makes it auditable that no future open was used at the earlier close.
+5. Start the 24/48-bar outcome maturity clock from the approved next-open entry convention. Do not finalize before the required subsequent valid bars have elapsed.
+
+This preserves the existing signal-at-close / next-open outcome convention while making the actual prospective information-availability time explicit. It does not introduce an order, entry recommendation, or execution system.
+
+### Reporting periods and prospective stop rule
+
+- Use fixed UTC calendar quarters as descriptive reporting strata, with the overall prospective block also reported. Quarter boundaries are simple, reproducible calendar partitions; they are not claimed to be statistically optimal crypto regimes.
+- Do not select, merge, split, or rename quarters after inspecting results. Do not use quarter-by-quarter best-result selection.
+- Do not treat quarterly rows as independent samples. They are consecutive portions of the same dependent market process.
+- Set the prospective start timestamp and final forecast-issuance timestamp before collection begins. After the final issuance, continue observing for up to the maximum 48-bar outcome maturity window so all possible outcomes can be resolved or assigned the approved censoring status. The maturity tail is not a new forecast period.
+- Do not invent a universal minimum event count or stop early when a favourable count is reached. Tashman (2000) explains that test length must provide enough forecasts at the relevant horizon and discusses a minimum forecast-count design, but its formula is for regular rolling-origin forecast tracks; it does not directly determine sample adequacy for this event-triggered, multi-cell population. The separate sparse-cell policy and inference plan remain unapproved.
+- Consequently, exact prospective duration and any minimum-information/stopping rule remain open. A fixed calendar duration is reproducible but may leave rare cells sparse; an event-count stopping rule can create variable calendar exposure and requires predeclared cell/coverage rules. Neither is selected here.
+
+### Literature and interpretation
+
+Tashman (2000), “Out-of-Sample Tests of Forecasting Accuracy: An Analysis and Review,” *International Journal of Forecasting* 16(4):437–450, DOI 10.1016/S0169-2070(00)00065-0, recommends rolling origins and multiple test periods to reduce sensitivity to one phase. It also discusses the need for enough forecasts at each horizon and distinguishes fixed/rolling origins and test-period design. Its regular time-series sample-size formula should not be transplanted mechanically to an event-triggered population.
+
+Hewamalage, Ackermann & Bergmeir (2023), “Forecast Evaluation for Data Scientists: Common Pitfalls and Best Practices,” *Data Mining and Knowledge Discovery*, DOI 10.1007/s10618-022-00894-5, describe rolling-origin/time-series cross-validation/prequential setups and note that origin updates can skip time steps. They also warn that evaluation design must reflect the intended information flow and dependence of forecast errors. These sources support the cadence and reporting principles, not a particular quarter length, minimum event count, or inference method.
+
+### Current recommendation and unresolved approval items
+
+Recommended first prospective specification:
+- event-triggered origin at every eligible unique structural breakout event;
+- signal confirmed at candle i close, next-open anchor/forecast record only once candle i+1 open is observable;
+- BTC/ETH/BNB core, SOL supplemental;
+- fixed UTC calendar-quarter descriptive reporting plus full-period result;
+- fixed predeclared forecast-issuance start/end, followed by a 48-bar maturity tail;
+- no arbitrary minimum-count stopping rule until sparse-cell and inference policies are approved.
+
+Still requires explicit approval before prospective collection: exact freeze/start timestamp, exact forecast-issuance end/duration, whether quarterly reporting is accepted, and the operational source/monitoring process for future completed Binance Spot 4H candles. No prospective collection or calculation is authorized by this proposal.
+
+**Status:** design refinement only; proposal not approved. No forecasts, labels, scores, endpoint values, paired-loss bounds, tests, confidence intervals, or market-data calculations were generated. No scripts, workflows, CSVs, or Pine code changed. Sparse-cell policy, aggregation, joint-vs-cellwise summaries, multiplicity, and sampling inference remain open. PR #2 remains open/unmerged; no merge/rebase. Research progress remains 80%.
