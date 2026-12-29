@@ -4448,3 +4448,52 @@ This is a design proposal only. It does not select a verifier language, manifest
 - NIST contingency planning: https://csrc.nist.gov/Topics/Security-and-Privacy/security-programs-and-operations/contingency-planning (recovery at alternate location/equipment and documented contingency controls).
 
 **Status:** archive verification and independent restore design proposal only. No verifier implementation, test fixture, cloud resource, account, bucket, credential, workflow, upload, restore, data collection, source-data change or Pine change created. PR #2 remains open/unmerged; no merge/rebase. Research progress remains 80%.
+
+
+## 2026-12-29 — verifier toolchain provenance and trust bootstrap (proposal only)
+
+### Why the verifier is part of the recovery trust boundary
+
+A correct archive can be falsely accepted or rejected if the verifier executable, parser, runtime, dependencies, trust roots or test data have been replaced. Therefore the restore package must establish not only what is being verified, but why the verifier used for that decision is itself trustworthy and reproducible.
+
+### Proposed recovery-kit contents
+
+- Verifier source repository identity and exact immutable commit/release identifier.
+- Source-tree digest and signed release/tag evidence, with signing key identity and trust material.
+- Dependency lockfile with exact versions and package hashes; no unpinned “latest” dependencies.
+- Runtime/compiler/interpreter version, operating-system compatibility notes and required system libraries.
+- Build instructions, build environment identity, build provenance and produced binary digest where a binary is distributed.
+- Known-answer test vectors covering valid/invalid signatures, canonicalization, hash mismatch, chain rollback, missing objects, malformed candle data and DATA-01 edge cases.
+- A separately retained known-good verifier copy or independently reproducible build path, so recovery does not require the original repository host or package registry.
+- A documented trust-bootstrap procedure explaining how the reviewer validates the verifier before using it to validate the archive.
+
+### Provenance options and limitations
+
+- **SLSA provenance** is a candidate format for recording source revision, builder identity, build process and resolved dependencies for a verifier artifact. A provenance statement must be checked against independently pinned expectations for the source and builder. Provenance existing by itself, particularly at a low assurance level, is not proof of a trustworthy build.
+- **in-toto** is a candidate for describing an authorized sequence of verifier release steps, approved functionary keys, materials and products. Its signed layout and link metadata can help show that expected steps occurred and artifacts were not substituted in transit. Its assurance still depends on secure layout/key bootstrap, functionary separation and correct artifact rules.
+- Neither SLSA nor in-toto replaces offline signature verification, SHA-256 readback, independent checkpoint validation, provider-version pinning, semantic checks or DATA-01.
+- Avoid circular trust: the verifier must not be the sole authority that validates its own signature, provenance or trust roots. The expected verifier digest/source commit and the key that authorizes it must be retained independently from the verifier package itself.
+
+### Proposed bootstrap and test sequence
+
+1. Begin with the independently preserved recovery kit and trust anchor, not a verifier downloaded from the archive provider being tested.
+2. Verify the verifier source/release identity and its signing/provenance evidence against independently pinned keys and expected repository commit.
+3. Rebuild from source in a clean environment where practical, or verify a distributed binary against its signed digest and provenance. Record whether the build is reproducible; do not claim reproducibility unless independent rebuilds actually match.
+4. Install dependencies only from the pinned lockfile and verify package hashes. If dependencies cannot be obtained or verified offline, record that as an explicit recovery dependency and failure mode rather than silently fetching unpinned packages.
+5. Run known-answer tests before processing archive data. The test suite must demonstrate both acceptance of known-good fixtures and rejection of deliberately invalid fixtures.
+6. Record verifier source commit, binary digest, builder/provenance identity, dependency set, runtime, test results and operator/environment identity in the restore report.
+7. Only then run the archive verification sequence described in the preceding section.
+
+### Scope and decision status
+
+This is a proposal, not a selection of SLSA, in-toto, a build platform, package registry, language, runtime, signing key, verifier binary format or reproducible-build target. The verifier has not been implemented, built, installed or run. No workflow, dependency, repository source, archive, CSV, market data or Pine code has changed.
+
+### Sources
+
+- NIST SP 800-218 SSDF: https://csrc.nist.gov/Pubs/sp/800/218/Final (secure software development practices and protection of software components from tampering).
+- SLSA Build Provenance: https://github.com/slsa-framework/slsa/blob/main/spec/build-provenance.md (source, builder, build process, resolved dependencies and artifact subjects).
+- SLSA tracks: https://slsa.dev/spec/v1.2/tracks (different assurance levels and threat protections; provenance must be evaluated against expected trust).
+- in-toto getting started: https://in-toto.io/docs/getting-started/ (authorized supply-chain layout, functionaries and signed link metadata).
+- in-toto verification: https://in-toto.readthedocs.io/en/stable/command-line-tools/in-toto-verify.html (layout, link signatures, authorized functionaries and material/product rules).
+
+**Status:** verifier provenance and bootstrap design proposal only. No verifier, build, dependencies, keys, workflow or archive operation created. PR #2 remains open/unmerged; no merge/rebase. Research progress remains 80%.
