@@ -3344,3 +3344,112 @@ Three additional synthetic scenarios are needed so that every T/C/S/R control ha
 - Coverage completeness is not a claim of exhaustive security assurance. New threat paths discovered during review should be appended with new IDs, not silently folded into an existing result.
 
 **Status:** coverage crosswalk and ADV-17–ADV-19 are proposals only. No fixture, verifier, provider, account, key, workflow or archive was accessed or changed. No adversarial scenario has been executed. Research progress remains 80%; PRs remain open/unmerged.
+
+
+## 2026-12-29 — restore-drill acceptance protocol and decision gates
+
+**Decision status: PROPOSED PROTOCOL ONLY — no drill or test execution authorized.** This protocol is a reviewable sequence for a future, separately approved exercise. It does not select a provider, account, bucket, tool, operator, reviewer, cadence, RPO or RTO.
+
+### Purpose and scope
+
+The drill is intended to establish whether a specified sealed research bundle can be independently retrieved, authenticated, restored into a clean environment, semantically verified and used without relying on the primary archive, collector, GitHub workflow, cached data or primary credentials.
+
+The acceptance claim is limited to the exact bundle digest, manifest/checkpoint, object versions, verifier build, recovery environment and test date recorded in the report. It does not prove every historical bundle is recoverable, provider durability indefinitely, future recovery time, regulatory compliance or trading-indicator correctness.
+
+### Preconditions — no execution until all are evidenced
+
+| Gate | Required evidence before proceeding | Failure disposition |
+|---|---|---|
+| P-01 Authorization and scope | Written approval for the specific stage, named operator/reviewer, synthetic or disposable resource scope, prohibited actions, stop authority and cleanup boundary | NOT AUTHORIZED; do not begin |
+| P-02 Isolation | Test account/resource identifiers, explicit allowlist, separate credentials, clean environment and evidence that production archive paths and credentials are inaccessible | FAIL if production can be reached; otherwise INCOMPLETE until proven |
+| P-03 Sealed target | Exact bundle ID, signed manifest digest, sequence/predecessor, trusted checkpoint, expected coverage and pinned provider object version/file IDs | INCOMPLETE; no substitute “latest” bundle |
+| P-04 Trust bootstrap | Independently retained public keys/trust anchors, signer authorization and lifecycle/revocation evidence, timestamp/log proofs and verifier bootstrap materials | FAIL for invalid trust; INCOMPLETE if unavailable |
+| P-05 Verifier trust | Pinned source/build digest, dependency hashes, runtime identity, known-answer test vectors and offline execution path | FAIL if mismatch/test failure; INCOMPLETE if trust cannot be established |
+| P-06 Independence | Primary credentials, GitHub workflow secrets, cached source data and primary network dependencies absent; separate second operator/admin identity available | FAIL if dependency is used; INCOMPLETE if absence cannot be established |
+| P-07 Evidence custody | Empty report template, protected evidence destination, independent checkpoint/witness process and offline copy plan | INCOMPLETE; no successful conclusion can be issued |
+| P-08 Recovery criteria | Declared scope/coverage, required semantic checks, acceptable output, measurement start/end definitions and explicitly approved RPO/RTO if any | INCOMPLETE; no performance claim |
+
+A precondition is not waived by convenience. Any changed bundle, manifest, checkpoint, verifier build, trust anchor, account boundary or recovery environment requires re-evaluation of affected preconditions.
+
+### Stage gates and execution sequence
+
+| Gate | Work permitted | Mandatory evidence / exit condition |
+|---|---|---|
+| G-0 Scope approval | Confirm written scope, synthetic/disposable boundary, named roles and stop authority | P-01 through P-08 checked; approved scope digest retained |
+| G-1 Trust bootstrap | Recover public keys, trust anchors, verifier and policies from independent recovery kit | T-01/T-02/T-03 known-answer checks pass; verifier build and trust path pinned |
+| G-2 Manifest and chain | Verify canonical manifest bytes, signature, signer authority, timestamp, sequence, predecessor and independent checkpoint consistency | T-02 through T-05 pass; no unresolved rollback/fork |
+| G-3 Inventory and exact identity | Reconcile expected inventory with provider listings and retrieve pinned exact object versions/file IDs | C-01 through C-03 pass; listing is not substituted for readback |
+| G-4 Readback and copy agreement | Download every required member, check byte length and local SHA-256, compare independent copies | C-04/C-05 pass; all mismatches explained and no required object missing |
+| G-5 Clean restore | Restore into an empty, isolated destination using only approved secondary read-only access and offline materials | R-01/R-02 pass; no primary credentials, cache, workflow or hidden network fallback |
+| G-6 Semantic validation | Validate bundle schema, identities, source provenance, revisions, DATA-01 integrity classifications, segment boundaries and raw-to-parsed reconciliation | S-01 through S-04 pass; counts and digests reconcile |
+| G-7 Usability and dependency closure | Use restored files with pinned parser/verifier dependencies; perform only read-only known-answer/use checks | R-03/R-04 pass; no unpinned or unavailable dependency |
+| G-8 Independent review | Second operator repeats critical retrieval/verification or directly observes explicitly scoped steps; reviewer examines full evidence and signs a scope-specific statement | R-05 pass; report, signatures, timestamp/log proof and independent checkpoint retained |
+| G-9 Decision and closure | Apply status aggregation, document findings and corrective actions, seal final report, preserve original failures | Formal result issued; no mandatory check omitted or downgraded |
+
+The order is dependency-sensitive. A trust/verifier failure blocks all downstream claims. Manifest failure blocks inventory acceptance. Inventory/readback failure blocks restore acceptance. Semantic failure blocks usability acceptance. Missing independent evidence blocks full acceptance even if the operator's local restore appears successful.
+
+### Required measurements and what they mean
+
+Record, without inventing targets:
+- **Recovery point:** latest expected source/open-time included in the exact bundle versus latest required source/open-time at drill scope; report any gap and whether it is within an approved tolerance. No RPO value is currently selected.
+- **Recovery duration:** elapsed time from the predeclared start event to the predeclared usable-and-verified end event; separately report queue/wait time, transfer time, verification time and manual intervention. No RTO value is currently selected.
+- **Completeness:** expected versus retrieved member count, bytes, object identities and coverage range.
+- **Integrity:** exact manifest/signature/checkpoint status, object-level byte/hash matches and cross-copy agreement.
+- **Semantic validity:** row counts, unique keys, invalid/quarantined rows, segment counts, revision/reconciliation totals and DATA-01 outcome.
+- **Independence:** all credential, network, cache, identity-provider, administrative and toolchain dependencies used; any dependency on the primary domain is an explicit exception.
+- **Human factors:** operator/reviewer actions, elapsed time, ambiguous instructions, errors, manual workarounds and escalation delays.
+- **Cost/resource use:** provider retrieval/egress, compute/storage and labour where measurable; report actual observed values, not estimates presented as facts.
+
+RPO means the point in time to which data must be recovered; RTO concerns the maximum recovery-phase duration before mission/business impact. These are requirements to be set from impact/tolerance, not values to infer from one successful drill. Sources: NIST RPO and RTO definitions below.
+
+### Final decision procedure
+
+Apply the existing PASS/FAIL/INCOMPLETE/NOT TESTED definitions to each mandatory check and each layer.
+
+1. **FAIL** if any mandatory assertion is contradicted: invalid/unauthorized signature accepted, required object absent or corrupt, rollback/fork ignored, untrusted verifier used, invalid data admitted, primary dependency used contrary to scope, or a safety boundary crossed.
+2. **INCOMPLETE** if no decisive violation is established but required evidence, access, witness, dependency, time or capacity is missing. A blocked downstream gate remains INCOMPLETE; it cannot be passed by inference.
+3. **NOT TESTED** if the stage was not attempted. If the exercise began but was blocked before a check could be completed, use INCOMPLETE for that attempted stage and NOT TESTED for untouched subchecks.
+4. **PASS** only when every mandatory check in the scoped acceptance matrix passes, all required evidence is retained, independence is demonstrated, the clean restore is usable, and independent review/reproduction meets the declared scope.
+5. **Overall archive acceptance** is PASS only if T, C, S and R are each PASS. Any mandatory FAIL makes overall FAIL. With no FAIL but one or more mandatory INCOMPLETE/NOT TESTED, overall is not PASS; report INCOMPLETE if an attempt was made, otherwise NOT TESTED.
+6. A successful adversarial control suite is a separate result and never upgrades the actual archive's acceptance status.
+
+### Stop conditions and evidence preservation
+
+Stop immediately and isolate the exercise if:
+- A command/API request targets an unapproved account, bucket, prefix, object version or production workflow.
+- A real secret, private key or primary credential is exposed or unexpectedly available.
+- Any protected object, retention setting, IAM policy, trust anchor or live resource changes unexpectedly.
+- The verifier, environment or source of evidence cannot be authenticated.
+- The operator cannot distinguish synthetic fixtures from actual archive members.
+- A provider response or log suggests a write/delete/retention mutation outside the approved test scope.
+- The independent witness/reviewer detects unexplained evidence substitution, rollback or split view.
+
+Preserve the first failure report and available logs; do not clean up by deleting evidence. If a secret is exposed, stop and follow an authorized credential-incident procedure outside the drill. Classify the affected test FAIL if a prohibited action/control violation occurred, otherwise INCOMPLETE if execution could not safely continue. Do not attempt automatic remediation.
+
+### Retest and corrective-action rules
+
+- Every finding receives a unique ID, severity, affected controls, root-cause hypothesis, owner (when assigned), corrective action, evidence needed to close and retest scope.
+- Preserve the original failed/incomplete report immutably. A correction creates a new bundle/revision, manifest, checkpoint and report; never overwrite or relabel the old report.
+- Retest the failed check plus all downstream checks whose inputs or trust depend on it.
+- Changes to signer/key/trust bootstrap, canonicalization, manifest schema, verifier build, expected inventory, object identity or checkpoint require re-running affected trust/inventory checks and dependent layers.
+- Byte repair or missing-object replacement requires new immutable object identity and manifest revision, then re-run C-01 through C-05 and all dependent S/R checks.
+- Semantic parser/rules change requires full affected S-01 through S-04 checks and any dependent usability checks; preserve old parser and results.
+- Environment/credential separation issue requires repeat P-02/P-06 and R-01 onward in a fresh environment.
+- Reviewer/evidence-custody defect requires new independent review and evidence retention; do not reuse an invalid approval.
+- A retest may close a finding only when the new evidence passes and the reviewer records the exact superseding report. Historical failure remains visible.
+- Any unresolved critical finding prevents overall PASS. No risk acceptance or waiver process is defined; such a process would need explicit separate approval and must not relabel a failed mandatory control as passed.
+
+### What remains intentionally unselected
+
+No RPO/RTO targets, recovery cadence, sampling policy, provider, account, bucket, object-lock duration, retention, verifier implementation, report schema, signer, witness, reviewer, cost ceiling, service-level target or staffing model is selected. One drill can establish only scoped observed recovery performance; it cannot establish ongoing durability or a statistically reliable recovery-time guarantee.
+
+### Sources
+
+- NIST SP 800-84, Guide to Test, Training, and Exercise Programs for IT Plans and Capabilities: https://csrc.nist.gov/pubs/sp/800/84/final (design, development, conduct and evaluation of exercises).
+- NIST SP 800-34 Rev. 1, Contingency Planning Guide for Federal Information Systems: https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final (contingency planning, recovery strategies and requirements).
+- NIST SP 800-184, Guide for Cybersecurity Event Recovery: https://csrc.nist.gov/pubs/sp/800/184/final (recovery planning, playbooks, testing and improvement).
+- NIST Recovery Point Objective definition: https://csrc.nist.gov/glossary/term/recovery_point_objective
+- NIST Recovery Time Objective definition: https://csrc.nist.gov/glossary/term/recovery_time_objective
+- CISA StopRansomware Guide: https://www.cisa.gov/sites/default/files/2023-10/StopRansomware-Guide-508C-v3_1.pdf (offline encrypted backups and regular availability/integrity testing in a disaster-recovery scenario).
+
+**Status:** acceptance protocol and gates are proposed only. No drill, synthetic fixture, verifier, provider, account, credential, archive, workflow or recovery environment accessed or changed. No RPO/RTO, cadence, provider, owner or implementation selected. PRs remain open/unmerged; no merge/rebase. Research progress remains 80%.
