@@ -1616,3 +1616,20 @@ Read the complete legacy Python runner (main SHA `9fd301591a9c356e191f56eeea2605
 - Its old bootstrap and matched-random procedures target the legacy subset/non-overlap estimand and cannot be repurposed for the new first-touch comparison.
 - Future implementation invariant: construct the canonical full eligible technical-event ledger first; attach pattern flags and detector metadata without removing events; then apply the identical first-touch outcome engine to both groups. Pattern detection must not determine technical-event eligibility.
 - No new calculations or source/workflow/data/Pine changes. Progress remains 75%.
+
+
+## 2026-12-29 — Source legitimacy and data-provenance audit
+
+The user reiterated that research must use valid and legitimate sources. Checked primary-source references:
+- Official TA-Lib Python repository: https://github.com/TA-Lib/ta-lib-python
+- Official TA-Lib wrapper release v0.6.8: https://github.com/TA-Lib/ta-lib-python/releases/tag/v0.6.8 (official release page identifies short commit `cbd8921`). Existing research workflow pins TA-Lib 0.6.8; preserve this for detector parity.
+- PyPI TA-Lib 0.6.8 release record: https://pypi.org/project/TA-Lib/0.6.8/. PyPI currently reports no provenance attestations for the release files. Record this as a supply-chain transparency limitation; do not claim provenance-attested artifacts.
+- Official Binance public-data repository: https://github.com/binance/binance-public-data. It documents monthly/daily Spot klines and SHA-256 checksum files, plus the SPOT timestamp unit change to microseconds from 2025-01-01.
+- Official Binance Spot REST kline documentation: https://github.com/binance/binance-spot-api-docs/blob/master/rest-api.md#klinecandlestick-data; official public market-data-only endpoint documentation: https://github.com/binance/binance-spot-api-docs/blob/master/faqs/market_data_only.md.
+
+Audit of the repository's existing `scripts/verify-binance-4h-candles.mjs`:
+- It verifies SHA-256 checksums of downloaded official Binance archive files and compares selected project rows. Coverage is 90 correction-date project rows plus four special timestamps; four special timestamps also receive monthly-archive and current REST checks.
+- This is useful independent corroboration, but not a complete comparison of every row in the four CSVs. The full DATA-01 audit proves internal consistency and exact-duration eligibility; it does not authenticate every historical candle against Binance.
+- Do not claim all 62,399 source rows are Binance-archive verified. Any new analysis must either add a full-history archive/checksum verification gate or prominently label the dataset provenance as selected-row corroborated only.
+- New runner must preserve exact TA-Lib 0.6.8 functions/defaults and must not use third-party or hand-coded pattern substitutes. External primary sources authenticate library and data semantics; the study-case PDF remains the governing research foundation.
+- No new calculation or workflow run in this audit. No data/Pine changes. Progress remains 75%.
