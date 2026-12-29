@@ -1,0 +1,56 @@
+{
+  "purpose": "Application receipt for the single user-approved BTCUSDT 2026-12-21 4h correction.",
+  "approval": "User approved on 2026-12-29.",
+  "symbol": "BTCUSDT",
+  "interval": "4h",
+  "openTime": "2026-12-21T00:00:00Z",
+  "originalCsvSha256": "bbe805e6c69cf1bc32009d414e509575b3b4a83600c29fb8c86186eb5185459c",
+  "correctedCsvSha256": "830207da0769acc63eaef5e4408e32654b145fcb4144120172bb947c5c1c4185",
+  "originalFileGitBlobSha": "794d015f034d7a49ac23437322a5a3bbe0dc9683",
+  "originalRow": [
+    "2026-12-21T00:00:00.0000000+00:00",
+    "46442.96000000",
+    "46472.66000000",
+    "45775.00000000",
+    "45906.50000000",
+    "1430.19296000",
+    "2026-12-21T03:59:59.9990000+00:00",
+    "65895885.59851500",
+    "324507"
+  ],
+  "correctedRow": [
+    "2026-12-21T00:00:00.0000000+00:00",
+    "46442.96000000",
+    "46472.66000000",
+    "45510.72000000",
+    "45580.63000000",
+    "3233.01714000",
+    "2026-12-21T03:59:59.9990000+00:00",
+    "148505056.01912750",
+    "768429"
+  ],
+  "dailyArchiveUrl": "https://data.binance.vision/data/spot/daily/klines/BTCUSDT/4h/BTCUSDT-4h-2026-12-21.zip",
+  "dailyArchiveSha256": "0df56041aeeeef0f343640ca276f38b9e893150e82d29948cefeefa9d5371725",
+  "restEndpoint": "https://data-api.binance.vision/api/v3/klines",
+  "restParams": {
+    "symbol": "BTCUSDT",
+    "interval": "4h",
+    "startTime": 1797811200000,
+    "limit": 1
+  },
+  "dailyArchiveRestAgreement": true,
+  "onlyTargetRowChanged": true,
+  "fieldsChanged": [
+    "Low",
+    "Close",
+    "Volume",
+    "QuoteVolume",
+    "Trades"
+  ],
+  "fieldsUnchanged": [
+    "Open",
+    "High",
+    "OpenTime",
+    "CloseTime"
+  ]
+}
