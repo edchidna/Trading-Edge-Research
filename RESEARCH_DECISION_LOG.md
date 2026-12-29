@@ -3665,3 +3665,19 @@ Accordingly, do not describe the leading candidate as conditional-on-training co
 - This remains cellwise; no shared cross-cell U/C path feasibility, sharp joint bound or aggregate is implied.
 
 **Status:** theoretical refinement only; not approved. No confidence region, block length, conditional-law assumption, mixing-rate condition, multiplicity family, sparse-cell policy or aggregation is selected. No market-data endpoints, tests, confidence intervals, resampling, scripts, workflows, CSVs or Pine code were generated or changed. Research progress remains 80%; PRs remain open/unmerged.
+
+
+## 2026-12-29 — dependence and subsampling assumptions for the primitive-moment route (literature refinement; proposal only)
+
+A candidate sufficient condition for a multivariate CLT of the bounded timestamp-level vector Z_t is strict stationarity plus an Ibragimov-type alpha-mixing summability condition: for some δ>0, Σ_{k≥1} α_Z(k)^{δ/(2+δ)} < ∞, finite (2+δ) moments and nondegenerate long-run covariance in relevant directions. Bounded indicator/count components satisfy the moment condition when per-cell timestamp counts are bounded. This does not establish stationarity, the mixing rate, or nondegeneracy for the crypto data. Cross-cell/category dependencies may make the long-run covariance singular; the limiting quadratic-form distribution and continuity at its target quantile must be checked.
+
+Romano–Shaikh's consecutive-block extension additionally requires the relevant statistic to have the required limit law and block sizes b_n→∞ with b_n/n→0. This is asymptotic and does not choose a practical finite-sample block length. The earlier 83-bar pattern-study selector and 48/96/192 sensitivity lengths are not transferable to this problem. No blocks may cross integrity boundaries without a separate argument.
+
+Finite-window inheritance is conditional: if the underlying market-plus-data-quality process is stationary alpha-mixing and Z_t is a measurable function of a fixed finite window, the transformed vector remains alpha-mixing with a shifted dependence range. The detector's armed state must be proven finite-memory; missingness/integrity state must be represented; and future outcome maturity through 48 bars must be included. These conditions have not been demonstrated for the existing event process. Locally stationary, piecewise-regime or deterministic integrity breaks require another theory.
+
+Sources:
+- Ibragimov (1962), “Some Limit Theorems for Stationary Processes,” *Theory of Probability and Its Applications* 7(4), DOI https://doi.org/10.1137/1107036.
+- Politis, Romano & Wolf (1999), *Subsampling*, Theorem 3.2.1.
+- Romano & Shaikh (2010), Theorem 2.2 and Remark 2.2, DOI https://doi.org/10.3982/ECTA6706.
+
+**Status:** literature refinement only. No mixing rate estimated, stationarity test run, block length selected, subsampling or market-data calculation performed. Proposal remains unapproved; research progress remains 80%.
