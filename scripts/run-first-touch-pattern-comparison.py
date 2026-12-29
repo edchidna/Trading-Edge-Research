@@ -265,6 +265,7 @@ def main():
    "method":"Every monthly Spot 4h archive spanning each CSV date range; verify supplied SHA-256, then compare every eligible full-duration project row across OHLCV, CloseTime, QuoteVolume and Trades.",
    "symbols":checks,"omission_policy":"Official rows absent from project files are counted, not inserted. Invalid/shortened project rows are excluded from feature calculations."}}
  (OUT/"provenance.json").write_text(json.dumps(provenance,indent=2)+"\n")
+ print(json.dumps(provenance["binance_full_history_verification"],indent=2))
  if provenance["binance_full_history_verification"]["status"]!="passed":
   raise RuntimeError("Full-history Binance verification failed. No pattern or first-touch calculations were run.")
  structural=[]; pattern_rows=[]; ledger=[]
