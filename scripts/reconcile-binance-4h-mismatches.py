@@ -176,8 +176,12 @@ def main():
     path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"targetRows": len(targets), "checksumVerifiedDailyArchives": len(CACHE),
                       "counts": counts, "retrievalErrors": len(errors), "report": str(path)}, indent=2))
-    if errors:
-        raise SystemExit(2)
+    flagged_checks = [x for x in results if x["reference"] in ("daily_archive", "current_rest_api")]
+    if (errors or len(flagged_checks) != 56
+            or any(x.get("status") != "matching" for x in flagged_checks)
+            or len(child_checks) != 4
+            or any(x.get("status") != "matching" for x in child_checks)):
+        raise SystemExit("DATA-01 flagged-row daily/REST corroboration or 1h child checks failed; research must remain blocked.")
 
 if __name__ == "__main__":
     main()
