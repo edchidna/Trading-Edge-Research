@@ -2960,3 +2960,56 @@ No new calculations were performed. No source, workflow, market data, Pine code,
 - Across the 768 paired configuration cells (asset × lookback × direction × partition × ATR distance × horizon), pattern-present versus pattern-absent favourable-share differences were mixed: 392 positive, 374 negative, 2 ties; median difference +0.392 percentage points, interquartile range -8.186 to +7.614 points. This is a descriptive consistency check only. The cells are highly dependent, sample sizes differ, and this count is not an inferential test or evidence of a pattern edge.
 - No structural ledger or summary arithmetic defect was found in these checks. The audit does not establish detector predictive validity, uncertainty bounds, independence, or calibration. Continue to prohibit best-cell selection and inferential claims until the uncertainty/multiplicity protocol is proposed and approved.
 - PR #2 remains open and unmerged. Its current description still labels the work documentation-only even though the branch now includes research scripts/workflow changes and generated research documentation; this is a metadata mismatch to correct before any future merge review. No merge was performed.
+
+
+## 2026-12-29 — inference protocol proposal (pending user approval; no tests run)
+
+### Purpose and status
+
+- The DATA-01-gated descriptive artifact has passed structural checks. Its 768 configuration cells are dependent because they reuse events, assets, lookbacks, horizons and overlapping market paths. Treating event rows or cells as independent would understate uncertainty.
+- This section proposes an uncertainty and multiplicity protocol for review. It is not prescribed by the study-case PDF, is not an approved formula, and does not authorize inferential calculations yet.
+- No inferential tests, bootstrap runs, confidence intervals, adjusted p-values, feature selection, or Pine changes have been performed under this proposal.
+
+### Proposed estimand
+
+- For each frozen configuration cell (asset × lookback × direction × partition × ATR distance × horizon), estimate the difference in favourable-first-touch incidence:
+  `Delta = F_share(pattern-present) - F_share(pattern-absent)`.
+- Use the existing `F_share` definition: F events divided by all eligible events in that group. A, U, N and C remain in the denominator and are separately reported. Therefore this is favourable-first-touch incidence per event, **not** the probability of F conditional on a resolved F/A contest and not a trade win rate.
+- Keep BTC, ETH, SOL and BNB separate; keep UP and DOWN separate; do not pool assets or pattern families. The seven-family pooled presence flag remains the only pattern feature in this comparison. Family/polarity breakdowns remain descriptive.
+- Preserve the complete F/A/U/N/C vector in outputs. The inferential primary statistic is only the F-share difference; do not quietly promote another outcome category after seeing results.
+
+### Proposed dependence-aware uncertainty procedure
+
+- Use a stationary block bootstrap on the chronological 4H signal-time index, not an IID event bootstrap and not the previous one-position-at-a-time random sampler.
+- Resample whole UTC time blocks jointly across BTC, ETH, SOL and BNB. At each sampled timestamp, carry every asset's events and all configuration/event records together. This preserves contemporaneous cross-asset shocks and the dependence between lookbacks, ATR distances, horizons, pattern labels and overlapping signal paths.
+- Keep the original integrity/availability masks and partition labels attached to their timestamps. Never create synthetic candles, join indicator warm-ups across source gaps, or allow a resampling block to cross train/validation/recent partition boundaries. The bootstrap operates on the frozen event ledger; it does not recompute signals or pretend that the observed event set was regenerated.
+- Set the expected block length using a corrected Politis–White automatic block-length selector (Politis & White, 2004; correction by Patton, Politis & White, 2009) applied to the relevant chronological score/influence series. Because the longest outcome horizon is 48 bars and paths overlap mechanically within that window, impose a proposed minimum expected block length of 48 4H bars. This 48-bar floor is a conservative project convention, not a theorem from those papers.
+- Report sensitivity runs at expected block lengths of 48, 96 and 192 bars in addition to the automatically selected length. If the automatic selector cannot be applied reliably to the sparse/event score series, stop and return the issue for review rather than substitute an arbitrary length.
+- Generate 10,000 bootstrap replicates for final inference, with a fixed recorded random seed and Monte Carlo diagnostics. A smaller pilot may be used only to test implementation and must not be reported as evidence.
+
+### Proposed multiplicity control
+
+- Treat every frozen cell in the full comparison grid—4 assets × 4 lookbacks × 2 directions × 3 partitions × 4 ATR distances × 2 horizons = 768—as one family of hypotheses for the pooled seven-family pattern-presence effect.
+- Use studentized statistics and the Romano–Wolf stepdown max-T procedure to control family-wise error at 5%, using the same synchronized block-bootstrap replicates for all cells. Report adjusted p-values and 95% simultaneous confidence intervals; retain unadjusted estimates as descriptive context only.
+- This controls multiplicity within this explicitly frozen 768-cell grid. It does **not** correct for every prior experiment, alternative detector, feature, parameter or analysis already explored elsewhere in the project. Therefore even adjusted findings remain exploratory and cannot be described as prospective confirmation.
+- Do not use the smallest adjusted p-value, largest effect, or most favourable cell to choose a live setting. No target distance, horizon, asset, lookback or pattern family is selected by this analysis.
+
+### Limitations and required implementation checks
+
+- This is conditional inference on the observed, DATA-01-verified event ledger. Because signals are not regenerated in bootstrap samples, uncertainty from detector/event-generation itself is not fully represented.
+- The stationary bootstrap assumes dependence weakens sufficiently with time under its regularity conditions. Crypto regime changes and nonstationarity may violate those assumptions; report block-length sensitivity and partition-specific results, and avoid claiming universal calibration.
+- Before implementation, validate the synchronized timestamp/block construction, integrity masks, partition isolation, sparse score series, corrected automatic block-length routine, studentization, and Romano–Wolf stepdown implementation against small deterministic fixtures.
+- Keep training and previously exposed recent partitions labelled as such. None is an untouched prospective holdout. A later untouched chronological period would be needed for genuinely prospective validation.
+- The 48/96/192 sensitivity lengths, 48-bar floor, 10,000 replicates, F-share estimand, 768-cell family and 5% family-wise threshold are all proposed operational choices requiring user approval; they are not study-case PDF requirements.
+
+### Primary methodological sources
+
+- Politis, D. N. & Romano, J. P. (1994), “The Stationary Bootstrap,” *Journal of the American Statistical Association*, 89(428), 1303–1313. DOI: https://doi.org/10.1080/01621459.1994.10476870
+- Politis, D. N. & White, H. (2004), “Automatic Block-Length Selection for the Dependent Bootstrap,” *Econometric Reviews*, 23(1), 53–70. DOI: https://doi.org/10.1081/ETC-120028836
+- Patton, A., Politis, D. N. & White, H. (2009), “Correction to ‘Automatic Block-Length Selection for the Dependent Bootstrap’,” *Econometric Reviews*, 28(4), 372–375. DOI: https://doi.org/10.1080/07474930802459016
+- Romano, J. P. & Wolf, M. (2005), “Stepwise Multiple Testing as Formalized Data Snooping,” *Econometrica*, 73, 1237–1282. DOI: https://doi.org/10.1111/j.1468-0262.2005.00615.x
+- Sullivan, R., Timmermann, A. & White, H. (1999/2002), “Data-Snooping, Technical Trading Rule Performance, and the Bootstrap,” *The Journal of Finance*, 54(5), 1647–1691. DOI: https://doi.org/10.1111/0022-1082.00163
+
+### Approval gate
+
+- Await explicit user approval or requested revisions to this proposal before implementing the bootstrap, calculating confidence intervals/p-values, or making inferential claims. Until then, preserve the current descriptive results and continue no statistical testing.
