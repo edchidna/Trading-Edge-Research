@@ -106,15 +106,23 @@ def verify_symbol(symbol,rows):
  months=list(months_between(first,last)); archives=[]
  with ThreadPoolExecutor(max_workers=8) as pool:
   futures=[pool.submit(verify_month,symbol,m) for m in months]
-  for f in as_completed(futures): archives.append(f.result())
+  for f in as_completed(futures):
+   try: archives.append(f.result())
+   except Exception as exc:
+    return {"symbol":symbol,"status":"failed","error":str(exc),"project_rows":len(rows),
+     "eligible_project_rows":sum(r["valid"] for r in rows),"matched_rows":0,
+     "official_rows_in_project_date_range":0,"official_rows_absent_from_project_not_added":0,
+     "excluded_project_rows":sum(not r["valid"] for r in rows),"mismatch_count":0,
+     "missing_reference_count":0,"mismatches":[],"missing_reference":[],"official_rows_absent_from_project_times":[],"archives":[]}
  archive_map={m:(url,sha,data) for m,url,sha,data in archives}
- mismatches=[]; missing_ref=[]; matched=0; official_absent=0; official_count=0
+ mismatches=[]; missing_ref=[]; missing_project_times=[]; matched=0; official_absent=0; official_count=0
  for month,url,sha,data in archives:
   for t,ref in data.items():
    if not first<=t<=last: continue
    official_count+=1
    p=project.get(t)
-   if p is None: official_absent+=1; continue
+   if p is None:
+    official_absent+=1; missing_project_times.append(datetime.fromtimestamp(t/1000,timezone.utc).isoformat()); continue
    if not p["valid"]: continue
    diffs=[]
    for name,idx in FIELDS:
@@ -132,6 +140,7 @@ def verify_symbol(symbol,rows):
   "official_rows_in_project_date_range":official_count,"official_rows_absent_from_project_not_added":official_absent,
   "excluded_project_rows":sum(not r["valid"] for r in rows),"mismatch_count":len(mismatches),
   "missing_reference_count":len(missing_ref),"mismatches":mismatches[:100],"missing_reference":missing_ref[:100],
+  "official_rows_absent_from_project_times":missing_project_times[:200],
   "archives":[{"month":m,"url":u,"sha256":s,"rows":len(d)} for m,u,s,d in sorted(archives)]}
 
 def segment_rows(rows):
