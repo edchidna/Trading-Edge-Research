@@ -3686,3 +3686,62 @@ This architecture has not been proved or implemented. It still needs a valid dep
 - Identification/assignment bounds and sampling confidence regions remain distinct. Neither layer produces a calibrated point probability or establishes profitability.
 
 **Status and next research step.** This is a population formalization and literature-scope correction only. It does not approve a confidence procedure, local-stationarity assumption, change-point model, conditional estimand, block length, multiplicity rule, sparse-cell policy, or aggregation. Next, compare (a) a joint two-period moment-vector confidence region under an explicitly stated dependence/stability model, (b) a locally stationary or piecewise-regime formulation, and (c) a deliberately narrower conditional-on-training validation estimand. For each, identify what population claim it supports and which assumptions are realistically testable. No market data, forecasts, endpoint values, paired-loss bounds, tests, confidence intervals or resampling runs were generated. No scripts, workflows, CSVs or Pine code changed. PR #2 remains open/unmerged; no merge/rebase. Research progress remains 80%.
+
+
+### 5.29 Comparing historical joint inference, regime-aware inference, and conditional/prospective evaluation (research; proposal only)
+
+**Research question.** Given the train/validation distribution gap and uncertain stability of crypto returns, which inferential target is actually defensible for the approved robust paired-loss statistic?
+
+#### Option A — joint two-period moment inference
+
+**Target claim:** a confidence region for the pair of training and validation population moment vectors, and therefore for the mapped robust paired-loss endpoint pair.
+
+**Strength:** retains uncertainty in both the training-derived candidate interval and validation loss moments. It most closely matches the originally intended unconditional historical population claim.
+
+**Main obstacle:** the train and validation windows are different chronological eras. A conventional stationary alpha-mixing theorem for one common distribution is insufficient if the distribution changes between periods. A joint CLT for two sample averages from one weakly dependent stationary process is not a valid shortcut unless common stationarity/stability is justified. A nonstationary triangular-array or locally stationary theorem would need to be specified and checked for the timestamp-level vector, including forward 24/48-bar outcome transforms, event-rate changes, denominator positivity and 768-cell simultaneous coverage.
+
+**Assessment:** conceptually complete but currently too assumption-heavy. No ready-made paper reviewed so far supplies the project's exact two-period, high-dimensional, partially identified endpoint procedure.
+
+#### Option B — locally stationary or piecewise-regime inference
+
+**Target claim:** a time-varying or regime-specific distribution of the event/category moment vector, rather than one unconditional distribution for all years.
+
+**Evidence and trade-offs:**
+- Pesaran & Timmermann (2004), “How Costly is it to Ignore Breaks when Forecasting the Direction of a Time Series?”, *International Journal of Forecasting* 20(3):411–425, DOI 10.1016/S0169-2070(03)00068-2, show theoretically that ignoring sufficiently large structural breaks can materially harm directional forecasting and that conditioning on the most recent break can help. This does not mean every detected break should be modelled or that break-conditioned estimation is always superior.
+- Boot & Pick (2020), “Does Modeling a Structural Break Improve Forecast Accuracy?”, *Journal of Econometrics* 215(1):35–59, DOI 10.1016/j.jeconom.2019.07.007, explicitly address the bias–variance trade-off and develop a test for whether modelling a break improves forecast accuracy. Their result cautions against automatically modelling small breaks.
+- Giraitis, Kapetanios & Price (2013), “Adaptive Forecasting in the Presence of Recent and Ongoing Structural Change,” *Journal of Econometrics* 177(2):153–170, DOI 10.1016/j.jeconom.2013.04.003, study downweighting older observations under ongoing change; the degree of downweighting must itself be selected rather than guessed.
+- Dahlhaus (2012), DOI 10.1016/B978-0-444-53858-1.00013-2, supplies a locally stationary framework only under a specified smooth-evolution model. Abrupt breaks and smooth local evolution are different assumptions.
+
+**Main obstacle:** selecting break dates, regime count, local bandwidth or rolling-window length from the same history creates additional selection uncertainty. A regime-specific confidence claim also needs enough observations per regime and a multiplicity plan. No regime detector, break test, window, bandwidth or regime model has been approved.
+
+**Assessment:** scientifically relevant as a sensitivity/design family, but not a default solution. It risks adding unapproved complexity and selection bias before the project has established a candidate forecast with incremental value.
+
+#### Option C — conditional-on-training historical validation
+
+**Target claim:** conditional on the realized training sample and its fixed candidate interval [L,U], quantify the robust paired-loss endpoint over the specified historical validation origins.
+
+**Strength:** avoids pretending the training interval was freshly sampled or estimating its uncertainty. It cleanly narrows the claim to “how this frozen training-derived candidate range compares on this named validation period.” It is the most direct way to isolate the validation-period comparison.
+
+**Limitations:** it does not support an unconditional population claim about both training and validation; it does not account for training-estimation uncertainty; and conditionality does not make the validation process stationary. If the full validation period is treated as the finite historical population, the endpoint is a deterministic descriptive quantity for those observed eligible origins, not a sampling confidence interval. If inference to future validation-like observations is desired, an explicit within-validation stability/dependence assumption is still required.
+
+**Assessment:** the cleanest historical analysis if we deliberately label it descriptive/conditional and do not attach an unjustified confidence interval. It should not be sold as proof of future generalization.
+
+#### Option D — prospective rolling-origin evaluation after protocol freeze
+
+**Target claim:** performance of a frozen forecasting procedure as it would have operated through a genuinely future sequence of forecast origins, under a predeclared update/retraining policy.
+
+**Design principles:** forecast origins advance chronologically; only information available at each origin may be used; each 24/48-bar outcome is scored only after it matures; all training-derived quantities are recalculated according to a frozen schedule; the 48-bar embargo is respected whenever a fitted model is trained/validated; and the one-candle baseline uses the same origins and target. The update schedule, expanding-versus-rolling training window, candidate probability estimator and missing-outcome policy must all be fixed before evaluation. Multiple separated evaluation periods are preferable to relying on one market phase.
+
+Tashman (2000), “Out-of-Sample Tests of Forecasting Accuracy: An Analysis and Review,” *International Journal of Forecasting* 16(4):437–450, DOI 10.1016/S0169-2070(00)00065-0, reviews fixed versus rolling origins, recalibration, rolling windows and multiple test periods; it recommends rolling-origin evaluation and multiple test periods to reduce sensitivity to one phase. Hewamalage, Ackermann & Bergmeir (2023), “Forecast Evaluation for Data Scientists: Common Pitfalls and Best Practices,” *Data Mining and Knowledge Discovery*, DOI 10.1007/s10618-022-00894-5, stress that the right evaluation design depends on the type of nonstationarity and that even rolling-origin evaluation cannot anticipate a future structural break absent from the observed sample.
+
+**Assessment:** the strongest eventual test of generalization, but it requires a frozen candidate forecast procedure and prospective data. The current project has not approved the probability estimator's update schedule, and the existing historical partitions have already been exposed; therefore this is a future gate, not something to simulate retrospectively and call prospective.
+
+#### Comparative conclusion / recommended sequence
+
+1. Do not claim one unconditional historical confidence region across the existing train and validation periods until a defensible two-period nonstationary sampling model is established.
+2. If historical paired-loss calculations are later authorized, the most defensible first report is the finite-period, conditional-on-training descriptive result: hold the realized training interval fixed, report the validation robust identification bounds and full U/C diagnostics, and do not call them sampling confidence intervals or future probabilities.
+3. Keep regime-aware inference as a separate sensitivity/research track. Do not select break dates, windows, bandwidths or regime-specific cells after seeing which produces the best result.
+4. Treat prospective rolling-origin evaluation after a complete protocol freeze as the eventual generalization gate. It must be genuinely post-freeze and must not reuse the already-exposed validation/recent periods as if untouched.
+5. None of these options changes the approved estimator or robust paired-loss identification bounds. No option is approved for implementation or calculation yet; the user must approve the intended inferential claim and scope first.
+
+**Status.** Literature comparison only. No break detection, regime segmentation, rolling-window selection, forecasts, endpoint values, paired-loss bounds, tests, confidence intervals, resampling, market-data calculations, scripts, workflows, CSVs or Pine code were run or changed. Sparse-cell policy, aggregation, joint-vs-cellwise summaries and multiplicity remain open. PR #2 remains open/unmerged; no merge/rebase. Research progress remains 80%.
