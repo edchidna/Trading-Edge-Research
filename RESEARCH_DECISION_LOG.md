@@ -4910,3 +4910,21 @@ If an additional assumption were made that a fresh \(h_t\sim N(0,1)\) is drawn i
 **Scope boundary:** H can only be considered as an unconditional joint OHLC-geometry reference or cross-asset dependence benchmark in its current form. It must not be represented as a context-aware forecast, finite-recursive Markov model or calibrated next-candle predictor. A future conditional extension would need either frozen pre-candle observable predictors with exact effects on all margins, or a persistent latent-factor transition/filter with initialization and update rules. No such extension, predictor set, factor count, regime structure or update rule is selected. Prior negative/neutral feature findings do not justify adding volume, relative ATR, support/resistance or patterns.
 
 Any later conditional model must use only information available at the forecast origin, train/freeze transformations chronologically, respect the approved horizon embargo, and undergo fresh prospective evaluation. This clarification is not approval to fit or implement H. No model, data, script, workflow, detector or Pine code changed; progress remains 80%.
+
+
+## 2026-12-29 — gap-aware resampling requirement for the one-factor sign test
+
+The synchronized sample contains 13,932 timestamps where all four assets have eligible full-duration candles. It must not be assumed to be 13,932 consecutive 4H observations. The integrity audit records shortened candles and BTC missing 4H slots. Removing excluded timestamps can leave non-consecutive rows in the compressed synchronized table.
+
+A stationary bootstrap applied to compressed row indices could therefore join observations separated by one or more missing/excluded 4H slots. Its nominal block length would count retained rows rather than elapsed 4H bars, creating artificial adjacency and potentially distorting dependence.
+
+**Mandatory pre-inference audit:** reconstruct the full UTC 4H grid within each chronological partition; mark each slot jointly valid only when all four assets have eligible full-duration candles at the exact open time; define breaks for any timestamp gap, any asset integrity-segment change, and partition boundaries. Compute the eight-indicator influence vector only at jointly valid slots, without compressing elapsed time. Report grid/valid/invalid counts by reason, contiguous-run count and run-length distribution, and counts of 48/96/192-bar blocks that fit wholly within valid runs.
+
+The current stationary-bootstrap proposal is not executable until gap handling is specified. Candidate approaches have distinct assumptions:
+- Calendar-grid block resampling with a validity mask preserves elapsed time, but must specify missing-slot numerator/denominator treatment and whether missingness is fixed or stochastic.
+- Within-run block resampling avoids artificial adjacency, but can discard dependence across gaps; a gap is not automatically a regeneration point.
+- A gap-aware dependent bootstrap/HAC method may preserve timestamp distances and the observed mask, but needs its own validity argument.
+
+No approach is selected. Do not choose based on interval width or significance. First perform the read-only common-valid run inventory, then specify a method compatible with the observed structure. If block-length requirements cannot be met, mark the affected partition INCOMPLETE rather than shortening blocks or bridging gaps.
+
+No run inventory, bootstrap, CI or p-value was produced in this step. The sign test remains unrun and unapproved; H remains a proposal. No data, script, workflow, model, detector or Pine code changed. Research progress remains 80%.
