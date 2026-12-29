@@ -2553,3 +2553,32 @@ These proposed methods may be investigated only where they operationalize a PDF 
 - Projection research is likewise an operational extension: the PDF supports measurable, testable, cost-aware forecasts but does not tell us how to calculate price targets. Any proposed first-touch framework, ATR anchor or target calibration must be presented as a proposal with trade-offs and approval before implementation.
 - The project must preserve the PDF as the highest-level foundation while clearly labelling all technical formulas as proposed research methods unless the PDF explicitly states them.
 - No code, data, workflow or Pine implementation was changed by this traceability audit. No new method is approved.
+
+
+
+## 2026-12-29 — PDF-principle implementation coverage audit (static; open gaps retained)
+
+This audit compares the governing PDF principles with the current documented research controls. “Covered” means a control or study exists; it does not mean the final indicator or deployment gate has passed.
+
+### Principle coverage and unresolved gaps
+
+- **System chain / tool fit / measurable inputs (sections 1–3): PARTIALLY COVERED.** The analytical specification separates data integrity, structural event, evidence, context, tradeability/risk and management. Candidate features are numerically defined in existing protocols. However, the final forecast-to-projection system is not yet validated end-to-end, and several feature/target definitions remain proposals.
+- **Break-even and costs (section 4): COVERED IN EXECUTION STUDIES; NOT YET CLOSED FOR THE FULL PROJECTION PIPELINE.** Historical execution experiments include the 0.10% per-side Spot fee and slippage scenarios. First-touch projection outcomes are price-path classifications, not realized fills or net trade returns; a later execution/feasibility layer must not confuse target touch with profitable executable realization.
+- **No future leakage (section 5): PARTIALLY COVERED; DATA-INTEGRITY BLOCKER REMAINS.** Protocols use completed signal candles and next-open entry assumptions, and pattern definitions require confirmation by the forecast close. However, the source audit found shortened Binance candles whose OpenTime appears regular while CloseTime is early; historical parsers ignore CloseTime. Until the integrity contract is applied consistently, partial candles can contaminate features, event eligibility and outcomes.
+- **Correlation / confidence discipline (sections 6–7): DESIGN CONTROLS DOCUMENTED; FINAL CALIBRATION NOT COMPLETE.** Correlated indicators and patterns cannot be counted as independent votes; sample counts and uncertainty are required. No confidence percentage or score is approved. First-touch censoring, dependence and valid joint inference remain unresolved.
+- **Chronological validation (section 8): PARTIALLY COVERED.** Train/validation/recent partitions and purge rules exist in prior experiments, but the recent historical partition is exposed and cannot serve as a fresh holdout. A genuinely prospective, untouched validation stage remains necessary.
+- **Feature/overfit control and simple baseline (sections 9–10): COVERED AS RESEARCH RULES; PROJECTION COMPARISON NOT COMPLETE.** The project rejects large post-hoc searches and requires incremental comparison to a simpler baseline. The pooled six-bar pattern filter was tested and rejected. A technical-only versus technical-plus-pattern first-touch comparison has not been run or approved.
+- **Sample size / dependence (section 11): PARTIALLY COVERED.** Prior studies report counts, bootstrap uncertainty and multiplicity; the first-touch candidate schedule, censoring estimator, temporal dependence treatment and effective-support requirements are still design questions, not approved methods.
+- **Execution speed and timing (section 12): PARTIALLY COVERED.** Prior trade studies distinguish signal from next-open entry and model slippage. The final projection horizon and executable realization contract are not yet selected.
+- **Volatility sizing (section 13): PRINCIPLE IDENTIFIED; OUTSIDE CURRENT INDICATOR SCOPE.** The PDF's position-size relation is not a projection formula. The user's current indicator goal is forecast/projection with personal entry/exit decisions; no position sizing is to be inferred or silently added.
+- **Independent risk controls (section 14): ARCHITECTURE DEFINED; LIVE RULES UNAPPROVED.** The specification separates structural invalidation, execution stop and risk gate. No stop distance, exit rule or position-risk formula is approved.
+- **Error-chain controls (section 15): PARTIALLY COVERED; SOURCE VALIDATION OPEN.** Data integrity, signal causality, execution assumptions and risk are separate audit layers. The partial-candle finding remains an upstream issue that must be resolved before affected research is trusted.
+- **Edge decay / ongoing monitoring (section 16): NOT COMPLETE.** Prior-period validation and a locked prospective baseline exist, but there is not yet a mature monitoring rule, drift trigger or independently validated refresh cadence.
+- **End-to-end net edge (section 17): PARTIALLY COVERED.** Execution studies calculate after-cost outcomes. The projection system has not yet been shown to produce an executable net edge end-to-end.
+- **Drawdowns / losing streaks / risk of ruin (section 18): PARTIALLY COVERED.** Prior trade and portfolio studies examine drawdown and adverse excursion. The current projection-first scope does not yet have an approved position-sizing/risk-of-ruin model; do not invent one.
+- **Explainable system pipeline (section 19): DOCUMENTED, NOT FINAL.** The analytical specification describes the intended layers and boundaries, but remains a research specification, not an approved implementation blueprint.
+- **Staged validation before size (section 20): NOT COMPLETE.** Historical backtests and after-cost studies exist; prospective validation is early and not a basis for deployment. Paper trading and small-real-size stages have not been passed or authorized.
+
+### Priority consequence
+
+The PDF is not a checklist that can be marked complete because research notes exist. The critical blockers are (1) source-candle integrity, (2) a defensible first-touch observation/estimation protocol, (3) validated technical-only projections, (4) any incremental pattern contribution, and (5) untouched prospective plus staged validation. No technical formula, indicator feature or deployment stage is newly approved by this audit.
