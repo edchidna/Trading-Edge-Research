@@ -6888,3 +6888,41 @@ Do not choose among these based on which produces narrower intervals or more sig
 ### Status
 
 This is a mandatory design correction. No run inventory, bootstrap, confidence interval or p-value was produced in this step. The 84-correlation sign test remains unrun and unapproved; H remains a proposal. No data, script, workflow, model, detector or Pine code changed. Research progress remains 80%.
+
+
+## 2026-12-29 — read-only common-valid timestamp run inventory completed
+
+The four frozen main-branch CSVs were re-read without modifying repository files. Blob SHAs matched the previously audited snapshots:
+- BTC `794d015f034d7a49ac23437322a5a3bbe0dc9683`
+- ETH `a578079ce8035401bf231336651956e260020e87`
+- BNB `9e98df11c3bef5bf27a4b7572c24bc13679be01c`
+- SOL `9dd7e07bc8de9228acdfbb35079c874c1f9dd171`
+
+The common four-asset overlap runs from 2020-08-11 04:00 UTC through 2026-12-21 00:00 UTC. The audit reconstructed every 4H UTC grid slot in the three existing partitions and required all four assets to have an eligible full-duration candle at the exact open time.
+
+| Partition | 4H grid slots | Jointly valid | Invalid | Contiguous valid runs | Run lengths (bars) |
+|---|---:|---:|---:|---:|---|
+| Training | 5,752 | 5,746 | 6 | 7 | 794, 308, 407, 30, 658, 282, 3,267 |
+| Validation | 4,092 | 4,092 | 0 | 1 | 4,092 |
+| Previously exposed recent | 4,094 | 4,094 | 0 | 1 | 4,094 |
+| **Total** | **13,938** | **13,932** | **6** | **9** | — |
+
+All six invalid training slots were the same cross-asset shortened-candle timestamps previously identified: 2020-12-21 12:00, 2021-02-11 00:00, 2021-04-20 00:00, 2021-04-25 04:00, 2021-08-13 00:00 and 2021-09-29 04:00 UTC. At each timestamp all four assets had a source row, but none was a full-duration 4H candle. There were no other invalid common-overlap grid slots. Validation and recent partitions are gap-free on the common 4H grid in this frozen snapshot.
+
+Number of possible contiguous windows wholly contained within a valid run (candidate start positions, not independent samples):
+
+| Partition | 48-bar windows | 96-bar windows | 192-bar windows |
+|---|---:|---:|---:|
+| Training | 5,434 | 5,146 | 4,570 |
+| Validation | 4,045 | 3,997 | 3,901 |
+| Previously exposed recent | 4,047 | 3,999 | 3,903 |
+
+The training partition's 30-bar run cannot contain a 48-bar block. Other runs can. These counts establish the available contiguous windows; they do not prove that a particular bootstrap is valid or that candidate blocks are independent.
+
+### Consequence for the inference design
+
+The earlier compressed-row adjacency concern is confirmed but tightly localized: validation and recent are contiguous, while training has six excluded grid slots splitting the synchronized observations into seven runs. A block bootstrap on the 5,746-row compressed training sequence would bridge those six missing 4H slots unless explicitly prevented.
+
+A calendar-grid stationary bootstrap carrying a joint validity mask and influence vector is a candidate worth evaluating: it preserves elapsed 4H positions and carries the missing slots through resampling. It would need a ratio statistic over valid slots, explicit treatment of the resampled valid count, and a missingness assumption. A within-run bootstrap remains another candidate but must account for dependence across the six one-slot gaps rather than declaring them regeneration points. Neither method is selected.
+
+**Next gate:** specify and compare the validity assumptions of the calendar-grid mask bootstrap and a within-run method, including how the influence-series long-run variance is estimated with missing slots. Only then can block-length selection and studentized simultaneous inference be frozen. No bootstrap, p-value, CI or model fit was run. No data, script, workflow, detector or Pine code changed. Research progress remains 80%.
