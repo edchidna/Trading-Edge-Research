@@ -2231,3 +2231,44 @@ The approved per-cell robust paired Brier comparison permits one common candidat
 - Recommended order: first obtain approval of sparse-cell eligibility and fixed aggregation weights; then approve cellwise primary bounds plus the conservative macro outer envelope. Keep sharp joint optimization deferred unless a defensible joint feasible-set construction is developed.
 - Next research item: dependence-aware sampling inference for these bounded paired-loss endpoints, including whether block subsampling or another method has a defensible coverage argument for this non-smooth endpoint functional. Multiplicity and non-estimable-cell handling remain open.
 - No forecasts, labels, Brier scores, paired-loss bounds, aggregates, tests, confidence intervals, bootstrap/subsampling runs, market-data calculations, scripts, workflows, CSVs or Pine code were generated or changed. PR #2 remains open/unmerged; no merge/rebase. Research progress remains 80%.
+
+
+
+## 2026-12-29 — dependence-aware inference for bounded paired-loss endpoints (research proposal; not approved)
+
+### Research question
+How can sampling uncertainty be quantified for the already-approved lower/upper robust paired Brier-loss endpoints without reusing an influence-function bootstrap whose derivation applies to a different statistic?
+
+### Literature findings
+- Andrews & Guggenberger (2009), “Validity of Subsampling and ‘Plug-in Asymptotic’ Inference for Parameters Defined by Moment Inequalities,” *Econometric Theory* 25(3):669–709, DOI 10.1017/S0266466608090257. For specified test-statistic classes, they establish uniform asymptotic validity of subsampling and m-out-of-n methods for partially identified/moment-inequality parameters, allowing dependent observations. This is promising but does not automatically cover the project's exact endpoint functional.
+- Politis, Romano & Wolf (1997), “Subsampling for Heteroskedastic Time Series,” *Journal of Econometrics* 81(2):281–317, DOI 10.1016/S0304-4076(97)86569-4. They develop subsampling confidence procedures for heteroskedastic dependent time series. Their theory supports considering subsampling rather than assuming a generic moving-block bootstrap is valid for a non-smooth statistic.
+- Politis, Romano & Wolf (1999), “Weak Convergence of Dependent Empirical Measures with Application to Subsampling in Function Spaces,” *Journal of Statistical Planning and Inference* 79(2):179–190, DOI 10.1016/S0378-3758(98)00174-8. This provides a broader dependent-series/function-space subsampling foundation, subject to its stationarity and dependence conditions.
+- Bugni (2010), “Bootstrap Inference in Partially Identified Models Defined by Moment Inequalities: Coverage of the Identified Set,” *Econometrica* 78(2):735–753, DOI 10.3982/ECTA8056. The paper's specialized bootstrap can improve coverage-error rates over subsampling under its assumptions; it is not evidence that the project's previous influence-function bootstrap or an off-the-shelf stationary bootstrap applies.
+- Tamer (2010), “Partial Identification in Econometrics,” *Annual Review of Economics* 2:167–195, DOI 10.1146/annurev.economics.050708.143401. It distinguishes the identified set from sampling uncertainty and emphasizes the role of explicit maintained assumptions.
+
+### Mapping to the project statistic
+For each frozen cell, the approved endpoint optimizes the average
+`d_i(p,y)=(p-y)^2-(b_i-y)^2`
+over a common candidate probability `p∈[L,U]` estimated from training and admissible assignments of unresolved validation U/C labels. The minimizing/maximizing unresolved label can switch as p changes; the optimizing p may occur at an interval endpoint or a kink. The statistic is therefore a piecewise extremum functional. The previous influence-function bootstrap was derived for a smooth F-share difference and must not be reused without a new mathematical derivation.
+
+### Leading candidate proposal: synchronized time-series block subsampling
+1. Treat the common 4H timestamp vector across all four assets as the sampling unit. Resample contiguous time blocks synchronously across assets and the full frozen cell family; do not resample individual event/outcome rows.
+2. Carry every event and cell record associated with selected timestamps together, preserving structural-event identity and shared market-time dependence.
+3. Recompute the training-only identification interval [L,U] and the validation robust paired-loss endpoints within each subsample if the target is unconditional sampling uncertainty. If [L,U] is held fixed, the resulting statement is conditional on the observed training sample and must be labelled accordingly.
+4. Never let a block cross a chronological split, an invalid-data/integrity boundary, or a missing 4H slot. No synthetic gap filling.
+5. Use a theoretically defensible subsampling block-length sequence (growing with sample size but remaining small relative to it) and document finite-sample sensitivity. Do not import the prior 48/83/96/192 influence-bootstrap lengths or its Politis–White selected length 83 as if they were validated subsampling choices.
+6. Preserve the distinction between identification/assignment bounds and sampling confidence sets. Subsampling would address sampling variation in the endpoint estimators; it does not narrow the admissible U/C assignments or turn the identification interval into a point forecast.
+
+### Critical limitations and unresolved proof obligations
+- Andrews–Guggenberger's results apply to specified statistic classes and dependence conditions. Before selecting the method, derive the project's endpoint as an admissible extremum/moment-inequality statistic and verify the paper's assumptions, including the relevant moment and dependence/tightness conditions.
+- The Politis–Romano–Wolf time-series results require their own stationarity/dependence framework. Crypto regime shifts and distinct train/validation distributions may violate a simple stationary-series approximation. Resampling does not cure nonstationarity or structural breaks.
+- The approved 48-bar future-model embargo prevents direct 48-bar outcome-window overlap across a split, but it does not prove stochastic independence across the split. Any unconditional inference that resamples training and validation separately needs an explicit argument for cross-boundary dependence.
+- A fixed 48/83/96/192-bar block menu is not an asymptotic subsampling rule. Block-length selection and sensitivity remain unapproved.
+- A simultaneous confidence procedure for both endpoints across the 768-cell family (and treatment of non-estimable cells) remains unresolved. The earlier Romano–Wolf stepdown max-|t| procedure cannot be transferred without proving validity for the new endpoint statistics.
+- A conditional-on-training validation-only subsampling analysis could be simpler, but it answers a narrower question and cannot be presented as full uncertainty in the train-derived candidate interval.
+
+### Status
+This is literature research and a leading-method proposal only; the user has not approved it. No method, block length, studentization, confidence-set construction, multiplicity rule, or sparse-cell policy is selected. No market data or forecast calculations, endpoint calculations, subsampling/bootstrap runs, tests, confidence intervals, scripts, workflows, CSVs or Pine code were changed. Existing PR #2 remains open and unmerged; no merge/rebase. Research progress remains 80%.
+
+### Next research step
+Work through the Andrews–Guggenberger and Politis–Romano–Wolf conditions against the exact robust endpoint functional and the project's partitioned, multi-asset timestamp process. Establish whether a valid unconditional subsampling design is defensible; if not, define the narrower conditional-on-training estimand and state its limitations before asking for approval.
