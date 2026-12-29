@@ -3604,3 +3604,45 @@ A deeper literature cross-check materially narrows the preceding 5.25 proposal.
 **Superseding qualification to 5.25:** synchronized time-series subsampling remains a research avenue, but **direct block-subsampling percentiles of the project's lower/upper endpoint estimates are not recommended and are not approved**. The leading research direction is now to determine whether the paired-loss identified set can be represented as a valid finite-dimensional criterion/moment-inequality problem and use an inversion-based confidence region for the set or its endpoints. Only after that mapping can an appropriate dependence-aware critical-value method be selected. Andrews–Guggenberger (2009) does not by itself establish validity for this project's exact statistic, and Andrews–Guggenberger (2010) requires explicit checks for size distortions.
 
 No endpoint confidence intervals, tests or resampling runs were produced. All prior safeguards and the 80% progress estimate remain unchanged.
+
+
+
+### 5.27 Finite-dimensional representation of the paired-loss identified set (research; proposal only)
+
+**New mathematical reduction.** The robust paired-loss interval can be written as an exact low-dimensional extremum over the candidate probability and unresolved outcomes. For one frozen cell, let (p\in[L,U]) be the common training-derived candidate probability and (b_i\in\{0,0.5,1\}) the frozen one-candle baseline. For a resolved validation label (y_i\in\{0,1\}), define
+`d_i(p,y_i)=(p-y_i)^2-(b_i-y_i)^2`.
+For an unresolved U/C origin, the admissible label set is `{0,1}`. Define
+`g_i(p)=min_{y∈{0,1}} d_i(p,y)` and `h_i(p)=max_{y∈{0,1}} d_i(p,y)`.
+Then the approved robust paired-loss endpoints are exactly
+`Δ_lower = min_{p∈[L,U]} (1/n) Σ_i [d_i(p,y_i) for resolved i; g_i(p) for unresolved i]`
+and
+`Δ_upper = max_{p∈[L,U]} (1/n) Σ_i [d_i(p,y_i) for resolved i; h_i(p) for unresolved i]`.
+The same p is used for every origin in a cell; unresolved labels are allowed to vary independently only within the cellwise robust envelope already approved.
+
+For unresolved observations,
+`d_i(p,1)-d_i(p,0)=2(b_i-p)`.
+Therefore the minimizing/maximizing unresolved label switches only at `p=b_i`. Since the frozen baseline has only three values (0, 0.5, 1), the objective is piecewise quadratic with at most those three internal breakpoints. The extrema can be obtained exactly by checking the interval endpoints, the breakpoints inside [L,U], and the stationary point of each quadratic segment where applicable. This is a mathematical characterization of the already-approved bound, not a change to the estimator and not a new score calculation.
+
+**Finite-dimensional sufficient moment representation.**
+- Within each train/validation partition and cell, the necessary empirical information can be represented by counts/proportions of event origins cross-classified by baseline value `b∈{0,0.5,1}` and outcome status/label (resolved positive F, resolved negative A/N, unresolved U/C), together with the eligible-origin denominator.
+- The training partition's resolved-positive and unresolved counts determine `[L,U]`. The validation partition's cross-classified proportions determine the piecewise-quadratic robust-loss objective. Thus the endpoint mapping is a deterministic function of a finite vector of bounded sample moments/ratios, rather than an arbitrary black-box non-smooth statistic.
+- The origin denominator is part of the moment vector. Any ratio representation requires positive eligible-origin probability; zero or extremely sparse cells remain a separate unresolved eligibility/inference issue. Do not impose a minimum count or pool cells without approval.
+- At timestamp t, all asset/cell event contributions should be represented as one synchronized vector. This preserves cross-asset and cross-configuration dependence; never treat event rows or the eight distance/horizon outcomes per structural event as independent observations.
+
+**Literature connection and a more concrete confidence-set route**
+- Romano & Shaikh (2010), “Inference for the Identified Set in Partially Identified Econometric Models,” *Econometrica* 78(1):169–211, DOI 10.3982/ECTA6706, construct confidence regions for an identified set and for the image of an identified set under a known function. Their paper explicitly gives a time-series extension of its subsampling critical-value construction for consecutive observations under an alpha-mixing condition (see the time-series extension in Section 2.1.4). This is more directly relevant than merely taking percentiles of resampled endpoint estimates.
+- Chernozhukov, Hong & Tamer (2007), DOI 10.1111/j.1468-0262.2007.00794.x, provide criterion-function inversion for confidence regions of identified sets. The finite-moment reduction above suggests a possible way to define the parameter vector and map its confidence region into the paired-loss endpoint image.
+- Andrews & Soares (2010), “Inference for Parameters Defined by Moment Inequalities Using Generalized Moment Selection,” *Econometrica* 78(1):119–157, DOI 10.3982/ECTA7502, provides a GMS alternative for moment-inequality models. Its published abstract establishes uniform size for its stated setup; it is not selected here as a dependent-time-series method without checking the relevant assumptions and long-run covariance treatment.
+- Andrews & Han (2009) and Andrews & Guggenberger (2010), recorded in 5.26, remain essential warnings: no direct resampled endpoint percentiles, and no blanket assumption that any subsampling test is valid.
+
+**Important adaptation gaps**
+1. The project has separate chronological training and validation distributions/segments. A valid confidence region must jointly account for uncertainty in training-derived `[L,U]` and validation loss moments, or explicitly define a narrower conditional-on-training estimand. Treating `[L,U]` as fixed omits training uncertainty.
+2. Romano–Shaikh's time-series extension assumes a suitable alpha-mixing sequence and otherwise retains its theorem conditions. Crypto nonstationarity, structural breaks, and changing event rates may violate stationarity/stability. The project must justify a suitable process class; resampling does not fix regime change.
+3. The per-origin outcome is a forward-looking 24/48-bar path functional. It is a bounded, finite-window transform of the underlying OHLC series, so overlap induces dependence even when signal origins differ. The timestamp-vector process must include this induced dependence and any cross-asset synchrony.
+4. Chronological split boundaries, invalid candles, missing slots, and the frozen event eligibility rules must be retained. A block method must not silently bridge invalid-data segments or alter which origins are eligible.
+5. A joint confidence region for the full 768-cell family would require a simultaneous test/inversion construction. Romano–Shaikh's set-coverage/FWER framework is conceptually relevant, but dimensionality, continuum of candidate p values, non-estimable cells, and computation remain unresolved. The earlier 768-cell Romano–Wolf procedure for a different smooth statistic is not transferable.
+6. This method would quantify sampling uncertainty around an identified set/image. It would not resolve U/C labels, turn the range into a point forecast, establish economic profitability, or justify calibration.
+
+**Current conclusion.** The project statistic has a tractable finite-dimensional representation, making criterion/set inversion a credible next candidate. This is stronger than the prior generic subsampling idea, but it is not yet a validated project procedure. Next research must formalize the population parameter set and sample criterion, map the endpoint pair as an image of that set, then verify the time-series and simultaneous-coverage conditions against Romano–Shaikh (2010) and the underlying Politis–Romano–Wolf results. No block length, critical value, GMS/subsampling implementation, studentization, multiplicity rule, or sparse-cell treatment is selected.
+
+No market data, forecasts, endpoint values, paired-loss bounds, tests, confidence intervals or resampling runs were generated. No scripts, workflows, CSVs or Pine code changed. The 80% progress estimate and open/unmerged PR #2 status remain unchanged.
