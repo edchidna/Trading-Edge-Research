@@ -4899,3 +4899,14 @@ Use empirical moments consistently within each partition. This is a first-order 
 Studentization requires a predeclared stable long-run-variance estimator and non-degenerate bootstrap variance. Do not switch to a fallback based on which result is more favorable. A non-studentized partition-wise max-deviation fallback is permissible only if its scale, critical-value construction and trigger are frozen before execution; otherwise mark that partition INCOMPLETE. Report all three critical values and diagnostics.
 
 This is still conditional on valid within-partition stationary-bootstrap approximation, block-length adequacy and the first-order influence approximation. No bootstrap or inference was run. The sign restriction remains neither accepted nor rejected; H remains unapproved for fitting. Long-run-variance estimation, fallback trigger, numerical tolerances and diagnostics remain to be specified and approved.
+
+
+## 2026-12-29 — scope clarification: static H is not a conditional forecast model
+
+The current H candidate defines a contemporaneous shared standard-normal factor for one synchronized four-asset candle. It has no specified factor transition, no link between the factor and the pre-candle information set \(\mathcal F_{t-1}\), and no lagged observable predictors in its margins. It therefore specifies a one-step unconditional joint distribution, not a conditional 4H forecast law.
+
+If an additional assumption were made that a fresh \(h_t\sim N(0,1)\) is drawn independently of \(\mathcal F_{t-1}\) at each origin, then \(p_H(Y_t\mid\mathcal F_{t-1})=p_H(Y_t)\): the same unconditional forecast would be issued at every origin. That temporal independence assumption is not specified or approved. Without a transition or conditioning rule, the conditional law is undefined.
+
+**Scope boundary:** H can only be considered as an unconditional joint OHLC-geometry reference or cross-asset dependence benchmark in its current form. It must not be represented as a context-aware forecast, finite-recursive Markov model or calibrated next-candle predictor. A future conditional extension would need either frozen pre-candle observable predictors with exact effects on all margins, or a persistent latent-factor transition/filter with initialization and update rules. No such extension, predictor set, factor count, regime structure or update rule is selected. Prior negative/neutral feature findings do not justify adding volume, relative ATR, support/resistance or patterns.
+
+Any later conditional model must use only information available at the forecast origin, train/freeze transformations chronologically, respect the approved horizon embargo, and undergo fresh prospective evaluation. This clarification is not approval to fit or implement H. No model, data, script, workflow, detector or Pine code changed; progress remains 80%.
