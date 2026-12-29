@@ -45,6 +45,7 @@ jobs:
         run: |
           python -m py_compile scripts/run-first-touch-pattern-comparison.py
           python -m py_compile scripts/reconcile-binance-4h-mismatches.py
+          python -m py_compile scripts/apply-approved-btc-2026-correction.py
 
       - name: Reconcile all DATA-01 mismatch rows against daily archives and REST
         run: python scripts/reconcile-binance-4h-mismatches.py
