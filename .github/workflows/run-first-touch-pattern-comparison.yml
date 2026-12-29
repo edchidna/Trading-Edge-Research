@@ -1,0 +1,52 @@
+name: First-Touch Pattern Comparison (Binance Verified)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/master-notes-and-decision-log]
+    paths:
+      - 'scripts/run-first-touch-pattern-comparison.py'
+      - '.github/workflows/run-first-touch-pattern-comparison.yml'
+      - 'market-data/**'
+
+permissions:
+  contents: read
+
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Check out research branch
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: research/master-notes-and-decision-log
+
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+
+      - name: Install pinned numerical and TA-Lib packages
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy==2.2.6 TA-Lib==0.6.8
+
+      - name: Verify TA-Lib runtime
+        run: |
+          python -c "import talib, numpy; print('TA-Lib wrapper:', talib.__version__); print('TA-Lib C runtime:', getattr(talib, '__ta_version__', 'not exposed')); print('NumPy:', numpy.__version__); assert talib.__version__ == '0.6.8'"
+
+      - name: Compile runner
+        run: python -m py_compile scripts/run-first-touch-pattern-comparison.py
+
+      - name: Verify Binance archives and run approved first-touch comparison
+        run: python scripts/run-first-touch-pattern-comparison.py
+
+      - name: Upload verification and research artifacts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: first-touch-pattern-comparison
+          path: research-results/first-touch-pattern-comparison/
+          if-no-files-found: warn
+          retention-days: 90
