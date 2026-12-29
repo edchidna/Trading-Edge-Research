@@ -5048,3 +5048,40 @@ For transparent sensitivity only, the previously discussed 48, 96 and 192 elapse
 **References:** Shao (2010), DOI https://doi.org/10.1198/jasa.2009.tm08744; Andrews (1991), “Heteroskedasticity and Autocorrelation Consistent Covariance Matrix Estimation,” *Econometrica* 59(3), 817–858, https://personal.utdallas.edu/~d.sul/Econo2/andrews91.pdf.
 
 **Status:** Parzen/Gaussian DWB and its variance studentizer are candidates only; bandwidth is unresolved, and the stated asymptotic rate concern is material. No bootstrap, simulation, CI, p-value, fit or code/data/workflow/Pine change was performed. Research progress remains 80%.
+
+
+## 2026-12-29 — fixed-b missing-data inference comparison and DWB rate clarification (proposal only)
+
+### Correction to the DWB bandwidth discussion
+
+The (l_n/n^{1/4}\to0) condition in Shao (2010), Theorem 4.1, is an asymptotic rate restriction for its irregular-lattice smooth-function variance-bias result; it is **not** a finite-sample hard upper bound (l_n<n^{1/4}). For the training partition, (n=5,746) and (n^{1/4}\approx8.7), which is a useful scale diagnostic only. It does not prove that a numerical bandwidth of 48 is invalid at this sample size. It does mean that 48/96/192 cannot be described as comfortably supported by that asymptotic rate condition at the current (n), and the finite-sample approximation error is unquantified. Shao's theorem also requires its stated smooth-function, moment, cumulant, weak-dependence, lattice-design and (l_n)-dependent multiplier conditions; satisfying a bandwidth rate alone is insufficient.
+
+Shao's Section 4 explicitly handles irregularly observed lattice time points using multiplier covariance (a((t_i-t_j)/l)) based on actual time distances. Its asymptotic design is a growing lattice region generated from a fixed finite-union-of-intervals template. The current six isolated invalid slots are fixed observed exclusions in one finite historical training partition; whether the sequence of observed masks satisfies the theorem's asymptotic design formulation is not established. DWB remains a candidate, not a justified ready-to-run method.
+
+### Fixed-(b) HAC with missing observations: candidate family
+
+Rho and Vogelsang (2014), *Heteroskedasticity Autocorrelation Robust Inference in Time Series Regressions with Missing Data*, derive fixed-(b) HAC inference for stationary weakly dependent time-series regression with missing observations. They distinguish:
+- **Amplitude-modulated (AM) series:** retain the full calendar grid and set missing score/residual contributions to zero. This preserves elapsed time. For non-random missing locations, the fixed-(b) limit depends on the exact missing-location configuration; critical values therefore need to reflect that configuration.
+- **Equal-spacing (ES) series:** delete missing observations and relabel the retained observations consecutively. Their fixed-(b) result has the standard Kiefer–Vogelsang limit for random or non-random missingness, but it deliberately treats retained observations as equally spaced and changes the effective distances. That is not suitable as a direct replacement for our calendar-time dependence target unless the inferential estimand is explicitly changed to retained-observation time.
+
+The AM approach is conceptually closer to our requirement than ES because the six exclusions remain at their true UTC 4H positions. However, the paper's formal setup is regression Wald/t inference, not the current 28 smooth pairwise-correlation estimates followed by a signed-graph compatibility test. Extending its fixed-(b) limit to a 28-dimensional max-absolute-studentized influence process, then constructing simultaneous intervals and a graph-cycle decision, requires a separate derivation. The paper does not supply that result automatically.
+
+The missing slots here are six common shortened-candle exclusions in training, not six demonstrated random failures. The AM non-random fixed-(b) limit depends on their positions; this is a feature rather than a defect if the correct functional limit and critical values can be derived. But the published non-random missing design assumes a stable limiting missing-location configuration/proportions. The exact asymptotic sequence corresponding to six isolated exclusions in our finite training span must be stated before invoking that theorem. A vanishing missing fraction does not by itself establish the needed approximation.
+
+### Comparison and current ranking
+
+1. **DWB on actual valid timestamps:** still the most directly relevant published smooth-function method for irregular lattice observations and smooth correlation functionals. It retains elapsed time and does not require resampling the mask. But the current mask's asymptotic design, weak-dependence/moment conditions, bandwidth adequacy, studentization and finite-sample approximation remain unresolved.
+2. **AM fixed-(b) HAC with mask-specific critical values:** promising alternative for a fixed non-random exclusion pattern and potentially avoids pretending that the six gaps are random. It requires a new vector/max-statistic extension of the regression Wald theory and a precise asymptotic treatment of the six locations.
+3. **Calendar-grid mask stationary bootstrap:** still problematic because resampling the mask imposes a stochastic missingness model not established by the data. A fixed-mask bootstrap variant would need a separate validity argument.
+4. **Within-run block resampling:** still not preferred because the six gaps are not regeneration points; it omits cross-gap dependence or creates artificial joins.
+
+### Implications for the proposed sign-constraint test
+
+Do not run the sign test yet. The next research step is a theory-first comparison of (a) DWB smooth-function inference on the fixed observed time set and (b) AM fixed-(b) HAC inference conditional on the exact mask. For each, establish the target normalization, studentizer, joint 28-dimensional process limit, max-statistic critical value, per-partition family-wise error allocation, and conditions for a simultaneous interval-to-signed-graph conclusion. The proposed (0.05/3) union-bound allocation remains a possible cross-partition multiplicity device, but it does not establish the within-partition max-statistic distribution.
+
+No bootstrap, simulation, CI, p-value, model fit, data/script/workflow/Pine change was made. Research progress remains 80%; PRs #2, #3 and #4 remain open/unmerged.
+
+**References:**
+- Shao (2010), “The Dependent Wild Bootstrap,” JASA 105(489), 218–235, DOI https://doi.org/10.1198/jasa.2009.tm08744.
+- Rho and Vogelsang (2014), “Heteroskedasticity Autocorrelation Robust Inference in Time Series Regressions with Missing Data,” working paper, August 2014, PDF: https://files.stlouisfed.org/files/htdocs/conferences/2014-nber-nsf/docs/papers/Rho%2C%20Seunghwa.pdf.
+- Datta and Du (2012), “Nonparametric HAC Estimation for Time Series Data with Missing Observations,” Federal Reserve IFDP 1060: https://www.federalreserve.gov/econres/ifdp/nonparametric-hac-estimation-for-time-series-data-with-missing-observations.htm.
