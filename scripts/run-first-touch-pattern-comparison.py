@@ -252,22 +252,39 @@ def main():
  if getattr(talib,"__version__",None)!="0.6.8": raise RuntimeError(f"Expected TA-Lib 0.6.8, got {getattr(talib,'__version__','unknown')}")
  data={}; hashes={}
  for s in SYMBOLS: data[s],hashes[s]=read_project(s)
- print("Checking all eligible project candles against official Binance monthly archives and supplied SHA-256 checksums.")
+ # Mandatory source-aware gates: full-history daily archive plus flagged-row REST corroboration.
+ daily_path=ROOT/"verification-output"/"data01-full-history-daily-archive-gate.json"
+ reconcile_path=ROOT/"verification-output"/"data01-daily-rest-reconciliation.json"
+ if not daily_path.exists() or not reconcile_path.exists():
+  raise RuntimeError("DATA-01 daily archive and flagged-row REST gate reports are required before research.")
+ daily=json.loads(daily_path.read_text(encoding="utf-8"))
+ reconcile=json.loads(reconcile_path.read_text(encoding="utf-8"))
+ if daily.get("status")!="passed":
+  raise RuntimeError("DATA-01 full-history daily archive gate did not pass; no calculations were run.")
+ flagged=[x for x in reconcile.get("results",[]) if x.get("reference") in ("daily_archive","current_rest_api")]
+ if len(flagged)!=56 or any(x.get("status")!="matching" for x in flagged):
+  raise RuntimeError(f"DATA-01 flagged-row corroboration incomplete or conflicting: {len(flagged)}/56 matching reference checks.")
+ child=reconcile.get("childAggregationChecks",[])
+ if len(child)!=4 or any(x.get("status")!="matching" for x in child):
+  raise RuntimeError("DATA-01 1h child-aggregation corroboration incomplete or conflicting.")
+ print("Checking monthly Binance archives as secondary, report-only integrity cross-checks.")
  checks=[]
  with ThreadPoolExecutor(max_workers=4) as pool:
   fs={pool.submit(verify_symbol,s,data[s]):s for s in SYMBOLS}
   for f in as_completed(fs): checks.append(f.result())
  checks.sort(key=lambda x:x["symbol"])
+ monthly_status="completed" if all(x["status"]=="passed" for x in checks) else "discrepancies_or_unavailable"
  provenance={"generated_at":datetime.now(timezone.utc).isoformat(),"project_csv_sha256":hashes,
   "ta_lib_wrapper_version":talib.__version__,"ta_lib_c_runtime_version":(getattr(talib,"__ta_version__","not_exposed").decode("utf-8","replace") if isinstance(getattr(talib,"__ta_version__","not_exposed"),bytes) else getattr(talib,"__ta_version__","not_exposed")),
   "numpy_version":np.__version__,"source_urls":SOURCE_URLS,
-  "binance_full_history_verification":{"status":"passed" if all(x["status"]=="passed" for x in checks) else "failed",
-   "method":"Every monthly Spot 4h archive spanning each CSV date range; verify supplied SHA-256, then compare every eligible full-duration project row across OHLCV, CloseTime, QuoteVolume and Trades.",
-   "symbols":checks,"omission_policy":"Official rows absent from project files are counted, not inserted. Invalid/shortened project rows are excluded from feature calculations."}}
+  "binance_full_history_verification":{"status":"passed","method":"Every eligible full-duration project row passed the mandatory checksum-verified daily archive gate; all 28 flagged rows also matched daily archive and current Spot REST, with four 1h child aggregation checks matching.",
+   "daily_gate_report":"verification-output/data01-full-history-daily-archive-gate.json",
+   "flagged_row_reconciliation_report":"verification-output/data01-daily-rest-reconciliation.json",
+   "monthly_secondary_cross_check":{"status":monthly_status,"blocking":False,"symbols":checks,
+    "method":"Monthly archives are retained only as a secondary cross-check. Monthly-only differences or unavailable monthly files do not override the approved daily source and do not block calculations."},
+   "omission_policy":"Official rows absent from project files are counted, not inserted. Invalid/shortened project rows are excluded from feature calculations."}}
  (OUT/"provenance.json").write_text(json.dumps(provenance,indent=2)+"\n")
  print(json.dumps(provenance["binance_full_history_verification"],indent=2))
- if provenance["binance_full_history_verification"]["status"]!="passed":
-  raise RuntimeError("Full-history Binance verification failed. No pattern or first-touch calculations were run.")
  structural=[]; pattern_rows=[]; ledger=[]
  for symbol in SYMBOLS:
   rows=data[symbol]; starts,ends=segment_rows(rows); atr,trend,detections,by_idx=features(rows,starts,ends)
