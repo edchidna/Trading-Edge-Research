@@ -5606,3 +5606,18 @@ Sources:
 - Romano & Shaikh (2010), Theorem 2.2 and Remark 2.2, DOI https://doi.org/10.3982/ECTA6706.
 
 **Status:** literature refinement only. No alpha-mixing rate was estimated, no stationarity test was run, no block size selected, and no subsampling or market-data calculations were performed. Proposal remains unapproved; research progress remains 80%.
+
+
+## 2026-12-29 — detector armed-state dependence audit (read-only code inspection; inference blocker confirmed)
+
+Inspected the current branch's event-generation source without executing or modifying it:
+- `scripts/run-baseline-spot-breakout-simulator.mjs`, `detectSignals()`, lines 65–98, blob `d7d9950e3087cb84daf185a3caf2465c2425bdae`.
+- `scripts/run-first-touch-pattern-comparison.py`, `events_for()`, lines 208–220, blob `1c28ace121dde6d465acae8fb58b08485492c3bd`.
+
+Both implementations maintain UP/DOWN armed flags. After a breakout, the corresponding flag becomes false and remains false until a later close returns inside the current Donchian boundary or an invalid/non-contiguous segment resets the state. The state can therefore persist across an arbitrarily long run of bars; it is not determined by a fixed 20/40/55/80-bar price window alone. The comparison implementation explicitly reinitializes at segment changes, then carries the flags recursively within each segment.
+
+Consequence: the earlier conditional statement that the event vector inherits alpha-mixing by being a finite-window transform of market data **does not apply directly to this detector**. A fixed 48-bar future outcome window is not sufficient to make the complete event/category vector finite-memory. Any stationary mixing argument must instead establish suitable properties for the augmented market-plus-armed-state process, or establish an appropriate finite-approximation/near-epoch-dependence result for the persistent state. Neither has been established. A reset-at-fixed-age or alternative event detector would change the approved event definition and is not proposed or authorized.
+
+The integrity-segment reset makes the finite historical implementation computable, but it does not itself prove a stationary stochastic model across segments. This code inspection does not establish whether the armed-state process is mixing, stationary, regenerative, or sufficiently approximable.
+
+**Status:** read-only source inspection only. No script executed or changed; no market data or event ledger recalculated; no inference performed. The primitive-moment criterion remains a research proposal, not approved. Research progress remains 80%.
