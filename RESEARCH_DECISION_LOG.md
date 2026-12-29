@@ -1602,3 +1602,17 @@ Execution attempt: the active local Python environment has no TA-Lib package. Th
 - Audited why the old workflow must not be reused for the approved first-touch extension: it does not parse or validate CSV CloseTime, only checks OpenTime adjacency, detects UP breakouts only, computes fixed-horizon returns, uses non-overlapping one-position events, and de-clusters the flagged breakout subset. It therefore violates the newly required exact-duration segment gate and does not implement the approved UP/DOWN overlapping first-touch population or F/A/U/N/C outcome contract. Running it would create results that look relevant but answer the wrong question.
 - Safe reuse: preserve the exact TA-Lib functions/defaults/trend rules and detector-level 48-bar spacing; replace the loader/event/outcome pipeline with exact-duration segments, both directions, all technical event identities retained, six prior completed candles only, breakout candle excluded, and the approved first-touch contract. Do not de-cluster/drop the flagged structural events, because the approved comparison keeps the full event population and contrasts present versus absent.
 - No workflow/script/data/Pine changes or workflow execution occurred. The local environment lacks TA-Lib; no hand-coded approximation was substituted. Preparing a separate first-touch runner/workflow is a code/workflow change and is not covered by read-only continuation authorization. Research progress remains 75%.
+
+
+## 2026-12-29 — Legacy TA-Lib runner: detailed compatibility findings
+
+Read the complete legacy Python runner (main SHA `9fd301591a9c356e191f56eeea260548d14bed08`) and its protocol. Confirmed:
+- The loader omits CloseTime and only uses OpenTime spacing, so it cannot enforce exact-duration row eligibility or break at shortened/zero-duration rows.
+- It implements UP-only Donchian events; new experiment requires canonical integrity-gated UP and DOWN event identities using the established armed/re-arm definition.
+- The pattern trend gate is a 36-bar SMA plus six consecutive slope changes ending before the pattern candle. Pattern-specific polarity restrictions must be preserved. Rolling calculations need to reset at exact-duration segment boundaries.
+- Hikkake setup/confirmation are separate TA-Lib phases and have distinct 48-bar spacing keys; other patterns use family/polarity keys. Preserve signed TA-Lib output codes and phase in the ledger.
+- Its six-prior-candle scan correctly excludes the breakout candle, but the new runner must require the complete six-bar window to lie in the same valid segment and chronological partition.
+- It applies one-active-event-per-horizon fixed-close simulation and an additional 48-bar spacing to the pattern-positive breakout subset. Both are incompatible with the approved overlapping per-signal first-touch comparison.
+- Its old bootstrap and matched-random procedures target the legacy subset/non-overlap estimand and cannot be repurposed for the new first-touch comparison.
+- Future implementation invariant: construct the canonical full eligible technical-event ledger first; attach pattern flags and detector metadata without removing events; then apply the identical first-touch outcome engine to both groups. Pattern detection must not determine technical-event eligibility.
+- No new calculations or source/workflow/data/Pine changes. Progress remains 75%.
