@@ -5037,3 +5037,129 @@ No provider, destination region, archive/file format, schema, compression, crypt
 - Library of Congress, Recommended Formats Statement 2025–2026: https://www.loc.gov/preservation/resources/rfs/ (format sustainability and long-term access considerations).
 
 **Status:** lifecycle/migration design proposal only. No provider, archive, key, signature, file, format, workflow, credential or account changed or accessed for migration. No migration, re-signing, conversion, renewal or retirement performed. No implementation or cadence selected. PRs remain open/unmerged; no merge/rebase. Research progress remains 80%.
+
+
+## 2026-12-29 — migration evidence record, acceptance matrix and adversarial review
+
+**Decision status: RESEARCH DESIGN PROPOSAL ONLY.** This section makes the preceding lifecycle proposal auditable. It defines a migration evidence record, migration-specific acceptance controls, additional synthetic adversarial scenarios and rollback/retest rules. It does not authorize a migration, synthetic fixture, provider operation, archive write, key operation or workflow change. PREMIS is used as a reference model for preservation events and agents, not adopted as a required schema or implementation.
+
+### Migration record: required structure
+
+A migration record should be append-only and uniquely identified. One migration event may create multiple destination objects and multiple derivatives; each output must have its own identity and relationship to its source. Proposed record sections:
+
+| Section | Required fields |
+|---|---|
+| Record identity | Migration ID; record schema/version; creation time; status; predecessor migration-record digest if this is a correction or continuation |
+| Authorization and scope | Approval reference; purpose/trigger; in-scope bundle(s), object(s), providers/accounts/regions; excluded scope; operator, reviewer and witness identifiers/roles; independence declaration |
+| Source identity | Original bundle ID; exact signed manifest bytes/digest; signature/key ID; trusted timestamp/transparency proof; checkpoint and predecessor; exact source provider object version/file IDs; retention evidence captured at start |
+| Source inventory | Stable logical object ID; original path/name; media type/format/schema; byte length; original SHA-256; source object version/file ID; required/optional/quarantined status; provenance reference |
+| Toolchain | Transfer/parser/converter/verifier name and version; source commit/tree digest; binary/container digest where used; runtime/OS/architecture; dependency lockfile and package hashes; config digest; API/endpoint version |
+| Transfer event | UTC start/end; request/operation IDs; source and destination identity; bytes attempted/transferred; retry count; error codes; completion status; operator actions; provider metadata preserved/lost |
+| Destination inventory | Stable logical object ID; destination path; exact destination version/file ID; media type/format/schema; byte length; destination SHA-256; provider-native checksum with algorithm/type; retention/immutability metadata |
+| Transformation declaration | NONE/byte-copy/metadata-only/format-conversion/schema-conversion; exact transformation specification; field mapping; numeric/time/encoding/null/ordering rules; excluded/changed/inferred fields; declared loss/tolerance and approval reference |
+| Verification | Source pre-transfer digest; destination independent readback digest; byte-equality result; semantic comparison result; schema/known-answer results; DATA-01 classification/count reconciliation; clean restore/T-C-S-R results |
+| Exceptions and findings | Missing/extra objects; mismatches; metadata differences; quarantines; unresolved uncertainty; severity; corrective action; retest linkage |
+| Successor evidence | Successor bundle/manifest digest; signature and key ID; trusted-time proof; independent checkpoint; signed source-to-successor relationship; evidence-package digest |
+| Review and closure | Reviewer scope; checks repeated/observed; review statement/signature; final status; closure time; explicit non-claims and remaining dependencies |
+
+Use the PREMIS conceptual distinction among Objects, Events, Agents and Rights as a useful design reference. A migration/validation event should identify the objects affected, the software/human agents and roles, event time, outcome and outcome detail; outputs created by the event receive their own object identities. PREMIS does not dictate this project's exact schema, and adopting its full model is not proposed. (Library of Congress PREMIS v3.0: https://www.loc.gov/standards/premis/v3/; Understanding PREMIS: https://www.loc.gov/standards/premis/understanding-premis-rev2017.pdf.)
+
+### Migration classes and claims
+
+Do not use the unqualified word “migration” as if all operations had the same acceptance criteria.
+
+| Class | Operation | Byte claim | Semantic claim |
+|---|---|---|---|
+| M0 — provider copy | Copy original bytes to another storage provider without transforming content | Destination readback SHA-256 and length equal source | Not applicable beyond object/inventory metadata reconciliation |
+| M1 — metadata rewrap | Preserve content bytes while changing storage metadata, names or packaging | Content bytes equal; metadata/package differences itemized | Logical object identity and required provenance relationships preserved |
+| M2 — format conversion | Transform a file into a different file format | Byte equality is neither expected nor claimed | Must pass declared field/value/time/schema reconciliation and known-answer tests |
+| M3 — schema normalization | Change structure, columns, encoding, ordering or representation | Byte equality is not expected | Must prove mapping, no silent loss, and approved semantic equivalence/tolerance |
+| M4 — software/environment preservation | Preserve source, dependencies, runtime/build materials or a runnable environment | Exact artifacts individually hashed | Reproducibility/usability is a separate test; presence of a container is not proof of executable independence |
+
+A provider copy that changes content bytes is not M0 and must be reclassified. A format conversion cannot pass solely because the output opens or parses. A semantic conversion cannot claim exact equivalence if precision, row membership, time interpretation, nulls or DATA-01 classifications change without an explicitly approved rule.
+
+### Migration acceptance matrix
+
+The following proposed M-controls supplement, but do not replace, the existing T/C/S/R archive acceptance matrix:
+
+| Control | Required assertion and evidence | Mandatory failure |
+|---|---|---|
+| M-01 Scope and authority | Approved migration class, source/destination scope, roles, stop authority and explicit exclusions | Unauthorized scope or actor |
+| M-02 Source identity | Original manifest/signature/checkpoint validated; exact source versions pinned; source inventory frozen | Source identity cannot be established or mutable “latest” substituted |
+| M-03 Source fixity | Every source object read and hashed against its sealed inventory before transfer | Missing object or unexplained source digest mismatch |
+| M-04 Transfer accounting | Every expected object has exactly one declared disposition; transfer logs/request IDs and byte counts reconcile | Silent omission, duplication or unaccounted object |
+| M-05 Destination identity | Destination exact version/file IDs pinned; metadata/retention captured; no reliance on name-only lookup | Destination version ambiguous or required retention evidence absent |
+| M-06 Destination fixity | Independent destination readback and local full-object SHA-256/length match source for M0/M1 content | Any unexplained byte mismatch |
+| M-07 Metadata/provenance | Required source provenance, UTC times, logical IDs, revision/quarantine state and relationships preserved or explicitly mapped | Provenance lost or rewritten without declared mapping |
+| M-08 Transformation declaration | M0–M4 class correctly declared; transformation/tool/config/schema and all changed/dropped/inferred fields recorded | Undeclared transformation or incorrect class |
+| M-09 Semantic reconciliation | For M2/M3, row/key/value/time/ordering/volume/segment/quarantine/revision and DATA-01 checks pass declared tolerances and known-answer vectors | Silent data loss, semantic drift or unapproved tolerance |
+| M-10 Successor trust chain | New manifest/signature/time/checkpoint authenticates successor and links original digest; historical evidence unchanged | Broken link, invalid signature or historical evidence overwritten |
+| M-11 Independent restore | Destination passes relevant T/C/S/R checks in a clean environment without source provider or primary dependencies | Destination cannot be independently restored/verified |
+| M-12 Independent review | Reviewer signs exact scope, evidence digests, exceptions and result; operator/reviewer independence is documented | Missing/invalid review or scope inflation |
+
+Layer rules: M0/M1 require M-01 through M-07, M-10 through M-12; M-08 class declaration is mandatory. M2/M3 additionally require M-09. M4 requires a separate usability/reproducibility test and cannot pass on artifact presence alone. Any mandatory FAIL makes migration acceptance FAIL. If no failure exists but a mandatory control is INCOMPLETE/NOT TESTED, migration acceptance is not PASS. An incomplete source-to-destination chain must never be summarized as “migration successful.”
+
+### Byte-copy and semantic-conversion acceptance are distinct
+
+**Byte-copy acceptance** asks whether each required original object was copied intact:
+- Source and destination are pinned by exact provider version/file IDs.
+- Both sides are read back independently.
+- Full-object SHA-256 and byte length match.
+- Object count, logical IDs and expected inventory reconcile.
+- Metadata differences are listed separately; provider-native multipart/composite checksums are not substituted for locally computed full-object SHA-256.
+- No source file is modified during transfer.
+
+**Semantic-conversion acceptance** asks whether a separately created derivative preserves the research meaning:
+- Every source row has an explicit mapped, excluded, quarantined or otherwise dispositioned outcome.
+- Unique event/candle keys, chronological order, timestamps, UTC boundaries, decimal precision, OHLC/volume values, close-time duration, segment boundaries and revisions are reconciled.
+- Any changed numeric precision, time zone interpretation, null handling, row order, schema, volume representation or DATA-01 classification is surfaced.
+- Known-answer tests include shortened candles, zero-volume full-duration candles, missing slots, duplicates/revisions, partition boundaries and C-censored outcomes.
+- Loss/tolerance is specified before conversion and approved separately; no post-hoc tolerance chosen to make a failed conversion pass.
+- Original bytes and original results remain available for comparison.
+
+For this project, DATA-01 classification and segment membership are high-impact semantics. A derivative that changes whether a candle is valid, whether a gap splits a segment, whether volume is usable, or whether an unresolved outcome is C versus N cannot be accepted as equivalent without explicit rule review. Existing DATA-01 decisions remain governing.
+
+### Additional synthetic adversarial scenarios
+
+Append these to ADV-01–ADV-19; they are design cases only:
+
+| ID | Synthetic scenario | Expected detection / control-test PASS | Archive or migration disposition |
+|---|---|---|---|
+| ADV-20 | **Partial transfer with misleading success status:** transfer stops after some objects, but job summary reports success or omits failed pages | Per-object expected inventory and independent destination readback reveal omissions; job-level success is not accepted as proof | FAIL for missing required objects; INCOMPLETE if destination cannot be inspected |
+| ADV-21 | **Metadata/provenance stripping:** content bytes match but version IDs, source timestamps, quarantine/revision flags or provenance references are lost | M-07 detects missing required metadata and forces explicit mapping/exception | FAIL if required provenance is irrecoverably lost; otherwise INCOMPLETE pending evidence |
+| ADV-22 | **Undeclared conversion during provider copy:** transfer tool transparently decompresses, recompresses, normalizes line endings or changes encoding | M-08 detects changed bytes/class mismatch; M0/M1 byte-equality assertion fails | FAIL as M0/M1; may be reclassified as M2/M3 only with separate approval and full semantic validation |
+| ADV-23 | **Numeric/time semantic drift:** synthetic converter rounds decimals, shifts UTC timestamps, changes nulls or reorders equal-time rows | Known-answer and row/value/time reconciliation identifies each difference | FAIL for unapproved change; transformed derivative remains quarantined |
+| ADV-24 | **Signing-key compromise during migration:** synthetic evidence places successor signature within an untrusted compromise window or omits independent trusted-time proof | Verifier marks successor trust INCOMPLETE/invalid and refuses M-10 PASS | FAIL if invalid signature accepted; INCOMPLETE if timing/compromise window cannot be resolved |
+| ADV-25 | **Rollback/partial rollback:** destination points to an older valid bundle or omits latest required successor while every included object hashes correctly | Sequence/predecessor/checkpoint and expected inventory detect stale destination | FAIL for accepted rollback or omitted required scope |
+| ADV-26 | **False semantic success:** converted data parses and row count matches but key/value/segment/DATA-01 differences remain | Independent semantic reconciliation and frozen known-answer vectors reject the derivative | FAIL if differences are admitted; otherwise derivative stays quarantined |
+| ADV-27 | **Reviewer scope inflation:** reviewer approves a sample or one provider copy while report claims full inventory, both copies or semantic conversion were independently verified | Compare signed review scope with actual evidence coverage and report claims | FAIL for knowingly false acceptance; INCOMPLETE where review coverage is merely insufficient |
+
+A control-test PASS means the synthetic verifier correctly detects the injected condition. It does not mean the affected archive or migration passes. Negative fixtures are never included in research datasets.
+
+### Rollback, quarantine and retest rules
+
+“Rollback” means stopping use of the candidate destination and returning to the preserved source as the authoritative reference, not deleting evidence or reversing an immutable write.
+
+- **Before destination sealing:** stop transfer; preserve logs and partial destination inventory; label partial objects unaccepted; source remains authoritative.
+- **After destination sealing but before acceptance:** preserve the sealed candidate and failure report; mark candidate NOT ACCEPTED/QUARANTINED; do not overwrite it or alter its manifest; source remains authoritative.
+- **After a transformation failure:** quarantine the derivative and converter version/configuration; preserve outputs for diagnosis; do not feed derivative rows into research or Pine design.
+- **After acceptance but later defect discovery:** suspend reliance on the affected successor, issue a new incident/finding and reassess downstream analyses; preserve the prior acceptance report and all versions. Reinstatement requires a new review, not editing the old report.
+- **Source unavailable:** do not claim rollback to source. Recover from an independently retained copy under the existing restore protocol; disclose loss of source-side comparison evidence and classify affected checks INCOMPLETE.
+- **Retest scope:** rerun failed control and all dependent controls. Source identity/trust/checkpoint changes require M-02/M-10 and downstream controls; transfer/inventory changes require M-03–M-07 and downstream; transformation/parser/schema changes require M-08/M-09 plus affected S/R checks; reviewer/evidence defects require M-12 and fresh independent review.
+- **No destructive cleanup:** never delete source or candidate evidence as part of rollback; no source retirement without separate explicit approval after accepted successor and retention review.
+
+### Design cross-check and limitations
+
+PREMIS provides a preservation-metadata model with Objects, Events, Agents and Rights; its guidance describes event identifiers, type, time, outcome, agents and affected objects. This supports recording migration as a preservation event with explicit inputs/outputs and agents, but does not require adopting PREMIS wholesale. The Library of Congress distinguishes fixity/bit preservation from long-term usability and notes that format migration cannot produce a bit-identical original. The proposed M-controls therefore keep fixity, metadata/provenance and semantic equivalence as separate assertions.
+
+This matrix is not a certification, exhaustive threat model, legal retention policy or guarantee of provider durability. It is a project-specific review framework. No M-control has been executed and no migration status is assigned.
+
+### Sources
+
+- Library of Congress, PREMIS Data Dictionary for Preservation Metadata v3.0: https://www.loc.gov/standards/premis/v3/ (Objects, Events, Agents, Rights and preservation-event metadata).
+- Library of Congress, Understanding PREMIS (2017 revision): https://www.loc.gov/standards/premis/understanding-premis-rev2017.pdf (event identifiers, type, time, outcome, agents and affected objects).
+- Library of Congress, Bit Level Preservation and Long Term Usability: https://www.loc.gov/programs/digital-collections-management/digital-formats/bit-level-preservation-and-long-term-usability/ (fixity versus usability and format obsolescence).
+- Library of Congress, Sustainability Factors: https://www.loc.gov/preservation/digital/formats/sustain/sustain.shtml (format transparency, adoption, dependencies and sustainability).
+- NIST CSWP 39-upd1, Considerations for Achieving Crypto Agility: https://doi.org/10.6028/NIST.CSWP.39-upd1 (planned cryptographic transitions).
+
+**Status:** migration record, M-controls, ADV-20–ADV-27 and rollback rules are proposals only. No migration, conversion, fixture, verifier, provider, account, key, archive, workflow or Pine code was accessed or changed. No implementation or operational approval selected. Existing DATA-01, forecast, first-touch, inference, T/C/S/R and prior ADV decisions remain unchanged. Research progress remains 80%; PRs remain open/unmerged.
