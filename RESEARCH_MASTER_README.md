@@ -2474,3 +2474,33 @@ These labels are only a conceptual inventory of possible research roles. They ar
 
 - No new pattern test was run, no new pattern feature or projection formula was approved, and no script, workflow, dataset or Pine code was changed by this audit.
 - The next research task is to complete the static cross-check of all prior pattern-related result references and their artifacts, confirming exactly which individual family/polarity breakdowns are available and whether any were inferentially tested beyond the pooled flag. After that, the remaining pattern-to-first-touch design questions can be presented as proposals rather than silently filled in.
+
+
+
+## 2026-12-29 — Historical candlestick artifact and inferential-scope cross-check (read-only)
+
+### Artifact provenance verified
+
+- Located the successful GitHub Actions run for the six-bar pattern study: run `52076730765`, run number 6, workflow “Run Six-Bar Candlestick Before UP Breakout Research”, on main commit `e3296982506c9b912dff6c1316123a7098d59c04`.
+- Retrieved the unexpired artifact `candlestick-six-bar-breakout-results` (artifact ID `17964340452`, created 2026-12-27). Its metadata records TA-Lib 0.6.8 and the frozen six-candle, 4H, UP-breakout protocol.
+- Inspected all three artifact files: `candlestick-six-bar-results.json`, `candlestick-six-bar-summary.csv`, and `candlestick-pattern-event-ledger.json`. No workflow was rerun and no market data or outcomes were recalculated.
+
+### What was actually measured per pattern
+
+- The results JSON contains 192 aggregate rows (four markets × four Donchian lookbacks × three partitions × two horizons × two slippage settings). Each row reports the baseline and pooled pattern-flagged subset, opportunity retention, and a dictionary of family hit counts.
+- The 32 validation primary comparisons at 1 bp slippage are the pooled six-candle flag versus baseline/matched-random benchmark, not seven separate pattern-family tests. The CSV contains no per-family or per-polarity return, first-touch outcome, benchmark tail, bootstrap interval, or adjusted inferential result.
+- The event ledger preserves individual pattern hits attached to flagged UP breakout events, including family, polarity, Hikkake phase, timestamp and TA-Lib output code. The separate detector-count summary gives family/polarity/phase detection counts by market. These allow descriptive attribution and auditing of which detections appeared in the pooled window, but do not provide a controlled family-specific outcome comparison.
+- Consequently, no individual family, polarity or Hikkake phase was inferentially tested for incremental predictive value in this experiment. Descriptive counts must not be presented as evidence that one pattern predicts better than another.
+
+### Verified inferential result boundary
+
+- The 32 validation rows at 1 bp include two unadjusted matched-random upper-tail values below 0.05, but all 32 Holm-adjusted values in the artifact are 1.0. None of the 32 paired 48-bar bootstrap intervals has a lower bound above zero; 30 cross zero and two have upper bounds at or below zero.
+- Average validation opportunity retention for the pooled flagged subset is approximately 30.8% across the 32 configurations. This is a severe sample reduction, not a free improvement.
+- These checks are consistent with the existing disposition: reject the pooled filter from the indicator. They do not establish that every family is ineffective; individual family effects were not separately tested.
+
+### Research conclusion and next gap
+
+- Historical pattern research is now provenance-checked through its actual saved artifact. The exact gap is confirmed: individual-family attribution exists descriptively, but no family-specific inferential comparison exists; and no pattern family has been evaluated against the first-touch F/A/U/N projection outcome.
+- The 13-variant follow-up remains NOT APPROVED. Do not split the existing artifact into post-hoc family winners or treat its descriptive event ledger as a substitute for a predeclared inferential design.
+- Next step: conduct a static source audit of the original study-case PDF against the current research inventory, identifying which pattern/technical/projection principles are explicitly required by the PDF and which research formulas remain proposed. This is a traceability audit only; it must not invent PDF rules or authorize a new experiment.
+- No new experiment, calculation on market data, code change, workflow run, data change or Pine change was made in this audit.
