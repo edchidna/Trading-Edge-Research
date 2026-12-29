@@ -2060,3 +2060,13 @@ Audit of the repository's existing `scripts/verify-binance-4h-candles.mjs`:
 - Separate path benchmark: no-change price forecast \(\hat P_{t+h}=P_t\), scored only with a compatible price-path loss. Keep distinct from binary forecast simple rule, training-only unconditional base rate, coin-flip p=0.5, and buy-and-hold net-return benchmark.
 - Trade-off: transparent, parameter-free and available at every eligible origin, but potentially noisy/overconfident. It is a falsifiable simple comparator and must not be tuned after validation. Alternative only if predeclared before any validation scoring.
 - No forecasts, labels, Brier scores, tests, CIs or data calculations were run. This exact rule is not yet approved; no scripts, workflows, data or Pine changed.
+
+
+## 2026-12-29 — user approval of one-candle simplest-rule baseline
+
+- User explicitly approved the one-candle directional-persistence rule proposed in the research notes.
+- Frozen binary baseline: at each eligible completed 4H forecast origin, use only the immediately preceding completed candle's close-to-close return. For a given UP/DOWN favourable direction, p=1 when the return sign agrees with that direction, p=0 when it opposes, and p=0.5 for an exactly zero return. No tuned lookback, threshold, pattern, volume, ATR or structural input.
+- Evaluate on the same origins and exact binary target as the candidate. Keep UP/DOWN separate. Retain unknown U/C treatment and approved worst-case paired Brier-loss sensitivity. Do not tune or replace the rule after validation.
+- Keep the no-change price-path forecast \(\hat P_{t+h}=P_t\) separate and score it only with compatible price-path loss. The training-only unconditional base-rate forecast, coin-flip p=0.5 and buy-and-hold net-return benchmark are also separate.
+- The baseline approval does not approve a particular candidate probability estimator, calibration method, update schedule, aggregation, or uncertainty/multiplicity implementation. These remain pre-calculation specification items.
+- No forecasts, labels, Brier scores, tests, confidence intervals or data calculations were run. No scripts, workflows, market data or Pine changed.
