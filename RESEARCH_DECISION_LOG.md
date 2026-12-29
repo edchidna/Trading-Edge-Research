@@ -2516,3 +2516,24 @@ Proposed logical records:
 Proposed sequence: bracket the REST request with local UTC and Binance server-time records; require server-time evidence later than expected candle close; retain raw payload bytes; hash raw bytes and a versioned canonical parsed row separately; validate UTC 4H grid, exact full-duration close time, symbol/interval and OHLC; compare later observations on every market field; append revisions and quarantine discrepancies. Missing/failed attempts remain recorded; never synthesize a candle.
 
 No database/storage format, retention/access scheme, canonical serialization, clock-skew tolerance, post-close delay, recheck cadence, retry ceiling or release authority is selected. No API requests, collection, code, workflows, market data, CSVs, forecasts or Pine code were run or changed. PR #2 remains open/unmerged; no merge/rebase. Progress remains 80%.
+
+
+## 2026-12-29 — GitHub Actions artifact retention and archival suitability (proposal only)
+
+Reviewed current GitHub Actions documentation:
+
+- Workflow artifacts support job-to-job/file storage; `upload-artifact` exposes a SHA-256 digest and download validation. Artifacts uploaded with v4 are immutable after upload, but immutability does not prevent deletion.
+- Default retention is 90 days. Public repositories can configure 1–90 days; private repositories 1–400 days, subject to organization/enterprise limits. Deleting a workflow run deletes its artifacts.
+- Sources:
+  - https://docs.github.com/en/actions/tutorials/store-and-share-data
+  - https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository
+  - https://docs.github.com/en/actions/how-tos/manage-workflow-runs/remove-workflow-artifacts
+
+Assessment:
+- GitHub Actions is a suitable execution environment for a future approved collector and artifacts can be short-term staging/transfer.
+- Actions artifacts alone are not a durable archive for a long-running prospective study. Public retention caps at 90 days; artifacts expire and can be deleted with workflow runs. V4 immutability prevents overwrite but is not permanent retention.
+- Record workflow run ID, commit SHA, artifact ID/name, digest, expiry, raw Binance response hashes and row-level reconciliation in each capture-batch manifest.
+- Artifact digest checks the downloaded artifact against the uploaded digest; it does not establish source authenticity or market-data correctness.
+- Durable archive independent of expiring workflow artifacts is still required. No provider, release-asset/repository storage, retention or backup design selected.
+
+**Status:** research only; no settings, workflows, artifacts, collection, data, scripts or Pine changed. PR #2 remains open/unmerged; no merge/rebase. Progress remains 80%.
