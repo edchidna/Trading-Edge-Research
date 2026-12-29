@@ -3081,3 +3081,50 @@ No new calculations were performed. No source, workflow, market data, Pine code,
 - Therefore this result is **not** a calibrated target probability, win rate, expected trade return, selected ATR target, pattern-to-T1/T2/T3 mapping, production rule or authorization to implement Pine. No target setting or indicator code changed. The raw-ratio bootstrap's sparse-group failure remains diagnostic only; all accepted inference outputs come from the explicitly approved influence-function method.
 - Research progress is updated from 75% to **80%** on a milestone basis: DATA-01 full-history verification, first-touch/pattern event comparison and conditional inference are now executed and audited. Remaining work includes outcome-independent benchmark interpretation, comparing statistical price-path targets with direct target-reach probabilities and structure-adjusted targets, projection calibration/robustness, and prospective validation before any indicator implementation decision.
 - PR #2 remains open and unmerged. No merge/rebase, market-data CSV modification, Pine implementation or live indicator-setting change occurred.
+
+
+## 2026-12-29 — outcome-independent benchmark interpretation audit (literature and estimand review)
+
+### Question
+
+Does the completed first-touch/pattern analysis establish that detector timing or pattern-conditioned projections outperform ordinary eligible market times? If not, what benchmark can be interpreted without overstating the evidence?
+
+### Findings
+
+- The completed conditional first-touch inference estimates the difference in favourable-first-touch share between pooled-pattern-present and pooled-pattern-absent observations **within the observed Donchian event population**. It does not compare Donchian event times with an outcome-independent opportunity population and does not test whether the detector adds predictive information over a baseline available at the same decision time.
+- A schedule generator that preserves the observed event count, chronological order, direction labels and selected context labels can create a useful *constructed timing reference*. Those constraints alone do not establish that the observed deterministic Donchian event schedule is exchangeable with the generated schedules under a null hypothesis. The detector is a deterministic function of the same historical price path whose subsequent outcomes are being measured. Therefore a schedule-tail proportion must not be described as a confirmatory randomization p-value, causal effect, or family-wise error-controlled result unless a defensible assignment/exchangeability model is supplied.
+- The existing regime-matched fixed-horizon benchmark answers a narrower, historical timing-comparison question. Its regime uses the completed signal candle (regimes[i]), and its one-position-at-a-time spacing is integral to that fixed-horizon portfolio estimand. Neither feature should be silently transferred to the approved overlapping per-signal first-touch population. The source-level actual/random eligibility and ordered-slot audits remain design reviews, not an approved first-touch randomization protocol.
+- The 2026-12-29 influence-function inference is also a different question: it quantifies conditional pattern-present versus pattern-absent F-share differences across the frozen 768-cell family. Its stationary-bootstrap and Romano–Wolf calculations do not supply the missing detector-versus-opportunity benchmark or repair the exchangeability problem of a separate schedule generator.
+- The current F-share estimand counts F divided by all eligible events, with A/U/N/C retained in the denominator. This is the approved conditional association estimand for that analysis. It must not be relabelled as a calibrated probability of favourable touch among fully observed paths. In particular, C denotes right-censored/unresolved follow-up, not a market outcome equivalent to N. Any future probability forecast for F/A/U/N at a fixed horizon needs an explicit censoring/observation contract and an estimator/scoring rule that respects it.
+- The previous target study already compared statistical price-path references, direct reach frequencies and structure-adjusted target variants at 0.5/1/1.5/2 ATR and 24/48 bars. Its reported result remains: unconditional reach frequencies were broadly stable, first-touch at 1 ATR/24 bars was close to even F versus A, structural breakout conditioning did not consistently improve reach, relative-ATR grouping worsened macro Brier score, and S/R caps/proximity did not improve the tested error measures. These are descriptive historical findings, not a calibrated forecast model or a selected live target formula.
+
+### Literature cross-check
+
+- White (2000), *A Reality Check for Data Snooping*, provides a bootstrap framework for testing whether the best model in a searched family has predictive superiority over a specified benchmark. It addresses data reuse/model search; it does not make an arbitrary synthetic timestamp schedule exchangeable with deterministic signal times.
+- Hansen (2005), *A Test for Superior Predictive Ability*, improves the model-family comparison with studentization and a sample-dependent null. It likewise presupposes a meaningful, consistently evaluated candidate-model/benchmark loss family.
+- Diebold & Mariano (1995), *Comparing Predictive Accuracy*, formalizes paired forecast-loss comparisons and allows serially correlated forecast errors under its conditions. This is a forecast-evaluation framework, not a test of a detector's causal effect from a schedule generator.
+- Giacomini & White (2006), *Tests of Conditional Predictive Ability*, provides an out-of-sample framework for testing whether relative forecast performance varies with conditioning information. It is relevant if the project develops forecasts available at each eligible decision time, but does not validate retrospective outcome-conditioned grouping.
+- Politis & Romano (1994), *The Stationary Bootstrap*, develops inference for weakly dependent stationary observations. Its assumptions and target statistic still matter; use of a stationary bootstrap does not itself validate a nonstationary crypto application or an invalid schedule-null interpretation.
+
+Primary references:
+- White, H. (2000), “A Reality Check for Data Snooping,” *Econometrica*, 68(5), 1097–1126. DOI: https://doi.org/10.1111/1468-0262.00152.
+- Hansen, P. R. (2005), “A Test for Superior Predictive Ability,” *Journal of Business & Economic Statistics*, 23(4), 365–380. DOI: https://doi.org/10.1198/073500105000000063.
+- Diebold, F. X. & Mariano, R. S. (1995), “Comparing Predictive Accuracy,” *Journal of Business & Economic Statistics*, 13(3), 253–263. DOI: https://doi.org/10.1080/07350015.1995.10524599.
+- Giacomini, R. & White, H. (2006), “Tests of Conditional Predictive Ability,” *Econometrica*, 74(6), 1545–1578. DOI: https://doi.org/10.1111/j.1468-0262.2006.00718.x.
+- Politis, D. N. & Romano, J. P. (1994), “The Stationary Bootstrap,” *Journal of the American Statistical Association*, 89(428), 1303–1313. DOI: https://doi.org/10.1080/01621459.1994.10476870.
+
+### Research sequencing recommendation — proposal only, not approved
+
+1. Keep the existing first-touch ledger and accepted inference frozen. Do not reinterpret its pattern result as detector timing edge.
+2. Separate two future questions: (a) descriptive location of the actual detector schedule within a fully disclosed constructed timing reference; and (b) genuine out-of-sample forecast improvement over a simple baseline. Do not combine them into one p-value.
+3. For (b), first define a forecast issued at every eligible timestamp using only information available by the completed signal close, with an unconditional or simple historical baseline trained only on earlier data. Compare candidate and baseline forecasts on the same chronological future opportunities using a predeclared, outcome-appropriate loss. If estimating conditional predictive value, use a predeclared conditioning set and an out-of-sample framework such as Giacomini–White; if comparing a searched family, use a suitable data-snooping/model-family procedure such as Reality Check or SPA. Dependence, overlapping horizons, multiple assets and model estimation must be represented in the chosen inference design.
+4. Before scoring any fixed-horizon first-touch probability, resolve how right-censored C observations enter the target and loss. Do not score C as N or silently discard it. UP/DOWN and BTC/ETH/BNB remain separate primary strata; SOL remains optional context.
+5. Freeze the benchmark, forecast target, eligible timestamp population, features/readiness, training/update schedule, loss, uncertainty/multiplicity procedure and prospective holdout before calculations. Any formula or estimator not specified by the governing study-case PDF must be presented for explicit user approval before implementation or market-data calculation.
+
+### Status and boundary
+
+- This is a source/literature and estimand-interpretation audit only. No event schedules, new outcomes, forecasts, p-values, confidence intervals, simulations or market-data calculations were generated.
+- No approved first-touch outcome definition, DATA-01 rule, event ledger, inference result, target distance or indicator formula was changed.
+- No research script, workflow, market-data CSV, Pine code or live indicator setting was changed.
+- Research progress remains **80%**. The benchmark interpretation is now clarified; the next work is to draft the prospective forecast-versus-baseline protocol and resolve its censoring target before asking for approval. Projection calibration/robustness and untouched prospective validation remain open.
+- The research branch is currently divergent from main in the repository comparison (354 commits ahead, 5 behind at the time of this audit). Do not merge, rebase or retarget PR #2 as part of this work; preserve the branch and resolve branch divergence separately before any integration decision.
