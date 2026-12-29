@@ -3449,3 +3449,16 @@ Please review this protocol as a whole. No forecast or score calculation should 
 
 - Cell eligibility/sparse-cell policy, cross-cell aggregation/weighting, joint versus cellwise worst-case assignments, sampling uncertainty for the bound endpoints, and multiplicity across the frozen family remain open.
 - No event ledger, outcomes, forecasts, loss bounds, tests, confidence intervals, bootstrap/subsampling runs, or market-data calculations were generated. No scripts, workflows, CSVs, or Pine code changed. PR #2 remains open/unmerged. Progress remains 80%.
+
+
+## Approved decision — shared forecast-origin identity (2026-12-29)
+
+User approved the event/outcome identity rule:
+
+- Structural event identity remains `symbol|lookback|direction|signal_time` and is the shared origin cluster.
+- Unique outcome identity is `event_id|atr_distance|horizon_bars`.
+- The four ATR-distance × two-horizon rows remain eight distinct target/outcome definitions, not eight independent forecast origins. Preserve their dependence through the structural-event cluster and synchronized chronological time structure.
+- Same symbol/time under different lookbacks and/or directions remains distinct structural detector hypotheses; do not merge these event IDs. Shared market-time dependence must still be represented in inference.
+- Before future calculations, enforce unique composite outcome keys, expected eight-row expansion per eligible event, stable event-level attributes across the eight rows, reconstruction of event IDs from source fields, and reconciliation against the frozen ledger.
+
+This approval freezes identity only. It does not approve calculations or resolve sparse-cell eligibility, aggregation/weighting, joint versus cellwise worst-case assignments, dependence-aware inference for bounded endpoints, or multiplicity. No data or code changes authorized.
