@@ -45,12 +45,16 @@ jobs:
         run: |
           python -m py_compile scripts/run-first-touch-pattern-comparison.py
           python -m py_compile scripts/reconcile-binance-4h-mismatches.py
+          python -m py_compile scripts/verify-binance-4h-daily-full-history.py
           python -m py_compile scripts/apply-approved-btc-2026-correction.py
+
+      - name: Verify every eligible project candle against checksummed daily archives
+        run: python scripts/verify-binance-4h-daily-full-history.py
 
       - name: Reconcile all DATA-01 mismatch rows against daily archives and REST
         run: python scripts/reconcile-binance-4h-mismatches.py
 
-      - name: Verify Binance monthly archives and run approved first-touch comparison
+      - name: Run approved first-touch comparison after mandatory daily/REST gates; monthly checks are secondary
         run: python scripts/run-first-touch-pattern-comparison.py
 
       - name: Upload verification and research artifacts
