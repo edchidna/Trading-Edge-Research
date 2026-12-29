@@ -1,6 +1,13 @@
 name: Apply approved DATA-01 BTC correction
 
 on:
+  push:
+    branches:
+      - research/master-notes-and-decision-log
+    paths:
+      - .github/workflows/apply-approved-data01-btc-correction.yml
+      - scripts/apply-approved-btc-2026-correction.py
+      - research-evidence/DATA-01-BTCUSDT-2026-12-21-correction.json
   workflow_dispatch:
     inputs:
       branch:
