@@ -2908,3 +2908,19 @@ No new calculations were performed. No source, workflow, market data, Pine code,
 - **Policy still proposed for approval (not implemented):** use checksum-verified daily Spot archives as the frozen/reproducible historical input; record current REST as independent corroboration, not the stored dataset; retain monthly archives as a secondary discrepancy check; quarantine/block any row where daily and REST disagree or daily archive is missing/unverifiable; preserve all source checksums and row-level provenance. Trade-off: daily archives are reproducible snapshots, while REST is mutable; the policy is an explicit research convention, not a Binance-declared precedence rule or a formula from the study-case PDF.
 - Next task: obtain explicit approval or rejection of this source policy. Until then, keep the existing monthly gate intact, leave all 27 local rows untouched, and do not run first-touch or pattern calculations. DATA-01 remains blocking; progress remains 75%.
 - PR #2 remains open and unmerged. Its current description still incorrectly calls the branch documentation-only; no merge or rebase was performed.
+
+
+## 2026-12-29 — DATA-01: daily-archive source policy approved
+
+- User explicitly approved the five-point operational source policy proposed on 2026-12-29. This is a project research convention, not a Binance-declared precedence rule and not a formula specified by the governing study-case PDF.
+- Approved policy:
+  1. Use checksum-verified Binance Spot daily Kline archives as the frozen, reproducible historical data source.
+  2. Query current Spot REST as independent corroboration and preserve request/response provenance; do not substitute mutable REST responses for the frozen historical dataset.
+  3. Retain monthly archives as a secondary integrity cross-check. A monthly-only disagreement must be recorded, but must not override daily archive values when daily and REST agree.
+  4. If the daily archive is missing, cannot be checksum-verified, or disagrees with current REST on a flagged row, quarantine the affected row and block its integrity segment/research use until resolved.
+  5. Preserve original source files, checksums, row-level differences, and reconciliation provenance.
+- Rationale and trade-off: Binance documents daily and monthly archive publication schedules and says archives may be updated after issues are discovered, but does not declare which tier takes precedence in a conflict. Daily ZIP + checksum provides a frozen reproducible snapshot; current REST provides corroboration but is mutable. Monthly archives remain useful for detecting and documenting historical revisions.
+- Application to the known 27 historical mismatches: do not edit local CSV rows. They match checksum-verified daily archives and current REST; retain each monthly discrepancy in the evidence report as a secondary-source conflict. The single BTC 2026-12-21 local correction remains separately applied and verified with its receipt.
+- Implementation requirement: replace the monthly-only hard gate with a source-aware gate that verifies the full eligible project history against daily archives, independently corroborates the known discrepancy rows against REST, records monthly differences without treating monthly-only mismatches as fatal, and fails closed on missing/unverified daily sources or daily/REST disagreement. No calculation may run before the daily-source gate passes.
+- Until that gate is implemented and passes, no first-touch or pattern calculations may run. This approval authorizes the source-policy implementation and required verification, not changes to the already-approved first-touch/pattern methodology, Pine code, indicator settings, or PR merge.
+- Progress remains 75% until the new full-history daily-source gate passes and the approved research rerun completes. PR #2 remains open and unmerged.
