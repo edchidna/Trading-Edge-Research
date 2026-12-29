@@ -3236,3 +3236,32 @@ Additional primary sources:
 - The bounded paired Brier-loss approach remains unapproved; IPCW remains unselected; C remains unknown and is never scored as N.
 - No source data, event ledger, research scripts, workflows, or Pine code changed. PR #2 remains open and unmerged; no merge or rebase occurred.
 - Research progress remains **80%** because this audit resolves a data-accounting question but does not yet establish forecast calibration, projection robustness, or prospective validation.
+
+
+## 2026-12-29 — governing PDF and analytical-specification cross-check
+
+The image-only seven-page `study case.pdf` was inspected page by page and compared with `research-protocols/ai-trading-edge-analytical-specification-v1.md` (228 lines; current blob SHA `582d98e5bb8abfecfb3cd5ce54630157b98be316`). The PDF remains the governing discipline source; the analytical specification is the project's consolidated implementation boundary, not a replacement for the PDF.
+
+### PDF requirements mapped to this research
+
+1. **Model role (PDF pp. 1, 7):** the model workflow is data → signal → risk → order. The PDF cautions against asking a model what to buy and instead calls for reading, sorting, comparing and testing whether a score predicts anything. For this project, the indicator remains a transparent measurement/projection tool; the user retains all entry and exit decisions. No order execution or autonomous trade selection is authorized.
+2. **Break-even and three baselines (PDF p. 2):** before claiming an economic trading edge, calculate the break-even hit rate using the PDF's cost-aware payoff relation (P_{BE}=(L+C)/(W+L)), with W/L and C defined net of the relevant fees, spread and slippage. Compare against at least three baselines: coin flip, buy-and-hold, and the simplest viable rule. Report the candidate's improvement over the best *metric-compatible* baseline, not its raw score; if the gap is zero, prefer the baseline. These baselines are not interchangeable: coin-flip and a simple rule can be evaluated on a common directional/forecast target; buy-and-hold is an opportunity-cost strategy benchmark evaluated on net returns, not directly on Brier loss. The exact simple rule and the forecast loss remain to be predeclared. The project's existing 0.10% per-side fee assumption and 1/5 bp slippage sensitivities must be stated where economic returns are evaluated.
+3. **Chronological validation (PDF p. 3):** never randomly split time series. Train only on earlier data, test only after the cutoff, and leave a gap at least as long as the maximum holding horizon. For any 48-bar forecast/outcome horizon, a future model-validation design must therefore use at least a 48-bar embargo between training outcomes and the validation/test period. The existing first-touch ledger is a descriptive conditional event study, not a fitted forecast model; its near-adjacent train/validation boundary is not permission to reuse that boundary for a future fitted model. The previously exposed recent partition is not an untouched holdout.
+4. **Uncertainty and overfitting (PDF pp. 3–4, 6):** repeated runs/uncertainty checks are required; do not trust one confidence value or a single favorable slice. Keep feature sets, scale/definitions and model version frozen during each evaluation. Additional inputs must demonstrate incremental value rather than merely increase complexity.
+5. **Risk and deployment stages (PDF pp. 5, 7):** keep risk controls separate from the model's predictive claim. The PDF describes volatility-aware sizing and limits on model authority, but no position-size formula or execution control is adopted here because the current indicator scope is projection-only and no risk budget/entry/exit strategy has been approved. Before any real-size use, the PDF's sequence is backtest → post-cutoff test → paper trading → small real-money stage, with measured costs and results checked at each gate.
+
+### Implications for the proposed forecast protocol
+
+- The earlier proposal that mentioned only a simple historical baseline was incomplete against PDF p. 2. It is superseded by the three-baseline requirement above.
+- Do not collapse incompatible metrics into one "best baseline." Forecast accuracy must be compared on the same target and origins; buy-and-hold must be compared as a net-return opportunity-cost benchmark. Any final protocol must explicitly state which baseline is valid for each metric.
+- The existing target study already compared statistical price-path references, direct target-reach rates and structure-adjusted variants. It found that unconditional 1 ATR reach frequencies were not equivalent to favourable-first-touch probabilities; first-touch at 1 ATR/24 bars was close to even F versus A; relative-ATR grouping worsened macro Brier; and structure-adjusted caps/SR proximity did not improve tested errors. Those are descriptive historical findings, not calibrated probabilities or a reason to revive rejected structural adjustments.
+- The next forecast study must not re-label reach frequency as hit probability. It must define whether it predicts (a) reaching a price level at all, (b) favourable versus adverse first touch, or (c) an economic trade outcome. These are different targets. The study-case PDF does not prescribe the statistical price-path, direct-probability or structure-adjustment formula; any new formula remains a proposal requiring approval before calculation.
+- The PDF break-even equation cannot be populated honestly until W, L and C correspond to a defined, approved trade/payoff model. Because the indicator is projection-only and the user decides entries/exits, do not invent a hypothetical strategy merely to manufacture a break-even number. Forecast skill and economic strategy edge must remain separate claims.
+
+### Current decision boundary
+
+- Retain the completed C-boundary audit and all existing event/inference decisions.
+- Retain prior rejection of structural target caps and support/resistance proximity as predictive improvements.
+- No forecast estimator, target probability, simple-rule baseline, or Brier-bound method is approved.
+- No new forecast or score calculations were run in this cross-check.
+- Next: draft a revised, PDF-compliant forecast protocol that separates reach, first-touch and economic outcomes; specifies all three baselines with metric compatibility; includes a 48-bar embargo for any 48-bar horizon; and resolves unknown U/C labels. Present it for explicit approval before any new calculation.
