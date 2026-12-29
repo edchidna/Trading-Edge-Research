@@ -3920,3 +3920,26 @@ This separation prevents an HTTP retry from masquerading as a new market candle 
 No database, file format, object-storage provider, retention duration, access-control scheme, canonical serialization, clock-skew tolerance, post-close delay, recheck cadence, retry ceiling, or human release authority is selected. These are implementation choices requiring a later proposal and approval. No live requests, data collection, scripts, workflows, market data, CSVs, forecasts or Pine code were run or changed.
 
 **Status:** schema and validation proposal only; no prospective collection authorized. PR #2 remains open/unmerged; no merge/rebase. Research progress remains 80%.
+
+
+## 2026-12-29 — GitHub Actions artifact retention as prospective-data storage (research; proposal only)
+
+### Official GitHub behavior
+
+- GitHub Actions artifacts are intended to store workflow outputs and pass files between jobs. `actions/upload-artifact` returns a SHA-256 digest; downloads are re-hashed and checked against that digest. GitHub describes artifacts produced with `upload-artifact@v4` as immutable after upload, meaning a later upload cannot overwrite the existing artifact under the same artifact identity.
+  - https://docs.github.com/en/actions/tutorials/store-and-share-data
+- Artifact retention is not permanent. GitHub's current repository settings documentation states a default of 90 days and configurable retention from 1 to 90 days for public repositories, and 1 to 400 days for private repositories, subject to organization/enterprise caps. Individual artifacts can have a shorter custom retention.
+  - https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository
+- Artifacts can be deleted, and deleting a workflow run also deletes associated artifacts.
+  - https://docs.github.com/en/actions/how-tos/manage-workflow-runs/remove-workflow-artifacts
+
+### Assessment for this project
+
+- GitHub Actions remains a reasonable execution environment for an approved collector, consistent with the preference to avoid local collection scripts.
+- Workflow artifacts can serve as short-term transfer/staging and provide a useful upload/download digest check.
+- They are **not sufficient as the only long-term evidence archive** for a multi-month prospective study: retention expires, public repositories are capped at 90 days, and artifacts/workflow runs can be deleted. Artifact immutability within the v4 upload lifecycle is not the same as durable retention or protection from deletion.
+- The artifact digest validates the downloaded artifact against the upload digest; it does not authenticate the original Binance response or prove market-data correctness. Retain the raw-response and parsed-row hashes in the manifest as well.
+- If Actions is used, every completed capture batch should produce a manifest containing workflow run ID, commit SHA, artifact ID/name, artifact digest, exact retention/expiry date, source-response hashes and row-level reconciliation status. A durable archive independent of expiring workflow artifacts is still required before prospective capture is approved.
+- No storage provider, repository-based archive, release-asset scheme, retention period, backup policy or access-control model is selected. Do not assume the existing artifact workflow already provides a permanent archive.
+
+**Status:** GitHub Actions storage suitability review only. No repository visibility/settings were changed, no artifact or workflow was created, and no collection was started. PR #2 remains open/unmerged; no merge/rebase. Research progress remains 80%.
