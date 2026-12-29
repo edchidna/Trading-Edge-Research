@@ -3881,3 +3881,62 @@ Neither route currently qualifies as a justified inference framework for the act
 - Jones, G. L. (2004), “On the Markov chain central limit theorem,” *Probability Surveys* 1, 299–320. Reviews convergence rates, drift/minorization and CLT conditions: https://www.stat.rice.edu/~dcox/Stat552/Mcmc/JonesProvSurv2004.pdf.
 
 **Status:** theoretical comparison only. No market-data analysis, simulation, model fit, script, workflow, CSV, event definition, detector code or Pine code changed. No Markov model, causal innovation model, drift/minorization condition, dependence rate, CLT or inference procedure is approved. Research progress remains 80%; PRs remain open/unmerged.
+
+
+## 2026-12-29 — finite-dimensional Markov state sufficiency audit (theory review; no model selected)
+
+### Question
+
+What would a genuinely finite-dimensional Markov state have to contain for the existing multi-asset detector and first-touch outcomes, and does the current OHLC dataset identify such a state without adding a market-model assumption?
+
+### Detector state can be made finite; market state is the unresolved component
+
+A sufficient augmented state can be separated into four layers:
+
+1. **Market transition state, M_t.** This must be sufficient for the conditional joint distribution of the next 4H OHLC inputs across the assets being modelled. It must capture whatever return, volatility, regime, jump and cross-asset information the chosen market model requires. This is the unresolved stochastic component; the historical OHLC files do not, by themselves, specify a unique finite-dimensional M_t.
+2. **Donchian memory, D_t.** The maximum frozen lookback is 80 bars. Retaining the rolling high/low history over the required 80 completed bars (or an exactly equivalent expiry-aware extrema data structure) is sufficient to update all 20/40/55/80 boundaries. Include the UP and DOWN armed flags for every configured lookback. The flags are deterministic state coordinates once the price inputs and detector update rule are fixed.
+3. **ATR state, V_t.** If the first-touch outcome process is included, retain the Wilder ATR(14) recursive value and its initialization/warm-up status. The ATR recursion can be updated from the next valid OHLC bar; it does not require pretending that the market itself has finite memory.
+4. **Integrity state, Q_t.** Retain per-asset validity/segment status and the prescribed reset/warm-up conditions. These resets are deterministic data-integrity operations. They are not random regeneration events and do not create a common stationary invariant law.
+
+For a joint timestamp inference procedure, M_t and the detector/output state must represent the cross-asset market vector, not four independent chains by default. Separate single-asset Markov fits would not, without additional assumptions, represent the synchronized cross-asset dependence used by the frozen simultaneous-inference design.
+
+The 24/48-bar first-touch outcomes are future-path functionals of the OHLC process. They should be treated as finite-horizon rewards/labels generated over the next 24 or 48 transitions (or as delayed observations when indexed causally), not inserted into the time-t state as if their future values were already known. The 48-bar horizon adds finite look-ahead dependence; it does not resolve the armed flag's historical memory or establish a market transition law.
+
+### Candidate market-state families — none selected
+
+The following are possible model classes, not approved methods or findings:
+
+- **Finite-order observed-return model:** use a predeclared number of lagged return/range variables as M_t and specify the conditional joint OHLC law. The lag order is an assumption to be selected and tested; passing a finite set of residual-dependence diagnostics does not prove that all older history is irrelevant.
+- **Conditional-volatility model:** include a recursively updated volatility state (for example, a specified conditional-variance recursion) with the required return lags. This can create a finite-dimensional Markov representation under that model's exact assumptions. It still needs a defensible innovation law, stability and moment conditions, and a suitable model for OHLC high/low ranges rather than close returns alone.
+- **Latent-regime / stochastic-volatility model:** include the latent regime/volatility state and, where necessary, its filtering distribution. A finite-regime hidden Markov specification can yield a finite-dimensional posterior-probability recursion under a specified transition/emission model and known parameters; that is a model-based sufficient statistic, not evidence that the observed market series is intrinsically finite-order Markov. Parameter uncertainty, filtering approximation and regime misspecification remain.
+
+No one of these is preferred from the present evidence. Choosing one because it is convenient or because it fits the sample well would move the unverified assumption into the model specification rather than solve it.
+
+### What would be required before a Markov route could support inference
+
+A candidate would need all of the following, specified before fitting:
+
+- exact state vector and update timing, including whether inputs are close returns, full OHLC ranges, volume (not currently promoted), latent variables and cross-asset terms;
+- a transition/emission law and innovation assumptions, with parameters estimated using training data only;
+- a defensible stationary or explicitly time-varying formulation, including treatment of market-regime changes and the deterministic integrity-segment resets;
+- an invariant distribution and appropriate irreducibility/aperiodicity or Harris recurrence conditions for the complete augmented state;
+- a quantitative convergence/coupling rate for that complete state (geometric, polynomial or another theorem-compatible rate), not just for returns or a fitted latent market component;
+- moment and function conditions for the exact timestamp-level statistics and the intended CLT/criterion-inference procedure;
+- diagnostics capable of falsifying the proposed model: residual and conditional-dependence checks, conditional OHLC calibration, regime stability, cross-asset dependence checks and sensitivity to predeclared alternative state specifications;
+- a separate argument that the armed flags, integrity state and 24/48-bar outcome vector are covered by the state and theorem.
+
+Jones (2004) makes the distinction explicit: Harris ergodicity gives convergence, but the rate requires additional conditions; geometric and polynomial drift/minorization conditions are sufficient routes in particular settings, and the CLT also imposes conditions on the statistic/function. A Markov property alone is not a CLT or a rate. See DOI https://doi.org/10.1214/154957804100000051, especially Sections 2 and 4.
+
+Diagnostics can expose misspecification but cannot prove a finite-order Markov property or establish a uniform geometric-ergodicity bound from a finite historical sample. The current four-asset OHLC dataset also has integrity-segment boundaries and exposed chronological partitions; it is not a controlled sample from a known invariant law. No fitted transition kernel, stationarity claim or ergodicity theorem is available.
+
+### Physical-dependence cross-check
+
+Wu (2005) defines physical dependence by coupling a stationary causal process driven by iid innovations and measuring the Lp change in an output when an innovation is replaced by an independent copy. The coefficient is about the output being studied, not merely an upstream input. Therefore a rapidly decaying coefficient for close returns would not establish a rapidly decaying coefficient for the detector's armed-state/event vector. The detector output needs its own coupled-innovation bound, including changes to Donchian triggers, armed-state persistence and the resulting forward labels. See DOI https://doi.org/10.1073/pnas.0506715102.
+
+This confirms the earlier comparison: physical dependence is a possible alternative dependence language for the market component, but it is not a shortcut around proving forgetting for the complete detector output.
+
+### Conclusion and next research gate
+
+The exact detector memory can be represented in a finite state, but **no defensible finite-dimensional stochastic market state is currently identified or approved**. The Markov route is therefore not ready for model fitting or inference. The next theoretical gate is to compare candidate market-state model classes against the full OHLC, cross-asset and armed-state requirements, and write a falsification plan before any fit. If no candidate can justify the state and rate assumptions, retain the historical inferential block rather than force a Markov model.
+
+**Status:** specification/sufficiency audit only. No market-data analysis, model fit, simulation, script, workflow, CSV, event definition, detector code or Pine code changed. No finite-order Markov order, GARCH/stochastic-volatility/latent-regime model, transition law, parameter, invariant distribution, drift/minorization condition, dependence rate, CLT or inference procedure is approved. Research progress remains 80%; PRs #2, #3 and #4 remain open/unmerged.
