@@ -10,6 +10,7 @@ on:
     branches: [research/master-notes-and-decision-log]
     paths:
       - 'scripts/run-first-touch-pattern-comparison.py'
+      - 'scripts/reconcile-binance-4h-mismatches.py'
       - '.github/workflows/run-first-touch-pattern-comparison.yml'
       - 'market-data/**'
 
