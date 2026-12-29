@@ -6,6 +6,13 @@ on:
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened]
+    paths:
+      - 'scripts/run-first-touch-pattern-comparison.py'
+      - 'scripts/run-first-touch-inference.py'
+      - 'scripts/reconcile-binance-4h-mismatches.py'
+      - 'scripts/verify-binance-4h-daily-full-history.py'
+      - '.github/workflows/run-first-touch-pattern-comparison.yml'
+      - 'market-data/**'
   push:
     branches: [research/master-notes-and-decision-log]
     paths:
@@ -14,6 +21,10 @@ on:
       - 'scripts/reconcile-binance-4h-mismatches.py'
       - '.github/workflows/run-first-touch-pattern-comparison.yml'
       - 'market-data/**'
+
+concurrency:
+  group: first-touch-${{ github.event.pull_request.head.ref || github.ref_name }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
