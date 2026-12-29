@@ -2290,3 +2290,41 @@ A deeper review identified a critical caveat to the preceding subsampling propos
 4. Preserve synchronized timestamp dependence, partition boundaries, integrity boundaries, and training-estimation uncertainty in any eventual method.
 
 No method is selected or approved. No calculations, tests, confidence intervals or resampling runs were performed. This correction does not change any earlier user-approved estimator or robust paired-loss identification interval; it only corrects the proposed sampling-inference route.
+
+
+
+## 2026-12-29 — finite-dimensional representation of robust paired-loss endpoints (research; proposal only)
+
+### Exact endpoint reduction
+For one frozen cell, let (p\in[L,U]) be the common candidate probability interval from training and (b_i\in\{0,0.5,1\}) the frozen one-candle baseline. For resolved validation label (y_i\in\{0,1\}),
+`d_i(p,y_i)=(p-y_i)^2-(b_i-y_i)^2`.
+For unresolved U/C outcomes, (y_i\in\{0,1\}) is admissible. Let (g_i(p)=\min_{y\in\{0,1\}}d_i(p,y)) and (h_i(p)=\max_{y\in\{0,1\}}d_i(p,y)). The approved cellwise robust endpoints can be expressed exactly as:
+- `Δ_lower = min_{p∈[L,U]} n^{-1} Σ_i (d_i for resolved origins; g_i(p) for unresolved origins)`.
+- `Δ_upper = max_{p∈[L,U]} n^{-1} Σ_i (d_i for resolved origins; h_i(p) for unresolved origins)`.
+The same p is common across all origins within a cell. Unresolved labels remain independently adversarial only as defined by the previously approved cellwise robust envelope.
+
+For unresolved observations, (d_i(p,1)-d_i(p,0)=2(b_i-p)). The selected worst-case label therefore changes only when (p=b_i). Because the approved baseline takes only (0,0.5,1), the objective is piecewise quadratic with at most three internal breakpoints. Exact extrema can be obtained by evaluating the candidate interval endpoints, internal breakpoints, and stationary points of each quadratic segment where applicable. This is a deterministic algebraic reduction of the approved statistic; it changes no estimator and produces no market result.
+
+### Finite-dimensional moment vector
+Within each cell and separately in training/validation, the required empirical information is captured by eligible-origin counts/proportions cross-classified by baseline (b∈{0,0.5,1}) and outcome status/label (F, A/N, U/C), plus the eligible-origin denominator. Training resolved-positive/unresolved proportions determine [L,U]; validation cross-classified proportions determine the piecewise-quadratic robust-loss objective. The endpoint pair is therefore a deterministic function of a finite vector of bounded sample moments/ratios.
+
+The denominator must be represented explicitly; a ratio requires positive eligible-origin probability. Zero/very sparse cells remain unresolved under the separate sparse-cell policy. At each timestamp, all assets/configurations must be represented as one synchronized vector. Do not resample event rows or treat the eight target rows per structural event as independent.
+
+### Literature and inference connection
+- Romano & Shaikh (2010), “Inference for the Identified Set in Partially Identified Econometric Models,” *Econometrica* 78(1):169–211, DOI 10.3982/ECTA6706, construct confidence regions for identified sets and for images of identified sets under known functions. Their Section 2.1.4 explicitly extends the subsampling critical-value construction to consecutive time-series observations under an alpha-mixing condition, while retaining the other theorem conditions. This gives a more precise possible route than direct endpoint percentile resampling.
+- Chernozhukov, Hong & Tamer (2007), “Estimation and Confidence Regions for Parameter Sets in Econometric Models,” *Econometrica* 75(5):1243–1284, DOI 10.1111/j.1468-0262.2007.00794.x, develop criterion-function inversion for confidence regions of identified sets. The project's finite-moment reduction may allow its feasible parameter vector and endpoint-image mapping to be specified.
+- Andrews & Soares (2010), “Inference for Parameters Defined by Moment Inequalities Using Generalized Moment Selection,” *Econometrica* 78(1):119–157, DOI 10.3982/ECTA7502, provides a GMS alternative for moment-inequality models. It is not selected as a time-series method without checking dependence assumptions and long-run covariance requirements.
+- Andrews & Han (2009) and Andrews & Guggenberger (2010), recorded in the preceding entry, remain binding warnings against direct resampled endpoint percentiles and generic claims that subsampling always works.
+
+### Unresolved adaptation requirements
+1. Jointly account for training-derived [L,U] uncertainty and validation moments, or explicitly narrow the estimand to conditional-on-training. Treating [L,U] as fixed omits training uncertainty.
+2. Verify a suitable alpha-mixing/stability framework for the multi-asset timestamp vector. Crypto structural breaks, nonstationarity and changing detector event rates may invalidate a stationary process assumption.
+3. Include dependence induced by the forward-looking 24/48-bar outcome windows, not just raw candle autocorrelation.
+4. Preserve split membership, integrity boundaries, missing 4H slots and event eligibility. No block may bridge invalid-data segments or silently alter the origin population.
+5. A simultaneous confidence region for the 768-cell family needs a valid joint inversion/test procedure. Romano–Shaikh's set-coverage/FWER framework is conceptually relevant, but dimension, continuum of p values, sparse/non-estimable cells and computation remain unresolved. The previous Romano–Wolf result for a different smooth statistic is not transferable.
+6. Sampling confidence regions do not resolve U/C labels, create a point forecast, establish calibration, or establish profitability.
+
+### Status and next step
+This finite-dimensional representation makes criterion/set inversion a credible research candidate, but no project-specific coverage proof or implementation is established. Next, formalize the population parameter set and sample criterion, map the endpoint pair as an image of that set, and verify the dependent-time-series and simultaneous-coverage conditions against Romano–Shaikh (2010) and the underlying Politis–Romano–Wolf results.
+
+Proposal only; no user approval is implied. No market data, forecasts, endpoint values, paired-loss bounds, tests, confidence intervals or resampling runs were generated. No scripts, workflows, CSVs or Pine code changed. The 80% progress estimate and open/unmerged PR #2 status remain unchanged.
