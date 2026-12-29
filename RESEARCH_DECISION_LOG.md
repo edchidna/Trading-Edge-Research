@@ -1377,3 +1377,28 @@ These answer different questions and must be reported separately. A large number
 - A multi-category per-signal outcome vector remains the clearest descriptive representation. Total variation, covariance-aware discrepancy and max-T are candidate comparison geometries; none has been chosen. Ordinary iid multinomial tests are not justified by the present dependent event design.
 - Before any implementation or outcome calculation, the protocol still needs to fix: Candidate A/B and denominator; endpoint versus time-to-event estimand; whether the primary question is omnibus distributional departure or a specific favourable-incidence claim; independent contrasts; one primary family and its joint replicate construction; sparse/zero-variance handling; calibration and exchangeability interpretation; and paired historical uncertainty.
 - No outcome data, schedules, category proportions, covariance matrices, distances, p-values, confidence intervals, simulations, code, workflow, market data or Pine changes were produced. This was a static methodology audit only. No statistic or testing method is approved.
+
+
+## 2026-12-29 — Joint first-touch schedule construction audit (read-only; no method approved)
+
+### Source audit
+
+- Re-read `scripts/run-regime-matched-random-benchmark.mjs` (blob `dcf0e37d3367df236977f43b23f0237782b20b38`). Its DP sampler requires the next selected candidate index to be at least the current selected index plus the fixed holding horizon. It is a non-overlapping execution schedule, not an all-events per-signal schedule.
+- The existing sampler matches the actual ordered regime-label sequence separately within each asset/lookback/horizon/direction configuration. It does not create one joint draw across distances/horizons/configurations. Reusing a seed across independent configuration samplers would not preserve common event identities or dependence.
+- The 28-day cross-market portfolio protocol samples each asset independently and explicitly removes exact cross-asset timestamp synchrony. The evidence-ablation 48-bar bootstrap resamples existing trade-return blocks and is not a first-touch schedule/category bootstrap.
+
+### Joint schedule requirements
+
+- Primary per-signal population: preserve all distinct eligible events, including overlapping future outcome windows. Do not impose the existing horizon-based spacing. Any executable-position restriction belongs in a separate execution estimand.
+- Preserve each actual event slot's identity and ordered direction/context label. Assign distinct, strictly increasing alternative timestamps to the ordered slots; do not resample direction independently, reorder slots, or reuse a timestamp. Actual timestamps must be represented in their own slot's generic candidate support.
+- Candidate times are alternative measurement opportunities and need not themselves be detector emissions. Candidate eligibility must not use future outcomes, future returns, MAE/MFE, or future follow-up completeness.
+- For distances evaluated on the same event slots, a common schedule draw should be evaluated on the same price paths at every distance. Independent per-distance draws cannot later be paired by replicate number.
+- Horizon pairing depends on the unresolved observation contract. A pre-outcome Candidate-B-style population may allow common slots across H with horizon-specific censoring. Candidate-A complete-case populations can differ by H; forcing all H onto the longest-horizon complete-case intersection changes the shorter-H estimand and may create selection bias. Separate H-specific draws cannot support a paired global cross-H max-statistic without another justified joint construction.
+- If no schedule satisfies exact count, ordered labels and unique chronological timestamps, report infeasibility; do not relax constraints to manufacture support. Required future diagnostics include candidate support, feasible-schedule count, unique schedules, duplicate rate, exact-actual frequency, timestamp displacement and numerical stability.
+
+### Cross-market scope and conclusion
+
+- The existing independent-by-asset 28-day benchmark is not a synchronous cross-market null. A synchronized construction would need a declared joint estimand and explicit treatment of asset listing histories, common calendar timestamps, missing/partial bars, segment boundaries and per-asset readiness. Forcing common timestamps without such a target may overconstrain and change the population.
+- A within-asset joint family across compatible directions/configurations, with markets initially treated as separate strata, is a possible staged design; it is not approved. Cross-asset joint inference would require a separate synchronized construction if common shocks are part of the target.
+- Exact label matching and paired draws preserve specified dependence but do not prove exchangeability between deterministic detector events and random candidate times.
+- No calculations, schedules, candidate pools, outcome data, simulations, scripts, workflows, market data or Pine code were created or changed. No sampler, estimand, or inferential method is approved.
