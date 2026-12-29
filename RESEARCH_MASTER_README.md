@@ -3142,3 +3142,53 @@ Additional primary sources:
 - Graf, E., Schmoor, C., Sauerbrei, W. & Schumacher, M. (1999), “Assessment and comparison of prognostic classification schemes for survival data,” *Statistics in Medicine*, 18(17–18), 2529–2545. DOI: https://doi.org/10.1002/(SICI)1097-0258(19990915/30)18:17/18<2529::AID-SIM274>3.0.CO;2-5.
 - Gerds, T. A. & Schumacher, M. (2006), “Consistent Estimation of the Expected Brier Score in General Survival Models with Right-Censored Event Times,” *Biometrical Journal*, 48(6), 1029–1040. DOI: https://doi.org/10.1002/bimj.200610301.
 - Schoop, R., Beyersmann, J., Schumacher, M. & Binder, H. (2011), “Quantifying the predictive accuracy of time-to-event models in the presence of competing risks,” *Biometrical Journal*, 53(1), 88–112. DOI: https://doi.org/10.1002/bimj.201000073.
+
+
+## 2026-12-29 — forecast evaluation and censoring protocol design (proposal; no calculations authorized)
+
+### Source-code audit of C
+
+- Inspected `scripts/run-first-touch-pattern-comparison.py` at the current research branch. Its `touch()` loop returns C when the requested horizon ends before H observations have been accumulated.
+- The loop stops when the next row is beyond the available data, belongs to a different integrity segment, or lies after the current chronological partition's `split_end`. The segmentation function starts a new segment after an invalid row or whenever consecutive valid candle open times are not exactly one 4H interval apart.
+- Therefore C is a right-censored observation caused by a follow-up boundary in this dataset design. Candidate boundary classes are: invalid/shortened-row boundary, missing 4H slot, chronological partition end, and dataset end. The source ledger stores outcome and `observed_bars`, but no explicit censoring-reason or censor-time field. The exact counts by cause have not been computed and must not be guessed.
+- The partition-end mechanism is administrative and deterministic. It should be separated from actual market-data interruptions. A future audit must classify each C using the first boundary reached and record its timestamp, observed follow-up length, segment, partition, and reason. Do not alter the frozen event ledger while performing this audit.
+
+### Forecast target and outcome contract — proposed, not approved
+
+- Define a point-in-time forecast origin at a completed 4H close. All predictor inputs must be available by that close; the forecast is timestamped before the next candle opens. No later candle, pattern completion, or future segment status may enter the forecast features.
+- For a specified direction, ATR distance and horizon H, define the binary target as: 1 if the favourable barrier is first touched by H before the adverse barrier; 0 if the adverse barrier is first touched first or neither barrier is touched by H. This is a direction-specific first-touch cumulative-incidence target; adverse first touch is a competing event, not ordinary censoring.
+- F = known target 1; A = known target 0; N = known target 0 after full H follow-up; U = unknown binary label because both barriers were touched in one candle range and OHLC cannot identify their intrabar order; C = unknown binary label because follow-up was interrupted before H.
+- U and C must not be silently assigned to F or A, and C must not be recoded as N. UP and DOWN remain separate. For DOWN, F denotes a first move in the defined downward direction; it is not a profitable spot-long outcome and must not be described as a win rate.
+- Keep existing distances 0.5/1.0/1.5/2.0 ATR and horizons 24/48 as research comparators only. Do not select live T1/T2/T3 values from them.
+
+### Censoring treatment candidates
+
+1. **Primary assumption-light candidate: bounded paired Brier-loss comparison.** For each same forecast origin, compare candidate and baseline probabilities using the binary Brier loss, but leave U/C labels unknown. For a known F/A/N label, calculate the ordinary paired loss difference. For U/C, calculate the minimum and maximum possible paired loss difference over the two possible binary labels (0 or 1). Aggregate these per-origin lower and upper bounds. If the upper bound for candidate-minus-baseline loss is below zero, the candidate beats the baseline under every assignment of unknown labels; if the interval crosses zero, the comparison is inconclusive; if the lower bound is above zero, the candidate is worse under every assignment. This is a worst-case partial-identification proposal, not an established result. It avoids an independence assumption for censoring but may be wide and conservative.
+2. **Secondary descriptive sensitivity: fully observed paths only.** Report the complete-follow-up subset separately, explicitly naming its estimand as performance conditional on complete follow-up. Because completeness is determined using future data and may vary by era/regime, do not present this subset as an unbiased estimate for all forecast origins.
+3. **Not selected: inverse-probability-of-censoring weighting (IPCW).** It may be considered only after the boundary-cause audit and a pre-origin censoring model are specified, with evidence supporting conditional independent censoring, adequate positivity, stable weights, and diagnostics. The data-boundary mechanism may depend on era or other conditions; these assumptions are not established.
+4. **No scoring of C as N.** No outcome imputation, complete-case-only primary claim, or fitted censoring model is approved at this stage.
+
+### Forecast-versus-baseline design — proposal only
+
+- Forecasts must be generated at the same eligible origins, with only information available at each completed close. Use a simple baseline estimated exclusively from earlier chronological training data. Freeze the training/update schedule before validation.
+- Compare candidate forecast families separately: (a) statistical price-path reference; (b) direct first-touch probability forecast; and (c) structure-adjusted probability/target variant. The prior historical target study remains descriptive and does not establish that any of these is calibrated.
+- Evaluate BTC, ETH and BNB as separate primary assets; SOL is optional context. Evaluate UP and DOWN separately. Do not pool directions or assets to manufacture a universal result.
+- Predeclare distance, horizon, target, forecast origins, feature set, baseline, loss, training schedule, chronological splits, dependence-aware uncertainty and multiplicity family. Overlapping 24/48-bar outcomes create serial dependence; the existing 768-cell influence-function bootstrap is not automatically approved for this new forecast-loss estimand.
+- Use paired forecast-loss comparison only after the target and unknown-label treatment are frozen. Diebold–Mariano (1995) supports comparison of paired forecast losses under its conditions; Giacomini–White (2006) addresses out-of-sample conditional predictive ability and estimation uncertainty. Neither paper validates this project's censoring assumptions or arbitrary timestamp randomization.
+- Any new estimator, formula, scoring rule or market-data calculation not specified by the governing study-case PDF remains a proposal requiring explicit user approval before implementation or calculation.
+
+### Primary references checked
+
+- Gerds, T. A. & Schumacher, M. (2006), “Consistent Estimation of the Expected Brier Score in General Survival Models with Right-Censored Event Times,” *Biometrical Journal*, 48(6), 1029–1040. DOI: https://doi.org/10.1002/bimj.200610301. The estimator relies on censoring assumptions, including conditional independence given covariates for the modified estimator.
+- Schoop, R., Beyersmann, J., Schumacher, M. & Binder, H. (2011), “Quantifying the predictive accuracy of time-to-event models in the presence of competing risks,” *Biometrical Journal*, 53(1), 88–112. DOI: https://doi.org/10.1002/bimj.201000073. Supports treating competing event types explicitly in predictive-accuracy assessment.
+- Diebold, F. X. & Mariano, R. S. (1995), “Comparing Predictive Accuracy,” *Journal of Business & Economic Statistics*, 13(3), 253–263. DOI: https://doi.org/10.1080/07350015.1995.10524599.
+- Giacomini, R. & White, H. (2006), “Tests of Conditional Predictive Ability,” *Econometrica*, 74(6), 1545–1578. DOI: https://doi.org/10.1111/j.1468-0262.2006.00718.x.
+
+### Status and next gate
+
+- Completed: source-code inspection of the C-generation mechanism and literature/estimand review for censoring-aware prediction assessment.
+- Not completed: row-level C cause classification; forecast generation; target scoring; calibration; confidence intervals or hypothesis tests.
+- No source data, event ledger, scripts, workflows, Pine code or indicator settings changed.
+- No new estimator or scoring rule approved. The bounded paired Brier-loss approach is a proposal for user review, not an adopted method.
+- Research progress remains **80%**. The next safe task is a read-only C-cause audit against the frozen event ledger and original verified candle rows. Only after its results are inspected should a final censoring/scoring protocol be selected and submitted for approval.
+- PR #2 remains open and unmerged. No merge/rebase or branch integration action occurred.
