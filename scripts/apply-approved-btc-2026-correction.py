@@ -44,7 +44,15 @@ def main():
         if len(members) != 1:
             raise SystemExit(f"Expected one archive CSV, found {members}")
         archive_rows = list(csv.reader(io.StringIO(z.read(members[0]).decode("utf-8-sig"))))
-    daily_matches = [r for r in archive_rows if r and norm_ms(r[0]) == OPEN_MS]
+    daily_matches = []
+    for candidate in archive_rows:
+        if not candidate:
+            continue
+        try:
+            if norm_ms(candidate[0]) == OPEN_MS:
+                daily_matches.append(candidate)
+        except ValueError:
+            continue
     if len(daily_matches) != 1:
         raise SystemExit(f"Expected one daily archive target row, found {len(daily_matches)}")
     daily_row = daily_matches[0]
@@ -59,6 +67,8 @@ def main():
             raise SystemExit("Daily archive and REST numeric fields disagree.")
     if int(daily_row[8]) != int(api_row[8]):
         raise SystemExit("Daily archive and REST trade counts disagree.")
+    if norm_ms(daily_row[6]) != OPEN_MS + 14_399_999 or norm_ms(api_row[6]) != OPEN_MS + 14_399_999:
+        raise SystemExit("Daily archive or REST CloseTime is not the expected full 4h boundary.")
     source_values = [daily_row[1],daily_row[2],daily_row[3],daily_row[4],daily_row[5],daily_row[7],daily_row[8]]
     expected_values = ["46442.96000000","46472.66000000","45510.72000000","45580.63000000","3233.01714000","148505056.01912750","768429"]
     if [dec(v) for v in source_values[:6]] != [dec(v) for v in expected_values[:6]] or source_values[6] != expected_values[6]:
