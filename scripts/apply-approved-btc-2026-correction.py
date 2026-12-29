@@ -66,19 +66,13 @@ def main():
 
     raw = CSV_PATH.read_bytes()
     before_sha = hashlib.sha256(raw).hexdigest()
-    text = raw.decode("utf-8-sig")
-    rows = list(csv.reader(io.StringIO(text)))
-    matches = [i for i, row in enumerate(rows) if row and row[0] == EXPECTED_OLD[0]]
-    if len(matches) != 1:
-        raise SystemExit(f"Expected exactly one target row, found {len(matches)}")
-    idx = matches[0]
-    if rows[idx] != EXPECTED_OLD:
-        raise SystemExit(f"Local row differs from preserved original; refusing: {rows[idx]}")
-    rows[idx] = EXPECTED_NEW
-    output = io.StringIO(newline="")
-    writer = csv.writer(output, lineterminator="\n", quoting=csv.QUOTE_ALL)
-    writer.writerows(rows)
-    new_bytes = output.getvalue().encode("utf-8")
+    text = raw.decode("utf-8")
+    old_line = ",".join('"' + value + '"' for value in EXPECTED_OLD)
+    new_line = ",".join('"' + value + '"' for value in EXPECTED_NEW)
+    if text.count(old_line) != 1:
+        raise SystemExit(f"Expected exact original CSV row once, found {text.count(old_line)}")
+    new_text = text.replace(old_line, new_line, 1)
+    new_bytes = new_text.encode("utf-8")
     after_sha = hashlib.sha256(new_bytes).hexdigest()
     CSV_PATH.write_bytes(new_bytes)
 
