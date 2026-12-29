@@ -2380,3 +2380,29 @@ The audited source applies the following shared timestamp-level gates:
 ### Audit boundary
 
 - No recurrence was coded or tested; no candidate supports, schedule counts, event identities, outcomes or simulations were calculated. No statistical method, schedule distribution, event-family boundary or configuration family is approved.
+
+
+## 2026-12-29 — Pattern-to-projection research coverage clarification (read-only; no new method approved)
+
+### What the existing pattern evidence does and does not establish
+
+- The completed six-candle prior-pattern experiment is a specific filter test: seven grouped TA-Lib families in the six completed 4H candles immediately before an UP Donchian breakout, with the breakout candle excluded. Its 32 primary market/lookback/horizon comparisons retained 30.3% of baseline trades on average; none had a positive 95% paired-block bootstrap interval and none survived Holm correction. The documented decision is to reject that combined six-bar filter from the indicator.
+- This is not evidence that every individual pattern is useless. The proposed 13-variant follow-up remains explicitly NOT APPROVED. It must not be implemented or run until its proposed pooling, equal-market weighting, pattern definitions, comparator, costs, spacing, and multiplicity choices are presented for approval.
+- The six-bar study's 48-bar pattern de-clustering and non-overlapping trade schedule are experiment-specific population rules. They are not automatically appropriate for first-touch per-signal projection research. Nor does a pattern flag's association with fixed-horizon mean return establish a conditional target-touch probability.
+- The existing study's patterns were detected in a pre-breakout window and used to flag UP breakout events. It does not establish pattern-conditioned projections for DOWN events, stand-alone pattern forecasts, or a validated pattern-to-target distance mapping.
+
+### Required bridge from pattern evidence to projections
+
+- The first-touch target-projection research currently specifies a price-path outcome framework but has not approved pattern features as conditioning variables or demonstrated their incremental value. A future pattern-to-projection comparison must evaluate the same first-touch outcome definition and horizon for:
+  1. a predeclared technical baseline without the candidate pattern;
+  2. the same baseline plus one predeclared pattern/phase feature;
+  3. where justified, a predeclared combination of non-redundant pattern features.
+- Pattern definitions must be causal and completed at the forecast timestamp. The pattern window, direction/polarity, setup versus confirmation phase, trend/context rules, overlap/de-clustering and event attribution must be frozen before examining target outcomes. Do not let a pattern's later confirmation candle leak into an earlier forecast.
+- Test incremental information, not merely whether a pattern subset has a higher raw success rate. Compare against the same eligible event population and outcome-observation contract, account for event-frequency loss and uncertainty, and preserve all unfavourable, ambiguous, no-touch and censored outcomes. Pattern-specific candidate schedules must not be selected using future outcomes or future path completeness.
+- Because pattern variants, distances and horizons create a large dependent family, the pattern family and its interaction with the projection family must be declared before calculation. A pattern's apparent benefit must survive the same appropriate multiplicity and out-of-sample safeguards as the technical baseline. Correlated patterns should not be counted as independent evidence or stacked into an arbitrary score.
+- Only patterns with reproducible incremental predictive value should become optional forecast context. Their role may be to alter a calibrated conditional outcome distribution or confidence estimate; no formula mapping a named pattern directly to T1/T2/T3 has been established. The target distances themselves must be validated from price-path evidence, not selected from conventional pattern lore.
+
+### Scope statement
+
+- The complete research programme is intended to connect technical measurements, selected pattern evidence and validated price projections. Current first-touch schedule/multiplicity audits cover the projection-outcome and benchmark architecture, not the complete pattern library or final projection model.
+- Technical-only versus technical-plus-pattern comparisons, pattern-specific direction coverage (including DOWN), and incremental conditional target calibration remain outstanding. No pattern is newly accepted, no target distance/probability is approved, and no indicator implementation is authorized by this clarification.
