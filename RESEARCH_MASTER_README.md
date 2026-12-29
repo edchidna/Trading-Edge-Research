@@ -4898,3 +4898,142 @@ No RPO/RTO targets, recovery cadence, sampling policy, provider, account, bucket
 - CISA StopRansomware Guide: https://www.cisa.gov/sites/default/files/2023-10/StopRansomware-Guide-508C-v3_1.pdf (offline encrypted backups and regular availability/integrity testing in a disaster-recovery scenario).
 
 **Status:** acceptance protocol and gates are proposed only. No drill, synthetic fixture, verifier, provider, account, credential, archive, workflow or recovery environment accessed or changed. No RPO/RTO, cadence, provider, owner or implementation selected. PRs remain open/unmerged; no merge/rebase. Research progress remains 80%.
+
+
+## 2026-12-29 — archive lifecycle, migration and long-term survivability
+
+**Decision status: RESEARCH DESIGN PROPOSAL ONLY.** This section continues from the restore-drill acceptance protocol. It defines how a future archive could survive provider/API changes, cryptographic transitions, software dependency loss and file-format obsolescence. It does not authorize migration, re-signing, provider changes, archive writes or workflow changes. No format, algorithm, provider, migration cadence, owner or implementation is selected.
+
+### Preservation objectives must remain separate
+
+Treat three preservation objectives as related but non-interchangeable:
+
+1. **Bit preservation:** retain the exact original bytes and demonstrate fixity against their recorded digest. A successful checksum proves equality to the reference digest, not source truth or future usability.
+2. **Usability preservation:** retain sufficient representation, schema, documentation, software/dependency and environment information to interpret and process the data in a future environment.
+3. **Evidence preservation:** retain the provenance, authorization, signatures, trusted-time evidence, key lifecycle/revocation records, checkpoints and custody history needed to evaluate authenticity over time.
+
+A bit-identical object can become unusable if its format or dependencies are no longer interpretable. A migrated representation can be usable while no longer being byte-identical to the original. A new signature can protect a migration record but cannot retroactively prove that an old compromised signature was valid. Report these objectives separately; never collapse them into a single “archive healthy” label.
+
+The Library of Congress identifies format disclosure, adoption, transparency, self-documentation, external dependencies, patent impact and technical protection mechanisms as sustainability factors. It also explains that format migration supports continued access but does not produce an authentic bit-for-bit copy of the original. NIST's crypto-agility guidance treats algorithm replacement as a planned lifecycle capability. These are preservation-design references, not project-specific compliance requirements.
+
+### Trigger model — when to assess migration
+
+A trigger starts an assessment, not an automatic migration. Candidate triggers:
+
+| Trigger | Evidence to capture | Immediate safe response |
+|---|---|---|
+| Provider/API deprecation, announced shutdown or material contract/access change | Official notice, affected endpoints/features, deadlines, export limitations, account/region scope | Freeze assumptions; inventory exact objects and dependencies; prepare a read-only export feasibility assessment |
+| Provider access failure, account restriction or loss of administrative control | Error/request IDs, provider notices, independent-copy availability, last successful access | Use the existing incident/recovery procedure; do not assume a migration can be completed through the affected account |
+| Retention/immutability policy change or unexpected lifecycle behavior | Exact object-version retention metadata, policy history, version listings and lifecycle rules | Treat affected versions as at-risk; do not modify or shorten retention; assess independent copy completeness |
+| Cryptographic algorithm, key size, library or implementation becomes deprecated, disallowed, weak or compromised | Authoritative standards/advisories, exact algorithms/parameters, key IDs, signing times, trusted timestamps, revocation and compromise window | Classify the issue before action; preserve original evidence and avoid blindly re-signing |
+| File format, schema, compression or encoding becomes difficult to read or validate | Format identification, specification/tool availability, parser failures, dependency status, representative test files | Preserve originals; assess a separate normalized/access derivative and semantic validation |
+| Software/runtime/dependency becomes unavailable or unsafe | Source commit, build provenance, lockfiles, package hashes, runtime/OS, license and vulnerability status | Preserve source and build materials; assess reproducible/offline execution without executing untrusted legacy code |
+| Encryption or key-recovery dependency is at risk | Key IDs, algorithm/mode, key custody and recovery-test evidence, provider dependencies | Treat as a recoverability risk; do not remove encryption or rotate/decrypt in place; require separately approved key procedure |
+| Cost, egress, region, legal or operational conditions materially change | Dated provider pricing/terms, egress estimate, residency/access constraints and independent review | Compare total migration and dual-retention costs; no cost-only deletion of the original |
+
+Review triggers should be monitored from authoritative provider notices, standards bodies and dependency/security advisories. No fixed review frequency or response deadline is selected. The project should not claim continuous monitoring unless an actual monitored process is later approved and operated.
+
+### Immutable-original / successor-migration model
+
+Proposed invariant: **the original sealed bundle is never rewritten, normalized in place, re-signed in place, or deleted as part of migration.**
+
+A migration produces a new, separately identified successor package. Its migration attestation should include:
+
+- Original bundle ID, exact manifest bytes/digest, signature and key ID, sequence/predecessor, timestamp token/transparency proof, checkpoint and exact original object version/file IDs.
+- Migration ID, reason/trigger, scope, approval reference, operator/reviewer identities and UTC start/end.
+- Source and destination provider identifiers, account/region/bucket/container identifiers as permitted, exact source/destination object version IDs, and transfer request IDs.
+- Original object path, length and SHA-256; destination path, length and SHA-256; an explicit byte-identical / transformed / omitted / quarantined classification for each member.
+- Transfer tool/client version, API/endpoint version, configuration, runtime, dependency hashes and relevant logs.
+- Independent readback results from the destination, including local full-object hashes and byte lengths; provider-native checksums are recorded with their algorithm/type and are not assumed to equal local SHA-256.
+- Any errors, retries, exclusions, metadata loss, access-control differences, retention differences or unresolved discrepancies.
+- A new successor manifest digest, signature, trusted-time evidence and checkpoint, plus a signed link to the original manifest digest.
+
+The migration attestation is a new claim about the transformation and custody event. It must not rewrite the historical signer, signature time or old bundle status. A new key can attest that a migration occurred; it cannot make an invalid or compromised historical signature valid.
+
+### Provider/API migration sequence
+
+For a provider move, the candidate sequence is:
+
+1. **Freeze and identify:** choose an exact sealed source bundle and checkpoint; snapshot the expected inventory, version IDs, retention state and all required metadata.
+2. **Read-only export:** retrieve exact pinned source versions; do not use mutable “latest by name” as the source identity.
+3. **Verify source:** authenticate the old manifest/signature/checkpoint and verify each retrieved object's byte length and local digest before transfer.
+4. **Transfer without transformation:** copy original bytes and required metadata to a separately controlled destination. Do not combine provider migration with schema or file-format conversion.
+5. **Independent destination readback:** retrieve the exact destination versions again and recompute local digests; reconcile every expected object and preserve transfer failures.
+6. **Seal successor:** create a new inventory/manifest and migration attestation that reference the original bundle and destination object identities; obtain the new authorized signature, trusted-time proof and independent checkpoint.
+7. **Independent restore acceptance:** apply the existing T/C/S/R matrix to the destination copy, including a clean restore that does not rely on the source provider.
+8. **Dual-retention period:** retain source and destination copies until the successor has independently passed and the user separately approves any retirement decision. No automatic source deletion.
+9. **Close migration:** reviewer signs a scoped report; record residual differences and unresolved source/provider risks.
+
+If the source provider is inaccessible, do not describe the migration as complete. Use the independent copy and existing recovery protocol, report missing source evidence, and classify any unverifiable historical properties as INCOMPLETE rather than inventing equivalence.
+
+### Cryptographic transition and signature renewal
+
+Separate these cases:
+
+- **Routine algorithm/key retirement:** old signatures may remain historically verifiable when the signed bytes, public key/certificate chain, authorization, trusted-time evidence and relevant revocation/lifecycle evidence are preserved. Create a new signed archival attestation using the then-approved method; retain the old signature unchanged.
+- **Algorithm weakness or policy deprecation:** assess the exact algorithm, parameters, key strength, signing period and available trusted evidence. Deprecation does not automatically mean every historical signature is forged, but it may reduce the assurance available for future validation.
+- **Suspected/confirmed key compromise:** freeze new signing with the affected key and preserve incident evidence. Establish the earliest credible compromise time and compare it with independently trusted proof of existence. Signatures whose validity cannot be established before the compromise window are indeterminate/quarantined; do not bless them by signing their current digest with a new key.
+- **Loss of private signing key without compromise:** this is a signing-continuity incident, not automatic invalidation of historical signatures. Preserve public verification material and old evidence; authorize a new key transition separately.
+- **Hash-function weakness:** retain original digests and all prior evidence; compute a successor digest using an approved replacement over the exact original bytes, then sign and timestamp an attestation that records both algorithms, both digests and the transition reason. Do not overwrite the old digest field.
+
+A signature-renewal package should bind the original object/bundle, old manifest and signature, public-key/certificate and trust material, old trusted-time/transparency evidence, revocation/lifecycle records, new digest(s), new signature, new trusted-time evidence and migration/renewal policy version. Renew evidence before the old proof mechanism becomes untrustworthy where feasible; no fixed renewal interval or algorithm is selected.
+
+### File-format and schema survivability
+
+Keep the original raw exchange files and frozen research artifacts as the preservation master. Any future normalized representation is a derivative with its own identity.
+
+Candidate requirements for a derivative:
+- Record exact source file digest(s), source schema/version, parser source commit/build digest and runtime/dependency hashes.
+- Record destination format/schema/version, character encoding, compression, numeric/time representation, timezone convention, null handling, ordering and canonicalization rules.
+- Preserve original exchange timestamps and raw source fields; do not round, coerce or silently reinterpret decimal values, timestamps, missing fields or invalid rows.
+- Provide a field-by-field mapping and explicit treatment of renamed, split, merged, dropped, inferred or unavailable fields.
+- Reconcile row counts, unique composite keys, chronological ordering, expected 4H grid, OHLC constraints, volume fields, close-time duration, segment boundaries, quarantines and revision history.
+- Compare source and derivative semantically using exact values where the representation permits; otherwise define and approve a precise loss/rounding tolerance before conversion.
+- Run known-answer cases for boundary timestamps, shortened candles, zero-volume rows, missing intervals, duplicate/revised records and quarantined records.
+- Store derivative and validation report separately; preserve source bytes and original manifest without modification.
+- Require independent review for any transformation that changes numeric values, row membership, ordering, time interpretation or DATA-01 classification.
+
+CSV/JSON/Parquet or another format must not be selected by familiarity alone. Evaluate documentation, adoption, transparency, self-documentation, external dependencies, tooling, validation support and future readability. A columnar derivative may improve analytical access but is not automatically a superior preservation master. No archive format is selected.
+
+### Software and dependency survivability
+
+For each parser/verifier/research tool considered necessary for future interpretation, preserve or identify:
+- Source repository, exact commit and source-tree digest.
+- Release/build provenance and executable/binary digest, if a binary is relied upon.
+- Dependency lockfile, exact package versions and package hashes; identify registries or external services required to rebuild.
+- Runtime, compiler/interpreter, OS/architecture and relevant configuration.
+- Software bill of materials or equivalent dependency inventory where available.
+- Licenses and restrictions affecting future use; no assumption that a package can legally or practically be redistributed.
+- Known-answer test vectors, expected outputs and independent verifier implementation where feasible.
+- Offline build/recovery instructions and a minimal dependency bundle, with hashes and provenance.
+- Vulnerability/maintenance status at preservation time, clearly distinguished from a claim that the software is safe forever.
+
+A container image alone is not a complete recovery kit if its registry, base layers, kernel, architecture, secrets or external services are unavailable. Preserve source and dependency materials in addition to any container image. Do not execute an obsolete or untrusted binary merely to prove it still runs; isolate and assess it first.
+
+### Migration acceptance and stop rules
+
+A migration can be labelled **accepted for the declared scope** only when:
+- The original source identity and evidence are retained.
+- Every expected source member has an explicit destination disposition.
+- Destination object identities are pinned and independent readback hashes match the migration manifest.
+- The successor manifest/signature/time/checkpoint are valid under the approved trust policy.
+- Any transformed derivative has passed its declared schema/semantic reconciliation.
+- A separate clean restore and verifier check pass under the existing T/C/S/R protocol.
+- An independent reviewer signs the migration report and exceptions are explicit.
+
+Stop and classify FAIL or INCOMPLETE if source identity cannot be established, an expected object is missing, any byte mismatch is unexplained, the migration tool alters source files, old evidence is overwritten, trust cannot be bootstrapped, or semantic equivalence cannot be demonstrated. Do not delete or retire the source copy to resolve a failed migration.
+
+### Open questions intentionally left unselected
+
+No provider, destination region, archive/file format, schema, compression, cryptographic algorithm, signature renewal period, hash transition date, migration trigger threshold, monitoring cadence, dual-retention duration, key owner, reviewer, budget, legal retention period or implementation is selected. No migration has been performed. The existing restore-drill preconditions, T/C/S/R matrix, ADV scenarios, DATA-01 rules and original bundle evidence remain unchanged.
+
+### Sources
+
+- NIST CSWP 39-upd1, Considerations for Achieving Crypto Agility (2025; updated June 29, 2026): https://doi.org/10.6028/NIST.CSWP.39-upd1 (planned algorithm transitions, interoperability, implementation and organizational crypto-risk planning).
+- NIST SP 800-131A Rev. 2, Transitioning the Use of Cryptographic Algorithms and Key Lengths: https://csrc.nist.gov/pubs/sp/800/131/a/r2/final (algorithm/key transition planning; check for later revisions before any future implementation).
+- NIST SP 800-57 Part 1 Rev. 5, Recommendation for Key Management: https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final (key lifecycle and management context).
+- Library of Congress, Sustainability of Digital Formats — Sustainability Factors: https://www.loc.gov/preservation/digital/formats/sustain/sustain.shtml (disclosure, adoption, transparency, self-documentation, dependencies, patents and technical protections).
+- Library of Congress, Bit Level Preservation and Long Term Usability: https://www.loc.gov/programs/digital-collections-management/digital-formats/bit-level-preservation-and-long-term-usability/ (bit preservation versus future usability).
+- Library of Congress, Recommended Formats Statement 2025–2026: https://www.loc.gov/preservation/resources/rfs/ (format sustainability and long-term access considerations).
+
+**Status:** lifecycle/migration design proposal only. No provider, archive, key, signature, file, format, workflow, credential or account changed or accessed for migration. No migration, re-signing, conversion, renewal or retirement performed. No implementation or cadence selected. PRs remain open/unmerged; no merge/rebase. Research progress remains 80%.
