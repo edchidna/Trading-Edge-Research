@@ -3480,3 +3480,29 @@ Triggers include provider/API shutdown or access change, retention mismatch, cry
 References: NIST CSWP 39-upd1 (crypto agility; https://doi.org/10.6028/NIST.CSWP.39-upd1); NIST SP 800-131A Rev. 2 (https://csrc.nist.gov/pubs/sp/800/131/a/r2/final); NIST SP 800-57 Part 1 Rev. 5 (https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final); Library of Congress Sustainability Factors (https://www.loc.gov/preservation/digital/formats/sustain/sustain.shtml); Library of Congress Recommended Formats Statement 2025–2026 (https://www.loc.gov/preservation/resources/rfs/).
 
 **No migration, conversion, re-signing, key operation, provider operation, archive write, workflow change or Pine implementation was performed or authorized.** Existing DATA-01, forecast, inference, archive, T/C/S/R and adversarial-test decisions remain unchanged. Research progress remains 80%; PRs remain open/unmerged.
+
+
+## 2026-12-29 — migration evidence record, acceptance controls and rollback
+
+**Status: PROPOSAL ONLY; no operational approval requested or implied.**
+
+A migration record is proposed as an append-only, uniquely identified event record with source identity, exact source inventory, authorization/roles, toolchain and dependencies, transfer requests/times/errors, destination exact-version identities, byte lengths and hashes, transformation class, metadata/provenance mapping, semantic checks, exceptions, successor trust evidence and independent review. PREMIS Objects/Events/Agents/Rights is a useful conceptual reference; no PREMIS schema is selected or adopted.
+
+Migration classes must be explicit:
+- M0 provider copy: original bytes unchanged; destination independent readback SHA-256/length equal source.
+- M1 metadata rewrap: content bytes unchanged; metadata/package changes itemized.
+- M2 format conversion: bytes differ; declared semantic validation required.
+- M3 schema normalization: structure/representation changes; field mapping and semantic equivalence/tolerance required.
+- M4 software/environment preservation: artifacts hashed; usability/reproducibility tested separately.
+
+Proposed M-01–M-12 controls cover authority/scope, source identity, source fixity, transfer accounting, destination identity, destination fixity, metadata/provenance, transformation declaration, semantic reconciliation, successor trust chain, independent restore and independent review. M2/M3 additionally require semantic reconciliation; M4 requires usability/reproducibility. M-controls supplement and do not replace T/C/S/R.
+
+Byte-copy acceptance is distinct from semantic-conversion acceptance. Byte-copy requires exact pinned source/destination versions, independent readback, full-object local SHA-256 and length equality, inventory reconciliation and no source mutation. Semantic conversion requires row/key/value/time/order/precision/null/volume/segment/revision/quarantine/DATA-01 reconciliation, known-answer vectors and preapproved loss/tolerance. Parse success or matching row count alone is insufficient. DATA-01 validity and segment membership remain governing.
+
+Additional synthetic-only adversarial scenarios ADV-20–ADV-27 cover partial transfer masked by job success, provenance stripping, undeclared conversion, numeric/time drift, signing-key compromise during migration, rollback/partial rollback, false semantic success and reviewer scope inflation. Correct detection is control-test PASS, not archive acceptance PASS.
+
+Rollback means stop relying on candidate destination and return to the preserved source as reference; it does not mean deleting immutable evidence. Partial/failed destinations are preserved and labelled unaccepted/quarantined. Transformation failures quarantine the derivative and converter/configuration. Later-discovered defects suspend reliance on the affected successor but never rewrite the original acceptance report. If the source is unavailable, recovery must use an independent copy and disclose loss of source-comparison evidence. Retest the failed control and all dependent controls; source retirement is never automatic.
+
+References: PREMIS v3.0 (https://www.loc.gov/standards/premis/v3/); Understanding PREMIS (https://www.loc.gov/standards/premis/understanding-premis-rev2017.pdf); Library of Congress bit preservation/usability (https://www.loc.gov/programs/digital-collections-management/digital-formats/bit-level-preservation-and-long-term-usability/); Sustainability Factors (https://www.loc.gov/preservation/digital/formats/sustain/sustain.shtml); NIST CSWP 39-upd1 (https://doi.org/10.6028/NIST.CSWP.39-upd1).
+
+**No migration, conversion, fixture, verifier, provider, account, key, archive, workflow or Pine code was accessed or changed.** Existing research decisions remain unchanged. Research progress remains 80%; PRs remain open/unmerged.
