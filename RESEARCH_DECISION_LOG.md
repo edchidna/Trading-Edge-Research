@@ -1633,3 +1633,16 @@ Audit of the repository's existing `scripts/verify-binance-4h-candles.mjs`:
 - Do not claim all 62,399 source rows are Binance-archive verified. Any new analysis must either add a full-history archive/checksum verification gate or prominently label the dataset provenance as selected-row corroborated only.
 - New runner must preserve exact TA-Lib 0.6.8 functions/defaults and must not use third-party or hand-coded pattern substitutes. External primary sources authenticate library and data semantics; the study-case PDF remains the governing research foundation.
 - No new calculation or workflow run in this audit. No data/Pine changes. Progress remains 75%.
+
+
+## 2026-12-29 — First-touch runner created with official Binance full-history gate
+
+- User reiterated primary-source requirements and authorized continuation. Created `scripts/run-first-touch-pattern-comparison.py` and `.github/workflows/run-first-touch-pattern-comparison.yml` on the existing research branch. Existing legacy pattern workflow was not modified.
+- Workflow ID: 472614707. Manual `workflow_dispatch`; branch push trigger; read-only contents permission; immutable SHA-pinned checkout, setup-python and artifact actions; Python 3.12; NumPy 2.2.6; TA-Lib 0.6.8.
+- Runner source gate downloads all monthly Binance Spot 4h archive files covering each local CSV date range, verifies the official .CHECKSUM SHA-256, then compares each eligible full-duration local row across OHLC, volume, CloseTime, quote volume and trade count. A source mismatch, missing reference row, checksum error or archive retrieval failure blocks the analysis. Official archive rows missing from local files are counted/listed, not filled. Shortened/zero-duration/invalid local rows remain excluded under DATA-01.
+- Source manifest includes SHA-256 of local CSVs, official archive URLs and checksums, TA-Lib/NumPy versions, and per-asset comparison results. The earlier source-verification workflow remains a selected-row check only; it is not treated as full-history verification.
+- Analysis stage preserves seven exact TA-Lib 0.6.8 functions, default settings, 36-bar SMA/six consecutive slope trend gate, polarity restrictions, and 48-bar detector spacing (Hikkake setup/confirmation distinct). Uses six prior completed candles only; breakout candle excluded; all UP/DOWN Donchian events retained; same approved first-touch outcomes and ATR distances/horizons; complete-window pattern-present/absent comparison; not-evaluable windows stay explicit.
+- Output ledgers: structural events, pattern detections, event-distance-horizon first-touch outcomes, grouped F/A/U/N/C summary, provenance and report. Descriptive only; no unapproved inference/multiplicity method or probability calibration.
+- Source quality caveat: official TA-Lib wrapper release v0.6.8 is pinned; PyPI reports no provenance attestation for its release files. This limitation is recorded, not hidden.
+- Files are committed but no successful workflow run or artifact has been observed. Do not report pattern findings until workflow success and artifact verification. Workflow dispatch action is unavailable through the connected GitHub toolset; user can manually start it in Actions UI.
+- No market-data file, legacy workflow, Pine code, indicator formula or merge changed. Research progress remains 75%.
