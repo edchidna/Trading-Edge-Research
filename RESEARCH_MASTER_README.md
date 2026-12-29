@@ -2728,3 +2728,30 @@ The exact source `scripts/run-candlestick-six-bar-breakout-test.py` (main SHA `9
 Implementation invariant for any future authorized runner: first construct one canonical eligible technical-event ledger (asset, lookback, direction, signal index/time, boundary, segment, partition, signal-close ATR); attach the pooled binary pattern flag and full pattern-hit metadata without dropping any event; then evaluate the same event IDs and first-touch paths for both flag groups. Pattern detection must never determine whether the underlying technical event exists.
 
 No new calculations were performed. No source, workflow, market data, Pine code, or indicator setting changed. Read-only continuation only; progress remains 75%.
+
+
+## 2026-12-29 — External source and provenance audit before pattern-runner execution
+
+### Authoritative external references checked
+
+- TA-Lib's official GitHub organization and official Python wrapper repository: https://github.com/TA-Lib/ta-lib-python
+- TA-Lib Python wrapper release v0.6.8: https://github.com/TA-Lib/ta-lib-python/releases/tag/v0.6.8 (release shown by the official repository; release commit short SHA `cbd8921`). The existing research workflow pins `TA-Lib==0.6.8`; retain that version for parity with the already frozen detector study unless a separately approved change is made.
+- PyPI release record for TA-Lib 0.6.8: https://pypi.org/project/TA-Lib/0.6.8/. PyPI currently reports **no provenance attestation** for files in this release. This is a supply-chain transparency limitation; do not describe the wheel as provenance-attested. The release remains traceable to the official TA-Lib project, but the workflow should record the installed package version and artifact hashes if obtainable.
+- Binance official public historical market-data repository: https://github.com/binance/binance-public-data. It documents 4h kline archive files and SHA-256 `.CHECKSUM` files. It also documents the SPOT timestamp-unit change from milliseconds to microseconds beginning 2025-01-01.
+- Binance official Spot REST API documentation: https://github.com/binance/binance-spot-api-docs/blob/master/rest-api.md#klinecandlestick-data. It defines the kline fields, including open time, OHLC, base volume, close time, quote volume and trade count; klines are identified by open time.
+- Binance official public market-data-only endpoint documentation: https://github.com/binance/binance-spot-api-docs/blob/master/faqs/market_data_only.md.
+
+### What the repository already verifies
+
+- `scripts/verify-binance-4h-candles.mjs` downloads official Binance daily/monthly archive files, verifies their supplied SHA-256 checksums, and compares selected project rows. It also compares four selected historical timestamps against the current Binance REST kline endpoint.
+- Its current coverage is targeted: 90 rows across correction-date checks plus four special timestamps, with monthly archive and current REST checks for those special timestamps. It is **not** a full-history validation of all 62,399 project CSV rows.
+- Therefore the existing local CSVs have strong selected-row corroboration, but must not yet be described as fully archive-verified. The DATA-01 row-integrity audit validates internal duration/continuity/price/volume consistency; it does not independently authenticate every historical row against Binance.
+- The new first-touch pattern workflow must not silently upgrade this provenance claim. Before interpreting its results as fully source-verified, add a full-history archive/checksum comparison or explicitly label the source limitation in every result report.
+
+### Implementation consequence
+
+- Preserve the exact seven TA-Lib functions, defaults and existing detector/trend/de-clustering semantics from the frozen 0.6.8 experiment.
+- Add full-history Binance archive verification as a hard pre-analysis gate for the new runner, or keep the output explicitly marked as using repository CSVs with only selected-row Binance corroboration. No archive mismatch may be silently normalized away; report missing rows, extra rows, field differences, archive URL and checksum.
+- Do not substitute an unofficial market-data mirror, third-party pattern library, blog formula or a hand-coded candlestick approximation.
+- The study-case PDF remains the governing research foundation. External references authenticate library/API/data semantics; they do not override the PDF or authorize new indicator formulas.
+- No new market calculations or workflow execution occurred in this source audit. No source/data/Pine change was made. Research progress remains 75%.
