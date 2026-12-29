@@ -6715,3 +6715,52 @@ A falsification comparison, if later approved, must preserve chronological split
 H is a more parsimonious and support-compatible candidate than J-min/C-min as currently illustrated, but it is not selected. The next specification task is to examine whether the one-factor conditional-independence structure can reproduce observed upper/lower co-occurrence and cross-asset dependence, and to quantify the joint absence uncertainty. Also decide explicitly whether exact zero-range is an acceptable probability-zero boundary event for the forecast domain or requires a separate atom that cannot be estimated from the present sample.
 
 **Status:** H is a proposed 64/68-parameter static mixed hurdle model only. No user approval to fit, simulate, implement, or replace J/C has been given. No CSV, script, workflow, event definition, detector code or Pine code was changed. Research progress remains 80%; PRs #2, #3 and #4 remain open/unmerged.
+
+
+## 2026-12-29 — descriptive dependence audit for the eight wick hurdles
+
+### Method and scope
+
+A read-only descriptive audit was run on the same 13,932 synchronized full-duration timestamps and exact-decimal wick indicators used in the support audit. The eight binary variables are BTC/ETH/BNB/SOL upper-wick presence and lower-wick presence. Pairwise association is reported as the ordinary Pearson/phi correlation of the binary indicators. This is not a fitted model, hypothesis test, confidence interval, or proof of stationarity.
+
+The existing chronological partitions were retained:
+- Training: 5,746 synchronized observations.
+- Validation: 4,092 synchronized observations.
+- Previously exposed recent period: 4,094 synchronized observations.
+
+### Observed pairwise association
+
+Across all 13,932 synchronized observations, pairwise phi correlations ranged from -0.0123 to +0.2235. The strongest positive pair was BTC upper-wick presence with ETH upper-wick presence (+0.2235). The most negative pair was SOL upper-wick presence with SOL lower-wick presence (-0.0123).
+
+The strongest positive pair differed by chronological partition:
+- Training: BTC upper with ETH upper, +0.319.
+- Validation: ETH upper with SOL upper, +0.206.
+- Previously exposed recent period: ETH lower with SOL lower, +0.269.
+
+The weakest pairwise correlations were close to zero in every partition. Because wick presence is very common (most marginal rates exceed 97%), the raw phi coefficients and joint counts are sensitive to relatively small numbers of absent-wick observations. These descriptive values should not be read as large or stable dependence effects.
+
+### One-factor sign restriction
+
+For the proposed H model, each indicator probability is a logistic function of the same scalar factor with a fixed loading. Conditional independence given that factor implies a testable sign restriction: for any three indicators with nonzero loadings, the product of their three pairwise marginal covariance signs must be nonnegative. This follows because each indicator's conditional probability is monotone in the common scalar factor; the sign of each pairwise covariance is determined by the product of the two loading signs.
+
+In the raw sample phi matrices:
+- Training had zero sign-inconsistent triples among the eight indicators.
+- Validation had 18 sign-inconsistent triples.
+- The previously exposed recent partition had 16.
+- The full synchronized sample had six.
+
+Several contradictions involve pairwise correlations extremely close to zero (for example, approximately 0.002 to 0.01 in magnitude). Their signs may be sampling noise, and serial dependence means ordinary iid sign-count reasoning is not valid. Therefore this is a structural diagnostic to test with dependence-aware uncertainty, not a rejection of H. It does show that one-factor conditional independence is falsifiable and should not be assumed adequate merely because it reduces parameter count.
+
+### Implications
+
+1. H's shared factor can induce dependence, but it cannot reproduce arbitrary pair-specific indicator dependence. A statistically credible sign-inconsistent triple would contradict the displayed one-factor conditional-independence model.
+2. The strongest pairwise association changes across chronological partitions. This may reflect sampling variability, changing market regimes, or both; the current descriptive audit cannot distinguish them.
+3. The model as written is a static unconditional one-step mixture. It has no pre-candle covariates, persistent latent factor, or regime transition. Its unconditional pairwise correlations therefore cannot be treated as the required conditional 4H forecast law.
+4. A multi-factor or pair-specific extension might relax the sign restriction, but it would add assumptions and parameters. No such extension is selected or authorized.
+5. Any formal assessment must use synchronized timestamp blocks, respect the existing chronology and embargo, and account for sparse absences. It must compare out-of-time joint calibration and proper scores, not choose a factor count by maximizing in-sample correlation fit.
+
+### Next specification gate
+
+Before H can be considered fit-ready, specify a dependence-aware test of its indicator sign restrictions and temporal stability, with uncertainty calibrated for serial dependence and the existing train/validation/recent chronology. In parallel, decide whether H is intended only as a static unconditional benchmark or whether its factor and indicator probabilities must condition on the pre-candle information set. The latter requires an explicit, frozen predictor set and recursive update/state specification; none is authorized yet.
+
+**Status:** descriptive eight-indicator dependence audit completed; no formal inference or model fit performed. H remains a proposal only. No data, script, workflow, event definition, detector code or Pine code was changed. Research progress remains 80%; PRs #2, #3 and #4 remain open/unmerged.
