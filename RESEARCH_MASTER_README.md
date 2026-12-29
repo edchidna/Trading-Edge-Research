@@ -5416,3 +5416,76 @@ The approval applies only to the named candidate/version/scope. It is not blanke
 No minimum practical effect size, calibration tolerance, prospective duration, minimum sample size, stability threshold, retraining cadence, probability display format or E3 release policy is selected. These require evidence and user approval; none should be filled by convention or invented during implementation.
 
 **Status:** G-01–G-12 and the E1/E2/E3 promotion model are proposals only. No candidate was promoted, no estimator was fitted, no validation was rerun and no Pine code was written. Existing approved methodology and results remain unchanged. Research progress remains 80%; PRs remain open/unmerged.
+
+
+## 2026-12-29 — exact cellwise solver for the approved robust paired Brier bounds
+
+**Status: mathematical specification and synthetic verification only.** This derives an exact finite-sample optimizer for the already-approved cellwise robust paired Brier-loss identification bounds. It does not select a sampling-inference method, aggregation rule, sparse-cell policy or probability estimator beyond the previously approved training identification interval. No market-data forecasts/scores were calculated and no repository script or workflow was changed.
+
+### Inputs and estimand
+
+For one frozen asset × lookback × direction × ATR-distance × horizon cell:
+- Training candidate set is the approved empirical interval [L_train, U_train], where L_train = F_train / n_train and U_train = (F_train + count of unresolved outcome class U + C_train) / n_train.
+- Validation has n unique event origins. Each origin has the frozen one-candle persistence baseline b_i ∈ {0, 0.5, 1} and either a resolved binary label y_i ∈ {0,1} or unresolved U/C label.
+- The candidate is one common cell-level p ∈ [L_train,U_train], not a separately optimized probability for each validation origin.
+- Paired loss difference is candidate minus baseline: d_i(p,y_i) = (p-y_i)^2 - (b_i-y_i)^2. Negative favours the candidate.
+
+This is conditional on the realized training interval and validation origins. It is not a sampling confidence interval and is not a conventional proper-score assessment of a calibrated point forecast.
+
+### Exact unresolved-label optimization
+
+Expand the paired loss:
+d_i(p,y) = p^2 - b_i^2 - 2y(p-b_i).
+
+For an unresolved validation origin, y may be either 0 or 1:
+- Its minimum admissible loss at fixed p is p² - b_i² + min(0, -2(p-b_i)).
+- Its maximum admissible loss at fixed p is p² - b_i² + max(0, -2(p-b_i)).
+
+Resolved origins retain their observed y. Define g_low(p) as the mean of resolved paired losses plus unresolved per-origin minima; define g_high(p) as the mean of resolved paired losses plus unresolved per-origin maxima.
+
+The approved cellwise robust bounds are exactly:
+- Lower endpoint: min g_low(p) over p ∈ [L_train,U_train].
+- Upper endpoint: max g_high(p) over p ∈ [L_train,U_train].
+
+No midpoint, endpoint-as-forecast or row-specific p is introduced.
+
+### Finite candidate-point algorithm
+
+The only kinks occur at baseline values b_i for unresolved origins. Between adjacent kink points, both functions are quadratic in p, with positive quadratic coefficient n before division by n. Thus an exact optimizer can be found by evaluating:
+1. L_train and U_train;
+2. every unresolved-origin b_i lying inside the interval;
+3. each in-interval stationary point p* = -A/(2n) for the applicable quadratic segment, where A is that segment's linear coefficient.
+
+For each interval between consecutive kink points, determine the unresolved-label branch using an interior point, form the quadratic coefficients, and add its stationary point if it lies within that segment. Evaluate both g_low and g_high at the complete candidate set. This finite search returns exact extrema up to floating-point arithmetic; no numerical grid or optimizer tolerance is required. The upper function is convex, so its maximum is attained at an interval endpoint, but using the same complete candidate set for both endpoints is simpler and remains exact.
+
+Implementation safeguards:
+- Require n_train > 0, n_validation > 0, finite bounds and 0 ≤ L_train ≤ U_train ≤ 1.
+- Verify every baseline is exactly one of 0, 0.5 or 1 and every resolved label is 0 or 1.
+- Enforce unique outcome identity event_id|atr_distance|horizon_bars within the cell. A duplicate is a data/ledger failure, not extra weight.
+- Keep UP/DOWN, asset, lookback, distance, horizon and partition separate.
+- Keep F/A/U/N/C counts and resolved fraction beside the endpoints.
+- Do not treat U/C as negative, discard them, or assume independent censoring.
+- If all validation outcomes are unresolved, the optimizer can still return mathematical bounds, but the result may be uninformative; report counts rather than inventing a minimum-sample cutoff.
+- Shared unknown labels across different cells are not jointly optimized here. These are cellwise bounds only; any macro aggregation or sharp joint bound needs a separate approved feasibility model.
+
+### Synthetic verification
+
+A deterministic synthetic check used seed 20261229 to generate 100 small cells with baseline values in {0,0.5,1}, resolved/unresolved labels, and random valid training intervals. The finite candidate-point solver was compared with a 2,001-point dense-grid reference for both lower and upper endpoints. All 100 cells passed the tolerance check; maximum absolute discrepancy was approximately 4.2e-8, consistent with grid discretization. This is an arithmetic/algorithm sanity check only, not market-data validation, a statistical coverage study or production-code test. No script was committed.
+
+### What this resolves and what remains open
+
+**Resolved at the mathematical-design level:** the approved cellwise robust paired Brier identification endpoints have a deterministic finite candidate-point solution. This removes the need for arbitrary probability-grid resolution and avoids midpoint Brier scoring.
+
+**Still unresolved and not approved:**
+- sparse/empty-cell reporting and eligibility policy;
+- primary cross-cell/asset aggregation and weights;
+- joint versus cellwise unknown-label feasibility across cells;
+- dependence-aware sampling inference for the nonsmooth endpoint functional, including train/validation joint uncertainty and 768-cell multiplicity;
+- any probability calibration method, practical-effect threshold or prospective duration;
+- E2/E3 promotion or Pine implementation.
+
+The previous pattern-comparison influence-function bootstrap is not transferred to these endpoints. The identified-set bounds and future sampling confidence sets must remain separate. No endpoint calculation on the actual validation ledger is authorized by this mathematical derivation.
+
+Sources already reviewed for the broader interval-score issue remain: Mitchell & Ferro (2017), https://empslocal.ex.ac.uk/people/staff/ferro/Publications/mitchell2017.pdf; Andrews & Guggenberger (2009), DOI 10.1017/S0266466608090257; Politis, Romano & Wolf (1997), DOI 10.1016/S0304-4076(97)86569-4; Bugni (2010), DOI 10.3982/ECTA8056; Tamer (2010), DOI 10.1146/annurev.economics.050708.143401.
+
+**No market-data calculations, forecasts, Brier endpoints, calibration metrics, confidence intervals, scripts, workflows, CSVs or Pine code were generated or changed.** Existing approvals and unresolved choices remain unchanged. Research progress remains 80%; PRs remain open/unmerged.
