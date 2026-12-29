@@ -40,10 +40,15 @@ jobs:
         run: |
           python -c "import talib, numpy; print('TA-Lib wrapper:', talib.__version__); print('TA-Lib C runtime:', getattr(talib, '__ta_version__', 'not exposed')); print('NumPy:', numpy.__version__); assert talib.__version__ == '0.6.8'"
 
-      - name: Compile runner
-        run: python -m py_compile scripts/run-first-touch-pattern-comparison.py
+      - name: Compile research and DATA-01 verification scripts
+        run: |
+          python -m py_compile scripts/run-first-touch-pattern-comparison.py
+          python -m py_compile scripts/reconcile-binance-4h-mismatches.py
 
-      - name: Verify Binance archives and run approved first-touch comparison
+      - name: Reconcile all DATA-01 mismatch rows against daily archives and REST
+        run: python scripts/reconcile-binance-4h-mismatches.py
+
+      - name: Verify Binance monthly archives and run approved first-touch comparison
         run: python scripts/run-first-touch-pattern-comparison.py
 
       - name: Upload verification and research artifacts
@@ -51,6 +56,8 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: first-touch-pattern-comparison
-          path: research-results/first-touch-pattern-comparison/
+          path: |
+            research-results/first-touch-pattern-comparison/
+            verification-output/
           if-no-files-found: warn
           retention-days: 90
