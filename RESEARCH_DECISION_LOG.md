@@ -3506,3 +3506,28 @@ Rollback means stop relying on candidate destination and return to the preserved
 References: PREMIS v3.0 (https://www.loc.gov/standards/premis/v3/); Understanding PREMIS (https://www.loc.gov/standards/premis/understanding-premis-rev2017.pdf); Library of Congress bit preservation/usability (https://www.loc.gov/programs/digital-collections-management/digital-formats/bit-level-preservation-and-long-term-usability/); Sustainability Factors (https://www.loc.gov/preservation/digital/formats/sustain/sustain.shtml); NIST CSWP 39-upd1 (https://doi.org/10.6028/NIST.CSWP.39-upd1).
 
 **No migration, conversion, fixture, verifier, provider, account, key, archive, workflow or Pine code was accessed or changed.** Existing research decisions remain unchanged. Research progress remains 80%; PRs remain open/unmerged.
+
+
+## 2026-12-29 — end-to-end market-data lineage and forecast traceability
+
+**Status: PROPOSAL ONLY; no source row or lineage drill selected or executed.**
+
+The proposed lineage model distinguishes every data/artifact entity, processing activity and responsible agent. It follows W3C PROV concepts without adopting RDF, PROV-O or a specific schema. A hash proves byte equality to a digest, not Binance origin, parser correctness, DATA-01 correctness or forecast validity.
+
+The proposed chain is: exact Binance daily archive object → exact extracted BTC 4H row → DATA-01 assessment → canonical research row/segment → detector event hypothesis → first-touch outcome record → summary/inference artifact → research-only forecast candidate → separately approved Pine release candidate. Every edge records exact input IDs/digests, code/configuration, responsible agent, execution time and validation result.
+
+Identity/cardinality rules preserve existing decisions: candle logical key is symbol/interval/openTime; event key is symbol/lookback/direction/signal_time; outcome key is event_id/atr_distance/horizon_bars; eight outcome rows per event are distinct target observations, not independent origins. Same timestamp under different lookback/direction remains a distinct event hypothesis. Every outcome identifies entry, ATR inputs and all examined path candles. Revised canonical rows create new descendants; old artifacts are never overwritten. The graph must support backward tracing from a result and forward impact analysis from a corrected/quarantined source row.
+
+Proposed L-01–L-12 controls cover source custody, row identity, DATA-01 decision, canonicalization, event generation, outcome construction, analysis derivation, forecast claim, release trace, bidirectional impact, reproducibility and claim scope. Missing links are INCOMPLETE; contradictory identity, admitted quarantined data or false provenance is FAIL.
+
+DATA-01 invariants remain unchanged: daily Binance Spot archive is frozen source; REST is independent corroboration; monthly-only mismatches remain secondary; invalid/shortened rows and missing slots preserve existing exclusions/segment boundaries; full-duration zero-volume rows remain valid for price-only use; unresolved interruptions remain C, not N; events/outcomes remain within segment and chronological partition; BTC/ETH/BNB core and SOL supplemental.
+
+The lineage model does not turn descriptive outcomes into calibrated probabilities. Level reach, favourable first touch and economic trade outcome remain distinct. Indicator remains projection-only; user controls entries/exits; no automated execution, Pine formula or production release is approved.
+
+Synthetic-only ADV-28–ADV-35 cover source substitution, DATA-01 status drift, missing event-window inputs, outcome path substitution, partition leakage, stale aggregates, false forecast lineage and broken reverse-impact mapping. Correct rejection is control-test PASS only, not archive/forecast acceptance.
+
+A future end-to-end drill would freeze one real eligible source row and exact descendants, independently verify DATA-01, reconstruct canonical row/event/outcome, reproduce declared summary where applicable, trace forecast if one exists, then obtain independent bidirectional review. Do not invent timestamps/events or run the drill without separately scoped approval. If no eligible descendant exists, stop at the last real artifact and record that boundary.
+
+W3C PROV-DM/PROV-O/PROV constraints are conceptual references, not adopted schema: https://www.w3.org/TR/prov-dm/ ; https://www.w3.org/TR/prov-o/ ; https://www.w3.org/TR/prov-constraints/ . RFC 8493 BagIt may be evaluated as a packaging option but is not selected and does not replace signatures, trusted time, anti-rollback, semantic validation or restore: https://www.rfc-editor.org/rfc/rfc8493/.
+
+**No source candle was selected; no lineage drill or data processing was executed; no data, archive, script, workflow, provider or Pine artifact was changed.** Existing decisions remain unchanged. Research progress remains 80%; PRs remain open/unmerged.
