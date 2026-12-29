@@ -6977,3 +6977,43 @@ Current methodological ranking for further specification, not approval to execut
 No method is yet approved or executable. The next specification gate is to select and justify the DWB kernel/bandwidth rule, multiplier generation, long-run-variance studentizer, and finite-sample/degeneracy diagnostics for the 28-dimensional synchronized influence process. Then check whether the existing 0.05/3 simultaneous-coverage construction remains correctly studentized under the chosen DWB. No bootstrap, CI, p-value, model fit, simulation, data change, script change, workflow change or Pine change was made. Research progress remains 80%; PRs #2, #3 and #4 remain open/unmerged.
 
 **Primary source:** Shao, X. (2010), “The Dependent Wild Bootstrap,” *Journal of the American Statistical Association*, 105(489), 218–235. DOI: https://doi.org/10.1198/jasa.2009.tm08744. The paper's irregular-lattice treatment and assumptions are particularly relevant; it is not a blanket guarantee for this application.
+
+
+### DWB specification refinement: kernel, bandwidth and studentization (proposal only)
+
+A candidate specification was examined after the method comparison. It is deliberately not approved for execution.
+
+**Kernel candidate:** Parzen covariance kernel
+\[
+a(u)=
+\begin{cases}
+1-6u^2+6|u|^3,&0\le |u|\le 1/2,\\
+2(1-|u|)^3,&1/2<|u|\le1,\\
+0,&|u|>1.
+\end{cases}
+\]
+Shao (2010) identifies Parzen as a valid positive-semidefinite DWB covariance kernel; it has compact support and the (q=2) behavior used in the paper's irregular-lattice variance results. This makes it a defensible candidate, not a selected kernel. Bartlett is another valid compact-support candidate but has (q=1); no result-based kernel switching is permitted.
+
+**Multiplier construction:** within each partition, generate a mean-zero, unit-variance Gaussian multiplier vector (W) over the observed jointly valid timestamps, with
+\[
+\operatorname{Cov}(W_i,W_j)=a((t_i-t_j)/\ell),
+\]
+where (t_i) are integer UTC 4H-grid indices. Use the same multiplier (W_i) for all 28 correlation influence values at timestamp (t_i). This retains the synchronized multivariate structure. The fixed observed timestamp set is not resampled; invalid timestamps are not imputed. Gaussian multipliers target first-order distribution approximation; Shao notes they do not generally reproduce nonzero third cumulants and therefore do not generally establish second-order correctness.
+
+**Studentization candidate:** for each partition, correlation (j), and bandwidth (ell), use the conditional DWB variance of the influence perturbation as the long-run variance estimate:
+\[
+\widehat V_{j,\ell}
+=\operatorname{Var}^*\left(n^{-1/2}\sum_i W_i I_{j,i}\right)
+=n^{-1}\sum_i\sum_k I_{j,i}I_{j,k}a((t_i-t_k)/\ell).
+\]
+The max statistic would be the maximum absolute perturbation divided by the corresponding fixed observed-sample standard error \(\sqrt{\widehat V_{j,\ell}}\). A bootstrap replicate with a non-finite or degenerate required variance, or an unstable covariance factorization, must trigger fail-closed INCOMPLETE status for that partition/bandwidth; no pair or replicate may be silently dropped. This is a proposed studentizer and needs numerical validation before approval.
+
+**Bandwidth unresolved:** the corrected Politis–White selector was developed for the earlier stationary block-bootstrap proposal and cannot be transferred to DWB by renaming its output. Andrews (1991) gives automatic bandwidth selection for HAC estimators under its own regular-time-series setup; it does not, without further derivation, validate an automatic selector for this irregular fixed-timestamp DWB influence process. A timestamp-distance pilot selector would need its own derivation and validation.
+
+For transparent sensitivity only, the previously discussed 48, 96 and 192 elapsed-4H-bar scales could be evaluated as a frozen DWB sensitivity grid; these are not DWB-optimal bandwidths and 83 is not carried over as an automatic value. A sign-constraint conclusion would be treated as robust only if the same simultaneous interval exclusions and incompatible signed cycle persist at all predeclared bandwidths. If any required bandwidth is numerically incomplete, do not select a favorable subset; the overall result remains INCOMPLETE. Whether these scales are too large for the available partitions remains a concern: Shao's smooth-function theorem imposes asymptotic bandwidth growth restrictions (including \(\ell/n^{1/4}\to0\) in its stated irregular-lattice result). For the present partition sizes, \(n^{1/4}\) is only about 8–9 observations, so 48/96/192 are sensitivity stress scales, not values that can be claimed to satisfy a useful finite-sample approximation. This mismatch must be addressed before any inference is run; it may require a separately justified smaller bandwidth range or a different inferential method, never post-result tuning.
+
+**Multiplicity:** for each bandwidth separately, retain 28 correlations per partition, max-absolute-studentized critical values, and the proposed \(0.05/3\) partition-wise family-wise allocation. The same predeclared union-bound logic can cover all three partition families without assuming independence across eras. Requiring the same edge/cycle conclusion at every predeclared bandwidth is an additional robustness gate, not permission to pick the most favorable run.
+
+**References:** Shao (2010), DOI https://doi.org/10.1198/jasa.2009.tm08744; Andrews (1991), “Heteroskedasticity and Autocorrelation Consistent Covariance Matrix Estimation,” *Econometrica* 59(3), 817–858, https://personal.utdallas.edu/~d.sul/Econo2/andrews91.pdf.
+
+**Status:** Parzen/Gaussian DWB and its variance studentizer are candidates only; bandwidth is unresolved, and the stated asymptotic rate concern is material. No bootstrap, simulation, CI, p-value, fit or code/data/workflow/Pine change was performed. Research progress remains 80%.
