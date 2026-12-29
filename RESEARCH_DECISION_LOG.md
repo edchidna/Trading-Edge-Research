@@ -2537,3 +2537,46 @@ Assessment:
 - Durable archive independent of expiring workflow artifacts is still required. No provider, release-asset/repository storage, retention or backup design selected.
 
 **Status:** research only; no settings, workflows, artifacts, collection, data, scripts or Pine changed. PR #2 remains open/unmerged; no merge/rebase. Progress remains 80%.
+
+
+## 2026-12-29 — durable archive provider comparison and retention controls (proposal only)
+
+Compared current official documentation for Cloudflare R2, Backblaze B2, Amazon S3, GitHub immutable Releases and GitHub Actions artifacts.
+
+### Findings
+
+- **Cloudflare R2:** bucket-lock rules now prevent overwrite/deletion for a configured duration or indefinitely. Rules can be changed/removed by an identity with bucket-configuration permission, so collector credentials must not have that permission. Current published Standard price is $0.015/GB-month through 2026-12-31, changing to $0.0185 for new subscriptions from 2027-01-01; free allowance is 10 GB-month, 1M Class A, 10M Class B and no egress fees.
+- **Backblaze B2:** Object Lock supports governance and compliance modes, default bucket retention and legal hold. Compliance retention cannot be removed by any user; it can be extended. Lock cannot be disabled after enabled on a bucket. Published starting price $6.95/TB/month, no minimum file-size or storage-duration fee, free egress up to 3× monthly average storage.
+- **Amazon S3:** Versioning plus Object Lock; compliance mode prevents overwrite/delete of protected versions even by root during retention. More configuration and billing complexity.
+- **GitHub immutable Releases:** published assets and associated tags cannot be modified/deleted while the immutable release exists, but deleting the release permits tag deletion. Suitable for frozen milestone bundles, not a sole continuous archive.
+- **Actions artifacts:** still staging/transfer only, not durable archive.
+
+Sources:
+- R2 locks: https://developers.cloudflare.com/r2/buckets/bucket-locks/
+- R2 pricing: https://developers.cloudflare.com/r2/pricing/
+- B2 Object Lock: https://www.backblaze.com/docs/cloud-storage-object-lock
+- B2 pricing: https://www.backblaze.com/cloud-storage/pricing
+- S3 Object Lock: https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html
+- GitHub immutable Releases: https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases
+
+### Candidate assessment
+
+- R2 is the low-cost/simple candidate, provided bucket-lock administration is outside the GitHub Actions collector identity. This protects against workflow credential compromise but does not prevent a higher-trust account administrator from removing lock rules.
+- B2 Compliance Object Lock is the stronger practical WORM candidate where even privileged operators must not shorten retention. Use default compliance retention and a narrowly scoped collector app key; validate the exact S3-compatible/native API path before implementation.
+- S3 Compliance is the strongest documented administrative resistance, including root-user deletion protection during retention, but likely more setup than the small dataset warrants.
+- GitHub immutable Releases can serve as secondary frozen monthly/milestone bundles with verified manifests; not the only archive.
+
+### Proposed provider-neutral controls
+
+- Deterministic append-only object keys; every revision is a new observation/key.
+- Per-batch manifest with raw and parsed hashes, candle identities, request provenance, workflow run/commit, archive version, retention-until date and reconciliation status.
+- Separate collector/admin identities. Collector cannot delete, overwrite, change retention or alter bucket settings.
+- Download-after-upload hash verification; periodic inventory/hash audit and clean-location restore test.
+- Second independent copy or frozen milestone bundle in a separate administrative boundary.
+- Retention must cover prospective issuance, 48-bar maturity tail, analysis and post-study reproduction.
+
+### Recommendation / decision boundary
+
+Take **R2 bucket locks** and **B2 Compliance Object Lock** forward as practical finalists; keep S3 Compliance as stronger but more complex alternative. No provider chosen. No account/bucket/credentials/workflow/archive/API call/data collection created or changed.
+
+Before implementation, approval is needed for provider, retention duration, independent-copy policy, credential boundaries, verification/restore tests, and use of GitHub immutable Releases for frozen snapshots. PR #2 remains open/unmerged; no merge/rebase. Progress remains 80%.
