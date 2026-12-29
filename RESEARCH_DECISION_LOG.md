@@ -3681,3 +3681,18 @@ Sources:
 - Romano & Shaikh (2010), Theorem 2.2 and Remark 2.2, DOI https://doi.org/10.3982/ECTA6706.
 
 **Status:** literature refinement only. No mixing rate estimated, stationarity test run, block length selected, subsampling or market-data calculation performed. Proposal remains unapproved; research progress remains 80%.
+
+
+## 2026-12-29 — detector armed-state dependence audit (read-only code inspection; inference blocker confirmed)
+
+Read-only inspection of:
+- `scripts/run-baseline-spot-breakout-simulator.mjs`, `detectSignals()`, lines 65–98, blob `d7d9950e3087cb84daf185a3caf2465c2425bdae`.
+- `scripts/run-first-touch-pattern-comparison.py`, `events_for()`, lines 208–220, blob `1c28ace121dde6d465acae8fb58b08485492c3bd`.
+
+Both implementations use recursive UP/DOWN armed flags. A flag becomes false after its breakout event and remains false until a later close returns inside the current Donchian boundary or a data-integrity/non-contiguous segment reset occurs. The state can persist for an unbounded number of bars within a segment. The finite Donchian price lookback does not make the event process a fixed finite-window transform.
+
+Therefore the earlier finite-window alpha-mixing inheritance argument does not directly apply. The full event/category vector includes persistent detector state plus up-to-48-bar forward outcomes. A valid dependence argument must establish mixing/stationarity for an augmented market-plus-armed-state process, or an appropriate finite-approximation/near-epoch-dependence result. Neither is established. Resetting at a fixed age or changing the event detector would change the approved event definition and is not proposed or authorized.
+
+Segment resets make the historical implementation computable but do not prove stationarity or mixing across segments. Code inspection alone cannot establish whether the armed-state process is stationary, mixing, regenerative or sufficiently approximable.
+
+**Status:** read-only source inspection only; scripts not executed or modified; no event ledger, market data, endpoints or inference recalculated. Primitive-moment inference remains proposal-only; research progress remains 80%.
