@@ -4735,7 +4735,7 @@ NIST SP 800-84 describes tabletop exercises as discussion-based and functional e
 - NIST SP 800-84, Guide to Test, Training, and Exercise Programs for IT Plans and Capabilities: https://csrc.nist.gov/pubs/sp/800/84/final (exercise design, conduct and evaluation; tabletop and functional exercise concepts).
 - NIST SP 800-34 Rev. 1, Contingency Planning Guide: https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final (contingency planning and recovery strategy).
 - NIST glossary, Test/Training/Exercise Program: https://csrc.nist.gov/glossary/term/test_training_and_exercise_program (plan viability and component operability).
-- CISA, StopRansomware Guide: https://www.cisa.gov/sites/default/files/publications/CISA-MS-ISAC-Ransomware-Guide.pdf (offline backups, regular backup/restoration testing and recovery preparedness).
+- CISA, StopRansomware Guide: https://www.cisa.gov/sites/default/files/publications/CISA_MS-ISAC_Ransomware%20Guide_S508C_.pdf (offline backups, regular backup/restoration testing and recovery preparedness).
 - CISA ransomware business continuity guidance: https://www.cisa.gov/sites/default/files/publications/Ransomware_Executive_One-Pager_and_Technical_Document-FINAL.pdf (verify backup integrity and test restoration).
 
 **Status:** adversarial scenario matrix and staged exercise design are proposals only. No scenario executed, fixture generated, verifier run, archive altered, provider/account/key accessed, workflow changed or credential handled. No cadence, owner, tool or provider selected. PRs remain open/unmerged; no merge/rebase. Research progress remains 80%.
