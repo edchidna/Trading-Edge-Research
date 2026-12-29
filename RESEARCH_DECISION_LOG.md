@@ -1646,3 +1646,13 @@ Audit of the repository's existing `scripts/verify-binance-4h-candles.mjs`:
 - Source quality caveat: official TA-Lib wrapper release v0.6.8 is pinned; PyPI reports no provenance attestation for its release files. This limitation is recorded, not hidden.
 - Files are committed but no successful workflow run or artifact has been observed. Do not report pattern findings until workflow success and artifact verification. Workflow dispatch action is unavailable through the connected GitHub toolset; user can manually start it in Actions UI.
 - No market-data file, legacy workflow, Pine code, indicator formula or merge changed. Research progress remains 75%.
+
+
+## 2026-12-29 — First-touch workflow diagnostics and source-gate correction
+
+- Run 1 (`52469355711`): environment setup, NumPy/TA-Lib install, wrapper version check and Python compilation passed; the analysis stopped at an official Binance archive HTTP 404. No calculation or artifact was produced.
+- Run 2 (`52469495945`): source-check errors were captured, but JSON serialization failed because `talib.__ta_version__` is bytes. Corrected by decoding the C runtime version before writing provenance. The environment reported TA-Lib Python wrapper 0.6.8 and C runtime 0.6.4 (Oct 20 2025); record both distinctly.
+- Added a daily-archive fallback when a monthly archive URL returns 404. The fallback fetches the date range for that month from Binance's official daily 4h archive path and verifies every supplied SHA-256 checksum. Official Binance public-data documentation states daily files are available the next day and monthly files on the first Monday; no unofficial mirror is used.
+- Added console printing of per-asset source-gate diagnostics so exact failing URLs/reasons are visible in logs. Any daily archive/checksum failure still blocks analysis.
+- Latest script SHA `a16623dfbf041d77396993f04f08eb48b6109aa8`. Latest fallback version has not yet completed a workflow run. No pattern or first-touch findings may be reported until a successful artifact is retrieved and checked.
+- No market data, legacy workflow, Pine or indicator settings changed. PR #2 stays open/unmerged. Progress remains 75%.
