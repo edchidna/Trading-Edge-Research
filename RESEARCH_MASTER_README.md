@@ -3888,3 +3888,35 @@ Binance documentation specifies the endpoint fields, UTC/timezone behavior, stre
 Before collection, still require approval for: REST-only versus REST plus WebSocket; exact post-close polling/recheck schedule; retry/backoff ceiling; raw payload retention location and access; whether to retain response headers/body for every attempt; exact quarantine/release authority; and prospective freeze/start/end dates. No live collection, API polling, credentials, scripts, workflows, datasets, CSVs or Pine code were changed or started.
 
 **Status:** official documentation review and capture-control proposal only; no prospective data collection or calculations authorized. PR #2 remains open/unmerged; no merge/rebase. Research progress remains 80%.
+
+
+## 2026-12-29 — capture-record schema and clock/hash interpretation (research; proposal only)
+
+### Additional source checks
+
+- Binance Spot `GET /api/v3/time` returns `serverTime` in milliseconds and is documented as a server-time check. Record this value with local UTC request-start/receipt times; do not rely only on the collector machine clock. The endpoint is documented as a lightweight in-memory source, so treat it as a clock cross-check, not a cryptographic timestamp or proof of exact request execution time.
+  - https://github.com/binance/binance-spot-api-docs/blob/master/rest-api.md#check-server-time
+- NIST FIPS 180-4 defines SHA-256 and explains that a digest can detect changes to a message with very high probability. A digest verifies byte integrity against the recorded digest; it does not independently authenticate the source, prove the exchange data is correct, or establish that a candle will never be revised.
+  - https://csrc.nist.gov/pubs/fips/180-4/upd1/final
+
+### Proposed logical record separation
+
+1. **Capture attempt record** (one per HTTP attempt / WebSocket session event): unique attempt or message ID; source host; method/path/stream; exact request parameters; symbol/interval; request-start and response-receipt UTC timestamps; HTTP status; relevant response headers; error body/status for failures; Binance `serverTime` sample(s) and local times bracketing the request; collector and parser version; raw payload location and SHA-256. For WebSocket, add connection/session ID, stream name, event time `E`, receive time, and `k.x`.
+2. **Candle observation record** (one per successfully parsed source observation): `symbol|interval|openTime`; close time; OHLC and all available volume/trade fields retained as exact decimal strings/integers from source; source attempt ID; raw payload hash; canonical parsed-row hash; observed-at UTC time; validation flags. Do not round decimal strings before hashing or comparison.
+3. **Reconciliation/revision record** (append-only): candle key; compared observation IDs/hashes; field-level differences; first/last observed times; disposition (identical duplicate, confirmed unchanged, changed/revision, missing, invalid, unresolved); reviewer/decision timestamp; quarantine/release reason. Never mutate an earlier observation to make it match a later response.
+
+This separation prevents an HTTP retry from masquerading as a new market candle and preserves the distinction between source evidence, parsed content, and the decision to admit/reject a record.
+
+### Proposed acceptance sequence
+
+- Capture server-time sample and local request-start time; request the exact closed 4H candle; record receipt time and a second server-time sample. Require the server-time evidence to be later than the candle's expected close before accepting it as a completed record. Keep the raw time responses and request metadata. This is a proposed control, not a Binance-mandated sequence.
+- Validate `symbol`, `interval=4h`, UTC open-time grid, exact close time `openTime + 14,399,999 ms`, OHLC shape, field parsing, and source key.
+- Hash exact raw response bytes with SHA-256 before parsing; separately hash a documented canonical serialization of the parsed row. Store the canonicalization specification/version so future hashes are reproducible.
+- Compare later REST observations by the immutable candle key and every market field. If any field changes, retain both versions and quarantine the key and dependent integrity segment. A second matching read is corroboration only, not a finality guarantee.
+- Keep missing/failed attempts as provenance records; never infer or fill an absent candle.
+
+### Scope limits
+
+No database, file format, object-storage provider, retention duration, access-control scheme, canonical serialization, clock-skew tolerance, post-close delay, recheck cadence, retry ceiling, or human release authority is selected. These are implementation choices requiring a later proposal and approval. No live requests, data collection, scripts, workflows, market data, CSVs, forecasts or Pine code were run or changed.
+
+**Status:** schema and validation proposal only; no prospective collection authorized. PR #2 remains open/unmerged; no merge/rebase. Research progress remains 80%.
