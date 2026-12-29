@@ -3961,7 +3961,7 @@ The classical GARCH formulation was introduced as a recursive conditional-varian
 
 For a finite-state HMM, the hidden regime follows a transition model and observations follow a regime-conditional emission model; the forward filter recursively updates the posterior distribution over the finite hidden states. That posterior vector is a finite-dimensional model-based belief state. It is not proof that the observed OHLC series itself is finite-order Markov. See the HMM filtering derivation at https://www.cs.cmu.edu/~15281/coursenotes/hmm_pf/index.html.
 
-Regime-switching GARCH needs particular caution: Abramson & Cohen (2007) derive stationarity conditions for specific variants and explicitly address the state-dependent conditional-variance recursion. The existence of a finite regime chain alone is not a stationarity proof for the full switching-volatility process. DOI https://doi.org/10.1017/S0266466607070308.
+Regime-switching GARCH needs particular caution: Abramson & Cohen (2007) derive stationarity conditions for specific variants and explicitly address the state-dependent conditional-variance recursion. The existence of a finite regime chain alone is not a stationarity proof for the full switching-volatility process. DOI https://doi.org/10.1017/S0266466607070211.
 
 ### Falsification plan before any fitting
 
