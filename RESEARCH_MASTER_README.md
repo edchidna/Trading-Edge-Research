@@ -5289,3 +5289,130 @@ Sources:
 - RFC 8493, The BagIt File Packaging Format: https://www.rfc-editor.org/rfc/rfc8493/
 
 **Status:** L-01–L-12, ADV-28–ADV-35 and the end-to-end lineage drill are proposals only. No source candle was selected, no lineage drill was run, and no archive/data/script/workflow/Pine artifact was changed. No provenance schema or packaging format is adopted. Existing DATA-01, event identity, first-touch, inference, migration, T/C/S/R and approval boundaries remain unchanged. Research progress remains 80%; PRs remain open/unmerged.
+
+
+## 2026-12-29 — research-to-indicator evidence gate
+
+**Decision status: PROPOSED GOVERNANCE GATE; not an approved model, feature, formula or implementation.** The purpose is to prevent descriptive historical findings from being promoted directly into live indicator calculations. This gate adds no trading methodology and does not change any approved research result.
+
+### Three distinct evidence levels
+
+| Level | Meaning | What it permits | What it does not permit |
+|---|---|---|---|
+| E1 — Research finding | Reproducible descriptive result with traceable data and method | Report the finding with its scope, caveats and uncertainty | Call it a calibrated forecast, live probability or indicator rule |
+| E2 — Forecast candidate | A finding that has passed target, baseline, estimation, uncertainty and validation requirements for a defined forecast task | Consider it as a forecast candidate for further evaluation | Implement it in Pine or claim deployment readiness |
+| E3 — Indicator-eligible feature | A forecast candidate with demonstrated incremental value, robustness, operationally defined behavior and explicit user approval | Implement only the specifically approved calculation and display behavior | Change the user's entry/exit decisions, automate orders or expand beyond approved scope |
+
+Promotion is explicit and evidence-based. A result cannot skip a level. A statistically significant result is not automatically E2 or E3.
+
+### Mandatory gate checks
+
+| Gate | Requirement | Minimum evidence to pass |
+|---|---|---|
+| G-01 Data admissibility | Every input has accepted DATA-01 status and valid integrity-segment membership | Source lineage, row disposition, segment and partition reconciliation |
+| G-02 Reproducibility | Result can be regenerated from frozen inputs and exact code/configuration | Artifact digests, run identity, code/config/runtime, deterministic seed where relevant, independent reproduction |
+| G-03 Estimand/target | The question and outcome are unambiguous | Exact target definition, direction, horizon, origin, resolution/unknown rules and unit |
+| G-04 Baseline comparability | Candidate and baseline answer the same target on the same eligible origins | Frozen baseline definition, matched origins, partition and metric |
+| G-05 Estimation validity | Estimator matches the target and treatment of unresolved outcomes | Training-only fitting, explicit U/C handling, no leakage, estimator assumptions and limitations |
+| G-06 Uncertainty/inference | Dependence, multiplicity and sparse/unknown outcomes are handled by an approved method | Frozen inference family, dependence method, uncertainty output, sensitivity and diagnostics |
+| G-07 Validation separation | Validation was not used to choose the candidate or tune its settings | Chronological split, applicable embargo, frozen candidate and disclosure of prior exposure |
+| G-08 Incremental value | Candidate improves on the strongest compatible baseline, not merely a weak reference | Paired comparison on same origins/target, uncertainty and materiality criterion declared before evaluation |
+| G-09 Stability | Claimed benefit is not dependent on one favorable asset, period, regime or parameter slice | Predeclared asset/period/regime sensitivity and multiplicity-aware interpretation |
+| G-10 Calibration/communication | Any probability claim is supported by probability-specific evidence | Proper scoring, calibration assessment, base-rate comparison, uncertainty and prospective confirmation where required |
+| G-11 Operational definition | The feature can be computed causally and consistently on completed candles | Exact formula, input availability, warmup, missing-data behavior, update timing, repainting/lookahead tests |
+| G-12 Scope and approval | Implementation matches the user's projection-only scope | Written approval of formula, defaults, display, timeframe, asset scope and release tests |
+
+A missing mandatory item is INCOMPLETE, not PASS. A contradicted requirement is FAIL. NOT TESTED must never be represented as PASS. Each gate result must name the exact artifact/version reviewed.
+
+### Target-specific restrictions
+
+The following targets must not be conflated:
+
+- **Level reach:** whether a favourable level is touched at least once within the specified horizon. Same-candle dual touch counts as a reach under the approved definition; a path interrupted before touch can remain unknown.
+- **Favourable first touch:** whether the favourable barrier is reached before the adverse barrier. Existing F/A/U/N/C treatment remains governing: F positive, A and fully observed N negative, U/C unknown.
+- **Economic trade outcome:** net result under a specified executable entry/exit/stop/position/cost rule. This remains deferred; no strategy mechanics may be inferred from the first two targets.
+
+A probability attached to one target cannot be relabeled as another. In particular, unconditional level-reach frequency is not favourable-first-touch probability, and neither is an economic win rate.
+
+### What qualifies as a probability claim
+
+Before any output is labelled a probability:
+1. Define the binary/event target, forecast origin, horizon, eligible population and resolution rules.
+2. Fit any estimator only on the training partition and freeze it before validation.
+3. Retain the training-only base-rate reference and the approved one-candle directional-persistence baseline on the same origins.
+4. Evaluate probability forecasts with a proper scoring rule appropriate to the target, plus calibration diagnostics and uncertainty. A descriptive frequency, an identified interval or a significant subgroup difference is not itself a calibrated point probability.
+5. Keep unresolved U/C outcomes visible. Do not silently drop them or recode them as negatives. Apply the approved robust paired Brier interval design where relevant; it is a partial-identification comparison, not a conventional calibration test or sampling confidence interval.
+6. Use dependence-aware uncertainty and multiplicity correction specified before validation. The previously approved 768-cell influence-function bootstrap applies only to its frozen pattern-comparison family; it is not automatically valid for a new forecast estimator, target or feature family.
+7. Confirm prospectively on data not used to select features, thresholds, model form or hyperparameters. Existing recent partition is previously exposed and cannot be relabelled as untouched holdout.
+
+If these conditions are not met, the display must use descriptive language such as “historical observed frequency” or “research reference,” not “probability,” “confidence” or “chance of success.”
+
+### Incremental-value rule
+
+A feature must demonstrate benefit beyond the strongest metric-compatible baseline on identical forecast origins and target definition. The comparison must be predeclared and include uncertainty, multiplicity and missing-outcome treatment. It is not enough to beat a coin flip if the one-candle persistence baseline performs better. Buy-and-hold remains an economic opportunity-cost/net-return reference and is not substituted into a Brier comparison.
+
+The minimum practical improvement threshold is not yet specified. Do not invent a universal percentage or select one after seeing validation. It requires a separate proposal with rationale and explicit user approval before any E3 decision.
+
+### Stability and transfer restrictions
+
+- BTC/ETH/BNB are the core asset group; SOL is supplemental. A SOL-only result cannot be generalized to the core group.
+- A pooled result cannot hide a material adverse or non-estimable core-asset result.
+- Do not pool, shrink, borrow strength or impose minimum sample thresholds unless separately approved.
+- Report cell counts, F/A/U/N/C, resolved fraction, training identified interval and validation coverage alongside any result.
+- Any asset, timeframe, horizon, regime, detector, parameter or feature change creates a new scope/version and requires re-evaluation. 4H evidence does not establish 1D performance or vice versa.
+- A finding selected after examining validation is exploratory, even if the subsequent p-value is small. It needs new prospective evidence.
+
+### Indicator-specific implementation gate
+
+Even an E2 forecast candidate cannot be implemented until all of the following are separately approved:
+- exact mathematical formula and source of each input;
+- whether output is a level, range, score, probability or categorical status;
+- causal calculation timing and closed-candle behavior;
+- warmup, missing data, zero-volume and segment-boundary behavior;
+- asset/timeframe applicability and defaults;
+- target levels, invalidation semantics and any support/resistance interaction;
+- chart/panel presentation, visibility/history controls and clutter constraints;
+- Pine v6 implementation tests, replay/non-repainting checks, edge cases and performance on TradingView Free;
+- versioned release note mapping each displayed output to the approved research evidence.
+
+The indicator remains a forecast/projection tool. The user decides entries and exits. No order placement, autonomous entry/exit engine, strategy backtest claim or position sizing rule is authorized by this gate.
+
+### Current evidence classification
+
+This is an application of the proposed gate to the evidence currently recorded, not a new statistical run:
+
+| Existing research evidence | Current level | Reason |
+|---|---|---|
+| DATA-01 full-history integrity verification | Supporting E1 foundation | Data admissibility evidence, not a forecast |
+| First-touch event/outcome ledger and descriptive summaries | E1 | Reproducible research observations; not calibrated forecasts |
+| Seven-family pooled pattern comparison | E1 | Only one SOL validation cell survives the specified adjusted inference scenarios; small counts/wide intervals, no core-asset survivor, no prospective confirmation |
+| Statistical path and unconditional level-reach references | E1 | Reference distributions/frequencies do not establish favourable-first-touch or calibrated probability |
+| Direct first-touch and structural-adjustment comparisons | E1 | Existing results do not establish a deployable calibrated candidate; prior structural adjustment did not improve tested errors |
+| Future forecast estimator and Pine feature | Not yet E2/E3 | Forecast-estimation comparison and approval gates remain unfinished; no formula or implementation approved |
+
+No existing finding is promoted by this table. The one surviving SOL pattern cell is not a core-asset feature recommendation and cannot be treated as a calibrated probability.
+
+### Required evidence-gate record
+
+Every promotion request should append a versioned record containing:
+- candidate ID and requested promotion E1→E2 or E2→E3;
+- exact target, assets, timeframe, horizons and event population;
+- input dataset/run/artifact IDs and digests;
+- feature/detector/model/formula and configuration version;
+- training/validation/prospective time boundaries and embargo;
+- baseline definitions and same-origin coverage;
+- counts and outcome classes including unknowns;
+- metrics, uncertainty, multiplicity family and diagnostics;
+- asset/period/regime sensitivity and known failure modes;
+- calibration and prospective status, if probability is claimed;
+- operational behavior and test evidence, if implementation is requested;
+- each G-01–G-12 status, evidence pointer, reviewer, exceptions and explicit user approval;
+- decision: PASS, FAIL, INCOMPLETE or NOT TESTED, with permitted scope and expiry/review trigger.
+
+The approval applies only to the named candidate/version/scope. It is not blanket approval for adjacent assets, timeframes, targets or future revisions.
+
+### Open questions deliberately not resolved
+
+No minimum practical effect size, calibration tolerance, prospective duration, minimum sample size, stability threshold, retraining cadence, probability display format or E3 release policy is selected. These require evidence and user approval; none should be filled by convention or invented during implementation.
+
+**Status:** G-01–G-12 and the E1/E2/E3 promotion model are proposals only. No candidate was promoted, no estimator was fitted, no validation was rerun and no Pine code was written. Existing approved methodology and results remain unchanged. Research progress remains 80%; PRs remain open/unmerged.
