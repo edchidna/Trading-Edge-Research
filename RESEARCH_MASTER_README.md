@@ -6028,3 +6028,114 @@ The return-volatility-correlation layer has a clear finite recursive candidate s
 The next research task is to compare feasible OHLC observation-kernel designs (joint parametric density versus marginal distributions plus a dependence copula), with explicit zero-range and support handling, and determine which can be mathematically specified without excessive parameters. Do not fit either design before that comparison and a separate authorization.
 
 **Status:** equation/specification audit only. No data, model, parameter, fit, simulation, script, workflow, CSV, event definition, detector code or Pine code changed. No VAR(1)-DCC-GARCH, innovation distribution, OHLC kernel, range recursion, copula, stationarity condition, dependence rate, CLT or inference procedure is approved. Research progress remains 80%; PRs #2, #3 and #4 remain open/unmerged.
+
+
+## 2026-12-29 — OHLC joint-density versus marginal-copula architecture comparison (design audit; not approved)
+
+### Scope and decision boundary
+
+This comparison addresses the missing conditional OHLC observation kernel in the preceding state-equation audit. It compares (A) a single joint parametric conditional distribution over candle geometry and (B) conditional marginal distributions joined by a copula. It does not select a family, estimate parameters, fit a model, run simulations, or authorize any code/data/workflow changes. The purpose is to establish the mathematical support requirements and compare dimension, dependence assumptions, estimation burden and falsification risks.
+
+### First: use a candle parameterization that cannot create impossible OHLC bars
+
+For one asset, let the previous close be C₋, and define:
+
+- g = log(O/C₋), the open gap;
+- r = log(C/C₋), the close return;
+- a = log(min(O,C)/L), the lower-wick log extension;
+- b = log(H/max(O,C)), the upper-wick log extension.
+
+By construction a ≥ 0 and b ≥ 0. Reconstruct the candle by:
+
+O = C₋ exp(g),   C = C₋ exp(r),
+
+L = min(O,C) exp(−a),   H = max(O,C) exp(b).
+
+This guarantees L ≤ min(O,C) and H ≥ max(O,C), with H ≥ L. Its log high-low range is |g−r|+a+b. A zero-range candle occurs exactly when g=r and a=b=0. Thus the model can represent wickless candles (a=0 or b=0), candles with a nonzero body but no wicks, and the degenerate zero-range case without assigning probability to geometrically impossible OHLC tuples.
+
+This parameterization is an algebraic representation, not a statistical distribution. A statistical kernel still needs support a,b≥0 and an explicit mixed/atom treatment for exact zero-wick and zero-range observations. A plain continuous density on transformed coordinates assigns zero probability to exact boundary atoms; blindly applying log(a) or log(b) also fails at zero. Price tick-size/rounding and data precision must be considered rather than silently smoothing away observed zeros.
+
+For k=4 assets, the per-timestamp geometry vector is:
+
+Yₜ = (gᵢ, rᵢ, aᵢ, bᵢ : i ∈ {BTC, ETH, BNB, SOL}) ∈ ℝ⁸ × [0,∞)⁸,
+
+so there are 16 scalar components before any latent mixture indicators or additional state variables. BTC/ETH/BNB remain the core assets and SOL supplemental. A complete kernel must be conditional on the prior finite market state and capture both within-candle and cross-asset dependence. The 16-dimensional vector is a one-step observation vector, not by itself a proof of a finite-dimensional Markov process; any time-varying distribution parameters must have explicit finite updates.
+
+### A. One joint parametric conditional distribution
+
+Write a candidate kernel as:
+
+p(Yₜ | Xₜ₋₁) = f_{θₜ}(Yₜ),
+
+where its support is exactly ℝ⁸ × [0,∞)⁸, with explicit boundary atoms/mixture components where required. θₜ must either be fixed or updated by a specified finite recursion. A direct multivariate family could encode all cross-component and cross-asset dependence in one object.
+
+**Strengths**
+- One joint likelihood directly represents the joint candle geometry; it avoids stitching separately estimated margins to a dependence model.
+- A structured multivariate family (for example, a low-rank/factor or sparse conditional construction) can impose a compact dependence structure.
+- Joint simulation produces complete multi-asset candles in one draw, which is useful for checking first-touch paths and synchronized market-time dependence.
+- If a suitable family is correctly specified, the transition/state description can be conceptually direct.
+
+**Limitations**
+- An unconstrained Gaussian or Student-t law on raw (O,H,L,C), or on unconstrained transformed coordinates, is not acceptable: it can generate impossible OHLC combinations or negative wick extensions. The support transformation and boundary mixture are mandatory.
+- A fully unrestricted 16-dimensional covariance matrix alone has 16×17/2 = 136 distinct covariance entries, before means, marginal scales, tail/skew parameters, dynamic recursions, or mixture probabilities. This illustrates the parameter burden; it is not a claim that every joint model needs 136 free parameters.
+- A compact elliptical family may be too restrictive for asymmetric upper/lower tails, different dependence between gaps/ranges/body returns, or conditional tail co-movement. A more flexible joint family can rapidly lose parsimony.
+- The likelihood and diagnostics can be sensitive to the mixed boundary observations and the exact treatment of price ticks/rounding.
+- A good in-sample joint likelihood does not establish stationarity, quantitative ergodicity, detector-state coupling, or a CLT.
+
+**Assessment:** mathematically possible and potentially the cleanest one-step specification if a genuinely suitable constrained family is found. At present there is no identified low-parameter family with demonstrated support, boundary handling and tail adequacy for this data. A generic multivariate normal/t distribution is not an acceptable default.
+
+### B. Conditional marginals plus a dependence copula
+
+For continuous components, Sklar's representation writes:
+
+Fₜ(y₁,…,y₁₆ | Xₜ₋₁)
+ = C_{ηₜ}(F₁,ₜ(y₁|Xₜ₋₁), …, F₁₆,ₜ(y₁₆|Xₜ₋₁)).
+
+The corresponding density, where it exists, is the copula density times the product of the 16 conditional marginal densities. The margins can be selected for each component's scale, skew, tails and nonnegative support; the copula separately models dependence. For a,b and exact zero observations, this must be extended to mixed/discrete-continuous margins or a hurdle/atom construction. The usual continuous-density formula cannot simply be applied unchanged to atoms.
+
+**Strengths**
+- Marginal tail and support choices can be tailored to each variable rather than forcing every component into one common elliptical shape.
+- Dependence can be chosen separately: a parsimonious elliptical copula is one baseline; asymmetric or tail-dependent pair copulas/vines are more flexible alternatives.
+- Staged estimation can reduce computational burden and make marginal misspecification distinguishable from dependence misspecification. It introduces two-step parameter uncertainty that must be carried into any later inference.
+- The copula gives a clear way to test whether cross-asset extremes and within-candle components co-move more strongly than linear correlation suggests.
+
+**Limitations**
+- A simple Gaussian copula has no asymptotic tail dependence; a Student-t copula imposes symmetric tail dependence. Either may be wrong for asymmetric crypto selloffs, upside gaps, or high-range co-movement.
+- A full regular vine over 16 components has 16×15/2 = 120 pair-copula terms. This is a count of possible edges, not necessarily the number retained in a truncated/sparse model. Choosing tree structure, pair-copula family, parameters and conditional distributions creates substantial selection and estimation burden.
+- The common simplifying assumption makes higher-tree conditional copulas independent of their conditioning values. This improves tractability but may be false; allowing conditional copulas to vary with conditioning values adds dimension and estimation difficulty.
+- A copula cannot repair invalid marginal support: the margins still need to encode a,b≥0 and boundary atoms correctly. The dependence model also needs to preserve valid joint candle reconstruction.
+- Tail dependence and asymmetric dependence require diagnostics, not a family selected because it is popular. Weak dependence and limited tail observations make family discrimination difficult.
+- Two-step marginal/coplan estimation uncertainty, model selection and any time-varying copula parameters must be included in the full inference/state argument.
+
+**Assessment:** more modular and adaptable than one rigid joint family, but a full unconstrained vine is likely excessive for the 16-dimensional one-step vector and the available historical sample. A parsimonious structured copula could be a candidate only if diagnostics justify its assumptions and the mixed-boundary issue is solved. A constant/simplified copula must not be assumed valid merely to keep the model finite.
+
+### Side-by-side conclusion
+
+| Criterion | Joint parametric kernel | Marginals + copula |
+|---|---|---|
+| OHLC geometry | Valid only with constrained parameterization/support and boundary atoms | Same requirement; copula alone does not enforce candle geometry |
+| Marginal flexibility | Depends on joint family; often coupled | High; margins can differ by component |
+| Dependence flexibility | Depends on joint family; compact families can be restrictive | High with vines/factor copulas, but complexity rises |
+| Parameter burden | Potentially high; 136 covariance entries in an unrestricted 16-D elliptical example | 16 margins plus dependence; up to 120 pair-copula edges in a full vine |
+| Estimation | One joint likelihood; may be difficult with mixed support | Often staged; modular but adds two-step uncertainty |
+| Main hidden assumption | Joint family and support/mixture specification are adequate | Margins, copula family, vine structure and any simplifying assumption are adequate |
+| Markov-state implications | Must recursively update all dynamic joint parameters | Must recursively update marginal and dependence parameters; finite dimension is not automatic |
+| Current status | Not selected or fitted | Not selected or fitted |
+
+### Research judgement and next falsification gate
+
+Neither architecture is currently defensible as a selected model. The joint route has the advantage of one coherent joint law but no demonstrated low-dimensional family that handles all support and tail requirements. The copula route has better modularity, but a full vine is likely too parameter-intensive, while a simplified/elliptical copula could impose unverified tail and conditional-dependence assumptions.
+
+The most defensible next step is not to fit either model. It is to write a small set of *restricted candidate specifications* for comparison, with the exact same 16-dimensional feasible candle representation and mixed-boundary treatment. Before any fitting is separately authorized, the protocol should specify:
+1. which components are continuous and which have boundary atoms, including zero-range and zero-wick handling;
+2. whether the candidate dependence structure is across all 16 components, factor-structured, asset-blocked, or otherwise sparse;
+3. how conditional dependence changes with volatility/state and how any simplifying assumption will be tested;
+4. which lower/upper joint-tail and cross-asset co-exceedance diagnostics are mandatory;
+5. how conditional margins and dependence parameters are updated using only information available at the forecast origin;
+6. how estimation/model-selection uncertainty enters the later stationarity, coupling and inference arguments.
+
+A restricted joint model and a restricted copula model should be judged on the same held-out conditional log score where densities are comparable, plus marginal PIT/calibration, joint-tail/co-exceedance calibration, OHLC support violations (required zero), range/body/wick calibration and 24/48-bar first-touch path diagnostics. A likelihood advantage alone is insufficient. The existing historical validation partitions are exposed, not fresh holdouts. No model should be promoted if the zero-boundary treatment or tail diagnostics fail.
+
+Relevant literature: Sklar decomposition and copula-GARCH estimation are reviewed in the multivariate GARCH survey (https://doi.org/10.1002/jae.842); conditional copula forecasting and staged estimation are reviewed by Patton (2013, https://doi.org/10.1016/B978-0-444-62731-5.00016-6). Chang & Joe (2020) discuss diagnostics for tail asymmetry and the vine simplifying assumption (https://doi.org/10.1080/02664763.2019.1685080). Nagler (2025) reviews the flexibility/limitations of simplified vines (https://doi.org/10.1016/j.risk.2025.100022). These sources establish modelling options and caveats, not adequacy for these four crypto assets.
+
+**Status:** architecture comparison only. No joint distribution, marginal family, copula family, vine structure, factor structure, boundary mixture, dynamic parameter update, model, parameter, fit, simulation, script, workflow, CSV, event definition, detector code or Pine code is approved or changed. Research progress remains 80%; PRs #2, #3 and #4 remain open/unmerged.
