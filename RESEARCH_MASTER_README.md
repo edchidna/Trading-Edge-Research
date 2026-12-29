@@ -3265,3 +3265,71 @@ The image-only seven-page `study case.pdf` was inspected page by page and compar
 - No forecast estimator, target probability, simple-rule baseline, or Brier-bound method is approved.
 - No new forecast or score calculations were run in this cross-check.
 - Next: draft a revised, PDF-compliant forecast protocol that separates reach, first-touch and economic outcomes; specifies all three baselines with metric compatibility; includes a 48-bar embargo for any 48-bar horizon; and resolves unknown U/C labels. Present it for explicit approval before any new calculation.
+
+
+## 2026-12-29 — draft forecast protocol for user review (not approved; no calculations)
+
+This draft incorporates the governing PDF cross-check, the existing target-study findings, the frozen C-cause audit and the consolidated analytical specification. It is a proposal only. It does not authorize forecasts, scoring calculations, script/workflow changes, or Pine implementation.
+
+### A. Keep three target questions separate
+
+**Target 1 — level reach (descriptive/probabilistic forecast).**
+- Question: did a specified favourable price level get touched at least once within H bars after the forecast origin?
+- A same-candle touch of both favourable and adverse barriers is not ambiguous for this question: the favourable level was reached. The ordering of touches is irrelevant to a pure reach target.
+- If the favourable level was not reached before an interruption, the label is unknown (C); do not call it a miss. If it was reached before interruption, the positive event is already observed.
+- A level-reach probability is not the probability of favourable-first-touch, a win rate, or an economic return.
+
+**Target 2 — favourable first touch (competing-risk forecast).**
+- Question: did the favourable barrier occur before the adverse barrier within H?
+- Retain the existing F/A/U/N/C definitions. F is positive; A and fully observed N are negative for this binary target; U and C remain unknown. A and F are competing first-touch outcomes; U is intrabar order ambiguity; C is interrupted follow-up.
+- UP and DOWN remain separate. DOWN F means the downward barrier was touched first; it is not a profitable spot-long trade or a short-sale win rate.
+
+**Target 3 — economic trade outcome.**
+- Not in scope for the current projection-only indicator because no entry, exit, stop, payoff, position size or execution strategy is approved. Do not manufacture a hypothetical trade merely to create a hit rate or break-even number.
+- If an economic strategy is defined later, include fees, spread and slippage, compute the PDF break-even hit rate using its actual W/L/cost inputs, and compare net returns with buy-and-hold and the simplest viable strategy baseline.
+
+### B. Candidate projection families
+
+1. **Statistical price-path reference:** report a measured path/price-distance reference. Unless a forecast distribution and its calibration are validated, label it a historical reference, not a probability.
+2. **Direct level-reach probability:** estimate the probability of Target 1 using only earlier training data. Any frequency/model estimator, conditioning variables and update schedule are new methodology and require approval.
+3. **Direct favourable-first-touch probability:** estimate Target 2 with explicit competing outcomes and unknown U/C treatment. Do not substitute raw target-reach frequency for this probability.
+4. **Structure-adjusted target:** retain prior rejection of structural target caps and support/resistance proximity as predictive improvements. Do not revive them in the primary candidate family absent a new, predeclared hypothesis and user approval.
+
+### C. PDF-required baseline set and metric compatibility
+
+The PDF requires coin-flip, buy-and-hold and simplest-rule baselines and says to report the gap over the best baseline, not raw score. These must be implemented as separate, metric-compatible comparisons:
+
+- **Coin flip:** a chance benchmark for a predeclared binary directional/first-touch target. A 50% forecast is a reference only where the binary target is defined symmetrically; report class balance and do not assume it is calibrated.
+- **Simplest rule:** one transparent, frozen, price-only rule that forecasts the same target on the same origins. Its exact definition is deliberately left open for review; it must not be selected after inspecting validation results. A training-only unconditional base-rate forecast should also be retained as a minimum statistical calibration reference, but it does not replace the PDF's simplest-rule baseline.
+- **Buy-and-hold:** an opportunity-cost benchmark for net strategy returns, with the same market interval and realistic costs. It is not directly comparable to a probability model's Brier or pinball loss. Because no strategy is currently approved, this comparison is deferred until an economic trade definition exists.
+- Use Brier/log loss for binary probability forecasts and a suitable quantile score for quantile/path forecasts; compare only outputs on the same target and evaluation origins. Net return metrics belong to the separate economic-strategy layer.
+- For each metric, show candidate-minus-best-compatible-baseline improvement and uncertainty. If the gap is zero or not reliably positive, retain the simpler baseline and do not promote the more complex model.
+
+### D. Chronology, embargo and prospective validation
+
+- Use time-ordered training and validation/test periods only; never randomize timestamps.
+- For any H=48 forecast, leave at least 48 complete 4H bars between the last training outcome window and the first validation/test forecast origin, following the PDF's "gap at least as long as the holding period" rule. For H=24, use at least 24 bars. If one model evaluates both horizons, use the maximum 48-bar embargo.
+- Fit all training-only base rates, thresholds and forecast parameters before the validation period. Freeze features, scales, model version, target definitions and update schedule before test.
+- The current historical validation and previously-exposed-recent partitions have already been examined. They are not untouched holdouts. A fresh prospective test must begin only after the final protocol/model is frozen; the separately locked SOL prospective experiment must not be repurposed or tuned against.
+- The old first-touch descriptive ledger and its near-adjacent split boundary are not a fitted-model validation design. Its C records remain as previously classified; this proposal does not retroactively alter them.
+
+### E. Unknown labels and censoring
+
+- Keep the exact audited cause strata for C: 157 shortened-row, 50 partition-end, 24 dataset-end ledger rows. Counts are ledger rows, not independent events.
+- For Target 1, a favourable level touch observed before interruption is a known positive; no touch before interruption remains unknown. A same-candle favourable/adverse touch is still a known level reach.
+- For Target 2, U and C remain unknown. Do not score them as N or silently discard them from the primary all-origin claim.
+- **Proposed sensitivity only:** calculate worst-case lower/upper bounds for candidate-minus-baseline Brier-loss differences by evaluating both possible binary labels for each U/C origin. This avoids assuming independent censoring but can be conservative. It is not an accepted estimator and requires explicit approval before calculation.
+- Complete-follow-up-only results may be secondary and must be described as conditional on complete follow-up, not unbiased for all origins.
+- IPCW remains unselected. The C audit does not establish conditional independent censoring, positivity or stable weights.
+
+### F. Uncertainty, costs and decision gates
+
+- Freeze the evaluation family and uncertainty procedure before validation. Overlapping 24/48-bar outcomes and multi-asset timestamps are dependent; the existing 768-cell influence-function bootstrap is not automatically transferable to this new forecast-loss target.
+- Repeat the evaluation/uncertainty checks as required by the PDF; do not rely on one favorable run, one confidence figure or the best raw cell.
+- For forecast-only outputs, report forecast loss/calibration and the gap to compatible forecast baselines; do not call it profitability.
+- For an economic strategy only, use the project's fee assumption (0.10% per side) plus predeclared spread/slippage sensitivities, compute break-even from the actual payoff/cost definition, and compare with buy-and-hold and the simplest viable strategy rule.
+- Progression remains backtest → post-cutoff test → paper trading → small real-money stage. No stage can be skipped; real-money use is outside the current authorization.
+
+### Approval requested before execution
+
+Please review this protocol as a whole. No forecast or score calculation should begin until the target(s), simplest-rule baseline, metric mapping, 48-bar embargo, U/C treatment and uncertainty/multiplicity design are explicitly approved. The study-case PDF does not prescribe the new estimators or formulas above; all such choices remain proposals.
