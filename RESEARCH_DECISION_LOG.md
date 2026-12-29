@@ -3453,3 +3453,30 @@ No RPO/RTO targets, recovery cadence, sampling policy, provider, account, bucket
 - CISA StopRansomware Guide: https://www.cisa.gov/sites/default/files/2023-10/StopRansomware-Guide-508C-v3_1.pdf (offline encrypted backups and regular availability/integrity testing in a disaster-recovery scenario).
 
 **Status:** acceptance protocol and gates are proposed only. No drill, synthetic fixture, verifier, provider, account, credential, archive, workflow or recovery environment accessed or changed. No RPO/RTO, cadence, provider, owner or implementation selected. PRs remain open/unmerged; no merge/rebase. Research progress remains 80%.
+
+
+## 2026-12-29 — archive lifecycle, migration and long-term survivability
+
+**Status: PROPOSAL ONLY; no operational approval requested or implied.**
+
+The lifecycle review separates bit preservation, usability preservation and evidence preservation. A valid hash does not guarantee future interpretability; a migrated derivative is not byte-identical to its source; and a new signature cannot retroactively repair compromised historical evidence.
+
+Proposed invariant: never overwrite, normalize, re-sign in place or delete an original sealed bundle as part of migration. Any provider, cryptographic, format/schema or software-dependency transition creates a separately identified successor and an attestation linking it to the original.
+
+The proposed provider-migration sequence is: freeze exact source identity and checkpoint; verify original evidence; read exact pinned source versions; transfer without transformation; independently read back and hash destination versions; create a successor manifest and migration attestation; independently apply the existing T/C/S/R restore acceptance protocol; retain both copies until a separately approved retirement decision. If source evidence is unavailable, disclose that gap and classify affected claims INCOMPLETE rather than claiming a complete migration.
+
+The proposed migration attestation records original bundle/manifest/signature/checkpoint identities, source and destination object IDs, byte lengths and SHA-256 digests, transfer tool/API/runtime versions, UTC times, errors/exclusions, transformation status, successor manifest/signature/time proof and independent review. It does not rewrite historical signer/time claims.
+
+Cryptographic transition distinguishes routine retirement, deprecation, algorithm weakness, key compromise, private-key loss and hash-function transition. Preserve old signatures and evidence; new signatures attest only to a new transition event. If compromise timing cannot be bounded against independent trusted-time evidence, affected historical validity is indeterminate/quarantined, not repaired by re-signing. No algorithm, key, renewal period or cryptoperiod is selected.
+
+For format/schema migration, preserve original raw files as masters and create derivatives with source/destination schema identities, field mappings, numeric/time/encoding rules, parser build/dependency hashes, exact reconciliation results, known-answer tests and independent review. Any value, row, order, time or DATA-01 classification change requires explicit semantic validation. No format is selected.
+
+For software survivability, preserve source commit/tree digest, build provenance, lockfiles and package hashes, runtime/OS/architecture, licenses, dependency inventory, known-answer vectors, offline build/recovery path and independent verifier where feasible. A container alone is not considered a complete recovery kit.
+
+A migration is accepted only for its declared scope when original evidence is retained, all expected members have a destination disposition, destination exact-version readbacks match, successor trust evidence passes, semantic checks pass where applicable, clean restore passes the existing T/C/S/R protocol and an independent reviewer signs. No source retirement follows automatically.
+
+Triggers include provider/API shutdown or access change, retention mismatch, cryptographic advisory/deprecation/compromise, format/parser obsolescence, unavailable software dependencies, encryption-key recovery risk and material cost/legal/region change. Triggers initiate assessment, not automatic migration. No monitoring cadence, threshold, dual-retention duration, provider, destination, format, algorithm, budget or implementation is selected.
+
+References: NIST CSWP 39-upd1 (crypto agility; https://doi.org/10.6028/NIST.CSWP.39-upd1); NIST SP 800-131A Rev. 2 (https://csrc.nist.gov/pubs/sp/800/131/a/r2/final); NIST SP 800-57 Part 1 Rev. 5 (https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final); Library of Congress Sustainability Factors (https://www.loc.gov/preservation/digital/formats/sustain/sustain.shtml); Library of Congress Recommended Formats Statement 2025–2026 (https://www.loc.gov/preservation/resources/rfs/).
+
+**No migration, conversion, re-signing, key operation, provider operation, archive write, workflow change or Pine implementation was performed or authorized.** Existing DATA-01, forecast, inference, archive, T/C/S/R and adversarial-test decisions remain unchanged. Research progress remains 80%; PRs remain open/unmerged.
