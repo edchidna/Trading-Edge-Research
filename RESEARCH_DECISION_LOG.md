@@ -3137,3 +3137,89 @@ NIST contingency planning guidance supports testing/exercising recovery procedur
 - Backblaze B2 lifecycle rules: https://www.backblaze.com/docs/cloud-storage-lifecycle-rules
 
 **Status:** acceptance matrix and report schema are proposals only. No PASS is asserted because no drill has been performed. No cadence, RPO/RTO, verifier, provider, account, bucket, credentials or owner selected. No archive, restore, workflow, data, script, CSV or Pine code changed. PR #2 remains open/unmerged; no merge/rebase. Research progress remains 80%.
+
+
+## 2026-12-29 — independent evidence custody for restore attestations
+
+**Decision status: RESEARCH DESIGN PROPOSAL ONLY — no witness, notary, transparency log, reviewer, signing identity or retention location selected. No restore drill has been performed.**
+
+### The claims must remain separate
+
+A restore report is not a single proof. Its evidence should distinguish:
+
+1. **Existence by a time:** an RFC 3161 timestamp token or transparency-log inclusion record can support that exact report digest existed no later than the evidenced time. It does not prove the restore happened or that the report is true.
+2. **Integrity and origin:** a report signature binds the report bytes to a signing key. It establishes cryptographic origin under the key, not the truth of its claims or the human identity/authority unless that identity and authorization are independently established.
+3. **Review and approval:** a separately signed reviewer statement records that an identified reviewer examined specified evidence and accepted/rejected specified assertions. It is evidence of review, not automatic proof that the reviewer personally observed execution.
+4. **Execution:** machine-generated evidence records which exact bundle/version IDs were fetched, from which provider, by which verifier build, in which environment, with what inputs, outputs, timestamps, errors and measurements. Operator-generated logs alone remain forgeable by a dishonest or compromised operator.
+5. **Independent reproduction or observation:** a second operator in a separate trust domain repeats the clean restore, or an independent witness directly observes the critical steps and validates the evidence. This gives stronger assurance than a report signed only by the operator, but still depends on the witness's competence, independence and scope.
+
+No one mechanism establishes all five claims.
+
+### Independent witness models
+
+| Model | What it adds | Main limitation |
+|---|---|---|
+| Second operator / reviewer in a separate administrative domain | Independently retrieves exact object versions, runs the verifier and signs a review statement | Independence is weak if the same person, credentials, network, device, source control or administrator controls both sides |
+| Independent timestamp authority (RFC 3161) | Third-party proof that a report digest existed by a time | Does not attest to execution, truth, completeness or reviewer competence |
+| Transparency log plus independent witnesses | Publicly/verifiably records a digest and supports inclusion/consistency checking and detection of log rollback or split views | A log's own signed checkpoint is not enough; clients must retain checkpoints and independent witnesses must compare consistency. Logging a false report only preserves the false report |
+| Independent auditor / specialist recovery provider | Can observe or perform a second restore and issue a scoped attestation | Cost, access/privacy, conflicts, scope limits and auditor independence require review; no provider is selected |
+| Dual-control approval | Separates execution from acceptance and makes unilateral fabrication harder | Two colluding people or shared compromised administration can still defeat it; two signatures do not prove actual execution |
+
+**Research direction:** the strongest proportionate design is a separate second operator who performs a clean restore using only the offline recovery kit and secondary archive access, signs a scoped review statement, and submits the report digest to a timestamp authority and/or independently witnessed append-only log. The primary operator's report remains evidence, not the sole acceptance authority. A third-party auditor is an optional higher-assurance path, not a prerequisite selected here.
+
+### Proposed evidence-custody flow
+
+1. The restore operator creates a machine-readable report containing a unique drill ID; exact bundle, manifest, predecessor and checkpoint digests; exact provider object version IDs/file IDs; retrieval request IDs; expected and observed lengths/hashes; verifier source/build digest; runtime and dependency identities; known-answer test results; start/end times; environment/independence declaration; per-check PASS/FAIL/INCOMPLETE/NOT TESTED; output digests; errors; and recovery measurements.
+2. The operator signs the exact canonical report bytes using an identity distinct from the archive-manifest signer and collector/uploader identity. The report signature must identify the key and signing policy; it must not be treated as an independent review.
+3. The report digest is submitted to a separate timestamp authority and/or transparency log. Preserve the signed timestamp token or log entry, inclusion proof, signed checkpoint and consistency proof. Do not place raw market data, credentials, private keys or sensitive environment details in a public log; log only the minimum digest/metadata required.
+4. A witness independent of the log operator retains its own checkpoint and periodically verifies consistency. Prefer more than one independently operated witness; a single log plus a single colluding witness can still present a split view. Checkpoints must be distributed/stored outside the log's own account.
+5. A second operator, with separate credentials/device/account and no primary archive credentials, GitHub workflow secrets, cached archive or primary network access, repeats the critical retrieval and verification steps. The reviewer signs a separate statement binding the exact report digest, manifest/checkpoint, checks reviewed, steps personally repeated or observed, exceptions, decision and review time.
+6. Store report, operator signature, timestamp/log proofs, reviewer statement, witness checkpoint, exact object references and verifier evidence in a separate append-only/WORM custody location and in an offline recovery kit. Pin object version IDs and verify the stored bytes on retrieval.
+7. Future reviewers verify both signatures and authorizations, timestamp evidence, log inclusion and consistency against independently retained checkpoints, exact object IDs/hashes, verifier identity, execution evidence and reviewer scope. They must be able to reject the report if any link is absent.
+
+### Threat model and residual risk
+
+| Threat | Required detection / control | Residual limitation |
+|---|---|---|
+| Operator fabricates a successful report without running restore | Second operator independently retrieves and restores exact versions; compare provider request IDs, output hashes and execution evidence | Fabricated telemetry may still be possible if all evidence originates from the same compromised host |
+| Operator and reviewer collude | Separate organizational/admin domain; random or independently scheduled witness drill; third-party audit for higher assurance | No technical scheme eliminates collusion among all trusted parties |
+| Provider inventory omits or misstates objects | Compare signed expected inventory to provider listing, exact version metadata and actual downloaded bytes; verify both copies independently | Provider control plane can still deny service or provide misleading metadata; byte-level checks and independent copy reduce but do not remove this trust |
+| Primary and secondary accounts are jointly compromised | Separate account ownership/admin identities, MFA, independent recovery contacts and offline evidence/checkpoints | Common identity provider, email, endpoint or organization-wide administrator can create hidden common-mode failure |
+| Report signing key compromised | Separate report key, authorization records, key lifecycle/revocation evidence and independent timestamp/checkpoint | A compromised authorized key can sign false statements; timestamp proves existence, not truth |
+| Transparency log rolls back or forks | Persist checkpoints outside log; independently operated witnesses verify consistency; compare checkpoint views | One witness can collude or receive a targeted split view; multiple independent witnesses reduce but do not eliminate risk |
+| Report copied to WORM after the fact | Timestamp/log evidence records when the digest entered custody; report must bind to drill artifacts and exact version IDs | A timestamp cannot prove when the underlying restore occurred |
+| Reviewer signs without observing/repeating | Reviewer statement explicitly distinguishes reviewed documents, witnessed steps and personally repeated steps; independent second restore for stronger claim | A signature alone cannot establish the scope actually performed |
+| Verifier itself is compromised | Previously documented independent verifier bootstrap, known-answer tests, pinned build/provenance and separate clean environment | Build provenance and signatures do not prove absence of malicious code; independent rebuild/review remains useful |
+
+### Attestation vocabulary
+
+Use precise statements in reports:
+- **Timestamped:** report digest existed by the trusted time.
+- **Operator-signed:** report bytes were signed by the identified operator key.
+- **Reviewer-approved:** identified reviewer approved the stated scope after examining the cited evidence.
+- **Independently witnessed:** named witness directly observed the explicitly listed steps.
+- **Independently reproduced:** second operator repeated the specified clean restore and checks from retained inputs.
+- **Fully accepted:** all mandatory T/C/S/R checks passed and the required independent reproduction/review evidence passed.
+
+Do not use “independently verified” without naming the independent party, trust domain, exact actions and evidence. Do not call a timestamp, signature or transparency-log entry a proof that a restore succeeded.
+
+### Design cautions
+
+- A transparency log is a witness to recorded digests, not a repository for the archive itself. Its append-only property is detected through consistency proofs and retained checkpoints; independent witnesses are needed to reduce split-view risk.
+- RFC 3161 timestamping supports proof of existence before a time. It does not establish the truth of report contents or the time at which a physical restore step occurred.
+- A signed DSSE/in-toto-style attestation is a useful envelope for binding a typed statement to a subject digest, but the verifier must authenticate the signer and validate the predicate's meaning and scope. The format itself does not make the statement true.
+- Independent evidence must be privacy-minimized. Publicly logging raw candle data, account identifiers, hostnames, internal URLs, access tokens or detailed operational metadata is unnecessary and may be harmful.
+- The witness, report signer, archive-manifest signer, collector/uploader, provider administrator and reviewer should be distinct roles where practical. Exact staffing and separation remain open.
+- The project is not asserting compliance with a regulatory or certification regime; NIST CP-4 is used only as a research reference for testing, review and corrective action.
+
+### Sources
+
+- RFC 3161, Time-Stamp Protocol: https://datatracker.ietf.org/doc/rfc3161/ (timestamp token supports proof that a datum existed before a specified time).
+- Sigstore Rekor overview: https://docs.sigstore.dev/logging/overview/ (inclusion proofs, integrity verification and monitoring).
+- Sigstore security model: https://docs.sigstore.dev/about/security/ (log monitoring and limits of timestamp/log trust).
+- Sigstore Rekor specification: https://github.com/sigstore/architecture-docs/blob/main/rekor-spec.md (Merkle inclusion/consistency, independent witnesses, split-view threat and privacy).
+- RFC 9162, Certificate Transparency v2: https://www.rfc-editor.org/rfc/rfc9162.html (independent clients comparing signed tree heads/gossip to detect inconsistent views; experimental protocol).
+- in-toto DSSE envelope: https://github.com/in-toto/attestation/blob/main/spec/v1/envelope.md (signed envelope and authenticated payload requirements).
+- NIST SP 800-53 Rev. 5 CP-4: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final (test contingency plan, review results and initiate corrective action; project use is advisory, not a compliance claim).
+
+**Status:** evidence-custody architecture is a research proposal only. No reviewer, witness, timestamp authority, transparency log, notary/auditor, report signer, account, key, retention location, test cadence or service selected. No drill, archive, restore, workflow, data, script, CSV or Pine code changed. PRs remain open/unmerged; no merge/rebase. Research progress remains 80%.
