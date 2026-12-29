@@ -2464,3 +2464,39 @@ Further specified the prospective protocol:
 **Recommendation:** event-triggered origins; next-open issuance/measurement timestamp; core BTC/ETH/BNB with SOL supplemental; quarterly UTC descriptive reporting; fixed predeclared forecast-issuance window plus 48-bar maturity tail. Exact freeze/start/end dates, acceptance of quarterly reporting, and future completed-candle source/monitoring remain unapproved. No prospective data collection or calculations authorized.
 
 **Status:** design refinement only. No forecasts, labels, scores, endpoint values, paired-loss bounds, tests, confidence intervals or market-data calculations generated. No scripts/workflows/CSVs/Pine changed. PR #2 remains open/unmerged; no merge/rebase. Progress remains 80%.
+
+
+## 2026-12-29 — prospective Binance Spot candle capture, provenance, and revision controls (proposal only)
+
+Reviewed Binance-maintained Spot REST, public market-data-only, WebSocket market-stream, and rate-limit documentation.
+
+### Verified source facts
+
+- Spot `GET /api/v3/klines` supports 4H candles; candles are uniquely identified by open time; timestamps are milliseconds; the response carries OHLC, volumes, close time and trade count. The endpoint documents its data source as the database. Timezone selection changes interval boundaries; start/end timestamps remain UTC.
+- Binance's public market-data host `data-api.binance.vision` supports public `/api/v3/klines` without API-key authentication.
+- UTC WebSocket kline updates include `k.x` (closed flag), `k.t` (open time), `k.T` (close time) and event time `E`. Updates for 4H candles arrive on the documented 2-second cadence. Connections are limited to 24 hours.
+- REST rate-limit guidance: back off on HTTP 429, honor `Retry-After`, and avoid repeated violations that can trigger HTTP 418 IP bans.
+- Primary documentation:
+  - https://github.com/binance/binance-spot-api-docs/blob/master/rest-api.md#klinecandlestick-data
+  - https://github.com/binance/binance-spot-api-docs/blob/master/faqs/market_data_only.md
+  - https://github.com/binance/binance-spot-api-docs/blob/master/web-socket-streams.md
+  - https://github.com/binance/binance-spot-api-docs/blob/master/rest-api.md#limits
+
+### Proposed project controls
+
+- Prefer REST as the persisted prospective snapshot; WebSocket is optional prompt/monitoring evidence, not the only source of record.
+- Do not accept an in-progress candle. Require server time later than close, UTC 4H alignment and exact full-duration close time `openTime + 14,399,999 ms`. If WebSocket is used, require `k.x=true` and reconcile against REST.
+- Preserve raw payload bytes, SHA-256, a separate canonical parsed-row hash, source host/endpoint, request parameters, status/headers, request/receipt UTC times, server-time observation, symbol/interval/open/close times and collector version. WebSocket records also include connection/session, stream, event/receipt times and `x`.
+- Use immutable key `symbol|interval|openTime`. Identical repeats are duplicate observations. Any later field difference creates an appended revision record; never overwrite. Quarantine the candle and dependent segment until reviewed.
+- Re-query on a predeclared later pass; preserve both snapshots. A matching second REST response is a reconciliation check, not proof of permanent immutability.
+- Missing intervals remain missing; never synthesize or shift anchors. REST backfill and the existing DATA-01 checks must run before admission.
+- Preserve request failures and retry history; respect `Retry-After`. Disconnects/missed WebSocket messages require REST recovery, not inferred bars.
+- Keep the approved historical source policy intact: checksum-verified daily archives remain canonical for frozen history; monthly archives remain secondary; prospective REST snapshots do not replace or rewrite historical archives.
+
+### Limits / approval boundary
+
+The official docs do not promise that a closed kline can never be revised, nor prescribe this project's post-close delay, number of matching reads, retry ceiling, retention location or quarantine-release authority. Those remain project choices.
+
+Open for explicit approval before any prospective capture: REST-only or REST+WebSocket; post-close and recheck cadence; retry/backoff ceiling; raw evidence retention/access; required response-header retention; discrepancy-release authority; and freeze/start/end dates.
+
+**Status:** documentation research and proposal only. No API polling, live data collection, scripts, workflows, market data, CSVs, forecasts or Pine code changed or started. PR #2 remains open/unmerged; no merge/rebase. Progress remains 80%.
