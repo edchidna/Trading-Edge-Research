@@ -3845,3 +3845,46 @@ Recommended first prospective specification:
 Still requires explicit approval before prospective collection: exact freeze/start timestamp, exact forecast-issuance end/duration, whether quarterly reporting is accepted, and the operational source/monitoring process for future completed Binance Spot 4H candles. No prospective collection or calculation is authorized by this proposal.
 
 **Status:** design refinement only; proposal not approved. No forecasts, labels, scores, endpoint values, paired-loss bounds, tests, confidence intervals, or market-data calculations were generated. No scripts, workflows, CSVs, or Pine code changed. Sparse-cell policy, aggregation, joint-vs-cellwise summaries, multiplicity, and sampling inference remain open. PR #2 remains open/unmerged; no merge/rebase. Research progress remains 80%.
+
+
+## 2026-12-29 — prospective Binance Spot candle capture, provenance, and revision controls (research; proposal only)
+
+### Official source findings
+
+Reviewed Binance's maintained Spot API documentation and the Binance-maintained Spot API documentation repository:
+
+- REST `GET /api/v3/klines`: candles are uniquely identified by open time; the endpoint supports the `4h` interval; timestamps are milliseconds; response fields include open time, OHLC, base volume, close time, quote volume, trade count, taker-buy volumes and an unused field. The documented data source is the database. The `timeZone` parameter changes interval interpretation, while start/end timestamps remain UTC. For this project, the request must explicitly retain UTC alignment (default `timeZone=0`, or omit it and record that omission).
+  - https://github.com/binance/binance-spot-api-docs/blob/master/rest-api.md#klinecandlestick-data
+- Binance's public market-data-only documentation identifies `https://data-api.binance.vision` as a public REST host supporting `GET /api/v3/klines`, without an API key.
+  - https://github.com/binance/binance-spot-api-docs/blob/master/faqs/market_data_only.md
+- UTC WebSocket `<symbol>@kline_4h` streams send repeated updates to the current candle. Payload field `k.x` indicates whether the candle is closed; `k.t` and `k.T` are its open and close timestamps. For intervals other than 1 second, the documented update speed is 2 seconds. A WebSocket connection is limited to 24 hours and must be expected to disconnect/reconnect.
+  - https://github.com/binance/binance-spot-api-docs/blob/master/web-socket-streams.md
+- Binance documents HTTP 429 rate-limit responses, the need to back off, HTTP 418 automatic IP bans after repeated violations, and the `Retry-After` header. Limits are IP-based.
+  - https://github.com/binance/binance-spot-api-docs/blob/master/rest-api.md#limits
+
+The WebSocket `x=true` flag is the documented closed-candle indicator; it is not a documented guarantee that the record can never subsequently be corrected. The REST endpoint's database source and unique open-time key likewise do not establish a public immutability guarantee. Therefore, do not silently assume a first-seen closed candle is permanently final.
+
+### Proposed capture architecture (not approved; no collection started)
+
+1. **REST as the recorded candle snapshot; WebSocket as optional prompt/monitoring channel.** The simplest auditable design is to retrieve the completed 4H candle through public Spot REST after its UTC close. A WebSocket closed event may prompt the REST read, but should not itself be the sole stored research record. If WebSocket is unavailable, REST polling/backfill can still recover the candle. This avoids making successful capture depend on a continuously connected stream.
+2. **No current-candle leakage.** Never accept an in-progress candle. Require the requested symbol and `4h` interval, UTC open-time grid, expected close time, and full duration: `closeTime = openTime + 14,399,999 ms`. Require Binance server time to be later than the candle close before accepting the REST row. A WebSocket event is eligible only when `k.x=true`; still verify its timestamps and later reconcile it with REST.
+3. **Immutable raw evidence.** Preserve the exact raw REST response bytes (and, if used, exact WebSocket message bytes) before parsing. Record SHA-256 of each raw payload and a separate canonical parsed-row hash. Store source host, endpoint/path, HTTP status, request parameters, response headers relevant to provenance/rate limiting, local UTC request-start and receipt timestamps, Binance server-time observation, symbol, interval, open/close timestamps, collector/version identifier, and parse/validation result. For WebSocket, additionally store connection/session identity, stream name, event time `E`, message receipt time, and `x`.
+4. **Idempotent identity with append-only revisions.** Primary candle key: `symbol|interval|openTime`. Identical repeated snapshots are duplicate observations, not new candles. If a later REST snapshot for that key differs in any raw market field, retain both versions and their hashes/timestamps; flag a revision, quarantine that candle and any dependent event/outcome segment pending review, and never overwrite the earlier evidence. Record the reconciliation decision explicitly.
+5. **Independent confirmation and gap recovery.** Re-query completed candles through REST on a predeclared later pass, compare all market fields, and retain the confirmation payload/provenance. The exact recheck delay/cadence is not selected. Missing expected open times must be recorded as missing; do not synthesize bars or shift event anchors. Backfill by exact open-time range and run the existing DATA-01 integrity checks before admitting a segment.
+6. **Failure handling.** Preserve failed request metadata/status and retry history. Respect `Retry-After`; exponential/backoff details and maximum retry count must be predeclared. Do not hammer the endpoint after 429/418. A disconnect or missed WebSocket message triggers REST reconciliation/backfill, not an inferred candle.
+7. **No automatic admission.** A candle is not research-eligible until raw evidence is retained, hashes verify, REST reconciliation is complete under the approved schedule, the full-duration/UTC/OHLC checks pass, and any discrepancy is resolved. Unresolved changes or missing bars remain quarantined/integrity boundaries.
+
+### Source-role decision proposal
+
+- Checksum-verified Binance daily archive remains the canonical reproducible historical source under the already-approved DATA-01 policy.
+- For genuinely prospective records, REST is the primary captured snapshot and WebSocket is optional event notification/diagnostic evidence. REST is not retroactively treated as a frozen archive.
+- A later independent REST read is a reconciliation check, not proof of permanent immutability. The append-only version history is the protection against silent revisions.
+- Monthly archives remain secondary integrity checks; they do not replace daily archive authority.
+
+### Important limits and unresolved design choices
+
+Binance documentation specifies the endpoint fields, UTC/timezone behavior, stream closed flag, connection lifecycle and rate-limit handling. It does not specify a project-ready delay after close, a required number of matching REST reads, a guaranteed revision-free finality window, or an immutable historical snapshot contract. Those are project controls and must be explicitly selected rather than attributed to Binance.
+
+Before collection, still require approval for: REST-only versus REST plus WebSocket; exact post-close polling/recheck schedule; retry/backoff ceiling; raw payload retention location and access; whether to retain response headers/body for every attempt; exact quarantine/release authority; and prospective freeze/start/end dates. No live collection, API polling, credentials, scripts, workflows, datasets, CSVs or Pine code were changed or started.
+
+**Status:** official documentation review and capture-control proposal only; no prospective data collection or calculations authorized. PR #2 remains open/unmerged; no merge/rebase. Research progress remains 80%.
