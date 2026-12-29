@@ -2406,3 +2406,30 @@ The audited source applies the following shared timestamp-level gates:
 
 - The complete research programme is intended to connect technical measurements, selected pattern evidence and validated price projections. Current first-touch schedule/multiplicity audits cover the projection-outcome and benchmark architecture, not the complete pattern library or final projection model.
 - Technical-only versus technical-plus-pattern comparisons, pattern-specific direction coverage (including DOWN), and incremental conditional target calibration remain outstanding. No pattern is newly accepted, no target distance/probability is approved, and no indicator implementation is authorized by this clarification.
+
+
+## 2026-12-29 — Candidate support and temporal-constraint audit (read-only; calendar design unresolved)
+
+### What matching dimensions can and cannot preserve
+
+- Matching the exact ordered direction/context sequence preserves the declared composition and order, but it does not preserve absolute calendar placement, local event clustering, within-regime intensity, or longer market epochs. It is not enough to claim local temporal dependence has been controlled.
+- Adding calendar-time strata can preserve the actual event count and ordered context sequence within each predeclared block, reducing the ability of a schedule to move events between distant market epochs. It still does not make deterministic detector emissions exchangeable with alternative timestamps inside a block, nor does it preserve every local price-path dependency.
+- The 28-day UTC block design belongs to the separate shared-capital portfolio experiment. The previously proposed 14/28/56-day first-touch sensitivity grid remains a proposal, not an approved design. Those block sizes must not be selected by which produces the most favourable benchmark or the greatest schedule feasibility.
+- Calendar strata are event-time matching constraints, not market-data segment boundaries. A valid event's outcome path may cross a calendar-block edge if the chosen horizon and data contract permit it; a block edge must not truncate follow-up or reset indicator state. Conversely, a data gap, partial/invalid candle or split boundary is governed by the source/observation contract and cannot be ignored because it falls inside a calendar block.
+
+### Candidate-support risks and diagnostics
+
+- Exact block × context matching may leave sparse candidate strata, especially for long horizons, rare direction/context sequences and later data segments. If any actual slot lacks eligible alternative support, or the ordered assignment has no feasible schedule, the design is infeasible for that configuration. Do not merge blocks, drop context labels, widen strata or reduce event count after seeing results to force feasibility.
+- Candidate support must be reported before outcome analysis: counts by asset, segment, split, calendar stratum, direction/context label and configuration; number of actual slots with at least one alternative; feasible-schedule count or defensible support estimate; unique schedules; duplicate rate; exact-actual schedule frequency; timestamp displacement; and concentration by calendar epoch. Nominal candidate count alone is not effective support.
+- A very large pool can still have poor effective support if most feasible schedules reuse the same small set of timestamps or if a few blocks dominate. Conversely, a low schedule count may make Monte Carlo tails imprecise even when the actual schedule is technically feasible. Infeasible and low-support outcomes must remain explicit “inconclusive” states.
+- Candidate pool construction must be outcome-independent. Do not require a candidate's future H candles to be complete as a selection filter for a stopping-time/censoring estimand; handle later interruption under the selected censoring contract. If a fixed-H complete-case estimand is eventually chosen, explicitly disclose that future path completeness defines a selected complete-case population and assess its selection implications. Neither contract is approved.
+- All candidate timestamps must satisfy the same pre-outcome data/feature gates as the corresponding actual slot. The actual timestamp must remain in its own support. A candidate timestamp must not be rejected merely because its future outcome is unfavourable, ambiguous, censored or missing.
+
+### Temporal constraints versus estimand
+
+- Contiguous validated data segments are hard integrity boundaries: no indicator warm-up, pattern window, entry reference or outcome path may bridge them. Calendar blocks are optional statistical strata, not substitutes for segment validation.
+- Regime/context matching should use only features available by the declared forecast timestamp. A label derived from the completed signal candle is causal at signal close but is not strictly pre-signal context. Do not mix the two timing definitions in one candidate pool.
+- Adding more matching variables can reduce residual imbalance but also shrink support and condition on variables that may be part of the detector event itself. Exact matching is not automatically better; each variable must be justified against the intended incremental-trigger estimand and available support.
+- A staged comparison of global ordered-context matching versus predeclared calendar-stratified ordered-context matching is a candidate robustness design. It should compare support and diagnostics before outcomes are opened, and any sensitivity family must be fixed in advance. This is not approval to run either design.
+- Current conclusion: direction/context order alone is insufficient to claim temporal dependence is preserved. Calendar-stratified matching may reduce epoch mismatch but can become infeasible and cannot establish exchangeability. No block length, matching covariate set, segment rule, candidate support threshold or schedule distribution is approved.
+- No candidate pools, counts, schedules, outcomes, dependence statistics, simulations, scripts, workflows, market data or Pine code were generated or changed. Static design audit only.
