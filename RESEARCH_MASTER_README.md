@@ -6231,3 +6231,43 @@ This restricted pair is the smallest useful architecture comparison presently id
 They are matched on representation, information set, factor budget and tests. Their key distinction is whether marginal and dependence components are estimated as one joint law or modularly. Even this pair may be too ambitious if zero-range/zero-wick events are too sparse for stable joint estimation. If the mixed likelihood cannot be specified and validated, the copula candidate is not eligible merely because it is modular.
 
 **Status:** restricted candidate set and falsification protocol proposed only. No atom threshold/precision rule, margin family, factor count, factor dynamics, Gaussian/t law, copula, likelihood, score, estimator, model, parameter, fit, simulation, script, workflow, CSV, event definition, detector code or Pine code is approved or changed. Research progress remains 80%; PRs #2, #3 and #4 remain open/unmerged.
+
+
+## 2026-12-29 — mixed-copula identification and multivariate score audit
+
+### Mixed discrete-continuous copula identification
+
+The proposed OHLC candidate C contains discrete candle-type/wick-presence indicators and continuous gap, return and positive-wick magnitudes. This is not the ordinary all-continuous copula setting.
+
+For continuous margins, Sklar's copula is unique. With discrete margins, the copula representation is generally not unique away from the ranges identified by the marginal CDFs. Therefore a fitted copula parameter can depend on the chosen latent/extension convention, and should not be interpreted as uniquely identified empirical dependence without qualification. This does not make a mixed copula model impossible: the observable joint distribution and its likelihood can still be specified.
+
+For a discrete component D with observed category d, its copula-scale probability occupies an interval (F_D(d−), F_D(d)]. A mixed likelihood contribution must integrate the copula density over the relevant interval(s) for discrete dimensions and differentiate with respect to continuous dimensions. In several discrete dimensions this becomes a rectangle probability, with derivatives/integrals for any continuous components. The likelihood must be for the observable mixed distribution, not simply the continuous copula density evaluated at randomized PIT points.
+
+Randomized distributional transforms can support calibration diagnostics for discrete margins, but the randomization convention must be fixed and does not by itself create a uniquely identified copula or an exact likelihood. If a practical candidate uses a composite likelihood, inference function for margins, or pseudo-likelihood, it must be labelled as such; its uncertainty and efficiency limitations must be accounted for. Ahn, Fuchs & Oh (2021) specifically discuss why the clean product of marginal density and copula density decomposition does not carry over unchanged to mixed discrete-continuous margins, and propose a transformation approach: https://doi.org/10.1016/j.fss.2020.11.008. The general non-uniqueness issue for discrete margins is also described in the copula literature; it is not resolved by selecting a t-copula.
+
+**Implication:** candidate C remains mathematically possible only after its mixed observable likelihood or explicitly labelled estimation criterion is written down. Until then, its apparent modularity is not a sufficient reason to prefer it over candidate J.
+
+### Multivariate forecast-score audit
+
+The proposed common evaluation should not rely on one multivariate score:
+- A correctly normalized joint log score is suitable only if the full mixed joint density/mass is actually available and both candidates' likelihoods are comparable.
+- The energy score is applicable to ensemble forecasts and is a proper multivariate score, but published work warns that it can be relatively insensitive to dependence misspecification in some settings.
+- The variogram score is designed to be more sensitive to component dependence and is a useful complement, but it is not a universal detector of every form of tail or higher-order dependence.
+- Therefore score the same held-out joint observation vectors with a predeclared energy score and variogram score, alongside marginal calibration and explicit lower/upper tail co-exceedance diagnostics. Define scaling/weights from training data only so high-scale components do not dominate merely because of units.
+
+Scheuerer & Hamill (2015) introduce variogram-based proper scoring rules and show greater sensitivity to correlation misspecification in their studied examples than the energy score: https://doi.org/10.1175/MWR-D-14-00269.1. The broader literature is not unanimous that energy score is always weak for dependence; results depend on the forecast class and evaluation design. The score pair is a diagnostic complement, not a theorem that one score is universally superior.
+
+### Revised gate for candidate C
+
+Before any fit, write and verify the observable mixed likelihood for the exact atom structure:
+1. the zero-range candle type is a discrete joint event with exact equality constraints;
+2. zero/nonzero upper and lower wick indicators are discrete components;
+3. continuous magnitudes are included only for positive wicks;
+4. likelihood contributions integrate over all discrete probability intervals and use densities for continuous observations;
+5. cross-asset dependence between discrete indicators and continuous geometry is represented;
+6. any latent copula extension/identification convention is explicitly stated;
+7. numerical integration accuracy and boundary cases are tested on synthetic known-parameter fixtures before market fitting.
+
+If this exact likelihood is impractical, candidate C may only proceed under a separately specified composite/pseudo-likelihood protocol, with its inferential consequences stated in advance. It must not be described as a full maximum-likelihood joint model.
+
+**Status:** literature/theory audit only. No copula, latent extension, mixed likelihood, estimator, scoring weights, model, parameter, fit, simulation, script, workflow, CSV, event definition, detector code or Pine code is approved or changed. Research progress remains 80%; PRs #2, #3 and #4 remain open/unmerged.
