@@ -6926,3 +6926,54 @@ The earlier compressed-row adjacency concern is confirmed but tightly localized:
 A calendar-grid stationary bootstrap carrying a joint validity mask and influence vector is a candidate worth evaluating: it preserves elapsed 4H positions and carries the missing slots through resampling. It would need a ratio statistic over valid slots, explicit treatment of the resampled valid count, and a missingness assumption. A within-run bootstrap remains another candidate but must account for dependence across the six one-slot gaps rather than declaring them regeneration points. Neither method is selected.
 
 **Next gate:** specify and compare the validity assumptions of the calendar-grid mask bootstrap and a within-run method, including how the influence-series long-run variance is estimated with missing slots. Only then can block-length selection and studentized simultaneous inference be frozen. No bootstrap, p-value, CI or model fit was run. No data, script, workflow, detector or Pine code changed. Research progress remains 80%.
+
+
+## 2026-12-29 — irregular-time inference method comparison for the one-factor sign test (proposal only)
+
+### Finding
+
+The read-only common-valid inventory established that the training partition has 5,752 calendar-grid slots and six isolated invalid slots, leaving seven valid runs (lengths 794, 308, 407, 30, 658, 282 and 3,267). Validation and previously exposed recent are gap-free. The six training exclusions are common shortened-candle timestamps, not absent source rows. The inferential target is the distribution of the eight-indicator, 28-correlation influence process conditional on the observed eligible timestamps; the missing timestamps are fixed by the data-integrity rule for this sample.
+
+A literature review compared (a) calendar-grid stationary bootstrap of paired validity-mask/influence observations, (b) within-run block resampling, and (c) the dependent wild bootstrap (DWB) for irregularly spaced observations.
+
+### Assessment of the two original block methods
+
+**Calendar-grid stationary bootstrap carrying (M_t, I_t).** This preserves elapsed 4H time inside sampled blocks and avoids compressed-row adjacency. However, resampling the paired validity mask treats the six observed exclusions as draws from a stochastic missingness process and relocates/repeats them in bootstrap samples. That is not the desired conditional-on-the-observed-mask experiment unless a stochastic, sufficiently stationary missingness mechanism is explicitly assumed. The cause and stochastic law of the six common shortened candles have not been established. A fixed-mask variant would need a separate construction; simply setting missing influence values to zero and then resampling mask/influence pairs does not condition on the actual mask.
+
+**Within-run block resampling.** Restricting blocks to the seven valid runs avoids putting a block across an invalid slot, but it treats run boundaries as resampling boundaries. The six one-slot gaps are not known regeneration points. This loses dependence between observations on either side of each gap (their elapsed separation is two 4H slots), and concatenating sampled runs can create artificial adjacency at joins. Discarding all windows that straddle gaps does not restore the omitted cross-gap dependence. It is therefore not preferred as the primary method without a specific argument that cross-gap dependence is negligible or a method that retains it.
+
+### Stronger candidate: dependent wild bootstrap on actual timestamps
+
+Shao (2010), *The Dependent Wild Bootstrap*, JASA 105(489), DOI 10.1198/jasa.2009.tm08744, explicitly develops DWB for irregularly spaced time series on a lattice. The method attaches dependent mean-zero, unit-variance multipliers to observed timestamps; multiplier covariance is a kernel function of the actual elapsed-time difference divided by a bandwidth. The paper establishes distribution-approximation results for smooth-function statistics under stated moment, weak-dependence, cumulant, kernel, bandwidth and non-degenerate covariance conditions. It also discusses irregular lattice observations with fixed missing locations. This is materially closer to the present fixed-mask design than resampling the mask or splitting at each gap.
+
+Candidate construction for each partition:
+
+1. Keep the full UTC 4H grid as the time coordinate, but compute the eight-indicator/28-correlation influence vector only at the jointly valid timestamps. Do not insert synthetic candles or impute influence values at the six invalid slots.
+2. Retain each valid observation's integer calendar-grid index. For valid timestamps (t_i,t_j), use multiplier covariance (a((t_i-t_j)/ell)), where the difference is elapsed 4H slots, not compressed-row distance.
+3. Generate one dependent multiplier (W_{t_i}) per valid timestamp and apply that same multiplier to the complete synchronized influence vector at that timestamp. This preserves cross-indicator and cross-correlation synchronization while the multiplier covariance represents serial dependence over actual time distances.
+4. For each correlation (j), form the first-order bootstrap perturbation from the centered empirical influence values, e.g. (n^{-1/2}sum_i W_{t_i}I_{j,t_i}), and recompute the partition's max-absolute-studentized statistic across its 28 correlations. This is an influence-function bootstrap, not a raw finite-sample re-estimation of every phi correlation.
+5. Treat training, validation and recent as separate chronological families. Retain the already proposed per-partition alpha allocation of 0.05/3 and the union-bound overall 5% family-wise coverage; no cross-partition independence assumption is needed for that allocation.
+6. The DWB bandwidth (ell), positive-definite covariance kernel, multiplier construction, studentizing long-run variance estimator, degeneracy rules and finite-sample diagnostics must be specified before any run. The previously computed Politis–White block length 83 belongs to a stationary-bootstrap proposal and is not automatically a valid DWB bandwidth. Values 48, 83, 96 and 192 may be reported as sensitivity candidates only if the DWB bandwidth interpretation is explicitly justified; do not silently transfer the selector.
+7. The 30-slot training run is not an obstacle to DWB in the same way it is for a 48-slot contiguous block: DWB does not require selecting a complete observed block. It does not, however, remove the need for adequate dependence range, weak-dependence/stationarity assumptions or reliable long-run variance estimation.
+
+### Important limitations and unresolved assumptions
+
+- DWB is not assumption-free. Shao's results require stationarity/weak dependence and moment/cumulant conditions; the irregular-lattice smooth-function result also imposes geometric and bandwidth conditions. The eight-indicator influence process may be bounded when all marginal variances are nonzero, but weak dependence, approximate stationarity within each partition, and non-degenerate long-run variances still need assessment.
+- The empirical phi-correlation influence function is a first-order linearization. DWB applied to it inherits that approximation; it does not make the influence expansion exact in finite samples.
+- A single common multiplier per timestamp is required to preserve the joint 28-dimensional dependence structure. Independent multipliers per indicator or per correlation would destroy the cross-series covariance needed for the max statistic.
+- Gaussian DWB multipliers are convenient, but Shao notes that Gaussian multipliers generally do not reproduce nonzero third cumulants and therefore do not generally give second-order correctness. The intended claim here would be first-order distribution approximation only, unless a justified non-Gaussian multiplier construction is separately specified.
+- DWB's irregular-time theory supports the fixed observed timestamp configuration; it does not prove that the underlying crypto-market influence process is stationary across the full multi-year partition. The three chronological partitions remain separate, and the recent partition remains previously exposed.
+- A stable studentizer is still required. Candidate options include a DWB variance estimate using the same kernel/bandwidth or a timestamp-distance HAC estimator with a documented missing-time treatment. No estimator or kernel has been selected. If any required variance is degenerate/unstable, fail closed rather than switch methods after seeing significance.
+- The previous corrected Politis–White selector and 83-bar result were designed for stationary block-length selection. They must not be relabelled as a validated DWB bandwidth rule.
+
+### Method comparison decision
+
+Current methodological ranking for further specification, not approval to execute:
+
+1. **DWB on actual valid timestamps, conditional on the observed missing-time pattern:** preferred candidate because the literature directly treats irregularly spaced lattice observations and dependence through actual time distance without resampling the mask or cutting dependence at each gap.
+2. **Calendar-grid mask stationary bootstrap:** reserve as a secondary candidate only if a stochastic missingness model is justified, or if a fixed-mask dependent-bootstrap construction is separately specified and validated.
+3. **Within-run block resampling:** not preferred because the run boundaries are not known regeneration points and cross-gap dependence would be omitted or artificial joins introduced.
+
+No method is yet approved or executable. The next specification gate is to select and justify the DWB kernel/bandwidth rule, multiplier generation, long-run-variance studentizer, and finite-sample/degeneracy diagnostics for the 28-dimensional synchronized influence process. Then check whether the existing 0.05/3 simultaneous-coverage construction remains correctly studentized under the chosen DWB. No bootstrap, CI, p-value, model fit, simulation, data change, script change, workflow change or Pine change was made. Research progress remains 80%; PRs #2, #3 and #4 remain open/unmerged.
+
+**Primary source:** Shao, X. (2010), “The Dependent Wild Bootstrap,” *Journal of the American Statistical Association*, 105(489), 218–235. DOI: https://doi.org/10.1198/jasa.2009.tm08744. The paper's irregular-lattice treatment and assumptions are particularly relevant; it is not a blanket guarantee for this application.
