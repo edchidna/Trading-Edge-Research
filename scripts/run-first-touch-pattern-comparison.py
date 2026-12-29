@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Binance-archive-verified, integrity-gated first-touch pattern research."""
-import csv, hashlib, io, json, math, os, time, urllib.request, urllib.error, zipfile
+import calendar, csv, hashlib, io, json, math, os, time, urllib.request, urllib.error, zipfile
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
@@ -85,27 +85,48 @@ def read_project(symbol):
  if len(rows)<500: raise RuntimeError(f"{symbol}: too few source rows")
  return rows,hashlib.sha256(raw).hexdigest()
 
-def verify_month(symbol,month):
- url=f"{ARCHIVE}/{symbol}/4h/{symbol}-4h-{month}.zip"
- z=get(url); checksum=get(url+".CHECKSUM").decode().strip().split()[0].lower()
- actual=hashlib.sha256(z).hexdigest()
- if len(checksum)!=64 or checksum!=actual: raise RuntimeError(f"{symbol} {month}: archive checksum mismatch")
- with zipfile.ZipFile(io.BytesIO(z)) as f:
+def parse_archive_zip(zip_bytes, label):
+ with zipfile.ZipFile(io.BytesIO(zip_bytes)) as f:
   names=[n for n in f.namelist() if n.lower().endswith(".csv")]
-  if len(names)!=1: raise RuntimeError(f"{symbol} {month}: expected one CSV member")
+  if len(names)!=1: raise RuntimeError(f"{label}: expected one CSV member")
   data=f.read(names[0]).decode("utf-8-sig")
  result={}
  for row in csv.reader(io.StringIO(data)):
   if len(row)<9: continue
   try: result[archive_ms(row[0])]=row
   except ValueError: continue
- return month,url,actual,result
+ return result
+
+def checked_archive(url,label):
+ z=get(url); checksum=get(url+".CHECKSUM").decode().strip().split()[0].lower()
+ actual=hashlib.sha256(z).hexdigest()
+ if len(checksum)!=64 or checksum!=actual: raise RuntimeError(f"{label}: archive SHA-256 mismatch at {url}")
+ data=parse_archive_zip(z,label)
+ return {"kind":label,"url":url,"sha256":actual,"rows":len(data)},data
+
+def verify_month(symbol,month,first_ms,last_ms):
+ monthly_url=f"{ARCHIVE}/{symbol}/4h/{symbol}-4h-{month}.zip"
+ try:
+  meta,data=checked_archive(monthly_url,f"{symbol} {month} monthly")
+  return month,[meta],data
+ except RuntimeError as exc:
+  if "HTTP 404 for " not in str(exc): raise
+  year,mon=(int(x) for x in month.split("-"))
+  first_day=max(1,datetime.fromtimestamp(first_ms/1000,timezone.utc).day if datetime.fromtimestamp(first_ms/1000,timezone.utc).strftime("%Y-%m")==month else 1)
+  last_day=min(calendar.monthrange(year,mon)[1],datetime.fromtimestamp(last_ms/1000,timezone.utc).day if datetime.fromtimestamp(last_ms/1000,timezone.utc).strftime("%Y-%m")==month else calendar.monthrange(year,mon)[1])
+  combined={}; metas=[]
+  for day in range(first_day,last_day+1):
+   date=f"{year:04d}-{mon:02d}-{day:02d}"
+   url=f"https://data.binance.vision/data/spot/daily/klines/{symbol}/4h/{symbol}-4h-{date}.zip"
+   meta,daily=checked_archive(url,f"{symbol} {date} daily fallback")
+   metas.append(meta); combined.update(daily)
+  return month,metas,combined
 
 def verify_symbol(symbol,rows):
  first,last=rows[0]["t"],rows[-1]["t"]; project={r["t"]:r for r in rows}
  months=list(months_between(first,last)); archives=[]
  with ThreadPoolExecutor(max_workers=8) as pool:
-  futures=[pool.submit(verify_month,symbol,m) for m in months]
+  futures=[pool.submit(verify_month,symbol,m,first,last) for m in months]
   for f in as_completed(futures):
    try: archives.append(f.result())
    except Exception as exc:
@@ -114,9 +135,9 @@ def verify_symbol(symbol,rows):
      "official_rows_in_project_date_range":0,"official_rows_absent_from_project_not_added":0,
      "excluded_project_rows":sum(not r["valid"] for r in rows),"mismatch_count":0,
      "missing_reference_count":0,"mismatches":[],"missing_reference":[],"official_rows_absent_from_project_times":[],"archives":[]}
- archive_map={m:(url,sha,data) for m,url,sha,data in archives}
+ archive_map={m:(metas,data) for m,metas,data in archives}
  mismatches=[]; missing_ref=[]; missing_project_times=[]; matched=0; official_absent=0; official_count=0
- for month,url,sha,data in archives:
+ for month,metas,data in archives:
   for t,ref in data.items():
    if not first<=t<=last: continue
    official_count+=1
@@ -134,14 +155,14 @@ def verify_symbol(symbol,rows):
  for t,p in project.items():
   if p["valid"]:
    m=datetime.fromtimestamp(t/1000,timezone.utc).strftime("%Y-%m")
-   if m not in archive_map or t not in archive_map[m][2]: missing_ref.append({"time":datetime.fromtimestamp(t/1000,timezone.utc).isoformat(),"line":p["line"]})
+   if m not in archive_map or t not in archive_map[m][1]: missing_ref.append({"time":datetime.fromtimestamp(t/1000,timezone.utc).isoformat(),"line":p["line"]})
+ all_meta=[meta for _,metas,_ in archives for meta in metas]
  return {"symbol":symbol,"status":"passed" if not mismatches and not missing_ref else "failed",
   "project_rows":len(rows),"eligible_project_rows":sum(r["valid"] for r in rows),"matched_rows":matched,
   "official_rows_in_project_date_range":official_count,"official_rows_absent_from_project_not_added":official_absent,
   "excluded_project_rows":sum(not r["valid"] for r in rows),"mismatch_count":len(mismatches),
   "missing_reference_count":len(missing_ref),"mismatches":mismatches[:100],"missing_reference":missing_ref[:100],
-  "official_rows_absent_from_project_times":missing_project_times[:200],
-  "archives":[{"month":m,"url":u,"sha256":s,"rows":len(d)} for m,u,s,d in sorted(archives)]}
+  "official_rows_absent_from_project_times":missing_project_times[:200],"archives":all_meta}
 
 def segment_rows(rows):
  sid=-1; prev=None; starts={}; ends={}
