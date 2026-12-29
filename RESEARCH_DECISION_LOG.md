@@ -2039,3 +2039,14 @@ Audit of the repository's existing `scripts/verify-binance-4h-candles.mjs`:
 - Economic layer only after a trade definition is approved: use 0.10% fee per side plus predeclared spread/slippage, compute break-even from actual W/L/costs, compare net returns with buy-and-hold and the simplest viable strategy rule. Do not calculate break-even for the current projection-only indicator.
 - PDF deployment sequence: backtest → post-cutoff test → paper trading → small real-money stage; no skipping.
 - Approval gate: target(s), exact simplest-rule baseline, metric mapping, embargo, U/C treatment and uncertainty/multiplicity design require explicit user approval before any new forecast or score calculation. The PDF does not prescribe the new estimators/formulas; they remain proposals.
+
+
+## 2026-12-29 — user approval of forecast evaluation protocol
+
+- User explicitly approved the complete draft forecast evaluation protocol. The protocol is now approved as the governing design for the next forecast research stage.
+- Approved: distinct level-reach, favourable-first-touch and economic-outcome targets; separate UP/DOWN hypotheses; PDF-required coin-flip, simplest-rule and buy-and-hold baselines with metric-compatible comparisons; training-only unconditional base-rate reference; chronological splits with embargo at least equal to the maximum horizon (48 complete 4H bars for H=48; 24 for H=24); unknown U/C treatment; complete-follow-up scoring secondary; no IPCW absent validated assumptions; frozen uncertainty/multiplicity design; forecast skill distinct from economic performance; staged deployment gates.
+- The proposed worst-case paired Brier-loss sensitivity for U/C is accepted as an assumption-light sensitivity design for protocol purposes. It is not a score, a guarantee of identification, or permission to silently impute labels. Aggregation, interval construction and multiplicity family must be frozen before scoring.
+- The exact simplest-rule baseline remains the one outstanding operational definition: the approved draft intentionally left its price-only rule open. It must be specified and justified before validation results are examined, and frozen with forecast origins, target, estimator, update schedule, loss and uncertainty family.
+- No forecasts, labels, Brier scores, calibration metrics, tests, confidence intervals, scripts, workflows, market-data files or Pine code were changed or produced in recording this approval. No exposed historical partition is reclassified as an untouched holdout. The locked SOL prospective experiment remains isolated.
+- Next: predeclare and justify the simplest-rule baseline and finish the estimator/score specification using training-only information and primary literature. No validation/test calculations until this freeze is complete.
+- PR #2 remains open and unmerged. No merge/rebase or branch integration action occurred.
