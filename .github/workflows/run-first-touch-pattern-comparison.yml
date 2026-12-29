@@ -10,6 +10,7 @@ on:
     branches: [research/master-notes-and-decision-log]
     paths:
       - 'scripts/run-first-touch-pattern-comparison.py'
+      - 'scripts/run-first-touch-inference.py'
       - 'scripts/reconcile-binance-4h-mismatches.py'
       - '.github/workflows/run-first-touch-pattern-comparison.yml'
       - 'market-data/**'
@@ -44,6 +45,7 @@ jobs:
       - name: Compile research and DATA-01 verification scripts
         run: |
           python -m py_compile scripts/run-first-touch-pattern-comparison.py
+          python -m py_compile scripts/run-first-touch-inference.py
           python -m py_compile scripts/reconcile-binance-4h-mismatches.py
           python -m py_compile scripts/verify-binance-4h-daily-full-history.py
           python -m py_compile scripts/apply-approved-btc-2026-correction.py
@@ -56,6 +58,12 @@ jobs:
 
       - name: Run approved first-touch comparison after mandatory daily/REST gates; monthly checks are secondary
         run: python scripts/run-first-touch-pattern-comparison.py
+
+      - name: Validate inference implementation on deterministic fixtures
+        run: python scripts/run-first-touch-inference.py --self-test
+
+      - name: Run approved dependence-aware conditional inference
+        run: python scripts/run-first-touch-inference.py
 
       - name: Upload verification and research artifacts
         if: always()
