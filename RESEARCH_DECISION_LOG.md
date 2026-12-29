@@ -1480,3 +1480,26 @@ These answer different questions and must be reported separately. A large number
 - Pattern research is an optional measurable-input family, not a PDF-mandated feature list. The six-bar experiment is a separately approved experiment, not blanket approval for other pattern variants or an indicator rule.
 - Projection research operationalizes the PDF's testability principles but the PDF does not prescribe target calculations. Any ATR anchor, first-touch method, T1/T2/T3 calibration or invalidation formula remains a proposal requiring approval before implementation.
 - This traceability audit changes no code, data, workflow or Pine implementation. No new formula or method is approved.
+
+
+
+## 2026-12-29 — PDF-principle implementation coverage audit (static; no method approved)
+
+- Compared the current analytical specification and documented experiments against all 20 sections of the governing PDF. “Covered” means a documented control/study exists, not that the final indicator or deployment gate has passed.
+- Sections 1–3 (system chain, tool fit, measurable inputs): partially covered by the layered architecture and numeric feature protocols; final end-to-end projection system remains unvalidated.
+- Section 4 (break-even/costs): execution studies include 0.10% per-side Spot fees and slippage scenarios. First-touch price-path touches are not realized fills or net returns; a later execution-feasibility layer must distinguish them.
+- Section 5 (future leakage): completed-candle/next-open rules and causal pattern timing are documented, but shortened Binance candles remain an upstream integrity blocker because parsers ignore early CloseTime.
+- Sections 6–7 (correlation/confidence): correlation and sample-size safeguards are documented; no score/confidence is approved and first-touch censoring/dependence/joint inference remain unresolved.
+- Section 8 (chronological splits): train/validation/recent partitions exist, but recent historical data is exposed and not a fresh holdout; untouched prospective validation remains necessary.
+- Sections 9–10 (overfit/simple baseline): anti-search rules and baseline comparisons exist; pooled six-bar pattern filter was rejected. Technical-only versus technical-plus-pattern first-touch comparison remains unrun and unapproved.
+- Section 11 (sample size/dependence): counts, bootstrap and multiplicity exist in prior work; first-touch schedule/censoring/temporal dependence/effective support remain unresolved.
+- Section 12 (execution timing/cost): prior studies use next-open assumptions and slippage, but the final projection horizon/executable realization contract is not selected.
+- Section 13 (volatility sizing): the PDF's formula is a position-sizing concept, not a projection formula. Current user scope is forecast/projection with user-decided entries/exits; do not add sizing.
+- Section 14 (external risk controls): architecture separates structural invalidation, execution stop and risk gate, but no live stop/exit/risk formula is approved.
+- Section 15 (error chain): layered audits exist; partial-candle data integrity remains an upstream issue.
+- Section 16 (edge fade): prospective baseline exists but mature monitoring/drift rules and refresh cadence are incomplete.
+- Section 17 (net edge): execution studies are after-cost; projection system has not demonstrated end-to-end executable net edge.
+- Section 18 (drawdown/loss streaks): historical drawdown/MAE work exists; no approved sizing/risk-of-ruin model exists or should be invented.
+- Section 19 (whole-system clarity): analytical specification documents the layers but is not an approved implementation blueprint.
+- Section 20 (staged validation): historical/after-cost studies exist; prospective validation is early, and paper-trading/small-real-size stages have not been passed or authorized.
+- Priority blockers remain source-candle integrity, defensible first-touch observation/estimation, validated technical-only projections, incremental pattern evidence, and untouched prospective/staged validation. No formula, feature or deployment stage is approved by this audit.
