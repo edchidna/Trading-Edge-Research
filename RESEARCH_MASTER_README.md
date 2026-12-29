@@ -6833,3 +6833,28 @@ This correction is more conservative than a single 84-statistic max bootstrap ma
 ### Revised status
 
 This is a design correction only. No bootstrap, confidence interval, p-value, model fit, simulation, or data/code/workflow change was performed. The one-factor sign restriction remains neither accepted nor rejected; H remains a proposal only. Before execution, the long-run-variance estimator, fallback trigger, numerical tolerances, and bootstrap diagnostics must still be frozen and approved.
+
+
+## 2026-12-29 — forecast-information-set audit of hurdle candidate H
+
+A separate scope audit clarifies what the current static H specification can and cannot forecast.
+
+The model specifies a standard-normal shared factor \(h\) for the geometry and wick indicators of one synchronized four-asset candle. It supplies no transition equation for \(h_t\), no relationship between \(h_t\) and the preceding information set \(\mathcal F_{t-1}\), and no pre-candle covariates in the indicator probabilities or continuous conditional means. Thus the specification defines a contemporaneous mixed distribution for candle geometry, but does not yet define a conditional 4H forecasting law.
+
+If one were to add the extra assumption that a fresh \(h_t\sim N(0,1)\) is drawn independently of \(\mathcal F_{t-1}\) at every forecast origin, then:
+\[
+p_H(Y_t\mid\mathcal F_{t-1})=p_H(Y_t),
+\]
+so every origin receives the same unconditional predictive distribution. That independence assumption is not itself an approved temporal model; without it or another transition/conditioning rule, the conditional distribution is simply unspecified.
+
+### Scope boundary
+
+- H may be evaluated, if approved, as an **unconditional joint OHLC-geometry reference** or a cross-asset dependence benchmark.
+- H must not be described as a time-varying, context-aware forecast, a finite-recursive Markov model, or a calibrated next-candle predictor in its current form.
+- To become a conditional forecast model, a future specification must freeze either (a) pre-candle observable predictors and their exact functional effects on the hurdle probabilities and continuous margins, or (b) a persistent latent-factor transition/filter and its initialization/update rules. These are materially different model extensions with different identification and validation burdens.
+- No predictor set, latent transition, factor count, regime structure, or update rule is selected. Do not infer that volume, relative ATR, support/resistance, or patterns should be added; previous research did not establish their incremental value.
+- The conditional information set must contain only data available by the forecast origin. All predictor scaling, estimation, filtering and missing-data handling must be trained/frozen chronologically, with the approved horizon embargo and a fresh prospective evaluation before deployment consideration.
+
+### Decision status
+
+This is a scope clarification, not a model selection or implementation approval. H remains a proposal and is not fit-ready as a conditional forecast. No model was fitted, simulated or scored; no data, script, workflow, detector or Pine code changed. Research progress remains 80%.
