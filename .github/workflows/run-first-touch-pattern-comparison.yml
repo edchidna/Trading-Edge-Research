@@ -7,7 +7,6 @@ on:
     branches: [research/master-notes-and-decision-log]
     paths:
       - 'scripts/run-first-touch-pattern-comparison.py'
-      - 'scripts/run-first-touch-inference.py'
       - 'scripts/reconcile-binance-4h-mismatches.py'
       - 'scripts/verify-binance-4h-daily-full-history.py'
       - '.github/workflows/run-first-touch-pattern-comparison.yml'
