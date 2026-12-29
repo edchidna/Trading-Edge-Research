@@ -2705,3 +2705,56 @@ This freezes a provider-neutral planning formula and a proposed acceptance check
 - Backblaze lifecycle rules: https://www.backblaze.com/docs/cloud-storage-lifecycle-rules (hide/delete behavior, overlapping prefix rules, current-version hiding).
 
 **Status:** retention arithmetic and test criteria only. No numerical duration, provider, account, bucket, credentials, lifecycle/replication settings or test upload selected/created. No API calls, collection, scripts, workflows, datasets, CSVs, forecasts or Pine code changed. PR #2 remains open/unmerged; no merge/rebase. Research progress remains 80%.
+
+
+## 2026-12-29 — independent second-provider archive and recovery model (proposal only)
+
+### Provider comparison for a copy independent of Backblaze
+
+| Candidate | Immutable-storage control | Separation/recovery characteristics | Main caution |
+|---|---|---|---|
+| **Amazon S3 Object Lock (Compliance)** | Versioned object retention; protected object versions cannot be overwritten/deleted by any user, including AWS account root, until retain-until date. Default bucket retention and per-version retention are supported. | Different provider from B2; cross-account replication is supported, destination owner can own replicas; source deletions are not replicated. S3 Object Lock replication requires Object Lock on destination as well. | AWS setup/IAM/KMS and replication permissions add complexity. A locked version does not prevent a new version or delete marker, so use unique immutable keys and verify the exact version referenced by the manifest. |
+| **Google Cloud Storage Bucket Lock** | Locked bucket retention policy cannot be removed or shortened; applies to all objects in bucket, current and future. | Different provider and project/account boundary; can serve as a separately uploaded frozen-copy destination. | Irreversible bucket policy; project lien and inability to delete bucket until all objects mature. Editable object metadata is not covered by the bucket retention policy. |
+| **Azure Blob Immutable Storage** | Time-based WORM and legal holds; Microsoft documents protection against modification/deletion even by account administrators. | Different provider and identity/control plane; supports separately uploaded frozen bundles. | More policy/identity choices to test; do not assume that a retention policy on one scope protects unrelated containers/versions. |
+
+### Preferred architecture for further design (not selected)
+
+- Keep B2 Compliance as the candidate primary raw-evidence archive, subject to the previously proposed disposable pilot.
+- Prefer **periodic sealed, content-addressed evidence bundles** copied to a separately administered second provider over immediate continuous cross-provider replication as the initial design. A sealed bundle should include raw capture observations, append-only revision records, reconciliation decisions, parser/canonicalization version, source manifest, and a top-level inventory with SHA-256 hashes. The bundle is frozen only after a batch has passed source reconciliation; later revisions create a new bundle rather than rewriting the old one.
+- Amazon S3 Compliance is the leading second-provider candidate because Object Lock Compliance has a clear root-resistant WORM property and S3 supports cross-account ownership separation if replication is later required. Google Cloud Storage Bucket Lock is a viable alternative, especially for a simpler whole-bucket retention policy, but its irreversible bucket-wide policy and editable metadata need careful controls. Azure remains a valid alternative but no current project-specific advantage outweighs the need for another platform to operate.
+- Do not configure cross-provider replication as the only backup. A separate upload of verified frozen bundles makes the second copy's completeness explicit and avoids coupling the recovery path to replication state. If automation is later approved, require a distinct backup job and credential boundary, plus periodic read-back/hash verification and a clean-location restore drill.
+
+### Credential and workflow separation
+
+- The backup destination must use a separate provider account and preferably a separate billing/admin identity with MFA and independent recovery contacts. Do not reuse B2 administrator credentials or the routine collector credential.
+- For a future AWS/GitHub Actions integration, prefer GitHub OIDC short-lived role credentials over long-lived AWS access-key secrets. AWS requires the trust policy to constrain the OIDC subject to the intended repository and branch/environment; GitHub recommends environment protection rules where available. The role should only write new objects to a dedicated backup prefix and read back/list the exact objects needed for verification; it must not delete objects, change bucket policy, change Object Lock retention, administer IAM, or modify the account.
+- A same-repository workflow is still part of the threat surface: compromise of the permitted repository/workflow could obtain the scoped short-lived role. Therefore keep destination admin and retention configuration outside GitHub Actions, restrict the OIDC subject, require an independently reviewed/manual backup release where supported, pin third-party actions to immutable commit SHAs, and alert on unexpected uploads. If those protections cannot be independently enforced, use a separately operated backup process instead.
+- A second provider copy should not be marked complete until the destination object/version has been independently read and its SHA-256 recomputed against the sealed manifest. Periodically restore a full bundle to a clean environment and verify every file, not merely the manifest object.
+
+### Recovery procedure proposal
+
+1. Declare the primary archive unavailable or compromised; stop collector writes and revoke/disable its credentials. Preserve incident logs and all surviving manifests.
+2. Use the separately recovered second-provider administrator identity, not the primary provider account or GitHub collector secret.
+3. Inventory the latest completed sealed bundles. Ignore incomplete/pending uploads; verify bundle-level and file-level SHA-256 values and object/version identifiers.
+4. Restore into a new clean bucket/account or offline location; do not restore over the primary archive or reuse its credentials.
+5. Recompute hashes, validate manifests, candle identity uniqueness, capture provenance and revision chains. Compare the restored evidence with the last known verified inventory and record any gaps.
+6. Resume only after an explicit recovery review; create new append-only capture IDs and preserve the incident/recovery record. Do not silently backfill missing candles or overwrite old observations.
+7. Conduct periodic restore drills and retain the drill logs with the archive evidence.
+
+### Key technical caveats
+
+- AWS S3 Object Lock requires versioning. Compliance mode protects the locked object version, not the key namespace from creation of a new version/delete marker; manifest references must pin exact version IDs. Cross-account replication requires destination policy/permissions; Object Lock must be enabled at both ends. Source version deletions are not replicated to the destination, which helps against malicious deletion.
+- Google Cloud Storage Bucket Lock applies retention to existing and new objects; after locking, the policy cannot be reduced or removed and the bucket cannot be deleted until all objects have met retention. A bucket retention policy does not protect editable object metadata. Keep the content hash and provenance inside the immutable object body/manifest, not solely in mutable metadata.
+- GitHub OIDC avoids long-lived AWS secrets but does not make a workflow trustworthy by itself. AWS explicitly recommends a restrictive token.actions.githubusercontent.com:sub condition; GitHub recommends environment protection rules for workflows using environments.
+
+### Sources
+
+- AWS S3 Object Lock: https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html (version-specific WORM, default/per-object retention, compliance and governance modes).
+- AWS S3 replication across accounts: https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-walkthrough-2.html (cross-account policy and source deletion not replicated).
+- AWS replication requirements: https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-requirements.html (versioning and Object Lock destination requirement).
+- Google Cloud Storage Bucket Lock: https://docs.cloud.google.com/storage/docs/bucket-lock (irreversible retention lock, applies to current/future objects, editable metadata caveat, bucket deletion restriction).
+- Azure immutable Blob storage: https://learn.microsoft.com/en-us/azure/storage/blobs/immutable-storage-overview (time-based WORM and legal hold).
+- GitHub Actions OIDC for AWS: https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws (short-lived credentials, trust conditions, environment subject format).
+- AWS IAM GitHub OIDC guidance: https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_create_for-idp_oidc.html (restrict repository/branch subject; environment protection rules).
+
+**Status:** independent-backup and recovery design only. No second provider selected; no account, bucket, role, OIDC trust, credentials, workflow, replication rule, upload or restore test created. No prospective collection started. No scripts, datasets, CSVs or Pine code changed. PR #2 remains open/unmerged; no merge/rebase. Research progress remains 80%.
