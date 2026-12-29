@@ -3561,3 +3561,24 @@ Every promotion record must identify candidate/version, target/scope, data/run d
 No minimum effect size, calibration tolerance, prospective duration, minimum sample, stability threshold, retraining cadence, probability display or release policy is selected.
 
 **No estimator was fitted, validation rerun, candidate promoted or Pine code written.** Existing decisions remain unchanged. Research progress remains 80%; PRs remain open/unmerged.
+
+
+## 2026-12-29 — exact cellwise solver for approved robust paired Brier bounds
+
+**Status: mathematical specification and synthetic verification only. No market-data scoring or code change.**
+
+For one frozen cell, the training candidate set remains the approved interval [L_train,U_train], where lower = F/n and upper = (F + unresolved U + C)/n. Each validation origin has the frozen one-candle baseline b_i ∈ {0,0.5,1} and a resolved binary label or unresolved U/C. Candidate p is common across the cell. Paired candidate-minus-baseline loss is d_i(p,y)=(p-y)^2-(b_i-y)^2 = p²-b_i²-2y(p-b_i).
+
+For unresolved y∈{0,1}, the fixed-p minimum is p²-b_i²+min(0,-2(p-b_i)); maximum is p²-b_i²+max(0,-2(p-b_i)). Resolved labels use observed y. The lower robust endpoint is min over p∈[L_train,U_train] of the mean resolved loss plus unresolved minima; upper is max of the mean resolved loss plus unresolved maxima.
+
+Both are piecewise quadratic, with kinks only at unresolved baseline values b_i. An exact finite optimizer evaluates interval endpoints, all kink points inside the interval, and each segment's stationary point p*=-A/(2n) when it lies in that segment. This avoids a numerical grid and midpoint score. The upper function is convex, so its maximum is at an interval endpoint; using the complete candidate set for both is still exact.
+
+Safeguards: positive training/validation counts; finite ordered bounds in [0,1]; baselines only 0/.5/1; resolved labels only 0/1; unique outcome identity within cell; preserve F/A/U/N/C counts; no U/C imputation/drop; no pooling across cells. These are cellwise bounds; cross-cell shared unknown labels and aggregation remain unresolved.
+
+Synthetic arithmetic check: fixed seed 20261229, 100 generated small cells, both endpoints compared against a 2,001-point dense-grid reference. All passed tolerance; maximum absolute discrepancy about 4.2e-8. This verifies the finite optimizer's arithmetic against a grid reference only; it is not market-data validation, inferential coverage, or production-code testing. No repository script was committed.
+
+This resolves the exact mathematical optimizer for the already-approved cellwise robust paired Brier identification bounds. It does not resolve sparse/empty-cell policy, aggregation/weights, joint cross-cell feasibility, dependence-aware sampling inference, train/validation joint uncertainty, multiplicity across 768 cells, calibration, practical-effect threshold, prospective duration or E2/E3 promotion. The prior 768-cell influence-function bootstrap is not transferable.
+
+References previously reviewed: Mitchell & Ferro (2017) https://empslocal.ex.ac.uk/people/staff/ferro/Publications/mitchell2017.pdf; Andrews & Guggenberger (2009) DOI 10.1017/S0266466608090257; Politis, Romano & Wolf (1997) DOI 10.1016/S0304-4076(97)86569-4; Bugni (2010) DOI 10.3982/ECTA8056; Tamer (2010) DOI 10.1146/annurev.economics.050708.143401.
+
+**No market-data calculations, forecasts, Brier endpoints, calibration metrics, confidence intervals, scripts, workflows, CSVs or Pine code were generated or changed.** Existing approvals/unresolved choices remain unchanged. Research progress remains 80%; PRs remain open/unmerged.
