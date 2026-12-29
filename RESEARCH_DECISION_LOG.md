@@ -3618,3 +3618,50 @@ The conditional validation image-set approach is the leading historical-inferenc
 The unconditional training-plus-validation problem remains open: a joint/nonstationary two-period confidence procedure must account for different era distributions and cross-boundary dependence. The 48-bar embargo is a leakage control, not a proof of stochastic independence. Prospective rolling-origin evaluation remains the eventual generalization gate after a candidate procedure and capture protocol are frozen.
 
 No criterion, critical value, confidence region, block length, stability assumption, sparse-cell rule or multiplicity procedure is selected. No market data, endpoint values, tests, confidence intervals, resampling, scripts, workflows, CSVs or Pine code were generated or changed. Research progress remains 80%; PRs remain open/unmerged.
+
+
+## 2026-12-29 — primitive-moment criterion and conditional-coverage caveat (theoretical refinement; proposal only)
+
+### Candidate criterion
+
+For each cell j, baseline group b∈{0,0.5,1}, and observed category c∈{F,A,N,U,C}, define timestamp-level indicator/count Z_{t,j,b,c}. Keep F/A/N/U/C distinct; F scores y=1, A/N score y=0, and U/C remain unresolved. Stack all assets/cells into one synchronized vector Z_t on the common scheduled 4H grid, retaining explicit integrity/missingness state so a no-event zero is distinguishable from an absent timestamp.
+
+Let μ=E[Z_t], with cell eligible-origin rate r_j=Σ_{b,c}μ_{j,b,c}. For r_j>0, conditional category shares are π_{j,b,c}=μ_{j,b,c}/r_j. Let f_j(π_j;[Lhat_j,Uhat_j]) be the already-approved cellwise robust paired-loss endpoint pair: common p optimized over the fixed realized training interval, resolved F/A/N labels fixed, and U/C labels optimized over [0,1]. The vector map f(μ) yields all included cell lower/upper endpoints. A zero r_j makes that cell's conditional endpoint undefined; if the confidence region includes rates arbitrarily close to zero, its image may be uninformative. No denominator cutoff is selected.
+
+Proposed primitive criterion:
+- q ranges over a compact product of cellwise category-rate simplices, with nonnegative entries and total cell event rate at most one per timestamp under the exact event-count construction.
+- Q(q,P)=||q−E_P[Z_t]||²; Qhat_n(q)=||q−Zbar_n||².
+- The population minimizer is {μ}, assuming μ belongs to the parameter space.
+- If C_n is a valid confidence region for μ, f(C_n) is an outer confidence region for f(μ), since μ∈C_n implies f(μ)∈f(C_n). It may be conservative, but it does not resample nonsmooth endpoints directly.
+
+This is a candidate construction only. The exact event-count constraints, parameter-space dimension, image computation and validity conditions have not been established.
+
+### What the cited theorem does and does not say
+
+Romano & Shaikh (2010), Theorem 2.2, gives identified-set confidence regions. Remark 2.2, pp. 176–177, explicitly extends Theorem 2.2 to consecutive-block subsampling for one alpha-mixing sequence with α_X(m)→0, **provided the other assumptions of Theorem 2.2 are retained**. The block sequence must satisfy b_n→∞ and b_n/n→0; the required limit distribution and continuity at its relevant quantile remain necessary.
+
+Precision correction: Remark 2.2 explicitly names Theorem 2.2. The paper's image-set Theorem 2.4 has a related subsampling construction, but the remark does not explicitly state a time-series extension for Theorem 2.4. The candidate therefore constructs a confidence region for primitive μ under Theorem 2.2, then takes its image under f. Whether this adaptation meets every condition for this criterion/vector remains to be proved.
+
+For Q(q,P)=||q−μ||², the statistic at the true μ is n||Zbar_n−μ||². The candidate needs a multivariate CLT for the synchronized Z_t, a nondegenerate limiting quadratic-form distribution continuous at the 1−α quantile, and valid consecutive-block subsampling. Bounded indicator components alone do not establish those conditions. The vector may contain thousands of components (up to 3 baseline groups × 5 observed categories per cell); the intended 768-cell family and its membership must be frozen for this target before making a simultaneous-coverage claim.
+
+### Important correction: fixed training reference is not automatically conditional inference
+
+Freezing observed [Lhat_j,Uhat_j] intervals excludes their estimation uncertainty from f, but it does not by itself justify coverage conditional on the training sample. Validation may remain dependent on training history, and the conditional validation law given that history may differ from its marginal law or fail to be stationary. The 48-bar embargo controls label maturity/leakage; it does not prove independence.
+
+Separate the claims:
+1. **Fixed-reference historical mapping:** treat realized training intervals as constants and describe f(μ_val;Lhat) for the historical validation distribution. Without a justified sampling law, this is descriptive.
+2. **Conditional sampling coverage:** requires a conditional validation-process CLT/mixing/stability result given the training history, or a defensible independence design. Neither is established.
+3. **Joint two-period coverage:** requires a joint dependence/nonstationarity model for training interval and validation moments. Still unresolved.
+
+Accordingly, do not describe the leading candidate as conditional-on-training confidence inference yet. First test the primitive-moment criterion under an explicitly stated validation-process model. Direct endpoint resampling remains rejected as the primary route.
+
+### Project-specific unresolved assumptions
+
+- Z_t must exist at every scheduled 4H timestamp with explicit integrity/missingness state; do not concatenate gaps or encode absent timestamps as ordinary zero observations.
+- Detector state and up-to-48-bar outcomes must be shown to be a measurable finite-window transformation of an underlying process, or dependence must be established separately. Detector memory may extend beyond the forward outcome horizon.
+- A finite-window transformation of a stationary alpha-mixing process can inherit mixing with shifted dependence, but this does not prove the actual crypto validation series is stationary or alpha-mixing.
+- Integrity segments, shortened candles, missing slots and market-regime shifts may violate one stable validation distribution. Segment-specific or locally stationary inference needs separate theory and multiplicity controls.
+- Sparse/zero event rates, covariance rank, high-dimensional covariance estimation, block asymptotics and computational cost remain unresolved. No block length, sparse-cell threshold or resampling run is selected.
+- This remains cellwise; no shared cross-cell U/C path feasibility, sharp joint bound or aggregate is implied.
+
+**Status:** theoretical refinement only; not approved. No confidence region, block length, conditional-law assumption, mixing-rate condition, multiplicity family, sparse-cell policy or aggregation is selected. No market-data endpoints, tests, confidence intervals, resampling, scripts, workflows, CSVs or Pine code were generated or changed. Research progress remains 80%; PRs remain open/unmerged.
