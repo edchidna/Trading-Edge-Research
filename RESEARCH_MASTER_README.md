@@ -2433,3 +2433,44 @@ The audited source applies the following shared timestamp-level gates:
 - A staged comparison of global ordered-context matching versus predeclared calendar-stratified ordered-context matching is a candidate robustness design. It should compare support and diagnostics before outcomes are opened, and any sensitivity family must be fixed in advance. This is not approval to run either design.
 - Current conclusion: direction/context order alone is insufficient to claim temporal dependence is preserved. Calendar-stratified matching may reduce epoch mismatch but can become infeasible and cannot establish exchangeability. No block length, matching covariate set, segment rule, candidate support threshold or schedule distribution is approved.
 - No candidate pools, counts, schedules, outcomes, dependence statistics, simulations, scripts, workflows, market data or Pine code were generated or changed. Static design audit only.
+
+
+
+## 2026-12-29 — Static pattern-library and projection-role inventory (read-only; no method approved)
+
+### Source inventory inspected
+
+- Re-read `research-protocols/candlestick-six-bar-breakout-test-v1.md`, `scripts/run-candlestick-six-bar-breakout-test.py`, `research-protocols/evidence-ablation-v1.md` and `research-protocols/ai-trading-edge-analytical-specification-v1.md` on the research branch. This was a source/protocol inspection only; no script was executed and no event counts or new statistics were calculated.
+- The only explicit named candlestick-pattern experiment currently documented in the repository is the approved six-candle pre-UP-breakout study. Its seven TA-Lib detector families are Harami (bullish/bearish), Hikkake (bullish/bearish, setup and confirmation phases), Engulfing (bullish/bearish), Hammer (bullish), Hanging Man (bearish), Doji Star (bullish/bearish), and Inverted Hammer (bullish).
+- The protocol preserves the earlier screen's pattern-specific trend qualification: 36-bar SMA on 4H data and six consecutive SMA slope changes ending before the pattern candle; bullish reversal detections require the preceding downtrend and bearish reversal detections require the preceding uptrend. Detection windows reset across missing 4H intervals. Pattern identity/polarity and Hikkake phase are retained in the ledger, while the primary experiment pools them into one binary “any qualifying pattern in the prior six candles” flag.
+- The script implements the named TA-Lib functions with their library defaults, applies 48-bar de-clustering by family/polarity (and Hikkake phase), excludes the UP breakout candle from the six-candle lookback, and de-clusters the flagged breakout subset at 48 bars. The exact detector version/output codes are intended to be recorded in the run artifact; this audit did not independently verify an artifact or package version.
+- This is not a broad pattern library. No documented dedicated continuation-pattern family, standalone pattern forecast study, pattern-on-breakout-candle confirmation study, or DOWN-pattern projection study was found in the inspected protocol/script/specification set.
+
+### Conceptual role map — not a validation result
+
+- **Potential reversal evidence:** Harami, Engulfing, Doji Star, Hammer, Hanging Man and Inverted Hammer are reversal-style candle families in the existing protocol's trend-qualified screen. Their inclusion in that experiment does not validate their reversal predictive value or prove they should be used in the indicator.
+- **Potential failed-breakout/trap evidence:** Hikkake has setup and confirmed phases in the existing ledger. It is a candidate for a failed-move/trap role, but the current experiment only asks whether a prior Hikkake occurrence flags a later UP breakout subset; it does not test a Hikkake event as a stand-alone forecast or establish how it should affect projection distances.
+- **Continuation evidence:** no dedicated continuation-pattern family is specified in the inspected pattern protocol. A structural UP breakout is the event being conditioned on, not a candlestick continuation pattern. It would be inaccurate to claim continuation-pattern coverage from this study.
+- **Breakout confirmation:** the breakout candle itself is deliberately excluded. Therefore the experiment does not test patterns that confirm or qualify the breakout candle at its close.
+- **DOWN coverage:** bearish polarity exists for some listed families, but all structural events in the experiment are UP breakouts. This is not a test of bearish breakdown patterns or DOWN contrarian spot-long projections.
+
+These labels are only a conceptual inventory of possible research roles. They are not approved classifications, trade interpretations, indicator features, weights, or target adjustments.
+
+### Evidence-state separation
+
+- **Tested and rejected as a combined filter:** the pooled “any qualifying pattern in prior six candles” filter. The previously documented result remains about 30.3% average opportunity retention, with none of 32 primary comparisons surviving Holm correction and no positive 95% paired-block bootstrap interval. Keep this combined filter out of the indicator.
+- **Tested only in a limited design:** individual family/polarity/phase detections were retained for audit/descriptive breakdown, but the primary inferential test was the pooled flag. The available result does not establish a reliable independent effect for each named pattern.
+- **Untested in the current projection framework:** standalone patterns, continuation patterns, breakout-candle confirmations, pattern-specific DOWN events, first-touch target outcomes, conditional target calibration, and direct pattern-to-T1/T2/T3 mappings.
+- **Not approved:** the proposed 13-variant follow-up and any new pattern definitions, window lengths, weighting, scoring, pooling, direction-specific filters, or pattern-conditioned target formula. Do not run or implement them without presenting the design and obtaining explicit user approval.
+
+### Projection bridge and study-case foundation
+
+- The study-case PDF remains the governing research foundation. The repository's analytical specification explicitly distinguishes PDF principles from formulas not prescribed by the PDF; such formulas remain proposals requiring rationale, trade-offs and user approval before implementation.
+- Pattern research must therefore be treated as an incremental-evidence question, not as a reason to add familiar chart labels. Any future candidate must be defined using information available by the forecast close, with setup/confirmation timing frozen and no later-candle lookahead.
+- A valid bridge must compare the same technical-only baseline against that same baseline plus a predeclared pattern feature on the same eligible event population and first-touch outcome contract. It must report retention, F/A/U/N and censoring outcomes, uncertainty, multiplicity and out-of-sample behaviour. A fixed-horizon return subset comparison is not a substitute for this target-touch comparison.
+- Even if a pattern later adds conditional information, its contribution should be assessed through a validated conditional outcome distribution or forecast context. No evidence currently supports translating a named pattern directly into a fixed ATR multiplier, target distance, probability or invalidation level.
+
+### Audit boundary and next gap
+
+- No new pattern test was run, no new pattern feature or projection formula was approved, and no script, workflow, dataset or Pine code was changed by this audit.
+- The next research task is to complete the static cross-check of all prior pattern-related result references and their artifacts, confirming exactly which individual family/polarity breakdowns are available and whether any were inferentially tested beyond the pooled flag. After that, the remaining pattern-to-first-touch design questions can be presented as proposals rather than silently filled in.
