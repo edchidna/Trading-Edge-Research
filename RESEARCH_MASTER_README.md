@@ -5588,3 +5588,21 @@ Primary sources:
 - Andrews & Han (2009), *Invalidity of the Bootstrap and the m out of n Bootstrap for Confidence Interval Endpoints Defined by Moment Inequalities*, The Econometrics Journal 12(s1), S172–S199, DOI https://doi.org/10.1111/j.1368-423X.2008.00265.x.
 
 **Status:** theoretical refinement only; proposal not approved. No confidence region, block length, mixing-rate condition, conditional-law assumption, multiplicity family, sparse-cell rule or aggregation is selected. No market-data endpoints, tests, confidence intervals, resampling, scripts, workflows, CSVs or Pine code were generated or changed. Research progress remains 80%; PRs remain open/unmerged.
+
+
+## 2026-12-29 — dependence and subsampling assumptions for the primitive-moment route (literature refinement; proposal only)
+
+The Romano–Shaikh / Politis–Romano–Wolf route is asymptotic, not a recipe to reuse the prior 83-bar pattern block length.
+
+For the proposed bounded timestamp-level vector Z_t, one sufficient route to a multivariate CLT is to assume strict stationarity and an alpha-mixing rate satisfying a summability condition of the Ibragimov type: for some δ>0, Σ_{k≥1} α_Z(k)^{δ/(2+δ)} < ∞, together with finite (2+δ) moments and a nondegenerate long-run covariance in the relevant directions. Since each indicator/count component is bounded if the per-cell timestamp count is bounded, the moment condition is straightforward; the stationarity, mixing-rate and nondegeneracy conditions are not. A finite-dimensional multivariate CLT can be approached componentwise/Cramér–Wold, but the resulting covariance matrix may be singular because category indicators and cross-cell events are structurally dependent. The quadratic-form limit and its continuity at the required quantile must be checked, not presumed.
+
+Romano & Shaikh's cited consecutive-block extension then requires the subsample statistic to have the corresponding limit law and uses block sizes b_n satisfying b_n→∞ and b_n/n→0. This asymptotic condition does not select a finite-sample b, does not validate 83, 96 or 192 bars for this endpoint problem, and does not make blocks crossing integrity boundaries valid. The block-size sequence and any data-driven selection rule would need to be specified and justified separately. The earlier pattern-study block selector and Romano–Wolf max-|t| results remain non-transferable.
+
+A finite-window mapping result is conditional: if the underlying market-plus-data-quality process is stationary alpha-mixing and the event vector at t is a measurable function of a fixed finite window of that process (past detector inputs through future outcome maturity), the transformed vector remains alpha-mixing after a finite shift in its mixing coefficients. This requires proving the detector has finite memory and explicitly modelling missingness/integrity state. The current armed-state event detector and segmented data have not been shown to satisfy this construction. If the process is locally stationary, piecewise-regime, or has deterministic integrity breaks, the stationary theorem cannot simply be invoked.
+
+Sources:
+- Ibragimov (1962), “Some Limit Theorems for Stationary Processes,” *Theory of Probability and Its Applications* 7(4), DOI https://doi.org/10.1137/1107036; sufficient strong-mixing CLT conditions.
+- Politis, Romano & Wolf (1999), *Subsampling*, Theorem 3.2.1 (consecutive-block subsampling for stationary alpha-mixing time series; conditions include existence of a limiting law, b_n→∞ and b_n/n→0, and α(k)→0).
+- Romano & Shaikh (2010), Theorem 2.2 and Remark 2.2, DOI https://doi.org/10.3982/ECTA6706.
+
+**Status:** literature refinement only. No alpha-mixing rate was estimated, no stationarity test was run, no block size selected, and no subsampling or market-data calculations were performed. Proposal remains unapproved; research progress remains 80%.
