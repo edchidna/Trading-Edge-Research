@@ -4346,3 +4346,120 @@ Before any fit, write and verify the observable mixed likelihood for the exact a
 If this exact likelihood is impractical, candidate C may only proceed under a separately specified composite/pseudo-likelihood protocol, with its inferential consequences stated in advance. It must not be described as a full maximum-likelihood joint model.
 
 **Status:** literature/theory audit only. No copula, latent extension, mixed likelihood, estimator, scoring weights, model, parameter, fit, simulation, script, workflow, CSV, event definition, detector code or Pine code is approved or changed. Research progress remains 80%; PRs #2, #3 and #4 remain open/unmerged.
+
+
+## 2026-12-29 — observable likelihood factorization and dimension audit (proposal only)
+
+### Purpose and scope
+
+This section makes the observable likelihoods for the two restricted OHLC candidates explicit. It is a mathematical specification refinement only. It does not select either candidate, choose a link/marginal/factor family, authorize fitting or simulation, or approve any code/data/workflow change.
+
+Use the already defined per-asset discrete candle state
+\[
+S_i\in\{0,1,2,3,4\},
+\]
+with five valid states:
+- zero-range candle (then \(g_i=r_i\), with no wick coordinates);
+- nonzero-range candle with neither wick;
+- nonzero-range candle with upper wick only;
+- nonzero-range candle with lower wick only;
+- nonzero-range candle with both wicks.
+
+For the four-asset vector \(S=(S_1,\ldots,S_4)\), there are at most \(5^4=625\) joint discrete patterns. This is a support count, not a recommendation to estimate 625 unrelated cells.
+
+Let \(A(S)\) denote the active continuous-coordinate set. For asset \(i\), its contribution to the active dimension is one coordinate \(g_i=r_i\) in the zero-range state, and otherwise two coordinates \((g_i,r_i)\) plus one positive magnitude for each present wick. Thus
+\[
+d(S)=|A(S)|=\sum_{i=1}^4
+\begin{cases}
+1,&S_i=\text{zero-range},\\
+2+J_{a,i}+J_{b,i},&S_i=\text{nonzero-range},
+\end{cases}
+\]
+so the active continuous dimension ranges from 4 to 16. The maximum 16 is attained when all four candles are nonzero-range and both wicks are present. Coordinates for absent wicks are not zero-valued continuous observations; they are absent by construction. In the zero-range state, \(g_i\) and \(r_i\) are one equality-constrained coordinate, not two.
+
+Let \(\mathcal F_{t-1}\) denote the pre-candle information set. All likelihood terms below are conditional on that information set; no current-candle field may enter a predictor.
+
+### Candidate C — exact observable factorization
+
+A tractable exact observable factorization is
+\[
+p_C(S,Y_{A(S)}\mid\mathcal F_{t-1})
+=
+p_C(S\mid\mathcal F_{t-1})\,
+f_C(Y_{A(S)}\mid S,\mathcal F_{t-1}).
+\]
+
+The first term is one joint probability mass for the four-asset discrete pattern. It must preserve cross-asset co-occurrence; multiplying four independently fitted per-asset category probabilities would impose cross-asset independence and is not acceptable unless independently justified.
+
+For the second term, condition on the observed discrete pattern and use continuous conditional margins and a copula on the active coordinates:
+\[
+f_C(y_A\mid s,\mathcal F_{t-1})
+=
+c_{s,A}(u_A\mid\mathcal F_{t-1})
+\prod_{j\in A(s)}
+f_{j\mid s}(y_j\mid\mathcal F_{t-1}),
+\quad
+u_j=F_{j\mid s}(y_j\mid\mathcal F_{t-1}).
+\]
+This is an ordinary continuous copula density within each observed stratum, provided every active conditional margin is genuinely continuous. The conditional copula is unique for those continuous conditional margins. The observable likelihood contribution is the discrete pattern mass multiplied by the conditional continuous density; it does not require evaluating a continuous copula density at randomized values for discrete indicators.
+
+The discrete/continuous association is retained because the continuous margins and dependence law are conditional on the full joint pattern \(S\). The cross-asset discrete association is retained by \(p_C(S\mid\mathcal F_{t-1})\). A compact shared parameterization is required: fitting 625 unrelated pattern-specific copulas/margins would be a severe over-parameterization and sparse-cell problem. A low-rank dependence structure can be represented by a common maximum-dimension factor/correlation parameterization, with each observed pattern using the corresponding active-coordinate submatrix. The exact parameter-sharing map and the joint discrete mass model remain unspecified and must be predeclared before a fit.
+
+This factorization is exact as a probability factorization, not a claim that the estimator is automatically easy or low variance. If a pattern-specific conditional margin or copula parameter is not estimable, the candidate must not silently substitute an arbitrary value or merge patterns after validation.
+
+### Candidate J — corresponding joint mixed likelihood
+
+A matching joint latent-factor construction can be written as
+\[
+p_J(s,y_A\mid\mathcal F_{t-1})
+=
+\int
+q(h\mid\mathcal F_{t-1})
+\prod_{i=1}^4
+\left[
+\pi_{i,s_i}(h,\mathcal F_{t-1})\,
+f_i(y_{i,A_i(s_i)}\mid s_i,h,\mathcal F_{t-1})
+\right]dh.
+\]
+
+Here \(h\) is the common latent factor; \(q\) is its conditional law; \(\pi_{i,s_i}\) is the conditional probability of asset \(i\)'s valid discrete candle state; and \(f_i\) is the density of that asset's active continuous coordinates conditional on its state and the common factor. Conditional independence across assets given \(h\) is the explicit factor-model restriction in this displayed version. The integral mixes over the common factor and therefore induces cross-asset dependence between discrete states and continuous geometry. Any within-asset dependence among active continuous coordinates must be represented inside \(f_i\).
+
+The likelihood is a density with respect to the appropriate mixed dominating measure: counting measure over the finite valid discrete patterns and Lebesgue measure over the active continuous coordinates for each pattern. It is not a 16-dimensional ordinary density on a fixed Euclidean space. The integral must be evaluated or approximated with a declared method and numerical error diagnostics before it can be called an operational likelihood.
+
+The displayed factorization is one restricted joint-factor construction, not the only possible J model. Its conditional-independence assumption, factor dimension, factor distribution, category link, within-asset continuous density and dynamic update law are all unresolved assumptions. A Gaussian or Student-t factor law remains a sensitivity proposal only.
+
+### Likelihood and support checks common to both
+
+1. For every observed row, exactly one valid discrete state per asset must be assigned under a frozen source-precision rule.
+2. Zero-range rows contribute one continuous coordinate per asset with the exact equality \(g_i=r_i\); no artificial second coordinate or epsilon is permitted.
+3. Absent wick magnitudes contribute no continuous density term. Present wick magnitudes must be strictly positive and use a density on their admitted support.
+4. Each candidate's likelihood integrates/sums to one over all valid discrete patterns and their associated active continuous supports.
+5. Numerical likelihood evaluation must be tested on synthetic fixtures with known parameters, including every per-asset discrete state, mixed cross-asset patterns, and near-boundary positive wick values.
+6. Any likelihood approximation must report numerical error separately from parameter-estimation uncertainty.
+7. Candidate C's copula density is conditional on a fully observed discrete pattern and only active continuous coordinates. This avoids the non-unique mixed-copula extension at discrete margins, but does not remove the need to model pattern probabilities and pattern-dependent continuous distributions correctly.
+8. Candidate J's latent-factor integral is the joint mixed likelihood. A product of conditional asset likelihoods is valid only inside the integral and only under its stated conditional-independence assumption.
+
+### Parameter and state-dimension audit
+
+The observation-support dimensions are now explicit:
+- discrete observation: four five-state asset categories (equivalently 12 indicators under structural constraints), with 625 possible joint patterns;
+- active continuous observation: \(d(S)\in[4,16]\);
+- fixed maximum continuous coordinate space: 16, but the observed likelihood dimension varies by pattern;
+- latent factor dimension: not selected; a scalar common factor is the smallest proposed comparator, not an approved value.
+
+A numeric parameter count cannot yet be truthfully supplied. The earlier candidate descriptions deliberately leave unspecified the category link, factor loading constraints/normalization, conditional margin families, within-asset dependence, copula parameterization, factor distribution/df, state dependence and dynamic update equations. These choices change the number of free parameters and sometimes create non-identifiability (for example, factor scale/sign without normalization). Reporting a numeric total now would therefore invent a model that has not been approved.
+
+The parameter inventory that must be frozen for a genuine count is:
+- **J:** factor-law parameters; factor loading and normalization parameters for each asset's five-state category probabilities; per-asset conditional continuous-margin parameters; within-asset dependence parameters; any factor-conditioned scale/location parameters; and dynamic-state/update parameters.
+- **C:** joint four-asset discrete-pattern model parameters; conditional-margin base parameters and the declared pattern-effect/parameter-sharing terms; common factor-copula loading/normalization parameters; copula correlation/dependence parameters; t degrees of freedom if applicable; and dynamic-state/update parameters.
+- **Both:** number of free parameters after constraints, identifiable parameter combinations, recursive state dimension, initialization/warm-up state, and any parameters estimated rather than fixed.
+
+The dynamic state dimension is not equal to the observation dimension or parameter count. It includes the factor/filter state needed to update the conditional law, any time-varying margin/dependence states, and the already identified market/detector/integrity state. Neither candidate currently has explicit recursive update equations, so neither has a demonstrated finite-dimensional Markov state. A static conditional density alone does not close that proof obligation.
+
+### Current assessment and next gate
+
+The likelihood hurdle is now specified at the observable-distribution level for both architectures. Candidate C's cleanest version is a discrete joint mass followed by a pattern-conditional continuous copula density. Candidate J's displayed version is a common-factor mixture of per-asset mixed conditional laws. They are not yet fair, fully instantiated competitors: their parameter counts cannot be compared numerically until the same factor budget, link restrictions, conditional-margin family, within-asset dependence and update schedule are frozen.
+
+Next specification-only task: build a parameter ledger with symbolic counts under one explicitly stated minimal parameterization for each candidate, identify scale/sign and label-switching constraints, and compare the resulting recursive state variables. Any concrete parameterization must be presented as a new methodology proposal with rationale/trade-offs for approval before implementation or fitting.
+
+**Status:** observable likelihood factorizations and support dimensions documented as proposals only. No categorical link, conditional margin, copula, factor distribution/dimension, loading constraint, numerical integration method, estimator, parameter count, recursive update, state model, fit, simulation, script, workflow, CSV, event definition, detector code or Pine code is approved or changed. Research progress remains 80%; PRs #2, #3 and #4 remain open/unmerged.
