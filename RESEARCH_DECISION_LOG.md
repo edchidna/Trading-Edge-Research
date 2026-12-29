@@ -2447,3 +2447,20 @@ Important limits: rolling origins and overlapping 24/48-bar outcomes are depende
 Recommended next decision: retain frozen-candidate/no-recalibration as the first prospective design. Before prospective collection/calculation, separately approve freeze date/data snapshot, origin cadence, calendar evaluation-block boundaries, and asset scope (all four versus BTC/ETH/BNB core with SOL supplemental).
 
 **Status:** proposal only; no forecasts, labels, scores, paired-loss bounds, tests, confidence intervals, or market-data calculations generated. No scripts/workflows/CSVs/Pine changed. PR #2 remains open/unmerged; no merge/rebase. Progress remains 80%.
+
+
+## 2026-12-29 — event-triggered forecast cadence, timestamp alignment, and reporting blocks (research; proposal only)
+
+Further specified the prospective protocol:
+
+- **Event-triggered cadence:** issue one structural forecast-origin record for each unique eligible event (symbol/lookback/direction/signal-candle time), not every 4H candle. Different lookbacks/directions at the same time remain distinct detector hypotheses. The four ATR distances × two horizons remain eight outcome records under one event, not eight independent forecast origins. Non-event bars create no candidate forecast.
+- **Asset scope:** BTC/ETH/BNB remain the core group; SOL remains supplemental and must be reported separately rather than silently pooled.
+- **No-lookahead timestamp alignment:** confirm/persist the breakout at completed candle i close; use candle i+1 open only once observable as the approved outcome anchor and prospective forecast/measurement timestamp. If i+1 is missing, non-contiguous, or fails full-duration integrity, mark the event ineligible with reason; do not shift to a later open. Record both signal close and forecast/measurement time.
+- **Outcome maturity:** 24/48-bar maturity clocks begin from the approved next-open anchor. Do not score pending outcomes early.
+- **Reporting:** fixed UTC calendar quarters are proposed as descriptive strata alongside the whole prospective period. They are not statistical regimes or independent samples, and must not be selected/merged after seeing outcomes.
+- **Stopping:** predeclare forecast-issuance start and end, then retain a 48-bar maturity tail after final issuance. No arbitrary minimum event-count stop or favourable-result early stop is selected.
+- Tashman (2000), DOI 10.1016/S0169-2070(00)00065-0, discusses sufficient forecasts at each horizon and multiple test periods. Its regular rolling-origin minimum-count formula is not mechanically transferable to this event-triggered multi-cell design. Hewamalage et al. (2023), DOI 10.1007/s10618-022-00894-5, discuss rolling-origin/prequential evaluation, skipped origins and dependence/leakage issues.
+
+**Recommendation:** event-triggered origins; next-open issuance/measurement timestamp; core BTC/ETH/BNB with SOL supplemental; quarterly UTC descriptive reporting; fixed predeclared forecast-issuance window plus 48-bar maturity tail. Exact freeze/start/end dates, acceptance of quarterly reporting, and future completed-candle source/monitoring remain unapproved. No prospective data collection or calculations authorized.
+
+**Status:** design refinement only. No forecasts, labels, scores, endpoint values, paired-loss bounds, tests, confidence intervals or market-data calculations generated. No scripts/workflows/CSVs/Pine changed. PR #2 remains open/unmerged; no merge/rebase. Progress remains 80%.
