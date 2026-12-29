@@ -2163,3 +2163,33 @@ Future pre-calculation validation must assert unique composite keys, eight-row e
 - The identification interval is not a sampling confidence interval. Sparse-cell counts and widths are descriptive diagnostics; they do not replace dependence-aware inference for the paired-loss endpoints.
 - No event ledger, forecast, label, score, loss bound, test, confidence interval, or market-data calculation was run. No scripts, workflows, CSVs or Pine code changed. PR #2 remains open/unmerged; no merge/rebase. Research progress remains 80%.
 - Next unresolved items: cross-cell/asset aggregation and weighting; joint versus cellwise worst-case assignments; dependence-aware inference for bounded paired-loss endpoints; and multiplicity treatment, including zero-denominator cells.
+
+
+## 2026-12-29 — cross-asset and cross-configuration aggregation research (proposal; approval required)
+
+### Research question
+How should the already-approved per-cell robust paired Brier-loss difference intervals be summarized across assets and configurations without allowing larger event counts, duplicated structural origins, or a selected configuration to dominate the headline?
+
+### Literature and methodological findings
+- Athey & Imbens (2017), “The Econometrics of Randomized Experiments,” *Handbook of Economic Field Experiments*, DOI 10.1016/bs.hefe.2016.10.003, explain that population-weighted and equally weighted cluster-average estimands answer different questions. Weighting is therefore part of the estimand, not a neutral presentation choice.
+- Cameron & Miller (2015), “A Practitioner’s Guide to Cluster-Robust Inference,” *Journal of Human Resources* 50(2):317–372, DOI 10.3368/jhr.50.2.317, explain that observations correlated within clusters cannot be treated as independent and that clustering choices must reflect the dependence structure. Their paper also cautions that few broad clusters create their own inference problems.
+- The 2025 *Advances in Statistical Climatology, Meteorology and Oceanography* article “Proper scoring rules for multivariate probabilistic forecasts based on aggregation and transformation,” DOI 10.5194/ascmo-11-23-2025, describes aggregation of proper scores with non-negative weights, while emphasizing that one scalar score does not fully characterize forecast quality and that complementary diagnostics remain important.
+- These sources do not prescribe the exact weights for this Trading Edge research grid. The proposed weights below are a project-specific estimand choice and require user approval.
+
+### Proposed aggregation policy
+1. **Keep the full per-cell result table primary.** Report every predeclared asset × lookback × direction × ATR-distance × horizon cell with its paired-loss lower/upper bounds, origin counts and outcome diagnostics. A grand mean must never replace or hide this table.
+2. **Keep UP and DOWN separate.** They are distinct spot-long hypotheses and must not be averaged into one headline. DOWN remains a separate contrarian reversal-long hypothesis, not a short.
+3. **Core-asset summary:** for each direction separately, calculate an equal-weight mean across the 32 frozen configuration cells within each core asset (4 lookbacks × 4 ATR distances × 2 horizons), then an equal-weight mean across BTC, ETH and BNB. This is a macro-average over the predeclared configuration grid and the three core assets; it is not an event-frequency-weighted estimate.
+4. **SOL remains a separate supplemental result.** Report its same 32-cell macro summary independently as a volatility/diversity check; do not let it alter the primary BTC/ETH/BNB core summary. Also show SOL cell results in the complete table.
+5. **No outcome-count or event-count weights in the primary summary.** Weighting by row count would let cells with more detected events dominate and would change the target to a frequency-weighted mixture. The eight target rows per structural event are distinct outcomes, not eight independent forecast origins. Do not pool those rows as if independent.
+6. **No post-hoc weights or selected best cells.** Weights are fixed by the frozen grid before results are calculated. Do not select weights based on validation performance, volatility, sample size, or favorable outcomes. Any alternative weighting scheme is a separately labeled sensitivity analysis requiring predeclaration.
+7. **Non-estimable cells must not trigger silent reweighting.** If any required cell has no eligible training or validation origins, do not silently redistribute its weight across remaining cells. Mark the relevant fixed-grid aggregate incomplete/not estimable and report coverage. Exact treatment of non-estimable cells must be reconciled with the still-unapproved sparse-cell policy before calculations.
+8. **Interpretation limitation:** averaging cellwise robust paired-loss intervals yields a macro summary of the cellwise endpoint bounds. It is not automatically the sharp joint bound for a single shared assignment of unresolved outcomes across cells. The distinction between cellwise and joint worst-case assignments remains a separate unresolved design decision; no joint-robust claim may be made from this macro summary.
+9. **Show asset-specific and configuration-specific dispersion.** Report all cell endpoints and asset summaries; include the range/distribution of cell estimates so that a favorable mean cannot conceal heterogeneous or opposing cells. No universal edge claim from the macro mean alone.
+
+### Decision status and next steps
+- This is a sourced proposal only; it is **not user-approved** and authorizes no calculations.
+- The sparse-cell policy recorded immediately before this section also remains a proposal pending explicit approval. Its non-estimable-cell treatment must be reconciled with item 7 above.
+- No forecasts, labels, Brier scores, paired-loss bounds, aggregates, tests, confidence intervals, bootstrap/subsampling runs, market-data calculations, scripts, workflows, CSVs or Pine code were generated or changed.
+- Next research item: determine whether summary claims should use cellwise worst-case assignments or a joint worst-case assignment that respects shared unknown outcomes and structural-event dependence. Then resolve dependence-aware sampling uncertainty and multiplicity for the bounded endpoints.
+- PR #2 remains open/unmerged; no merge/rebase. Research progress remains 80%.
