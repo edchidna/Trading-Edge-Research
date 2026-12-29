@@ -6764,3 +6764,39 @@ Several contradictions involve pairwise correlations extremely close to zero (fo
 Before H can be considered fit-ready, specify a dependence-aware test of its indicator sign restrictions and temporal stability, with uncertainty calibrated for serial dependence and the existing train/validation/recent chronology. In parallel, decide whether H is intended only as a static unconditional benchmark or whether its factor and indicator probabilities must condition on the pre-candle information set. The latter requires an explicit, frozen predictor set and recursive update/state specification; none is authorized yet.
 
 **Status:** descriptive eight-indicator dependence audit completed; no formal inference or model fit performed. H remains a proposal only. No data, script, workflow, event definition, detector code or Pine code was changed. Research progress remains 80%; PRs #2, #3 and #4 remain open/unmerged.
+
+
+## 2026-12-29 — dependence-aware one-factor sign-constraint test design (proposal only)
+
+### Null restriction to be examined
+
+For H's eight wick-presence indicators, conditional independence given one scalar \(h\) and logistic conditional probabilities with fixed loadings imply:
+\[
+\operatorname{sign}\{\operatorname{Cov}(J_j,J_k)\}
+=\operatorname{sign}(\gamma_j\gamma_k)
+\]
+whenever the covariance is nonzero. Consequently, there must exist a sign vector \(s\in\{-1,+1\}^8\) such that every nonzero pairwise covariance sign equals \(s_js_k\). Equivalently, the signed graph of nonzero pairwise associations must be balanced: the product of edge signs around every cycle must be positive. This is a necessary condition for H, not a sufficient condition for the full one-factor distribution.
+
+### Proposed inference procedure
+
+1. Keep the eight indicators and their order fixed: BTC upper/lower, ETH upper/lower, BNB upper/lower, SOL upper/lower. Estimate all 28 pairwise phi correlations separately in each of the existing training, validation and previously exposed recent partitions.
+2. Preserve synchronized timestamp rows. Any resample must draw the same timestamp multiplicities for all eight indicators; never resample assets or indicators independently.
+3. Build a time-indexed influence series for each of the 28 pairwise correlations in each partition, or use a numerically equivalent block-resampling statistic whose validity is documented. The exact estimator and handling of degenerate resamples must be frozen before inference.
+4. Select a common block length using the already documented corrected Politis–White selector applied to these 84 partition-specific pairwise influence series, with a floor of 48 bars. This is a proposed reuse of the established selector, not an automatic extension of the previously approved pattern-inference result. Report the raw selector maximum and the common length.
+5. Use synchronized stationary-bootstrap resampling within each chronological partition only; no block may cross a partition boundary. Recompute all 28 pairwise correlations in every replicate. Use at least 10,000 replicates and deterministic seeds. Report Monte Carlo diagnostics and sensitivity at block lengths 48, 96 and 192, plus the automatic common length if distinct.
+6. Construct simultaneous family-wise confidence intervals for the 84 pairwise correlations (28 pairs × 3 partitions), using a max-absolute-studentized statistic if stable; otherwise a predeclared non-studentized max-deviation procedure. If any required variance or correlation is undefined in a replicate, fail closed and report it rather than silently dropping the replicate or pair.
+7. For each partition, create a signed graph containing only edges whose simultaneous interval excludes zero. An edge's sign is the sign of its entire interval. Test whether there exists a vertex sign assignment \(s\) satisfying every constrained edge. If no assignment exists, the simultaneous intervals establish an unbalanced cycle and contradict the one-factor sign restriction at the stated family-wise confidence level. If a compatible assignment exists, the sign restriction is not rejected; this does not validate H.
+8. Report all constrained edges, unconstrained edges, cycles/triangles causing any contradiction, partition-specific indicator rates, block-length sensitivity and all failure diagnostics. Do not turn a raw near-zero sign into a rejection.
+
+### Interpretation boundaries
+
+- The sign-graph test is only a necessary-condition falsification test. A pass does not establish the one-factor model's likelihood fit, calibration, tail dependence, temporal validity or Markov property.
+- The raw sample's six full-sample, 18 validation and 16 recent sign-inconsistent triples are exploratory diagnostics only; they are not rejections because several involve near-zero pairwise correlations and no dependence-aware simultaneous uncertainty has yet been calculated.
+- The training partition's zero raw sign-inconsistent triples does not establish compatibility after uncertainty or goodness-of-fit assessment.
+- Pairwise correlation magnitudes can vary with marginal indicator rates even under a common loading sign pattern. A difference in raw phi correlations across partitions is not, by itself, proof of parameter drift. A formal temporal-parameter stability test would require a separate predeclared model and test.
+- The validation partition must not be used to choose a new factor count, loading sign, predictor set or alternative after seeing its result. Any model revision requires a fresh prospective evaluation.
+- The recent partition is previously exposed and cannot be relabelled an untouched holdout.
+
+### Status and next gate
+
+This is an inference-design proposal only. No bootstrap was run, no p-value or confidence interval was calculated, and no one-factor sign restriction has been accepted or rejected. Before execution, the procedure, selector transfer, studentization/fallback, simultaneous family and interpretation must be approved. No fitting, simulation, script, workflow, data or Pine change is authorized. Research progress remains 80%; PRs #2, #3 and #4 remain open/unmerged.
