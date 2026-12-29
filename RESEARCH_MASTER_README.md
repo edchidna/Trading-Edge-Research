@@ -2504,3 +2504,52 @@ These labels are only a conceptual inventory of possible research roles. They ar
 - The 13-variant follow-up remains NOT APPROVED. Do not split the existing artifact into post-hoc family winners or treat its descriptive event ledger as a substitute for a predeclared inferential design.
 - Next step: conduct a static source audit of the original study-case PDF against the current research inventory, identifying which pattern/technical/projection principles are explicitly required by the PDF and which research formulas remain proposed. This is a traceability audit only; it must not invent PDF rules or authorize a new experiment.
 - No new experiment, calculation on market data, code change, workflow run, data change or Pine change was made in this audit.
+
+
+
+## 2026-12-29 — Governing study-case PDF traceability audit (source re-read; no new method approved)
+
+### Source verified
+
+- Re-opened the exact Library source `study case.pdf`, seven pages, titled **How to Use AI to Win at Trading** by @koeet-eth. All seven pages were inspected as page images because the PDF text layer is not extractable.
+- This PDF is the governing foundation for Trading Edge. It is a system-building and evaluation framework, not a ready-made trading strategy or technical-indicator specification.
+- The source provides no named candlestick-pattern catalogue, no Donchian/ATR/ADX/RSI/Bollinger/support-resistance formula, no breakout confirmation rule, no target-distance formula, no T1/T2/T3 levels, no invalidation formula, and no indicator score. These must never be described as PDF-prescribed methods.
+
+### Twenty-section principle-to-research traceability
+
+1. **Give the model a job:** define the full chain (data → signal → risk → order) and test each link. Trading Edge keeps structural event, evidence, tradeability and risk separate; indicator forecasts do not themselves authorize an order.
+2. **Pick the right tool:** choose a method suited to the task and data. Any technical indicator or pattern detector is a candidate tool to justify, not a rule inherited from the PDF.
+3. **Turn text into numbers:** subjective descriptions must become measurable variables. Pattern definitions, support/resistance zones and projection outcomes therefore need objective, reproducible definitions before testing.
+4. **Find your break even:** include fees, spread and slippage. Historical research must evaluate net outcomes and cost sensitivity, not gross price movement alone.
+5. **The model has read the future:** guard against leakage; train/test chronology and information availability matter. Signals and pattern confirmations must use only data available at forecast time; later candles cannot confirm an earlier forecast.
+6. **Ten answers are not ten opinions:** correlated models/outputs do not count as independent evidence. Overlapping patterns, correlated indicators and multiple versions cannot be stacked as independent votes.
+7. **Do not trust its confidence:** confidence language needs empirical frequency and sufficient observations. No arbitrary confidence percentage or pattern-strength label is permitted without calibration and adequate sample support.
+8. **Split by time, never at random:** preserve chronology and avoid leakage across partitions. Trading Edge uses chronological partitions; purge and boundary rules must be justified by the specific research estimand.
+9. **More inputs, more illusions:** extra features can add noise and overfit. Keep only features with demonstrated incremental value; avoid large unplanned pattern/parameter searches.
+10. **Beat a dumb baseline:** compare complex methods with a simple baseline. Pattern-enhanced projections must be compared with the same technical-only baseline on the same eligible population.
+11. **Small edge, many bets:** sample size and independent opportunities govern reliability. Report event counts, dependence, uncertainty and effective sample support; do not promote a thin-sample winner.
+12. **Speed is expensive:** execution delay and trading costs matter. Forecast horizon and executable entry timing must be distinguished; next-open assumptions and slippage must be explicit in simulations.
+13. **Size by volatility:** the PDF gives the principle/formula `position = target volatility / asset volatility`. This is a position-sizing concept, not a target-price or ATR-multiple formula. Trading Edge has not adopted a position-sizing rule.
+14. **Put brakes outside the model:** risk controls should not depend solely on the predictive model. Structural invalidation, execution stops, position risk and order controls must remain distinct; no live stop/exit formula is approved.
+15. **Errors multiply:** errors across a chain compound. Audit data integrity, signal validity, execution assumptions and risk handling separately; a strong-looking signal cannot compensate for a broken upstream link.
+16. **Every edge fades:** monitor performance deterioration and changing market conditions. Research needs ongoing edge-monitoring and prospective revalidation, not permanent acceptance from one historical period.
+17. **Worked case — a news agent:** evaluate an end-to-end model after costs and compare its actual net edge with break-even. This supports full-pipeline and cost-aware evaluation, not a news feature or a candlestick rule.
+18. **Good bots look broken:** losing streaks and drawdowns must be expected and evaluated. Report drawdown, loss sequences, adverse excursions and risk of ruin; do not judge by win rate alone.
+19. **The whole system on one page:** the system should be explainable as a coherent pipeline with explicit checks. The eventual indicator specification should clearly separate data, signal, risk, management and user action.
+20. **Four stages before real size:** progress through backtest, after-cost validation, paper trading and small real-money testing. No historical result alone authorizes deployment or larger size.
+
+### Explicit PDF requirements versus proposed technical methods
+
+**Directly grounded in the PDF:** measurable inputs; end-to-end system decomposition; realistic transaction costs and break-even analysis; no future leakage; chronological validation; correlation awareness; confidence/sample-size discipline; simple baselines; volatility-aware sizing as a concept; risk controls outside the model; monitoring for edge decay; drawdown/loss-sequence awareness; staged validation before meaningful capital.
+
+**Not specified by the PDF; research proposals requiring explicit disclosure and user approval before implementation:** Donchian event definitions/lookbacks; ATR/ADX/DI calculations and regime labels; Bollinger Bands; volume ratios; candlestick families and their trend filters/windows; support/resistance construction and consolidation; first-touch barrier/censoring definitions; random-schedule samplers; statistical estimators and multiplicity procedures; T1/T2/T3 distances/probabilities; invalidation levels; confirmation bars; scores/weights; exits and position sizing parameters.
+
+These proposed methods may be investigated only where they operationalize a PDF principle, with rationale and trade-offs stated. A research approval for one experiment is not blanket approval for a different formula or indicator implementation.
+
+### Consequence for the project
+
+- Pattern research is not required by the PDF as a named feature set. It is one possible measurable input family that must prove incremental value under the PDF's baseline, leakage, costs, sample-size, correlation and staged-validation principles.
+- The six-bar pooled pattern study is an approved experiment, not a PDF mandate. Its combined filter remains rejected from the indicator; no individual pattern has been validated.
+- Projection research is likewise an operational extension: the PDF supports measurable, testable, cost-aware forecasts but does not tell us how to calculate price targets. Any proposed first-touch framework, ATR anchor or target calibration must be presented as a proposal with trade-offs and approval before implementation.
+- The project must preserve the PDF as the highest-level foundation while clearly labelling all technical formulas as proposed research methods unless the PDF explicitly states them.
+- No code, data, workflow or Pine implementation was changed by this traceability audit. No new method is approved.
