@@ -1,4 +1,5 @@
 name: First-Touch Pattern Comparison (Binance Verified)
+# Source-gate diagnostics enabled after initial retrieval failure.
 
 on:
   workflow_dispatch:
