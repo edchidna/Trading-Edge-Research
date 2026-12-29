@@ -2425,3 +2425,25 @@ Assessment: strongest eventual generalization gate, but requires a frozen candid
 5. None of these options changes the approved estimator or robust paired-loss identification bounds. No option is approved for implementation or calculation; user approval is required for the intended inferential claim and scope.
 
 **Status:** literature comparison only. No break detection, regime segmentation, rolling-window selection, forecasts, endpoint values, paired-loss bounds, tests, confidence intervals, resampling, market-data calculations, scripts, workflows, CSVs or Pine code were run or changed. Sparse-cell policy, aggregation, joint-vs-cellwise summaries and multiplicity remain open. PR #2 remains open/unmerged; no merge/rebase. Research progress remains 80%.
+
+
+## 2026-12-29 — prospective rolling-origin protocol and outcome-maturity controls (research; proposal only)
+
+Recorded the proposed primary prospective design as a frozen-candidate rolling-origin evaluation:
+
+- At a documented UTC freeze time, derive each cell's approved training-only all-origin interval from eligible events whose maximum 48-bar outcome has fully matured. Record data hashes, protocol/event-ledger version, cell definitions and freeze time.
+- Keep [L,U] fixed during the primary prospective block. This avoids silently selecting an unapproved expanding/rolling recalibration schedule and does not convert the interval into a point probability.
+- Issue forecasts at chronological completed 4H origins using only information then available. Compare with the already-approved one-candle persistence baseline on identical origins and target definitions.
+- Preserve the eight distinct outcome records per structural event; they are not independent origins. Keep synchronized timestamp identity across assets/cells.
+- Do not finalize 24/48-bar outcomes before 24/48 subsequent valid bars have elapsed. Pending outcomes cannot enter a later training snapshot. Invalid shortened candles/missing-slot interruptions remain integrity C, not N; first-touch U and level-reach known-positive treatment remain as approved.
+- Persist forecast issuance immutably and append resolution only after maturity. Keep pending, F/A/N, U and C distinct, with resolution time/reason.
+- No feature, pattern, lookback, distance, horizon, weighting, window or score tuning during the primary prospective period. Protocol changes require a new version and new prospective block.
+- Use multiple predeclared chronological reporting blocks to expose phase sensitivity; do not select the best period.
+
+Literature: Tashman (2000), *International Journal of Forecasting* 16(4):437–450, DOI 10.1016/S0169-2070(00)00065-0, reviews rolling origins, updating versus recalibration, window choices and multiple test periods. Hewamalage, Ackermann & Bergmeir (2023), *Data Mining and Knowledge Discovery*, DOI 10.1007/s10618-022-00894-5, discuss rolling-origin/retraining design, preprocessing leakage and dependence between forecast errors. These sources support design principles, not the project's estimator or inference assumptions.
+
+Important limits: rolling origins and overlapping 24/48-bar outcomes are dependent; ordinary independent-row standard errors/binomial intervals are not justified. The 48-bar embargo governs availability of matured outcomes for fitting; it does not establish independence. No block length, dependence model, confidence procedure, multiplicity, aggregation or sparse-cell policy is selected. A later recalibration experiment must be separately versioned and have its schedule/window frozen before testing.
+
+Recommended next decision: retain frozen-candidate/no-recalibration as the first prospective design. Before prospective collection/calculation, separately approve freeze date/data snapshot, origin cadence, calendar evaluation-block boundaries, and asset scope (all four versus BTC/ETH/BNB core with SOL supplemental).
+
+**Status:** proposal only; no forecasts, labels, scores, paired-loss bounds, tests, confidence intervals, or market-data calculations generated. No scripts/workflows/CSVs/Pine changed. PR #2 remains open/unmerged; no merge/rebase. Progress remains 80%.
