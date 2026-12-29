@@ -5163,3 +5163,129 @@ This matrix is not a certification, exhaustive threat model, legal retention pol
 - NIST CSWP 39-upd1, Considerations for Achieving Crypto Agility: https://doi.org/10.6028/NIST.CSWP.39-upd1 (planned cryptographic transitions).
 
 **Status:** migration record, M-controls, ADV-20–ADV-27 and rollback rules are proposals only. No migration, conversion, fixture, verifier, provider, account, key, archive, workflow or Pine code was accessed or changed. No implementation or operational approval selected. Existing DATA-01, forecast, first-touch, inference, T/C/S/R and prior ADV decisions remain unchanged. Research progress remains 80%; PRs remain open/unmerged.
+
+
+## 2026-12-29 — end-to-end market-data lineage and forecast traceability
+
+**Decision status: RESEARCH DESIGN PROPOSAL ONLY.** This section defines how a reviewer could trace a future forecast-related research result through event/outcome records and DATA-01 to exact original Binance source evidence. It is a traceability design, not a new trading methodology. No source data, archive, workflow, script, indicator or Pine code was changed or executed.
+
+### Governing principle
+
+Every stage creates a separately identified entity; every transformation is a separately identified activity; every responsible person/system is an identified agent. Each output records exact input identities and digests, code/configuration identity, execution context and validation result. This follows the W3C PROV conceptual model (Entity, Activity, Agent, derivation, usage, generation and responsibility) without requiring RDF, PROV-O or a particular serialization.
+
+A hash proves that bytes match a digest. It does not prove Binance origin, parser correctness, DATA-01 correctness or statistical validity. These claims must remain separate.
+
+### Illustrative BTC 4H lineage
+
+This is a generic lineage example, not a claim about a particular candle, file, event or forecast.
+
+| Stage | Entity | Required identity and evidence |
+|---|---|---|
+| 0. Exchange source | Binance Spot daily Kline archive object | Exact archive path/name, symbol/day, downloaded bytes, source checksum file/value, retrieval provenance, SHA-256 and byte length |
+| 1. Raw row | Exact BTC 4H row represented in source archive | Logical key symbol/interval/openTime; exact source object digest; row ordinal or record locator; raw field values and timestamp/decimal representation |
+| 2. DATA-01 assessment | Verified, quarantined or excluded row assessment | Daily archive evidence; current Spot REST corroboration where applicable; request/response provenance; row comparison; DATA-01 rule/version; status and reason |
+| 3. Canonical row | Immutable canonical row plus integrity classification | Logical key; source-row entity ID; exact OHLCV/time values; full-duration validity; segment ID; missing-slot context; volume availability; parser/validator commit and config digest |
+| 4. Technical event | Detector hypothesis at completed signal candle | Existing event key symbol/lookback/direction/signal_time; detector/version/config; signal row ID; all required prior rows and IDs; partition assignment |
+| 5. Outcome | One first-touch observation for event, ATR distance and horizon | Existing outcome key event_id/atr_distance/horizon_bars; entry candle/open; ATR(14) value and input-row lineage; barriers; every examined path row ID; F/A/U/N/C and stopping reason |
+| 6. Summary/inference | Frozen summary cell, bootstrap result or comparison | Exact event/outcome ledger digests; grouping specification; partition; cell definition; estimator/inference code/config; seed; replicate count; multiplicity family; output digest |
+| 7. Forecast candidate | Research-only target/reference/probability candidate | Exact approved research results; training/validation boundary; estimator and calibration status; baseline comparison; uncertainty; feature/model version; limitations |
+| 8. Indicator release candidate | Versioned Pine source/build and documented outputs, if separately approved | Exact research evidence references; approved formula/specification; Pine source commit/digest; Pine v6 version; inputs/defaults; closed-bar/non-repainting tests; chart/timeframe scope; release review |
+
+The source row, DATA-01 assessment, canonical row and event/outcome records are distinct entities even when they refer to the same market timestamp. An invalid or quarantined source row remains preserved as evidence; it must not be represented as an admitted canonical row.
+
+### Identity and cardinality rules
+
+- Candle logical identity remains symbol/interval/openTime; source object digest and row locator are additional provenance.
+- A candle can contribute to multiple detector hypotheses. The same timestamp under different lookbacks or directions remains a distinct event hypothesis, as already approved.
+- One event expands into eight first-touch records under the approved four ATR distances × two horizons. These are separate target observations, not eight independent signal origins.
+- Every outcome identifies the exact entry candle and every path candle inspected, including the first stopping boundary for C. A summary count alone cannot reconstruct that path.
+- A later parser/canonicalization revision creates a new canonical-row entity and new dependent outputs. It must not mutate old event IDs, outcome rows or result files in place.
+- If a source row is corrected/quarantined under DATA-01, identify all downstream event, outcome, summary and candidate artifacts that consumed it. Recompute into a new run/version; preserve prior artifacts and record supersession/invalidity explicitly.
+- Chronological partition assignment is explicit and follows the approved signal-time rule. No downstream transform may silently move an event or its outcome path to another partition.
+- The graph must support both directions: from forecast/result backward to every contributing source entity, and from a changed/quarantined source row forward to all dependent outputs.
+
+### Proposed lineage control matrix
+
+| Control | Assertion | Minimum evidence |
+|---|---|---|
+| L-01 Source custody | Exact original source object is identifiable and matches frozen DATA-01 evidence | Archive object identity, source checksum/provenance, SHA-256, byte length |
+| L-02 Row identity | Every extracted row is locatable in an exact source object | Logical key, source digest, row locator, raw row values |
+| L-03 DATA-01 decision | Every used/excluded row has traceable status and reason | Rule/version, daily archive result, REST corroboration where applicable, comparison and disposition |
+| L-04 Canonicalization | Canonical row is reproducible from raw row and declared parser/config | Source-row link, parser commit/config/runtime, canonical values, validity/segment/volume status |
+| L-05 Event generation | Every event identifies all candle inputs and detector settings | Event key, detector version/config, signal row and lookback-window row IDs |
+| L-06 Outcome construction | Every F/A/U/N/C record identifies entry, ATR inputs, barriers and examined path | Event ID, entry row, ATR input IDs, path row IDs, stopping reason and horizon |
+| L-07 Analysis derivation | Every summary/inference identifies exact ledgers, grouping, code and parameters | Input digests, run ID, partition/cell, code/config, seed, multiplicity family, output digest |
+| L-08 Forecast claim | Every forecast candidate identifies the research evidence and target it measures | Target definition, estimator/version, training boundary, baseline, uncertainty and calibration status |
+| L-09 Release trace | Any later indicator output/specification points to approved research and implementation version | Research decision references, formula approval, Pine source/build digest, tests and release review |
+| L-10 Bidirectional impact | A source revision/quarantine can enumerate all downstream dependencies | Machine-readable dependency edges and complete forward impact query |
+| L-11 Reproducibility | Independent reviewer can rebuild/recompute a declared stage from retained inputs/toolchain | Offline inputs, toolchain identity, deterministic config/seeds where applicable, output digest comparison |
+| L-12 Claim scope | Reports never claim more lineage/review/semantic validation than evidence establishes | Signed scope, coverage report, missing-edge report, reviewer and exceptions |
+
+A layer passes only when all mandatory controls for that layer pass. Missing lineage is INCOMPLETE if evidence is unavailable; contradictory identity, admitted quarantined data, or a false provenance edge is FAIL. No stage inherits PASS merely because its parent file has a valid checksum.
+
+### DATA-01 lineage invariants
+
+Existing DATA-01 decisions remain unchanged:
+- Checksum-verified Binance Spot daily archive is the frozen historical source; current Spot REST is independent corroboration with preserved request/response provenance, not the mutable historical dataset.
+- Monthly archive disagreements remain secondary and cannot override daily archive plus REST agreement.
+- Missing/unverifiable daily source or daily-vs-REST flagged-row disagreement retains the existing quarantine/block rule.
+- Full-duration zero-volume candles remain valid for price-only analysis while volume features are unavailable where denominator is zero.
+- Shortened/zero-duration rows remain excluded from features/signals/outcomes; invalid rows and missing slots remain hard segment boundaries and warmups restart.
+- Events, entries and outcomes remain within the same integrity segment and chronological partition. Interrupted unresolved outcomes remain C, not N.
+- BTC/ETH/BNB remain core assets; SOL remains supplemental.
+
+A provenance graph cannot relax these data rules or infer a row as valid simply because it appears in an event ledger.
+
+### Research-result and indicator boundary
+
+The traceability chain does not convert descriptive first-touch statistics, pattern comparisons or benchmark results into calibrated live probabilities. The candidate forecast must retain its exact target definition: level reach, favourable first touch and economic trade outcome are different claims. Existing U/C handling, baseline comparisons, chronological split/embargo requirements and inference caveats remain in force.
+
+The indicator remains projection/forecast only. The user retains all entry and exit decisions. No automated order execution, entry/exit engine, target mapping, probability calibration, Pine formula or production release is approved by this lineage work.
+
+### Additional adversarial lineage scenarios
+
+Append these synthetic-only scenarios to ADV-01–ADV-27:
+
+| ID | Injected defect | Required detection | Expected disposition |
+|---|---|---|---|
+| ADV-28 | Source-object substitution: row key is correct but source digest/locator points elsewhere | L-01/L-02 identity and digest reconciliation | FAIL if admitted; otherwise control-test PASS |
+| ADV-29 | DATA-01 status drift: quarantined/invalid row marked valid in later canonicalization | L-03/L-04 rule-version and disposition reconciliation | FAIL; dependent artifacts quarantined |
+| ADV-30 | Missing event-window dependency: event omits prior candles used by detector | L-05 detector input completeness | FAIL if accepted as reproducible |
+| ADV-31 | Outcome path substitution: event ID retained but path rows/ATR inputs differ | L-06 entry/ATR/path reconstruction | FAIL; outcome and dependent summaries quarantined |
+| ADV-32 | Partition leakage: event/outcome path crosses integrity or chronological boundary | L-04/L-05/L-06 segment and partition constraints | FAIL; dependent result invalidated |
+| ADV-33 | Stale aggregate: summary references older ledger while claiming latest corrected inputs | L-07 exact input digests and dependency graph | FAIL if reported as current; old summary retained as historical |
+| ADV-34 | False forecast lineage: candidate cites a different target/horizon or unapproved estimator | L-08 target/estimator identity and decision-log cross-check | FAIL for claim mismatch; candidate withdrawn/quarantined |
+| ADV-35 | Broken reverse-impact graph: quarantined source row has descendants but impact query omits them | L-10 forward dependency completeness | FAIL; downstream status untrusted until scope reconstructed |
+
+Correct rejection of a negative synthetic fixture is control-test PASS only, not archive or forecast acceptance.
+
+### End-to-end lineage drill design
+
+A future drill should use one explicitly selected, already frozen source candle row and its exact existing research descendants, if identifiable without altering artifacts. Do not invent a candle timestamp or fabricate an event if no real eligible event exists.
+
+1. Freeze source archive object, exact row locator and logical candle key.
+2. Independently verify source identity, checksum and DATA-01 disposition.
+3. Reconstruct canonical row and compare exact values, integrity segment and partition.
+4. Enumerate every eligible event hypothesis that actually consumed the row; preserve distinct lookback/direction hypotheses.
+5. For each selected event, reconstruct outcome records and verify entry, ATR, path, barriers, horizon and F/A/U/N/C.
+6. Rebuild declared summary/inference output from exact frozen ledger/configuration where deterministic reproducibility is claimed.
+7. If a future forecast candidate exists, trace target, estimator, baseline and validation evidence; otherwise stop at research output and record that no candidate exists.
+8. Independent reviewer traverses chain in both directions and reconciles expected edges.
+9. Missing/non-reproducible links are INCOMPLETE; do not fill gaps with inferred IDs or guessed provenance.
+
+No drill is authorized or executed. The source row, event, run and artifacts remain to be selected under separate explicit scope.
+
+### Standards fit and limitations
+
+W3C PROV-DM models entities, activities, agents, derivations and provenance bundles; it is domain-agnostic. It supports the proposed relationships but does not prove recorded claims are true. PROV constraints emphasize careful representation of versions/alternates and derivations; provenance relationships are not automatically transitive.
+
+RFC 8493 BagIt defines a package layout with payload/tag files, manifests and checksum verification, and allows additional manifests using stronger algorithms. It may be evaluated later as a packaging option, but is not selected and does not replace signatures, trusted time, anti-rollback checkpoints, DATA-01 semantic validation or independent restore.
+
+Sources:
+- W3C PROV-DM: https://www.w3.org/TR/prov-dm/
+- W3C PROV-O: https://www.w3.org/TR/prov-o/
+- W3C Constraints of the PROV Data Model: https://www.w3.org/TR/prov-constraints/
+- W3C PROV Primer: https://www.w3.org/TR/prov-primer/
+- RFC 8493, The BagIt File Packaging Format: https://www.rfc-editor.org/rfc/rfc8493/
+
+**Status:** L-01–L-12, ADV-28–ADV-35 and the end-to-end lineage drill are proposals only. No source candle was selected, no lineage drill was run, and no archive/data/script/workflow/Pine artifact was changed. No provenance schema or packaging format is adopted. Existing DATA-01, event identity, first-touch, inference, migration, T/C/S/R and approval boundaries remain unchanged. Research progress remains 80%; PRs remain open/unmerged.
