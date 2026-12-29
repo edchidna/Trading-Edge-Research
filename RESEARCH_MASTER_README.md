@@ -3192,3 +3192,47 @@ Additional primary sources:
 - No new estimator or scoring rule approved. The bounded paired Brier-loss approach is a proposal for user review, not an adopted method.
 - Research progress remains **80%**. The next safe task is a read-only C-cause audit against the frozen event ledger and original verified candle rows. Only after its results are inspected should a final censoring/scoring protocol be selected and submitted for approval.
 - PR #2 remains open and unmerged. No merge/rebase or branch integration action occurred.
+
+
+## 2026-12-29 — read-only C-boundary audit completed against frozen run #70
+
+### Reproducibility gate
+
+- Audited the frozen run #70 artifact (artifact ID `18133008061`), not a regenerated or edited event ledger.
+- Recomputed SHA-256 from the current research-branch market-data CSV bytes and matched every hash recorded in run #70 `provenance.json` exactly:
+  - BTCUSDT: `830207da0769acc63eaef5e4408e32654b145fcb4144120172bb947c5c1c4185`
+  - ETHUSDT: `0d6c9b06dc991bb3e65d5efd73ce5c4cc33af7e7dbb01a39bca6540c3ca6c583`
+  - SOLUSDT: `d16856b312175644d032bc20e425e15415576c85998677e52bfe8ada07483761`
+  - BNBUSDT: `a65e796c972dbcec02fad5b4a963428ab204f7d602ef492fcc31d9031cec8512`
+- The artifact's frozen `first-touch-event-ledger.csv` contains 231 C rows. Reconstructed the first stopping boundary for each distinct symbol/entry-time/observed-length context using the exact matching project CSV bytes and the source-code stopping order. No source rows or ledger rows were edited.
+
+### C classification
+
+| First stopping boundary | C ledger rows | Share of C |
+|---|---:|---:|
+| Invalid shortened 4H candle row | 157 | 68.0% |
+| Chronological partition end | 50 | 21.6% |
+| Dataset end | 24 | 10.4% |
+| **Total** | **231** | **100.0%** |
+
+- The 157 shortened-row C observations arise from 19 distinct boundary contexts: 14 BTC, 1 ETH and 4 SOL. Each next source row was at the next 4H open but had a CloseTime earlier than the required full-bar CloseTime. No BNB C record was caused by an invalid-row boundary.
+- The 50 partition-end C observations arise from six boundary contexts: BTC 6 ledger rows, ETH 6, SOL 32 and BNB 6. The first next candle is after the frozen training partition end (2023-03-27 16:00 UTC).
+- The 24 dataset-end C observations arise from five contexts: BTC 4 ledger rows, ETH 8, SOL 8 and BNB 4. The requested horizon runs beyond the final candle available in the frozen project CSV snapshot (data ends on 2026-12-21).
+- No C observation's first stopping boundary was a standalone missing-4H-slot boundary. For the shortened-row cases, the first next source row was itself the shortened/invalid row; later history after that row is outside the same integrity segment.
+- Counts are ledger rows, not independent events. Multiple rows share a signal origin across direction/distance/horizon configurations; do not treat 231 as 231 independent censoring incidents.
+
+### Interpretation and decision implications
+
+- C is not a single homogeneous censoring mechanism. 68.0% of C ledger rows are caused by the existing fail-closed integrity rule at a shortened source candle; 32.0% are administrative cutoffs (partition end or data snapshot end).
+- The shortened-row boundary is observable and deterministic from the source data, but that does not establish that its occurrence is independent of market conditions or future outcomes. Do not assume conditional independent censoring or fit IPCW from this audit alone.
+- The partition-end and dataset-end cases are administrative truncation, not evidence of market non-movement. Preserve them as C in the frozen ledger; do not recode them as N.
+- The audit supports a stratified descriptive treatment of C by cause. It does not, by itself, establish that the proposed worst-case paired Brier-loss bounds are the best forecast metric. Those bounds remain a proposal requiring review and approval.
+- No new market calculations, forecasts, Brier scores, statistical tests, confidence intervals, or probability calibration were run. The only computation was a read-only classification of existing C rows and verification of source-file hashes.
+
+### Next gate
+
+- C-cause classification is complete for frozen run #70.
+- Next: inspect the study-case PDF's exact projection/forecast requirements alongside the existing analytical specification and decide which forecast target and benchmark can be evaluated without introducing unsupported assumptions. Then submit the final forecast-scoring protocol for explicit approval before generating forecasts or scores.
+- The bounded paired Brier-loss approach remains unapproved; IPCW remains unselected; C remains unknown and is never scored as N.
+- No source data, event ledger, research scripts, workflows, or Pine code changed. PR #2 remains open and unmerged; no merge or rebase occurred.
+- Research progress remains **80%** because this audit resolves a data-accounting question but does not yet establish forecast calibration, projection robustness, or prospective validation.
