@@ -65,7 +65,7 @@ def main():
         raise SystemExit(f"Verified source values changed from approved values: {source_values}")
 
     raw = CSV_PATH.read_bytes()
-    git_blob_sha = hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\\0" + raw).hexdigest()
+    git_blob_sha = hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()
     if git_blob_sha != evidence["originalFileGitBlobSha"]:
         raise SystemExit(f"Original CSV Git blob SHA mismatch: {git_blob_sha}")
     before_sha = hashlib.sha256(raw).hexdigest()
