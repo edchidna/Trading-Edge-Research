@@ -6800,3 +6800,36 @@ whenever the covariance is nonzero. Consequently, there must exist a sign vector
 ### Status and next gate
 
 This is an inference-design proposal only. No bootstrap was run, no p-value or confidence interval was calculated, and no one-factor sign restriction has been accepted or rejected. Before execution, the procedure, selector transfer, studentization/fallback, simultaneous family and interpretation must be approved. No fitting, simulation, script, workflow, data or Pine change is authorized. Research progress remains 80%; PRs #2, #3 and #4 remain open/unmerged.
+
+
+## 2026-12-29 — audit refinement of the one-factor sign-test inference design (proposal only)
+
+A methodological review identified a family-wise coverage issue in the initial proposal: the 84 pairwise intervals belong to three disjoint chronological partitions. A single max-statistic bootstrap over all 84 statistics, assembled by resampling each partition separately, would require a joint cross-partition bootstrap approximation that has not been justified. The partitions are chronologically separated, but that alone is not a license to assume their estimator errors are independent.
+
+### Explicit pairwise-correlation influence function
+
+For one partition and one indicator pair \((X,Y)\), let \(\mu_X,\mu_Y\) be the means, \(v_X,v_Y\) the variances, \(c=\operatorname{Cov}(X,Y)\), and \(\rho=c/\sqrt{v_Xv_Y}\). For a time observation \((x_t,y_t)\), the first-order influence value for Pearson/phi correlation is:
+
+\[
+\begin{aligned}
+I_t={}&\frac{(x_t-\mu_X)(y_t-\mu_Y)-c}{\sqrt{v_Xv_Y}}\\
+&-\frac{\rho}{2}\left[
+\frac{(x_t-\mu_X)^2-v_X}{v_X}
++\frac{(y_t-\mu_Y)^2-v_Y}{v_Y}
+\right].
+\end{aligned}
+\]
+
+Use the partition's empirical moments in this expression. Its in-sample time average is zero up to numerical precision when moments use consistent divisor conventions. The influence series is a first-order linearization; it does not make the finite-sample correlation estimator exact under resampling. Any implementation must test the approximation against direct estimator behaviour in non-degenerate simulated fixtures, without using those fixtures as evidence about market fit.
+
+### Safer simultaneous-coverage construction across partitions
+
+Retain synchronized stationary-bootstrap blocks within each partition and the same common block length across the 84 influence series. For each partition separately, construct a max-absolute-studentized critical value across its 28 pairwise correlations. Allocate family-wise error \(\alpha/3\) to each of the three partition-level families (for overall \(\alpha=0.05\), each partition uses a 98.333...% simultaneous family). By the union bound, this controls the probability of any false interval exclusion across all 84 intervals at no more than \(\alpha\), without requiring independence or a joint resampling model across partitions.
+
+The studentized procedure is conditional on a predeclared, stable long-run-variance estimator and non-degenerate bootstrap variance. If that condition fails, do not silently switch methods after seeing which edges become significant. A non-studentized partition-wise max-deviation fallback may be used only if its scale, critical-value construction, and trigger are specified before running the test; otherwise mark the affected partition INCOMPLETE and report the failure. Report the three partition-level critical values and all variance/replicate diagnostics.
+
+This correction is more conservative than a single 84-statistic max bootstrap may be, but it removes an unnecessary cross-partition dependence assumption. It still depends on valid within-partition time-series bootstrap approximation, the block-length choice, and the first-order influence approximation. The union bound does not repair failures of those within-partition assumptions.
+
+### Revised status
+
+This is a design correction only. No bootstrap, confidence interval, p-value, model fit, simulation, or data/code/workflow change was performed. The one-factor sign restriction remains neither accepted nor rejected; H remains a proposal only. Before execution, the long-run-variance estimator, fallback trigger, numerical tolerances, and bootstrap diagnostics must still be frozen and approved.
