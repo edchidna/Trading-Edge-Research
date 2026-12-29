@@ -33,12 +33,13 @@ def pwsd_stationary(x):
     if n<100 or not np.all(np.isfinite(x)): raise ValueError("short/non-finite score series")
     x=x-x.mean(); gamma0=float(np.dot(x,x)/n)
     if not math.isfinite(gamma0) or gamma0<=0: raise ValueError("zero-variance score series")
-    kn=max(5,int(math.ceil(math.sqrt(math.log(n)))))
+    logn=math.log10(n)
+    kn=max(5,int(math.ceil(math.sqrt(logn))))
     mmax=min(int(round(math.sqrt(n)))+kn,n-1)
     fft=np.fft.rfft(x,n=2*n)
     acov=np.fft.irfft(fft*np.conjugate(fft),n=2*n)[:mmax+1]/n
     rho=acov[1:]/gamma0
-    critical=2.0*math.sqrt(math.log(n)/n)
+    critical=2.0*math.sqrt(logn/n)
     mhat=None
     for m in range(1,len(rho)-kn+1):
         if np.all(np.abs(rho[m:m+kn])<critical):
@@ -230,7 +231,7 @@ def main():
         "input_ledger_sha256":ledger_sha,"input_rows":len(rows),"summary_groups_verified":checked,"hypotheses":768,
         "block_length_selector":{"method":"Politis-White (2004) PWSD stationary-bootstrap selector with Patton-Politis-White (2009) corrected D_SB",
             "series":"4H chronological influence series for F-share difference, one for each of 768 cells",
-            "K_N":"ceil(max(5,sqrt(log(N))))","c":2,"M":"2*m_hat capped at round(sqrt(N))+K_N",
+            "K_N":"ceil(max(5,sqrt(log10(N))))","c":2,"log_base":10,"M":"2*m_hat capped at round(sqrt(N))+K_N",
             "G_hat":"sum lambda(k/M)*abs(k)*R_hat(k), k=-M..M",
             "D_SB_hat":"2*g_hat(0)^2 (2009 correction)","common_expected_length":auto,
             "selector_count":len(block_rows),"failures":0,
