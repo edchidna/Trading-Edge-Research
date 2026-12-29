@@ -4039,3 +4039,36 @@ This is a research recommendation, not provider approval. Before any real archiv
 - Backblaze application keys: https://www.backblaze.com/docs/cloud-storage-application-keys and https://www.backblaze.com/docs/cloud-storage-application-key-capabilities.
 
 **Status:** provider comparison only. No provider chosen; no account, bucket, credentials, API request, test upload, storage configuration, workflow, script, dataset, CSV, forecast or Pine code created/changed. No prospective collection started. PR #2 remains open/unmerged; no merge/rebase. Research progress remains 80%.
+
+
+## 2026-12-29 — secondary-copy design, B2 replication limits, and collector-key scope (proposal only)
+
+### Backblaze replication facts and caveats
+
+- B2 Cloud Replication can copy objects between buckets within or across regions. Cross-region replication requires a separate B2 account for the destination region. Replication rules are configured through the Backblaze console or Native API; the S3-Compatible API does not configure replication, although rules apply to objects uploaded through either API.
+- Newly uploaded objects are queued for replication; existing objects are processed daily at 00:00 UTC. Replication is asynchronous and per-file status can be Pending, Completed, Failed or Replica. A Failed status is documented as non-recoverable for that file; to retry, upload a new version to trigger reevaluation.
+- Deleted files are not replicated. This is useful against accidental source deletion, but means destination cleanup/deletion is not a mirror of source state. Replica files cannot be used as a source for another replication rule; replication chaining is not supported.
+- If Object Lock is enabled on a replication source, the destination must also have Object Lock enabled or replication fails. The Object Lock documentation separately says Object Lock cannot be enabled on a bucket that contains a source replication configuration. These statements create a configuration-order/compatibility question; do not assume the combination works without a test using the intended bucket-creation sequence and current provider behavior.
+- Replication can provide a second copy in another account/region, but it remains within the Backblaze service/control plane. It reduces single-account/region concentration risk, not provider-wide or shared-identity risk. For stronger independence, keep a separately administered second provider or offline frozen export as an additional copy.
+
+### Collector identity and verification
+
+- Backblaze standard app keys can be restricted to a single bucket, a filename prefix, a selected capability set and an expiry. They can be revoked without disrupting other keys. The master key has broad account-wide access and should never be used by the collector.
+- Proposed collector key: bucket- and prefix-restricted; only the minimum upload and read/list permissions needed for append-only writes and read-back verification. Exclude delete, bucket configuration, retention configuration, file-retention modification, legal-hold modification, governance bypass, replication administration and account-level capabilities. Exact S3-compatible API capability mapping must be confirmed in the test bucket; do not assume a broad Read/Write preset is least privilege.
+- A separate archive administrator configures Object Lock/default retention and replication. Do not store this administrator credential in GitHub Actions. A second-account destination uses separate credentials and should not be placed under the same routine collector identity.
+- Replication status is not a substitute for content verification. Compare destination object inventory, immutable object identity/version metadata and SHA-256 against the source manifest; perform periodic clean-location restore tests. Preserve Failed/Pending statuses and do not silently mark a batch backed up until the destination has been read and verified.
+
+### Updated recommendation
+
+B2 Compliance remains the preferred candidate for a disposable test-bucket pilot, not an approved production provider. A test must establish: (1) exact bucket creation and Object Lock configuration sequence; (2) default compliance retention applies to every intended new upload; (3) collector can upload and read back but cannot overwrite/delete or change retention; (4) destination retention and replication behavior if replication is considered; (5) failure/retry handling and clean-location restore; and (6) whether an independently administered second-provider/offline copy is affordable and practical. Because replication has asynchronous and configuration caveats, do not treat it as the sole backup.
+
+No retention duration is selected. It must be decided only after the prospective issuance period, 48-bar outcome-maturity tail, analysis/review period and required reproducibility window are approved. No provider, account, bucket, key, replication rule, workflow, test upload or data collection is authorized by this research note.
+
+### Sources
+
+- Backblaze Cloud Replication: https://www.backblaze.com/docs/cloud-storage-cloud-replication (replication cadence/status, cross-region account requirement, S3 configuration distinction, deletion behavior, retry limitations, Object Lock destination requirement).
+- Backblaze Object Lock: https://www.backblaze.com/docs/en/cloud-storage-object-lock (Object Lock enablement restriction where source replication configuration exists; compliance retention behavior).
+- Backblaze Application Keys: https://www.backblaze.com/docs/cloud-storage-application-keys (bucket/prefix restriction, expiry, revocation, standard vs master keys).
+- Backblaze Application Key Capabilities: https://www.backblaze.com/docs/cloud-storage-application-key-capabilities (separate retention, delete, governance-bypass and replication capabilities).
+
+**Status:** archival secondary-copy and credential-scope research only. No provider/account/bucket/key/replication rule/test upload created; no credentials, API calls, workflows, scripts, datasets, CSVs, forecasts or Pine code changed. No prospective collection started. PR #2 remains open/unmerged; no merge/rebase. Progress remains 80%.
