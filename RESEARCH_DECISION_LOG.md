@@ -4647,3 +4647,146 @@ This does **not** establish that zero-range or wickless candles are impossible i
 Do not fit J-min or C-min as written. Their 188-parameter counts are arithmetic counts for illustrative structures, not evidence of estimability. A future candidate would need a principled, predeclared way to share or regularize rare-state parameters and represent unobserved boundary states, or it should restrict its estimand/support explicitly. It must not silently merge categories, smooth zeros with epsilon, or claim empirical calibration for unobserved states. The next specification task is to assess support-preserving simplifications and whether the intended forecast domain can be limited to the empirically observed state support without invalidating the OHLC generator's support.
 
 **Status:** read-only source-support audit completed; no CSV, script, workflow, model or parameter was changed or fitted. This is a data-support finding, not an approval to redefine the atom rule or drop boundary states. Research progress remains 80%; PRs #2, #3 and #4 remain open/unmerged.
+
+
+## 2026-12-29 — support-preserving shared-factor hurdle candidate (proposal only)
+
+### Motivation
+
+The exact-decimal support audit shows that a five-state category for each asset creates unsupported zero-range slots and nearly unsupported wickless slots. The five-state representation also creates 625 possible joint four-asset patterns, of which only 38 were observed. The underlying OHLC constraints do not require estimating a separate continuous law for every such pattern.
+
+A simpler representation is to model the two wick-presence indicators per asset directly, then model the always-observed body/gap coordinates and only the positive wick magnitudes that are actually present. This is a proposed new methodology, not a formula from the governing study-case PDF. It is not selected or authorized for fitting.
+
+### Observable representation
+
+For asset \(i\), retain:
+\[
+g_i=\log(O_i/C_{i,-1}),\qquad
+r_i=\log(C_i/C_{i,-1}),
+\]
+\[
+a_i=\log(\min(O_i,C_i)/L_i)\ge0,\qquad
+b_i=\log(H_i/\max(O_i,C_i))\ge0.
+\]
+
+Define exact binary indicators:
+\[
+J_{a,i}=1\{a_i>0\},\qquad J_{b,i}=1\{b_i>0\}.
+\]
+If an indicator is zero, its corresponding wick coordinate is exactly zero and no positive-magnitude density is evaluated. If it is one, the positive magnitude is modelled on log scale. No epsilon substitution is used.
+
+Reconstruction remains:
+\[
+O_i=C_{i,-1}e^{g_i},\quad C_i=C_{i,-1}e^{r_i},
+\]
+\[
+L_i=\min(O_i,C_i)e^{-a_i},\quad
+H_i=\max(O_i,C_i)e^{b_i}.
+\]
+Because \(a_i,b_i\ge0\), every generated observation satisfies \(L_i\le\min(O_i,C_i)\) and \(H_i\ge\max(O_i,C_i)\). The four wick-presence combinations (neither, upper only, lower only, both) are represented without a separate five-state categorical variable.
+
+An exact zero-range candle requires both indicators to be zero and \(g_i=r_i\). Under a continuous model for \((g_i,r_i)\), that equality has probability zero. The zero-range boundary is in the closure of the model's support, but an exactly zero-range generated candle is not assigned positive probability. If an observed exact zero-range row appears, it must be flagged as a boundary observation outside the model's positive-probability sample space; it must not be silently treated as an ordinary wickless candle. The current source snapshot has no full-duration exact zero-range observation, but this does not prove the event impossible in the underlying process. Whether zero-range observations must receive an explicit atom is still an open design decision.
+
+### Candidate H — one shared latent factor with eight wick hurdles
+
+Let \(h\sim N(0,1)\) be a one-step common latent factor. For each of four assets and each of its upper/lower wick indicators, specify:
+\[
+P(J_{q,i}=1\mid h)
+=\operatorname{logit}^{-1}(\alpha_{q,i}+\gamma_{q,i}h),
+\quad q\in\{a,b\}.
+\]
+Conditional on \(h\), the eight indicators are independent. Integrating out the shared factor induces cross-asset and upper/lower co-occurrence dependence. This is a strong one-factor restriction; there are no pair-specific residual indicator interactions.
+
+For the two always-observed body/gap coordinates, use a bivariate Gaussian conditional law:
+\[
+(g_i,r_i)\mid h
+\sim N_2(\mu_i+\lambda_i h,\Sigma_i).
+\]
+The covariance matrix \(\Sigma_i\) includes two residual standard deviations and one residual correlation per asset. This retains within-asset residual association between gap and close return.
+
+For each positive wick magnitude, use a conditional lognormal law:
+\[
+\log a_i\mid(J_{a,i}=1,h)
+\sim N(\mu_{a,i}+\lambda_{a,i}h,\sigma_{a,i}^2),
+\]
+\[
+\log b_i\mid(J_{b,i}=1,h)
+\sim N(\mu_{b,i}+\lambda_{b,i}h,\sigma_{b,i}^2).
+\]
+The density term is included only when its corresponding indicator equals one. The same common factor links wick presence, body/gap coordinates and positive wick magnitudes. Conditional residuals are otherwise independent, apart from the within-asset \((g_i,r_i)\) covariance above.
+
+The exact observable mixed likelihood for one synchronized four-asset candle is:
+\[
+\begin{aligned}
+p_H(j,y_A)
+=\int \phi(h)\prod_{i=1}^4
+&\left[
+\prod_{q\in\{a,b\}}
+p_{q,i}(h)^{j_{q,i}}
+(1-p_{q,i}(h))^{1-j_{q,i}}
+\right]\\
+&\times f_{N_2}(g_i,r_i;\mu_i+\lambda_i h,\Sigma_i)\\
+&\times f_{LN}(a_i;\mu_{a,i}+\lambda_{a,i}h,\sigma_{a,i})
+^{j_{a,i}}\\
+&\times f_{LN}(b_i;\mu_{b,i}+\lambda_{b,i}h,\sigma_{b,i})
+^{j_{b,i}}
+\,dh.
+\end{aligned}
+\]
+Here \(p_{q,i}(h)=\operatorname{logit}^{-1}(\alpha_{q,i}+\gamma_{q,i}h)\). The lognormal density is evaluated only for a positive magnitude. This is a mixed likelihood with counting measure for the eight binary indicators and Lebesgue measure for the always-present continuous coordinates plus the active positive magnitudes. The integral is one-dimensional. Numerical integration accuracy would need its own validation if this candidate were ever authorized for fitting.
+
+### Illustrative parameter count
+
+Under the displayed static one-factor specification:
+- Eight Bernoulli-logit indicator models, each with intercept and factor loading: 16 parameters.
+- Four bivariate Gaussian \((g_i,r_i)\) models, each with two means, two factor loadings, two residual log-standard-deviations and one residual correlation: 28 parameters.
+- Eight positive-wick lognormal margins, each with a mean, factor loading and log-standard-deviation: 24 parameters.
+- Standard-normal factor mean and variance are fixed; they contribute zero estimated parameters.
+
+**Total: 68 free parameters.** If the four \((g_i,r_i)\) residual correlations are omitted, the restricted conditional-independence version has 64 parameters. Neither count includes temporal dynamics, parameter regularization, time-varying volatility, or any detector/integrity state.
+
+The factor scale is fixed by \(h\sim N(0,1)\); a deterministic sign-orientation convention for the factor loadings must be frozen. Near-zero loadings can still cause weak identification. These are one-step latent mixtures, not persistent hidden states, so neither count establishes a finite-dimensional Markov recursion.
+
+### Empirical support relevant to H
+
+From the same 62,360 full-duration rows, the positive/absent indicator counts are:
+
+| Asset | Upper present | Upper absent | Lower present | Lower absent |
+|---|---:|---:|---:|---:|
+| BTC | 20,236 | 205 | 20,260 | 181 |
+| ETH | 13,895 | 98 | 13,890 | 103 |
+| BNB | 13,679 | 315 | 13,858 | 136 |
+| SOL | 13,752 | 180 | 13,774 | 158 |
+
+Unlike the five-state model, H does not allocate a separate continuous parameter triplet to the wickless combination. Each binary indicator has both outcomes observed for every asset. The positive-wick margins also have many observations. The remaining concern is dependence: the joint event that both wicks are absent occurred only four times across the complete four-asset dataset (two BTC and two BNB); the shared one-factor model must not be assumed to estimate that joint probability reliably merely because the marginal absence counts are larger.
+
+The synchronized subset has 13,932 timestamps. Its per-asset counts are:
+- BTC: upper present 13,811 / absent 121; lower present 13,819 / absent 113.
+- ETH: upper present 13,834 / absent 98; lower present 13,831 / absent 101.
+- BNB: upper present 13,619 / absent 313; lower present 13,797 / absent 135.
+- SOL: upper present 13,752 / absent 180; lower present 13,774 / absent 158.
+
+### Trade-offs and required falsification
+
+**Advantages**
+- Avoids 625-way categorical parameterization and unsupported state-specific continuous slots.
+- Uses exact zero values for absent wicks; no arbitrary epsilon or threshold.
+- Preserves OHLC inequalities by construction.
+- Gives an explicit, normalized one-dimensional mixed likelihood.
+- A shared factor can induce dependence among all eight presence indicators and continuous geometry.
+
+**Limitations**
+- Conditional independence of the eight binary indicators given one factor may miss pair-specific, asymmetric or tail co-occurrence.
+- Conditional residual independence between wick magnitudes and other continuous coordinates may be too restrictive.
+- Gaussian body/gap residuals and lognormal wick magnitudes may miss heavy tails or multimodality.
+- Exact zero-range observations have probability zero and would be out-of-model observations, even though the boundary lies in the support closure.
+- Four assets are not fully synchronized over their complete histories; joint fitting must use only valid common timestamps or an explicitly specified missing-data likelihood. The 13,932 synchronized observations are the available complete four-asset rows in the audited snapshot.
+- Static one-step factor integration does not establish temporal dependence, a finite recursive state, stationarity, mixing, CLT conditions or forecast calibration.
+
+A falsification comparison, if later approved, must preserve chronological splits and the already approved target/outcome definitions. It must test marginal indicator calibration, joint wick co-occurrence, continuous conditional PITs, joint energy/variogram scores, explicit tail co-exceedance, candle-shape reconstruction, and 24/48-bar path calibration only after the one-step kernel passes. Numerical integration error and parameter-estimation uncertainty must be reported separately. The same factor budget and comparable tail sensitivity must be used for fair alternatives.
+
+### Decision boundary and next gate
+
+H is a more parsimonious and support-compatible candidate than J-min/C-min as currently illustrated, but it is not selected. The next specification task is to examine whether the one-factor conditional-independence structure can reproduce observed upper/lower co-occurrence and cross-asset dependence, and to quantify the joint absence uncertainty. Also decide explicitly whether exact zero-range is an acceptable probability-zero boundary event for the forecast domain or requires a separate atom that cannot be estimated from the present sample.
+
+**Status:** H is a proposed 64/68-parameter static mixed hurdle model only. No user approval to fit, simulate, implement, or replace J/C has been given. No CSV, script, workflow, event definition, detector code or Pine code was changed. Research progress remains 80%; PRs #2, #3 and #4 remain open/unmerged.
