@@ -4214,3 +4214,95 @@ A restricted joint model and a restricted copula model should be judged on the s
 Relevant literature: Sklar decomposition and copula-GARCH estimation are reviewed in the multivariate GARCH survey (https://doi.org/10.1002/jae.842); conditional copula forecasting and staged estimation are reviewed by Patton (2013, https://doi.org/10.1016/B978-0-444-62731-5.00016-6). Chang & Joe (2020) discuss diagnostics for tail asymmetry and the vine simplifying assumption (https://doi.org/10.1080/02664763.2019.1685080). Nagler (2025) reviews the flexibility/limitations of simplified vines (https://doi.org/10.1016/j.risk.2025.100022). These sources establish modelling options and caveats, not adequacy for these four crypto assets.
 
 **Status:** architecture comparison only. No joint distribution, marginal family, copula family, vine structure, factor structure, boundary mixture, dynamic parameter update, model, parameter, fit, simulation, script, workflow, CSV, event definition, detector code or Pine code is approved or changed. Research progress remains 80%; PRs #2, #3 and #4 remain open/unmerged.
+
+
+## 2026-12-29 — restricted OHLC candidate set and common falsification protocol (proposal only)
+
+### Purpose and boundary
+
+The preceding comparison found that neither a generic joint elliptical distribution nor a full 16-dimensional vine is presently defensible as a default. This section narrows the design space to two matched, low-rank candidates that can be compared on the same candle representation. It is a proposal for a future protocol only. It does not authorize fitting, parameter estimation, simulation, data collection, code or workflow changes, or selection of either architecture.
+
+### Boundary-aware candle representation
+
+For each asset, retain:
+
+g = log(O/C₋),   r = log(C/C₋),
+a = log(min(O,C)/L) ≥ 0,
+b = log(H/max(O,C)) ≥ 0.
+
+Reconstruction:
+
+O=C₋ exp(g), C=C₋ exp(r),
+L=min(O,C) exp(−a), H=max(O,C) exp(b).
+
+This guarantees valid OHLC geometry. Boundary observations must not be replaced by arbitrary epsilon values. Use an explicit candle-type indicator Z:
+- Z=0: zero-range atom, for which O=C=H=L and therefore g=r, a=b=0;
+- Z=1: nonzero-range candle, with the observed g,r and wick indicators Jₐ=1[a>0], Jᵦ=1[b>0], plus positive a and/or b magnitudes only where their indicators equal one.
+
+The nonzero-range type can still have one or both zero wicks. The model must preserve exact equality constraints for Z=0 and exact zero values for absent wicks. Tick-size/rounding and the source precision rule must be frozen before classifying atoms; do not infer a zero atom by silently rounding small positive values. If the source data cannot distinguish a true zero from rounding, record that as a measurement-resolution limitation and test sensitivity to the documented precision rule.
+
+For four assets the one-step observation includes 4 candle-type indicators, 8 wick-presence indicators, and up to 16 continuous geometry values (g,r and positive wick magnitudes per asset, with magnitudes present only when their wick indicator is one). The effective dimension is therefore variable, but the maximum continuous dimension is 16. Cross-asset dependence must include the discrete indicators as well as the continuous values; modelling only continuous residuals would omit co-occurrence of zero-range and wick events.
+
+### Candidate J — joint mixed factor distribution
+
+Specify a single joint conditional law for the candle-type indicators, wick-presence indicators and continuous components. A low-rank latent-factor construction is the proposed restriction:
+- a small common factor vector drives shared market-wide candle/range shocks;
+- asset/component-specific idiosyncratic innovations retain marginal variation;
+- discrete candle/wick indicators and continuous positive magnitudes are conditionally generated from the same factor state, so their dependence is part of the joint law;
+- continuous positive wick magnitudes are modelled on log scale; g and r retain their own conditional marginal forms inside the joint construction;
+- factor and conditional-distribution parameters have explicit finite updates or are fixed at forecast time.
+
+A multivariate Student-t latent innovation is a candidate tail-sensitive version; a Gaussian latent innovation is a simpler comparator, not a presumed adequate model. Factor count must be predeclared and kept small (one common factor as the simplest candidate; a two-factor sensitivity only if training diagnostics justify it). No skew/tail extension should be added after seeing validation outcomes.
+
+**Why retain it:** one joint mixed likelihood directly represents co-occurrence of boundary events, continuous candle components and cross-asset shocks. The low-rank structure avoids an unrestricted 16-dimensional covariance matrix.
+
+**Main risks:** latent factor loadings and discrete/continuous link functions are assumptions; a low-rank structure may miss pair-specific or asymmetric dependence; joint likelihood estimation may be fragile with sparse zero-range events; a Student-t factor may impose symmetric tail co-movement. It still needs marginal and joint-tail calibration.
+
+### Candidate C — conditional margins with a low-rank t-copula
+
+Specify conditional margins separately, then join their probability transforms using one structured dependence model:
+- g and r have separately specified conditional margins;
+- positive a and b magnitudes have nonnegative-support conditional margins;
+- Z, Jₐ and Jᵦ use explicit Bernoulli/conditional categorical margins;
+- exact zero-range and absent-wick cases are represented as atoms, not continuous pseudo-observations;
+- continuous margins are connected by a low-rank t-copula; discrete indicators are included through a latent-variable/rectangle-probability construction so their dependence with continuous components is not discarded.
+
+The simplest dependence comparator is a Gaussian factor copula; the t-factor copula adds symmetric tail dependence. The t version is the primary tail-sensitive candidate only if its mixed discrete-continuous likelihood/score can be evaluated correctly. Do not use a full vine in the first comparison. A full 16-dimensional vine's up to 120 pair-copula edges are disproportionate before evidence of residual pair-specific dependence exists.
+
+**Why retain it:** margins can match different component distributions and boundary frequencies without forcing one joint marginal family. A low-rank dependence structure limits parameter growth and permits a transparent Gaussian-versus-t tail sensitivity.
+
+**Main risks:** the copula family and factor structure can be wrong; mixed discrete-continuous copulas are not uniquely identified at atoms without additional conventions; naive randomized PIT values do not create a unique exact likelihood. Use the correct rectangle/mixed likelihood or a clearly labelled composite/pseudo-likelihood, and carry its estimation uncertainty. A simplified dependence structure may hide state-dependent conditional dependence.
+
+### Fair comparison rules
+
+The two candidates must use:
+- the same admitted synchronized OHLC timestamps, asset universe, candle geometry and atom classification;
+- the same information set at each forecast origin, with no future candle fields;
+- the same training-only parameter estimation and frozen model version for validation;
+- the same predeclared factor-count budget and comparable regularization;
+- the same chronological partitions and integrity-segment rules; existing validation/recent partitions remain exposed, not fresh holdouts;
+- the same treatment of missing/invalid rows; no model-generated replacement candles may bridge integrity boundaries;
+- uncertainty that includes estimated marginal, factor, copula and model-selection parameters as applicable.
+
+Do not compare one model's in-sample joint likelihood to another model's out-of-sample score, or select factor count/copula family after inspecting the validation winner.
+
+### Common falsification protocol
+
+1. **Support and atom audit (hard gate).** Reconstruct every generated candle. Invalid OHLC geometry must be exactly zero. Check zero-range and zero-wick frequencies and exact constraints. Any support violation fails the candidate before forecast scoring.
+2. **Marginal calibration.** For continuous components use conditional PIT diagnostics; for discrete/atom components use randomized PIT or probability calibration with the randomization convention frozen. Inspect conditional calibration by asset, component, volatility state and chronological era. Marginal calibration alone is insufficient.
+3. **Joint distribution score.** Use held-out joint log score only when both candidates' exact mixed likelihoods are comparable and correctly normalized. Otherwise use a predeclared proper multivariate score (energy score plus a variogram score for component dependence) and state its sensitivity/limitations. A pseudo-likelihood must not be called a joint log score.
+4. **Dependence calibration.** Compare pairwise and selected multivariate co-exceedance rates, lower/upper tail asymmetry, conditional dependence by volatility state, cross-asset range shocks and co-occurrence of boundary indicators. The chosen tail thresholds must be training-defined and frozen.
+5. **Candle-shape calibration.** Check open-gap, body, total range, upper/lower wick, close-location and wick-presence distributions, including conditional quantiles and tail coverage. The model must reproduce the dependence between body size, range and close location, not just each marginal.
+6. **Path adequacy.** Generate 24/48-bar OHLC paths only after the one-step kernel passes. Compare first-touch-relevant path summaries and F/A/U/N/C frequencies using the approved event, barrier, entry and censoring definitions. This is a distributional diagnostic, not a new strategy or a source of live target probabilities.
+7. **Stability and theorem gate.** Examine training-era parameter stability and boundary-event sparsity; then separately establish invariant-law, quantitative convergence, detector coupling and statistic-specific moment conditions for the exact fitted transition. Passing empirical diagnostics does not prove these conditions.
+8. **Decision rule.** Reject any candidate with support violations, material conditional miscalibration, unstable estimation or an unsupported dependence assumption. If neither passes, retain the block on parametric Markov/CLT inference. Do not automatically expand to a vine or more factors.
+
+### Candidate-set assessment
+
+This restricted pair is the smallest useful architecture comparison presently identified:
+- J: one joint mixed low-rank factor law, with Gaussian and t latent innovations as predeclared tail sensitivity;
+- C: separate mixed conditional margins plus a low-rank factor copula, with Gaussian and t dependence as predeclared sensitivity.
+
+They are matched on representation, information set, factor budget and tests. Their key distinction is whether marginal and dependence components are estimated as one joint law or modularly. Even this pair may be too ambitious if zero-range/zero-wick events are too sparse for stable joint estimation. If the mixed likelihood cannot be specified and validated, the copula candidate is not eligible merely because it is modular.
+
+**Status:** restricted candidate set and falsification protocol proposed only. No atom threshold/precision rule, margin family, factor count, factor dynamics, Gaussian/t law, copula, likelihood, score, estimator, model, parameter, fit, simulation, script, workflow, CSV, event definition, detector code or Pine code is approved or changed. Research progress remains 80%; PRs #2, #3 and #4 remain open/unmerged.
