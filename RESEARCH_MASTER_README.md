@@ -3590,3 +3590,17 @@ where `b_i` is the frozen one-candle baseline, observed `y_i` is used for resolv
 - Do not claim Andrews–Guggenberger's theorem applies until the exact endpoint statistic, nuisance/optimization structure, time-series dependence conditions, and required moment/tightness assumptions are mapped to the paper.
 - Do not choose a block length, multiplicity method, studentization rule, confidence-set construction, or non-estimable-cell treatment yet.
 - No forecasts, endpoint values, paired-loss bounds, bootstrap/subsampling runs, confidence intervals, tests, market-data calculations, scripts, workflows, CSVs or Pine code were generated or changed. This is literature/protocol research only. Sparse-cell eligibility, aggregation weights, joint-vs-cellwise summary, and multiplicity remain unapproved/open. PR #2 remains open/unmerged; no merge/rebase. Research progress remains 80%.
+
+
+
+### 5.26 Important qualification: do not use a naïve subsampling distribution of endpoint estimates
+
+A deeper literature cross-check materially narrows the preceding 5.25 proposal.
+
+- Andrews & Han (2009), “Invalidity of the Bootstrap and the m out of n Bootstrap for Confidence Interval Endpoints Defined by Moment Inequalities,” *The Econometrics Journal* 12(s1):S172–S199, DOI 10.1111/j.1368-423X.2008.00265.x, show that directly adding resampling quantiles of estimated lower/upper identified-set endpoints to the original endpoints can fail finite-sample and uniform asymptotic coverage. The validity of resampling depends on how it is used, not simply on choosing subsampling rather than bootstrap.
+- Andrews & Guggenberger (2010), “Asymptotic Size and a Problem with Subsampling and with the m out of n Bootstrap,” *Econometric Theory* 26(2):426–468, DOI 10.1017/S0266466609100051, show that even subsampling/m-out-of-n tests can be oversized for some statistics with discontinuous limit distributions; other cases are valid. A generic “subsampling handles non-smoothness” claim is therefore false.
+- Chernozhukov, Hong & Tamer (2007), “Estimation and Confidence Regions for Parameter Sets in Econometric Models,” *Econometrica* 75(5):1243–1284, DOI 10.1111/j.1468-0262.2007.00794.x, provide a criterion-function/set-inference framework with confidence regions for identified parameter sets. Tamer's 2010 review describes subsampling critical values for this set-level approach, while emphasizing that conditions on the objective function are required.
+
+**Superseding qualification to 5.25:** synchronized time-series subsampling remains a research avenue, but **direct block-subsampling percentiles of the project's lower/upper endpoint estimates are not recommended and are not approved**. The leading research direction is now to determine whether the paired-loss identified set can be represented as a valid finite-dimensional criterion/moment-inequality problem and use an inversion-based confidence region for the set or its endpoints. Only after that mapping can an appropriate dependence-aware critical-value method be selected. Andrews–Guggenberger (2009) does not by itself establish validity for this project's exact statistic, and Andrews–Guggenberger (2010) requires explicit checks for size distortions.
+
+No endpoint confidence intervals, tests or resampling runs were produced. All prior safeguards and the 80% progress estimate remain unchanged.
