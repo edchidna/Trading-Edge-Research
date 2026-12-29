@@ -93,6 +93,8 @@ def prepare(split, rows):
     af=np.bincount(flat[am],weights=yf[am],minlength=T*C).reshape(T,C)
     influence=(pf-pc*(fp/npres))/npres-(af-ac*(fa/nabs))/nabs
     if not np.all(np.isfinite(influence)): raise RuntimeError(split+": non-finite influence series")
+    if not np.allclose(influence.sum(axis=0),0.0,rtol=0,atol=1e-10):
+        raise RuntimeError(split+": influence series does not sum to zero")
     return {"split":split,"cells":cells,"T":T,"lo":lo,"hi":hi,"time_idx":ti,"group_idx":gi,
         "is_f":yf,"n_present":npres,"n_absent":nabs,"f_present":fp,"f_absent":fa,
         "estimate":estimate,"influence":influence}
@@ -120,6 +122,15 @@ def stationary_indices(T,L,rng):
         pos+=length
     return out
 
+def linearized_estimate(estimate,influence,multiplicities):
+    multiplicities=np.asarray(multiplicities,dtype=np.float64)
+    influence=np.asarray(influence,dtype=np.float64)
+    if influence.ndim!=2 or multiplicities.ndim!=1 or influence.shape[0]!=multiplicities.size:
+        raise ValueError("influence/multiplicity dimensions do not match")
+    if not np.all(np.isfinite(influence)) or not np.all(np.isfinite(multiplicities)):
+        raise ValueError("non-finite influence bootstrap input")
+    return np.asarray(estimate,dtype=np.float64)+(multiplicities @ influence)
+
 def bootstrap(parts,L,seed):
     rng=np.random.default_rng(seed); total=768; draws=np.empty((B,total),dtype=np.float64)
     col=0
@@ -128,12 +139,11 @@ def bootstrap(parts,L,seed):
         for b in range(B):
             idx=stationary_indices(p["T"],L,rng)
             mult=np.bincount(idx,minlength=p["T"])
-            weights=mult[p["time_idx"]]
-            n=np.bincount(p["group_idx"],weights=weights,minlength=2*C)
-            f=np.bincount(p["group_idx"],weights=weights*p["is_f"],minlength=2*C)
-            if np.any(n[0::2]<=0) or np.any(n[1::2]<=0):
-                raise RuntimeError(f"{split}: replicate {b} lost a present/absent group; stopped fail-closed")
-            draws[b,col:col+C]=f[0::2]/n[0::2]-f[1::2]/n[1::2]
+            # First-order influence-function bootstrap: no finite-sample group
+            # ratio is recomputed, so a sparse group cannot disappear and make
+            # a replicate undefined. The same timestamp multiplicities apply
+            # to all C cells in this partition.
+            draws[b,col:col+C]=linearized_estimate(p["estimate"],p["influence"],mult)
         col+=C
     return draws
 
@@ -167,7 +177,12 @@ def self_test():
         [.25,-.11,.03],[.18,-.09,.02],[.22,-.10,.05]])
     r=stepdown(est,toy)
     assert np.all(r["adj"]>=r["raw"]-1e-12) and np.all(r["lo"]<=est) and np.all(est<=r["hi"])
-    print(json.dumps({"self_test":"passed","AR1_fixture_expected_length":b,"PWSD_diagnostics":d},indent=2))
+    influence=np.array([[.01,-.02],[.02,.01],[-.03,.01]])
+    assert np.allclose(influence.sum(axis=0),0.0,rtol=0,atol=1e-12)
+    linear=linearized_estimate(np.array([.2,-.1]),influence,np.array([2,0,1]))
+    assert np.allclose(linear,np.array([.19,-.13]),rtol=0,atol=1e-12)
+    print(json.dumps({"self_test":"passed","AR1_fixture_expected_length":b,"PWSD_diagnostics":d,
+        "influence_function_bootstrap_fixture":"passed"},indent=2))
 
 def main():
     ap=argparse.ArgumentParser(); ap.add_argument("--self-test",action="store_true"); args=ap.parse_args()
@@ -239,9 +254,10 @@ def main():
             "length_median":float(np.median([x["expected_length"] for x in block_rows])),
             "length_max":float(max(x["expected_length"] for x in block_rows)),"sensitivity_lengths":list(SENSITIVITY)},
         "bootstrap":{"method":"Politis-Romano stationary bootstrap; geometric block lengths; circular within partition",
+            "statistic":"First-order influence-function bootstrap: Delta_star = Delta_hat + sum_t I_{t_star}; no finite-sample group ratios are recomputed",
             "synchronization":"Same sampled timestamp multiplicities applied to every asset/configuration within each partition",
             "partition_isolation":"Each partition resampled separately; no block crosses train/validation/recent boundaries",
-            "replicates_per_scenario":B,"base_seed":SEED,"invalid_replicates":0,"scenarios":scenario_summaries},
+            "replicates_per_scenario":B,"base_seed":SEED,"undefined_replicates":0,"scenarios":scenario_summaries},
         "estimand":"F_share(pattern-present)-F_share(pattern-absent); F_share=F/all eligible events; A/U/N/C remain in denominator",
         "multiplicity":{"method":"Two-sided studentized Romano-Wolf stepdown max-|t|","family_size":768,
             "familywise_alpha":ALPHA,"studentization":"Fixed original-sample bootstrap SE for observed and bootstrap t statistics; this is first-order consistent, although bootstrap-specific studentization can be preferable.",
@@ -250,6 +266,7 @@ def main():
             "Multiplicity correction covers only the frozen 768-cell family, not all previous exploratory analyses.",
             "Previously exposed recent partition is not an untouched prospective holdout.",
             "Stationarity/mixing assumptions may be imperfect under crypto regime changes; sensitivity lengths are reported.",
+            "The influence-function bootstrap is a first-order approximation rather than exact finite-sample ratio resampling; approximation quality may be weaker in cells with very small pattern groups.",
             "Results are not calibrated target probabilities, win rates, trade returns, or live indicator settings.",
             "No configuration is selected by its largest observed result."]}
     (OUT/"inference-summary.json").write_text(json.dumps(summary,indent=2)+"\n",encoding="utf-8")
@@ -258,9 +275,11 @@ def main():
     report["inference"]={"summary_file":"inference-summary.json","results_file":"inference-results.csv",
         "block_lengths_file":"inference-block-lengths.csv","hypotheses":768,"replicates_per_scenario":B,
         "automatic_common_expected_block_length":auto,"sensitivity_lengths":list(SENSITIVITY),
-        "familywise_alpha":ALPHA,"conditional_on_observed_event_ledger":True}
+        "bootstrap_statistic":"first_order_influence_function","familywise_alpha":ALPHA,
+        "conditional_on_observed_event_ledger":True}
     report["limitations"]=list(report.get("limitations",[]))+[
         "Conditional dependence-aware inference completed; it does not regenerate signal events or constitute prospective validation.",
+        "Influence-function bootstrap is a first-order approximation and may be less accurate for cells with very small pattern groups.",
         "Romano-Wolf adjustment covers only the frozen 768-cell family; earlier exploratory work creates additional data-snooping exposure."]
     rp.write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
     (OUT/"README.md").write_text("# First-touch pattern comparison\n\nConditional inference outputs: inference-results.csv, inference-block-lengths.csv, and inference-summary.json.\n\n"+json.dumps(report,indent=2)+"\n",encoding="utf-8")
