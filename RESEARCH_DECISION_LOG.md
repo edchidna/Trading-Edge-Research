@@ -4928,3 +4928,32 @@ The current stationary-bootstrap proposal is not executable until gap handling i
 No approach is selected. Do not choose based on interval width or significance. First perform the read-only common-valid run inventory, then specify a method compatible with the observed structure. If block-length requirements cannot be met, mark the affected partition INCOMPLETE rather than shortening blocks or bridging gaps.
 
 No run inventory, bootstrap, CI or p-value was produced in this step. The sign test remains unrun and unapproved; H remains a proposal. No data, script, workflow, model, detector or Pine code changed. Research progress remains 80%.
+
+
+## 2026-12-29 — common-valid timestamp run inventory (read-only)
+
+The four frozen main-branch CSVs were re-read and their Git blob SHAs matched the audited snapshots: BTC `794d015f034d7a49ac23437322a5a3bbe0dc9683`, ETH `a578079ce8035401bf231336651956e260020e87`, BNB `9e98df11c3bef5bf27a4b7572c24bc13679be01c`, SOL `9dd7e07bc8de9228acdfbb35079c874c1f9dd171`.
+
+Across the common four-asset overlap (2020-08-11 04:00 through 2026-12-21 00:00 UTC), the exact 4H-grid inventory is:
+
+| Partition | Grid | Joint valid | Invalid | Runs | Run lengths |
+|---|---:|---:|---:|---:|---|
+| Training | 5,752 | 5,746 | 6 | 7 | 794, 308, 407, 30, 658, 282, 3,267 |
+| Validation | 4,092 | 4,092 | 0 | 1 | 4,092 |
+| Recent (previously exposed) | 4,094 | 4,094 | 0 | 1 | 4,094 |
+| Total | 13,938 | 13,932 | 6 | 9 | — |
+
+All six invalid training slots were common shortened-candle timestamps: 2020-12-21 12:00, 2021-02-11 00:00, 2021-04-20 00:00, 2021-04-25 04:00, 2021-08-13 00:00 and 2021-09-29 04:00 UTC. All four assets had a source row at each slot, but none was a full-duration 4H candle. No other invalid common-overlap slots were found. Validation and recent are gap-free on the common 4H grid.
+
+Contiguous valid-window start counts:
+| Partition | 48 bars | 96 bars | 192 bars |
+|---|---:|---:|---:|
+| Training | 5,434 | 5,146 | 4,570 |
+| Validation | 4,045 | 3,997 | 3,901 |
+| Recent | 4,047 | 3,999 | 3,903 |
+
+These are candidate windows, not independent samples or proof of bootstrap validity. The 30-bar training run cannot contain a 48-bar block.
+
+The compressed-row adjacency problem is therefore confirmed and localized to training. Calendar-grid stationary bootstrap with a joint validity mask and influence vector is a candidate, but needs a ratio statistic over valid slots, treatment of resampled valid counts, and a missingness assumption. Within-run resampling is another candidate, but must account for dependence across the six one-slot gaps; gaps are not regeneration points. Neither method is selected.
+
+Next gate: compare and specify the calendar-grid mask and within-run methods, including long-run variance estimation with missing slots. No bootstrap, CI, p-value or model fit was run. No data, script, workflow, detector or Pine code changed. Progress remains 80%.
