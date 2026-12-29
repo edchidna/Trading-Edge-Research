@@ -5537,3 +5537,54 @@ Primary sources:
 - Andrews & Han (2009), *Invalidity of the Bootstrap and the m out of n Bootstrap for Confidence Interval Endpoints Defined by Moment Inequalities*, The Econometrics Journal 12(s1), S172–S199, DOI https://doi.org/10.1111/j.1368-423X.2008.00265.x.
 
 **Status:** proposal only. No criterion, confidence region, critical value, block length, stationarity assumption, sparse-cell policy or multiplicity rule is selected. No market-data endpoints, tests, confidence intervals, resampling, scripts, workflows, CSVs or Pine code were generated or changed. Research progress remains 80%; PRs remain open/unmerged.
+
+
+## 2026-12-29 — primitive-moment criterion and conditional-coverage caveat (theoretical refinement; proposal only)
+
+### Primitive moment representation
+
+A more concrete candidate avoids resampling the nonsmooth robust endpoints. For each cell j, baseline group b∈{0, 0.5, 1}, and observed outcome category c∈{F,A,N,U,C}, define a timestamp-level indicator/count Z_{t,j,b,c}. F, A, N, U and C remain distinct in the data vector; for paired scoring F has resolved y=1, A/N have resolved y=0, and U/C remain unresolved. Construct one synchronized vector Z_t across every asset and cell on the common scheduled 4H time grid. A timestamp with no eligible origin has zero category counts for that cell. Integrity/missingness state must also be retained so that these zeros are not confused with a missing timestamp.
+
+Let μ=E[Z_t] be the vector of unconditional per-timestamp category rates. For cell j, r_j=Σ_{b,c} μ_{j,b,c} is its eligible-origin rate. When r_j>0, conditional category shares are π_{j,b,c}=μ_{j,b,c}/r_j. The approved cellwise robust paired-loss endpoints are a deterministic function f_j(π_j; [Lhat_j,Uhat_j]): optimize the common candidate p over the fixed realized training interval and optimize unresolved U/C labels over [0,1], with resolved F/A/N labels fixed. The full f maps μ to the vector of all cell lower/upper endpoints. If r_j=0, that cell's conditional endpoint is undefined; if a confidence region approaches or includes r_j=0, its projected endpoint set may be uninformative. No arbitrary denominator cutoff is proposed.
+
+A simple criterion representation for the primitive moments is:
+- Parameter q lies in the compact product of cellwise category-rate simplices (with nonnegative entries and total cell event rate at most one per timestamp, subject to the exact event-count construction).
+- Population criterion Q(q,P)=||q−E_P[Z_t]||²; its sample analogue is Qhat_n(q)=||q−Zbar_n||².
+- The population minimizer set is the singleton {μ} when μ is in the parameter space. The target endpoint vector is f(μ; realized training intervals). This is a function/image of the primitive identified set; the partial-identification uncertainty from U/C remains inside f, not an imputed value in Z_t.
+
+If a valid confidence region C_n for μ can be established, then f(C_n) is an outer confidence region for the endpoint vector: μ∈C_n implies f(μ)∈f(C_n). This transformation is conservative in general but avoids applying a resampling distribution directly to the nonsmooth min/max endpoints. It is a mathematical construction to investigate, not an approved or implemented method.
+
+### Connection to Romano–Shaikh and limits of the time-series extension
+
+Romano & Shaikh (2010), Theorem 2.2, construct confidence regions for the minimizer set of a population criterion. Remark 2.2, pp. 176–177, explicitly gives a consecutive-block subsampling extension for Theorem 2.2 when the observation vector is an alpha-mixing sequence with mixing coefficients tending to zero, **while retaining the theorem's other assumptions**. The construction uses consecutive blocks of size b_n with b_n→∞ and b_n/n→0; it does not supply a project-specific block length or remove the need for a limit distribution and continuity at the relevant quantile.
+
+Important precision: Remark 2.2 explicitly extends Theorem 2.2. The paper's separate image-set Theorem 2.4 uses a related subsampling construction, but the remark does not explicitly state a time-series extension of Theorem 2.4. The proposed route above therefore first seeks a confidence region for the primitive μ using Theorem 2.2's time-series result, then maps it through f. Whether all theorem conditions hold for this high-dimensional, timestamp-vector construction remains to be established. The paper is not a turnkey guarantee.
+
+For this particular quadratic criterion, the relevant statistic at the true μ is n||Zbar_n−μ||². A multivariate CLT for the synchronized Z_t vector, a nondegenerate limiting quadratic-form distribution with continuity at the 1−α quantile, and valid consecutive-block subsampling approximation are required. Bounded indicators help with moment existence but do not alone establish the needed CLT, mixing-rate conditions, nondegeneracy or finite-sample accuracy. With a fixed finite-dimensional vector, a joint confidence region could in principle cover all included coordinates simultaneously; however, the intended 768-cell family and its exact membership must be re-frozen for this target before any multiplicity claim. The actual primitive vector could contain thousands of components (up to three baseline groups × five outcome categories per cell).
+
+### Conditional-on-training caveat — material correction
+
+Freezing the realized training intervals [Lhat_j,Uhat_j] removes their estimation uncertainty from f, but does **not** by itself justify a confidence statement conditional on the training sample. The validation sequence may remain dependent on the training history, and its conditional law given that history need not equal its marginal law or be stationary. The 48-bar embargo is a label-maturity/leakage control, not a proof of independence.
+
+There are therefore two distinct claims:
+1. **Fixed-reference historical mapping:** treat the realized training intervals as fixed constants and describe f(μ_val; Lhat) for the historical validation distribution. This is a well-defined conditional-reference estimand, but without a justified sampling law it remains descriptive.
+2. **Conditional sampling coverage:** claim coverage conditional on the realized training sample. This additionally requires a suitable conditional validation-process CLT/mixing/stability result given the training history, or a defensible design that makes the relevant validation sample independent. No such result or design has been established.
+3. **Joint two-period coverage:** include uncertainty in training intervals and validation moments under a joint dependence/nonstationarity model. This remains a separate unresolved problem.
+
+The leading candidate is therefore narrowed: first derive the primitive-moment criterion and test whether a confidence region for μ is theoretically valid under a clearly stated validation-process model. Do not call it conditional-on-training confidence inference until the conditional-law issue is resolved. Direct endpoint resampling remains rejected as the primary route.
+
+### Project-specific assumptions still blocking the method
+
+- The synchronized 4H vector must be a well-defined observation at every scheduled timestamp, including explicit integrity/missingness state and zero-event indicators. It must not silently concatenate gaps or treat absent timestamps as observed zeros.
+- The event detector and forward outcome construction must be representable as a measurable finite-window transformation of an underlying process, or a separate argument must establish dependence properties. Outcomes use up to 48 future bars; detector state/history may add further dependence. This is not yet proved.
+- If an underlying stationary alpha-mixing process is assumed, a finite-window transformation can inherit mixing with a shifted dependence range; this conditional statement does not establish stationarity for the actual crypto sample.
+- Multiple integrity segments, shortened candles, missing slots, and different market regimes may violate one stable validation distribution. Segment-wise inference or a locally stationary/piecewise model requires separate theory and multiplicity handling.
+- Sparse/zero event rates, covariance rank, high-dimensional covariance estimation, block-size asymptotics and computational cost remain unresolved. No threshold, block length or resampling run is selected.
+- The cellwise endpoint map uses the existing approved common-p and U/C worst-case definitions. It does not impose cross-cell shared latent-label feasibility; no joint sharp bound or aggregate is implied.
+
+Primary sources:
+- Romano & Shaikh (2010), *Inference for the Identified Set in Partially Identified Econometric Models*, Econometrica 78(1), 169–211, DOI https://doi.org/10.3982/ECTA6706; Theorem 2.2 and Remark 2.2, pp. 176–177; image-set discussion/Theorem 2.4, pp. 183–185.
+- Andrews & Guggenberger (2009), *Validity of Subsampling and “Plug-in Asymptotic” Inference for Parameters Defined by Moment Inequalities*, Econometric Theory 25(3), 669–709, DOI https://doi.org/10.1017/S0266466608090257.
+- Andrews & Han (2009), *Invalidity of the Bootstrap and the m out of n Bootstrap for Confidence Interval Endpoints Defined by Moment Inequalities*, The Econometrics Journal 12(s1), S172–S199, DOI https://doi.org/10.1111/j.1368-423X.2008.00265.x.
+
+**Status:** theoretical refinement only; proposal not approved. No confidence region, block length, mixing-rate condition, conditional-law assumption, multiplicity family, sparse-cell rule or aggregation is selected. No market-data endpoints, tests, confidence intervals, resampling, scripts, workflows, CSVs or Pine code were generated or changed. Research progress remains 80%; PRs remain open/unmerged.
