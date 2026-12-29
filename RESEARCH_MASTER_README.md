@@ -2769,3 +2769,14 @@ No new calculations were performed. No source, workflow, market data, Pine code,
 - **Execution status:** files were committed to the research branch; no successful workflow run or research artifact has yet been observed. The connected GitHub actions interface does not expose workflow dispatch. The workflow is available for manual launch in GitHub Actions. Do not claim the analysis has run until an artifact and successful run logs are retrieved and inspected.
 - TA-Lib 0.6.8 is pinned to the official project's release, but PyPI reports no provenance attestation for its release files. The run manifest records installed versions; the absence of a PyPI attestation remains a disclosed package supply-chain limitation.
 - No market data, existing workflow, Pine code, live indicator formula or PR merge was changed. Research progress remains 75%.
+
+
+## 2026-12-29 — First workflow attempts and Binance archive retrieval correction
+
+- Workflow run 1: `52469355711`. Python 3.12 setup, pinned NumPy/TA-Lib installation, TA-Lib wrapper check and `py_compile` all passed. Research step stopped at the Binance source gate on HTTP 404. No analysis or output artifact was produced.
+- Workflow run 2: `52469495945`. It reached provenance serialization, but failed because the TA-Lib C runtime version is returned as bytes and was inserted into JSON without decoding. This exposed a reporting bug, not a pattern or first-touch calculation.
+- The successful runtime check identified wrapper `TA-Lib 0.6.8` and underlying C runtime `0.6.4 (Oct 20 2025)`. These are distinct version identifiers and both are retained in the manifest.
+- Corrected runtime-version serialization to decode the C version and improved source-gate error reporting. Added a fallback for months whose monthly archive is not yet available: retrieve the relevant daily 4h archives and verify each daily .CHECKSUM. Binance's official public-data documentation says daily files become available the next day and monthly files on the first Monday; daily fallback is therefore an official-source route, not a mirror or substitute.
+- The source gate now prints per-asset verification diagnostics into the workflow log and records monthly/daily archive URLs, hashes and row counts. If a daily file or checksum is unavailable, it still fails closed.
+- Latest script change SHA: `a16623dfbf041d77396993f04f08eb48b6109aa8`. The latest fallback/diagnostic code has not yet been observed in a successful workflow run. No pattern/first-touch results exist.
+- Research remains 75%. No market data, legacy workflow, Pine code or indicator settings changed; PR #2 remains open/unmerged.
