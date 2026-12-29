@@ -1986,3 +1986,22 @@ Audit of the repository's existing `scripts/verify-binance-4h-candles.mjs`:
 - This continuation was a source-code and literature audit only. No C counts, forecasts, outcome calculations, Brier scores, tests, confidence intervals, scripts, workflows, CSVs or Pine code were produced or changed.
 - No new method is approved. The bounded paired Brier-loss proposal must be reviewed before any calculations. Next task: read-only row-level classification of every C record by its first censoring boundary, using the frozen event ledger and verified candle rows; then finalize the scoring protocol for explicit approval.
 - Research progress remains **80%**. PR #2 remains open/unmerged; no merge/rebase or branch integration action occurred.
+
+
+## 2026-12-29 — read-only C-boundary audit completed against frozen run #70
+
+- Audited the frozen run #70 artifact ID `18133008061`; did not regenerate or modify the event ledger.
+- Recomputed raw SHA-256 for the four current research-branch market-data CSV files and matched the run #70 `provenance.json` hashes exactly (BTC `830207da0769acc63eaef5e4408e32654b145fcb4144120172bb947c5c1c4185`; ETH `0d6c9b06dc991bb3e65d5efd73ce5c4cc33af7e7dbb01a39bca6540c3ca6c583`; SOL `d16856b312175644d032bc20e425e15415576c85998677e52bfe8ada07483761`; BNB `a65e796c972dbcec02fad5b4a963428ab204f7d602ef492fcc31d9031cec8512`). This establishes that the C audit used the exact CSV bytes that generated the frozen artifact.
+- Classified all 231 C ledger rows by their first stopping boundary:
+  - 157 (68.0%) invalid shortened 4H candle row;
+  - 50 (21.6%) chronological partition end;
+  - 24 (10.4%) dataset end.
+- The shortened-row cases correspond to 19 distinct boundary contexts (14 BTC, 1 ETH, 4 SOL). In each, the first next source row was at the next 4H open but had a CloseTime earlier than the required full-bar CloseTime. BNB had no invalid-row C cases.
+- Partition-end cases comprise six contexts and 50 ledger rows (BTC 6, ETH 6, SOL 32, BNB 6); the next candle is after the training split's 2023-03-27 16:00 UTC end.
+- Dataset-end cases comprise five contexts and 24 ledger rows (BTC 4, ETH 8, SOL 8, BNB 4); the requested horizon exceeds the final candle available in the frozen CSV snapshot (data ends on 2026-12-21).
+- No first stopping boundary was a standalone missing-4H-slot boundary. For shortened-row cases the first next source row itself is invalid; later history falls outside the same integrity segment.
+- These are ledger-row counts, not independent incidents: multiple rows share signal origins across direction/distance/horizon configurations.
+- Interpretation: C is heterogeneous. 68.0% is due to the fail-closed integrity rule; 32.0% is administrative truncation. The audit does not establish independent censoring or justify IPCW. Partition/data-end C is not evidence of no barrier touch. Preserve all C rows as C; never recode them as N.
+- The audit supports cause-stratified descriptive reporting, but does not prove the proposed bounded paired Brier-loss approach is the best forecast metric. That proposal remains unapproved. No forecasts, Brier scores, hypothesis tests, confidence intervals or calibration calculations were run.
+- Next gate: inspect the study-case PDF's exact projection/forecast requirements alongside the existing analytical specification, then submit a final forecast target and scoring protocol for explicit approval before generating forecasts or scores.
+- No source data, ledger, scripts, workflows or Pine code changed. PR #2 remains open/unmerged; no merge/rebase. Progress remains **80%**; this resolves C accounting but not calibration, projection robustness or prospective validation.
