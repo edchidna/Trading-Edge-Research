@@ -6388,3 +6388,134 @@ The likelihood hurdle is now specified at the observable-distribution level for 
 Next specification-only task: build a parameter ledger with symbolic counts under one explicitly stated minimal parameterization for each candidate, identify scale/sign and label-switching constraints, and compare the resulting recursive state variables. Any concrete parameterization must be presented as a new methodology proposal with rationale/trade-offs for approval before implementation or fitting.
 
 **Status:** observable likelihood factorizations and support dimensions documented as proposals only. No categorical link, conditional margin, copula, factor distribution/dimension, loading constraint, numerical integration method, estimator, parameter count, recursive update, state model, fit, simulation, script, workflow, CSV, event definition, detector code or Pine code is approved or changed. Research progress remains 80%; PRs #2, #3 and #4 remain open/unmerged.
+
+
+## 2026-12-29 — illustrative matched one-factor parameter ledger (proposal only)
+
+### Why this ledger is illustrative
+
+To compare actual free-parameter burdens without silently inventing an unspecified model, this section defines one deliberately minimal Gaussian example for each likelihood architecture. These are newly proposed research parameterizations, not formulas supplied by the governing study-case PDF. They are not selected, approved for fitting, or claimed adequate. The value of the exercise is to expose the assumptions and make the count reproducible.
+
+Both examples use the same four assets, five valid per-asset candle states, the same active-coordinate map, one-factor dependence per dependence block, and Gaussian rather than t tails. No dynamic persistence is assumed in this static one-step illustration.
+
+### Shared discrete state parameterization
+
+For each asset, model its five valid states with a multinomial-logit model conditional on a standard-normal scalar factor. Use one category as the fixed reference, leaving four logits per asset:
+\[
+P(S_i=k\mid h)=
+\frac{\exp(\alpha_{ik}+\gamma_{ik}h)}
+{1+\sum_{l=1}^{4}\exp(\alpha_{il}+\gamma_{il}h)},
+\quad k=1,\ldots,4,
+\]
+with the reference category's logit fixed at zero. Let \(h\sim N(0,1)\). This gives 4 assets × 4 non-reference categories × (one intercept + one loading) = **32 free parameters**. Integrating over \(h\) gives a joint mass for the four-asset discrete pattern, so the four assets are not treated as marginally independent.
+
+The standard-normal factor mean and variance are fixed, not estimated. A sign convention is required for its loadings; use a fixed deterministic orientation rule (for example, the first nonzero loading in a frozen ordering is positive). If all identifying loadings are zero, the factor is unidentified and the model reduces to an independence boundary case. The category labels are semantic and fixed, so there is no category label switching.
+
+### Shared continuous-coordinate inventory
+
+Across the five valid states, one asset has active-coordinate counts:
+- zero-range: 1 coordinate (\(g=r\));
+- nonzero-range, no wicks: 2 coordinates;
+- upper-only: 3 coordinates;
+- lower-only: 3 coordinates;
+- both wicks: 4 coordinates.
+
+That is 13 state-coordinate slots per asset and **52 slots across four assets**. Positive wick magnitudes are modelled on log scale in this illustrative Gaussian specification; unrestricted gap/return coordinates remain on their defined scale. Each slot exists only in its corresponding state. This count is a parameter inventory across possible states, not the number of continuous values observed in one candle; each realized four-asset observation has between 4 and 16 active continuous coordinates.
+
+### J-min — shared-factor joint mixed model
+
+Use the same scalar \(h\) for both the discrete state probabilities and all active continuous coordinates. Conditional on \((S,h)\), assume the 52 possible state-coordinate slots are independent Gaussian variables on their specified transformed scales:
+\[
+Y_{i,s,j}\mid(S_i=s,h)
+\sim N(\mu_{i,s,j}+\lambda_{i,s,j}h,\sigma_{i,s,j}^2).
+\]
+Only the coordinates active under the realized state contribute a density. The observable mixed likelihood is
+\[
+p_{J\text{-min}}(s,y_A)
+=
+\int\phi(h)
+\prod_{i=1}^4
+P(S_i=s_i\mid h)
+\prod_{(i,s_i,j)\in A(s)}
+\phi\!\left(
+\frac{y_{i,s_i,j}-\mu_{i,s_i,j}-\lambda_{i,s_i,j}h}
+{\sigma_{i,s_i,j}}
+\right)
+\frac{1}{\sigma_{i,s_i,j}}
+\,dh.
+\]
+The category probabilities and continuous residuals share the same factor, which directly couples candle-type events to continuous geometry and cross-asset outcomes. The conditional-independence restriction is strong: after conditioning on the single factor and discrete state, no additional pair-specific residual dependence remains.
+
+Parameter count:
+- discrete state model: 32;
+- continuous slot intercepts \(\mu\): 52;
+- continuous slot factor loadings \(\lambda\): 52;
+- continuous slot log-scales \(\log\sigma\): 52;
+- factor distribution: 0 estimated parameters (standard normal fixed).
+
+**Total: 188 free parameters.** This excludes any dynamic update parameters, because none are included in this static example.
+
+### C-min — modular discrete mass plus conditional Gaussian factor copula
+
+Use the same 32-parameter integrated one-factor categorical model for \(p_C(S)\). Conditional on the realized pattern \(S=s\), give every active continuous coordinate a state-specific Gaussian margin:
+\[
+Y_{i,s,j}\mid S_i=s
+\sim N(\mu_{i,s,j},\sigma_{i,s,j}^2).
+\]
+Join the probability transforms of the active coordinates with a one-factor Gaussian copula. For an active coordinate \(m\), write its latent normal score as
+\[
+Z_m=\rho_m H_c+\sqrt{1-\rho_m^2}\,\eta_m,
+\]
+where \(H_c\) and the \(\eta_m\) are independent standard normals. The copula density is the induced multivariate Gaussian copula density on the active coordinates; its dimension varies from 4 to 16 with \(s\). The continuous factor \(H_c\) is independent of the discrete-state factor \(h\) in this modular example.
+
+The exact observable likelihood is
+\[
+p_{C\text{-min}}(s,y_A)
+=
+\left[
+\int\phi(h)\prod_{i=1}^4P(S_i=s_i\mid h)\,dh
+\right]
+\,
+c_{s,A}(u_A;\rho_A)
+\prod_{m\in A(s)}f_m(y_m\mid s).
+\]
+This is an exact discrete mass times a continuous conditional density. It does not use randomized PIT values for discrete indicators. The copula is unique conditional on the realized pattern when the active conditional margins are continuous.
+
+Parameter count:
+- discrete state model: 32;
+- continuous slot marginal means: 52;
+- continuous slot marginal log-scales: 52;
+- continuous copula factor loadings \(\rho\): 52;
+- both standard-normal factor distributions: 0 estimated parameters (fixed).
+
+**Total: 188 free parameters.** This equals J-min numerically, but the assumptions differ: C-min uses one factor for the discrete pattern and a separate, independent factor for continuous dependence; J-min uses one shared factor for both. C-min's state-conditional margins depend on each asset's own state, not the full 625-way cross-asset pattern. It therefore does not represent arbitrary effects of another asset's discrete state on this asset's continuous margins. That is a deliberate restriction to be tested, not an innocuous omission.
+
+### What this count does and does not establish
+
+| Quantity | J-min | C-min |
+|---|---:|---:|
+| Per-asset discrete categories | 5 | 5 |
+| Joint discrete patterns | 625 | 625 |
+| Active continuous dimension per observation | 4–16 | 4–16 |
+| State-coordinate slots across all assets | 52 | 52 |
+| Free parameters in this illustration | 188 | 188 |
+| Latent scalar factors per one-step likelihood | 1 shared | 2 independent blocks |
+| Within-asset residual dependence beyond factors | None | Captured only through the copula factor |
+| Discrete-to-continuous factor association | Shared factor | Only via state-conditioned margins |
+| Recursive latent state demonstrated | No | No |
+
+The equal 188 count does not prove equal flexibility or equal effective complexity. Parameter count does not capture latent integration cost, weak identification, sparsity, conditional-independence restrictions, or sensitivity to misspecification. The Gaussian copula's loading normalization fixes each latent variance at one; factor sign orientation must be frozen. The categorical factor's scale is fixed by \(h\sim N(0,1)\). These constraints remove scale indeterminacy, but near-zero loadings can still make factor directions weakly identified.
+
+The latent factors in these examples are integrated out separately for each one-step likelihood. They are not persistent hidden states. If a later proposal makes them dynamic, it must specify transition parameters, filtering state, initialization, update timing and finite-recursion rules; those additions change both parameter count and state dimension. Neither J-min nor C-min currently establishes the finite-dimensional Markov property required by the broader theorem programme.
+
+### Trade-offs and next falsification questions
+
+- **J-min advantage:** a shared factor directly links discrete candle states and continuous shocks; one scalar integral; exact mixed likelihood under its stated conditional-independence assumptions.
+- **J-min weakness:** strong shared-factor restriction and conditional independence may miss asymmetric, pair-specific or within-asset residual dependence; Gaussian tails may understate joint extremes.
+- **C-min advantage:** modular continuous margins and a standard continuous copula density conditional on the observed discrete pattern; exact likelihood without mixed discrete copula rectangles.
+- **C-min weakness:** its discrete and continuous factors are independent; cross-asset state-to-continuous effects beyond own-asset state conditioning are omitted; the active-dimensional copula changes dimension by pattern.
+- **Both:** the 52 state-coordinate slots may be weakly informed in rare states; no empirical support count has been used to establish estimability; neither includes temporal factor dynamics.
+
+Before any fitting, the next specification review must decide whether these restrictions are scientifically acceptable, whether the rare state-coordinate slots are observable often enough, and whether a one-factor Gaussian baseline is an adequate *falsification comparator* rather than an intended production model. If the user does not approve these new assumptions, retain the symbolic likelihood audit and do not implement them.
+
+**Status:** J-min and C-min are explicit illustrative one-factor Gaussian parameterizations with 188 free parameters each, proposed for comparison only. No parameterization, factor, margin, estimator, numerical integration method, fit, simulation, code, workflow, CSV, event definition, detector code or Pine code is approved or changed. Research progress remains 80%; PRs #2, #3 and #4 remain open/unmerged.
