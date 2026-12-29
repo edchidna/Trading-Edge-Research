@@ -3294,3 +3294,53 @@ NIST SP 800-84 describes tabletop exercises as discussion-based and functional e
 - CISA ransomware business continuity guidance: https://www.cisa.gov/sites/default/files/publications/Ransomware_Executive_One-Pager_and_Technical_Document-FINAL.pdf (verify backup integrity and test restoration).
 
 **Status:** adversarial scenario matrix and staged exercise design are proposals only. No scenario executed, fixture generated, verifier run, archive altered, provider/account/key accessed, workflow changed or credential handled. No cadence, owner, tool or provider selected. PRs remain open/unmerged; no merge/rebase. Research progress remains 80%.
+
+
+## 2026-12-29 — adversarial scenario coverage and remaining test gaps
+
+**Decision status: RESEARCH DESIGN PROPOSAL ONLY.** This crosswalk is a design review of the proposed ADV suite; it does not authorize fixture creation or execution.
+
+### Acceptance-control coverage crosswalk
+
+| Acceptance control | Adversarial coverage | Required positive control alongside negative test |
+|---|---|---|
+| T-01 Trust bootstrap | ADV-08, ADV-13 | Recover trust kit independently and authenticate pinned verifier/trust anchors |
+| T-02 Signature | ADV-04, ADV-06 | Verify a known-good authorized signature and reject altered/unknown-key fixtures |
+| T-03 Signer/time validity | ADV-06, ADV-10 | Validate known-good lifecycle/revocation/time evidence and preserve uncertainty |
+| T-04 Manifest/canonicalization | ADV-04 | Accept canonical known-good manifest; reject duplicate keys/paths, ambiguous encoding and digest mismatch |
+| T-05 Chain/checkpoint | ADV-05, ADV-09 | Verify an unbroken chain against independently retained checkpoints and witness consistency |
+| C-01 Expected inventory | ADV-01, ADV-02 | Reconcile a complete signed inventory and detect missing/extra/duplicate members |
+| C-02 Provider inventory | ADV-02 | Complete provider pagination and reconcile snapshot differences without treating listing as proof |
+| C-03 Exact object identity | ADV-02 | Retrieve pinned exact version/file IDs and validate retention metadata |
+| C-04 Readback/hash | ADV-03 | Read every required object and compare local SHA-256 plus byte length |
+| C-05 Cross-copy agreement | Gap addressed by ADV-17 below | Independently read both copies and compare logical identity, manifest digest, length and content digest |
+| S-01 Bundle structure | ADV-01, ADV-13, ADV-15 | Validate required member inventory and schema using a known-good bundle |
+| S-02 Schema and identities | ADV-12 | Validate symbol/interval/key uniqueness, order, UTC grid and required fields |
+| S-03 DATA-01 | ADV-12 | Reproduce frozen classifications and segment boundaries from known-good source evidence |
+| S-04 Revision/reconciliation | ADV-12, ADV-15 | Reconcile raw-to-parsed counts and append-only revision/quarantine history |
+| R-01 Independence | ADV-07, ADV-14 | Demonstrate clean environment and absence of primary credentials, network and cached files |
+| R-02 Clean restore | ADV-02, ADV-03, ADV-16 | Restore a complete sealed bundle to an empty destination and rebuild inventory |
+| R-03 Offline verification | ADV-06, ADV-08, ADV-13 | Verify historical signatures and evidence with no live signer/KMS/primary dependency |
+| R-04 Usability | ADV-08, ADV-13 | Parse and use restored data with pinned recovery-kit dependencies |
+| R-05 Drill evidence | ADV-01, ADV-10, ADV-11, ADV-15 | Produce complete operator report, independent reviewer statement and retained evidence |
+
+### Additional gaps identified
+
+Three additional synthetic scenarios are needed so that every T/C/S/R control has explicit adversarial coverage:
+
+| ID | Threat / safe injection | Expected detection | Control-test PASS condition | Real archive disposition |
+|---|---|---|---|---|
+| ADV-17 | **Primary/secondary copy divergence.** Provide two individually readable synthetic copies where one object's bytes, manifest digest, version identity or coverage differs. | Compare both copies against the same signed expected inventory and exact logical object identity; do not let a valid hash on each side imply that the copies agree. | Any divergent required member is identified and neither copy is silently selected as canonical. | FAIL for unexplained required-copy divergence; INCOMPLETE if one copy cannot be read. |
+| ADV-18 | **Retention/immutability mismatch.** In a disposable provider fixture, present an object whose retention expired, was never locked, has a changed retention mode/date, or is obscured by lifecycle/version behavior. | Verify exact object version and its retention metadata, not merely bucket-level defaults or a current-name listing. | Missing/expired/incorrectly protected fixture is rejected; test does not attempt to shorten or alter real retention. | FAIL for confirmed required-object retention violation; INCOMPLETE if provider evidence cannot establish retention. |
+| ADV-19 | **Encryption-key or recovery dependency unavailable.** Withhold the synthetic decryption key/material or required trust/dependency package from the recovery kit. | Distinguish object presence from recoverability; identify the exact missing key/dependency and stop before claiming successful restore. | Verifier reports dependency failure and refuses R-02/R-04 PASS; no hidden live KMS/primary account fallback. | INCOMPLETE if key/dependency is unavailable; FAIL if a prohibited dependency is used or loss is falsely reported as recovered. |
+
+### Coverage and ordering rules
+
+- Every mandatory T/C/S/R control must have both a known-good positive test and at least one relevant negative/edge-case test before the adversarial suite can be called complete.
+- A negative test only proves the tested detector/path. It does not prove every variant of the threat is covered; record fixture scope and untested variants.
+- The sequence should respect dependencies: trust bootstrap and verifier integrity first (T-01); manifest/signature/chain next (T-02–T-05); inventory and byte retrieval next (C-01–C-05); semantic checks next (S-01–S-04); only then independence, clean restore, offline verification, usability and report acceptance (R-01–R-05).
+- If a prerequisite fails, dependent tests are BLOCKED/INCOMPLETE rather than run with an untrusted verifier or substitute evidence. The original failure remains recorded.
+- ADV-17 through ADV-19 are additions to the proposed matrix; they are not executed tests and do not change any existing archive result.
+- Coverage completeness is not a claim of exhaustive security assurance. New threat paths discovered during review should be appended with new IDs, not silently folded into an existing result.
+
+**Status:** coverage crosswalk and ADV-17–ADV-19 are proposals only. No fixture, verifier, provider, account, key, workflow or archive was accessed or changed. No adversarial scenario has been executed. Research progress remains 80%; PRs remain open/unmerged.
