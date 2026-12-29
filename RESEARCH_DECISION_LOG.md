@@ -2651,3 +2651,57 @@ No retention duration is selected. It must be decided only after the prospective
 - Backblaze Application Key Capabilities: https://www.backblaze.com/docs/cloud-storage-application-key-capabilities (separate retention, delete, governance-bypass and replication capabilities).
 
 **Status:** archival secondary-copy and credential-scope research only. No provider/account/bucket/key/replication rule/test upload created; no credentials, API calls, workflows, scripts, datasets, CSVs, forecasts or Pine code changed. No prospective collection started. PR #2 remains open/unmerged; no merge/rebase. Progress remains 80%.
+
+
+## 2026-12-29 — provider-neutral retention sizing and test-bucket acceptance checklist (proposal only)
+
+### Retention sizing rule
+
+The approved outcome horizon is 48 completed 4H bars, equal to 8 calendar days of bar time. Retention must protect the earliest raw evidence until the entire prospective study has matured, been analyzed/reviewed and remains reproducible. Define:
+
+- (D_c): planned elapsed duration from first prospective capture to final forecast issuance/capture.
+- (M=8) days: maximum outcome-maturity tail after final issuance.
+- (A): planned analysis, reconciliation and review period after maturity.
+- (P): required post-review reproducibility/access period.
+- (B): explicit safety buffer for delayed candles, retries, reconciliation, workflow outages and restore testing.
+
+Provider-neutral planning minimum for a single fixed default-retention period applied from each object's upload time:
+
+`R_min = D_c + M + A + P + B`
+
+Round up to a whole supported retention day and record the actual retention-until timestamp for every object. This is a conservative earliest-object bound; the actual required lock for an individual object is `max(0, T_required_end - object_upload_time)`, where `T_required_end = T_final_issuance + M + A + P + B`. Do not select numerical values for (D_c), (A), (P) or (B) until the prospective issuance window and post-study reproducibility requirement are approved. Do not assume the 8-day outcome tail alone is sufficient.
+
+Backblaze B2 default retention is calculated from the file upload timestamp. Replica files inherit the source upload timestamp, so the destination's default retention must be verified against the same required end date rather than assuming replication restarts the retention clock. B2 supports retention periods from 1 to 3,000 days; compliance retention cannot be shortened. An overlong lock may require account closure, so no production retention duration should be configured before the study calendar and buffer are fixed.
+
+### Lifecycle and versioning controls
+
+- For an immutable raw-evidence prefix, proposed safest initial test configuration is no lifecycle rule that hides or deletes current or prior versions. Backblaze lifecycle rules can hide current versions after a configured upload age and delete hidden versions; overlapping prefix rules combine the smallest non-null values. A lock blocks actual modification/deletion before expiry, but lifecycle interactions may still create hidden objects or failed lifecycle operations. Do not rely on Object Lock as a substitute for explicitly excluding raw evidence from lifecycle rules.
+- Every retry/revision must use a new unique object key; do not upload a changed payload under the same logical key. Keep candle identity in manifest metadata and distinguish capture ID/version from candle key.
+- Keep raw evidence, manifests, parser/canonicalization version, and reconciliation decisions under the same retention plan. If a separate index is mutable, version and independently back it up; the manifest cannot be the sole copy of its own integrity evidence.
+- Retention expiration means an object may become mutable/deletable; it is not an automatic archive-expiry policy. Any lifecycle deletion after expiry must be a separately approved policy and must not precede the reproduction deadline.
+
+### Test-bucket acceptance checklist (no implementation authorized)
+
+1. **Bucket setup:** create a disposable test bucket only after explicit approval; enable Object Lock at creation; configure default COMPLIANCE retention; confirm actual mode, duration and retention timestamp using an independent read credential.
+2. **Irreversibility safeguard:** verify the selected test duration and account/bucket identity twice before enabling. Test bucket must contain no unique research data. Production and test credentials must be distinct.
+3. **Append-only behavior:** upload known fixture bytes under a unique key; record SHA-256 locally; read back through a separate credential/path; recompute hash and compare byte-for-byte.
+4. **Lock enforcement:** attempt overwrite and delete using the collector identity; both must fail. Attempt to read retention metadata; it must succeed. Collector must not be able to modify file retention, bucket defaults, legal holds, lifecycle rules or bucket settings.
+5. **Revision behavior:** upload changed fixture bytes under a new capture ID/key; verify original object remains readable and unchanged. Confirm no same-key overwrite path is used by the client.
+6. **Lifecycle isolation:** inspect all bucket lifecycle rules and prove the raw prefix is excluded from hide/delete rules, including overlapping prefixes. Verify no default cleanup integration can mutate the raw prefix.
+7. **Manifest and provenance:** record source-response hash, parsed-row hash, request metadata, capture timestamp, upload timestamp, object ID/version, retention mode/until date, workflow run/commit and validation state. Do not treat provider SHA-1 transport checks as a replacement for project SHA-256 evidence.
+8. **Backup/restore:** if replication is tested, inspect per-object replication status and verify destination bytes/hashes; test a clean-location restore. Do not mark backup complete while Pending/Failed. Replication is not the independent second-provider copy.
+9. **Recovery and access:** test key revocation/rotation, account recovery, separate administrator access, and recovery when the collector credential is unavailable. Confirm a second copy in a distinct administrative boundary or document why it is deferred.
+10. **Cost and retention review:** estimate stored bytes, request volume, download/restore costs and locked-object growth using a disposable sample. Verify retention expiry is later than the approved study reproduction deadline plus buffer.
+
+### Approval boundary
+
+This freezes a provider-neutral planning formula and a proposed acceptance checklist only. It does not select a numerical retention period, provider, account, bucket, region, lifecycle setting, replication design, credentials, collector architecture, or prospective start/end date. No test bucket or account should be created until the user explicitly approves the provider and pilot. No API credentials should be added to GitHub Actions before a passing pilot and separate explicit authorization.
+
+### Sources
+
+- Backblaze Object Lock FAQ: https://help.backblaze.com/hc/en-us/articles/360052973274-Object-Lock-FAQs (per-file retain-until date, extension-only behavior, account-closure warning for excessive lock, lifecycle interactions).
+- Backblaze Object Lock documentation: https://www.backblaze.com/docs/cloud-storage-object-lock (1–3,000 day range, default retention applies to future uploads/copies, replica upload timestamp inherited from source, compliance retention cannot be removed).
+- Backblaze upload API: https://www.backblaze.com/apidocs/b2-upload-file (retention-until timestamp is UTC Unix milliseconds; file-retention mode requires a separate capability).
+- Backblaze lifecycle rules: https://www.backblaze.com/docs/cloud-storage-lifecycle-rules (hide/delete behavior, overlapping prefix rules, current-version hiding).
+
+**Status:** retention arithmetic and test criteria only. No numerical duration, provider, account, bucket, credentials, lifecycle/replication settings or test upload selected/created. No API calls, collection, scripts, workflows, datasets, CSVs, forecasts or Pine code changed. PR #2 remains open/unmerged; no merge/rebase. Research progress remains 80%.
