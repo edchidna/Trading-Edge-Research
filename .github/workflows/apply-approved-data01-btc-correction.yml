@@ -9,11 +9,6 @@ on:
       - scripts/apply-approved-btc-2026-correction.py
       - research-evidence/DATA-01-BTCUSDT-2026-12-21-correction.json
   workflow_dispatch:
-    inputs:
-      branch:
-        description: Research branch to update
-        required: true
-        default: research/master-notes-and-decision-log
 
 permissions:
   contents: write
@@ -25,9 +20,9 @@ jobs:
       - name: Check out approved research branch
         uses: actions/checkout@v4
         with:
-          ref: \${{ inputs.branch }}
+          ref: research/master-notes-and-decision-log
           fetch-depth: 0
-          token: \${{ secrets.GITHUB_TOKEN }}
+          token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -43,4 +38,4 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add market-data/BTCUSDT_4H_Binance.csv research-evidence/DATA-01-BTCUSDT-2026-12-21-application-receipt.json
           git commit -m "Correct approved BTCUSDT 2026-12-21 4h candle"
-          git push origin "HEAD:\${{ inputs.branch }}"
+          git push origin HEAD:research/master-notes-and-decision-log
