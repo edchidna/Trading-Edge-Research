@@ -3812,3 +3812,72 @@ Qualitative recurrence only gives eventual forgetting almost surely under the as
 **Conclusion:** Stationarity plus ergodicity and positive re-arm probability could justify almost-sure recurrence under a hypothetical model, but not the quantitative rate needed here. Alpha-mixing does not license an assumed geometric tail. The finite-past route remains conditional on an explicit, defensible recurrence-tail assumption; no such assumption is currently justified for this detector.
 
 **Status:** literature/theory review only. No empirical re-arm rate, waiting-time distribution, market-data calculation, simulation, script, workflow, CSV, event definition or detector code was changed. No geometric hazard, stationary market model, NED rate, CLT or inference procedure is approved. Research progress remains 80%; PRs remain open/unmerged.
+
+
+## 2026-12-29 — augmented-state Markov versus physical-dependence framework (comparison; no route selected)
+
+### Question
+
+Can either framework establish the forgetting needed for inference without assuming a geometric tail for the detector's re-arm waiting time? The relevant object is the existing recursive armed-state detector, not a redesigned detector. This is a theory comparison only.
+
+### Route A — finite-dimensional augmented-state Markov model
+
+A finite state sufficient to make the detector recursion Markov would need, at minimum, the market-input state required to predict the next input plus the detector's deterministic memory:
+- the relevant recent OHLC/close history or sufficient rolling extrema for the frozen Donchian lookbacks (20/40/55/80);
+- UP and DOWN armed flags for each detector configuration;
+- ATR state/warm-up information where ATR-based outcomes are included;
+- integrity/segment state, including whether a valid transition or reset is occurring;
+- any additional variables actually used by the frozen event definition.
+
+If the underlying market-input process were itself finite-order Markov, the finite rolling detector memory could be appended to that state. The resulting augmented process would then be Markov. A latent-regime model is another possible specification, but its latent-state filtering and model assumptions would need separate treatment.
+
+This does not establish that the market process is finite-order Markov. A finite Donchian window makes the detector's price-history dependence finite, but it does not make the next market input conditionally independent of older market history. Augmenting by the entire past always gives a formally Markov history-state, but that is an infinite-dimensional restatement, not a tractable finite-dimensional model.
+
+Even a valid Markov property is insufficient for the desired inference. The augmented chain would still need an invariant law and suitable irreducibility/aperiodicity or Harris recurrence conditions, plus a quantitative convergence/forgetting result. Geometric ergodicity is one possible route. Standard sufficient-condition strategies use drift and minorization/small-set conditions; those conditions are not implied by the Markov property and have not been established for crypto returns or this augmented detector. A Markov-chain CLT also requires conditions on the function being averaged, including appropriate moments; geometric ergodicity is not a universal guarantee for every statistic.
+
+A useful distinction: geometric ergodicity of the *whole augmented chain* could control dependence on an initially different armed flag, because the armed flag is part of the chain state. But merely fitting a transition model, observing frequent re-arms, or demonstrating that the flag is deterministic conditional on prices does not prove geometric ergodicity. If the model has persistent/absorbing regimes or heavy-tailed return-to-coupling times, the needed rate may be slower or absent.
+
+The price level itself may be nonstationary. A candidate state would likely model returns or normalized price history rather than raw price level, while preserving the exact rolling comparisons needed by the event detector. This is a modelling choice requiring validation, not an automatic solution.
+
+### Route B — causal physical-dependence framework
+
+Wu (2005) represents a stationary causal process as X_t = G(..., epsilon_{t-1}, epsilon_t), with iid innovations, and measures the Lp effect on X_t of replacing a past innovation by an independent copy. Summability or other quantitative decay conditions on these physical-dependence coefficients support limit theory for specified statistics. This framework can be useful even when strong/alpha mixing is difficult to establish.
+
+For the market-input vector alone, a candidate physical-dependence analysis would need:
+- a defensible stationary causal innovation representation for the relevant returns/OHLC-derived inputs;
+- finite moments for the variables/statistics used;
+- a quantitative decay bound for the market-input dependence coefficients strong enough for the intended theorem.
+
+The armed flag adds a separate obstacle. Replacing a remote innovation can alter a past breakout and hence the flag. If the two coupled market-input paths subsequently become identical, a common qualifying re-arm synchronizes the two flags. But under a general causal market model the two market-input paths need not become exactly identical: their difference may merely decay. Therefore the previous same-input pathwise inequality cannot simply be reused unchanged. A valid bound for the flag's physical-dependence coefficient must control both (i) residual differences between the coupled market paths and (ii) the probability/time until a common re-arm or another proven state-contraction event. Without that joint control, the flag can retain a remote innovation's influence even when the market-input physical-dependence coefficients themselves decay quickly.
+
+Thus physical dependence may avoid an alpha-mixing assumption for the market inputs, but it does not automatically solve the recursive armed-state memory. A summable coefficient for the complete event/state vector must be demonstrated, not inferred from a coefficient for returns alone.
+
+### Side-by-side assessment
+
+| Issue | Augmented-state Markov | Physical dependence |
+|---|---|---|
+| Main modelling burden | A defensible finite-dimensional transition law for market inputs | A defensible causal representation with iid innovations |
+| Detector memory | Add finite rolling inputs, flags and integrity state to the Markov state | Treat the flag/event vector as a causal functional and bound its remote-innovation effect |
+| Quantitative forgetting | Ergodicity/mixing rate for the complete augmented chain | Decay/summability of dependence coefficients for the complete output vector |
+| Typical proof route | Invariant law, recurrence/aperiodicity, drift/minorization or coupling, then statistic-specific CLT conditions | Coupled-innovation bounds, moment conditions and theorem-specific coefficient decay |
+| Main failure mode | Market process not finite-order Markov, or augmented chain lacks adequate ergodicity | Flag retains remote-shock influence until common re-arm; market path coupling may only be approximate |
+| What it does not permit | Assuming Markov property implies geometric mixing | Assuming market-return decay automatically transfers to recursive flags |
+
+### Current assessment
+
+Neither route currently qualifies as a justified inference framework for the actual detector.
+
+- The augmented-state Markov route is conceptually cleaner for the detector recursion because the armed flag is an explicit state coordinate. It would become a viable candidate only if a credible finite-dimensional market transition model and a suitable quantitative ergodicity/coupling result can be justified for the entire augmented state.
+- The physical-dependence route is more flexible about the market-input dependence class, but its key coefficient must include the armed flag. That coefficient still needs a quantitative common-rearm/contraction argument in the coupled market paths; the old no-rearm tail issue therefore reappears in a more general form.
+- Neither route can be selected from the historical sample merely because one fitted model appears to have short memory. Model specification, stability across regimes/assets, and out-of-sample diagnostics would be needed; diagnostics alone would not prove the theorem's assumptions.
+
+**Provisional research judgement:** retain both as theoretical alternatives, with the augmented-state Markov route the more direct next specification exercise and physical dependence as a complementary route if a causal innovation model is defensible. Do not treat either as approved, do not claim a CLT or valid confidence procedure, and do not resume inferential interpretation of the existing 768-cell results on this basis.
+
+### Literature reviewed
+
+- Wu, W. B. (2005), “Nonlinear system theory: Another look at dependence,” *PNAS* 102(40), 14150–14154, DOI https://doi.org/10.1073/pnas.0506715102. Introduces physical/predictive dependence for stationary causal processes and develops limit theory under quantitative dependence conditions. Full text: https://pmc.ncbi.nlm.nih.gov/articles/PMC1242319/.
+- Wu, W. B. (2009), “An asymptotic theory for sample covariances of Bernoulli shifts,” *Stochastic Processes and their Applications* 119, 453–467. Illustrates summable physical-dependence conditions for specific limit results: https://www.stat.uchicago.edu/~wbwu/papers/0506715102v1.pdf (Wu 2005 foundational article; 2009 paper located via literature search).
+- Geyer, C. J. (2023), “Geometric Ergodicity and the Markov Chain CLT,” lecture notes. Defines geometric ergodicity and notes the additional moment/function conditions and difficulty of proving it: https://www.stat.umn.edu/geyer/8054/notes/geometric.html.
+- Jones, G. L. (2004), “On the Markov chain central limit theorem,” *Probability Surveys* 1, 299–320. Reviews convergence rates, drift/minorization and CLT conditions: https://www.stat.rice.edu/~dcox/Stat552/Mcmc/JonesProvSurv2004.pdf.
+
+**Status:** theoretical comparison only. No market-data analysis, simulation, model fit, script, workflow, CSV, event definition, detector code or Pine code changed. No Markov model, causal innovation model, drift/minorization condition, dependence rate, CLT or inference procedure is approved. Research progress remains 80%; PRs remain open/unmerged.
