@@ -3531,3 +3531,33 @@ A future end-to-end drill would freeze one real eligible source row and exact de
 W3C PROV-DM/PROV-O/PROV constraints are conceptual references, not adopted schema: https://www.w3.org/TR/prov-dm/ ; https://www.w3.org/TR/prov-o/ ; https://www.w3.org/TR/prov-constraints/ . RFC 8493 BagIt may be evaluated as a packaging option but is not selected and does not replace signatures, trusted time, anti-rollback, semantic validation or restore: https://www.rfc-editor.org/rfc/rfc8493/.
 
 **No source candle was selected; no lineage drill or data processing was executed; no data, archive, script, workflow, provider or Pine artifact was changed.** Existing decisions remain unchanged. Research progress remains 80%; PRs remain open/unmerged.
+
+
+## 2026-12-29 — research-to-indicator evidence gate
+
+**Status: PROPOSED GOVERNANCE GATE ONLY. No candidate promotion, formula or implementation approved.**
+
+Three evidence levels are proposed:
+- E1 Research finding: reproducible descriptive result; may be reported with scope/caveats but not called a calibrated forecast.
+- E2 Forecast candidate: passes target, baseline, estimation, uncertainty and validation requirements for a defined forecast task; may be evaluated further, not implemented.
+- E3 Indicator-eligible feature: E2 plus incremental value, robustness, operational definition and explicit user approval; permits only the specifically approved calculation/display.
+
+Promotion cannot skip a level. Statistical significance alone is insufficient.
+
+Proposed G-01–G-12 controls cover DATA-01 admissibility; reproducibility; exact target/estimand; same-origin metric-compatible baseline; estimation validity; dependence/multiplicity/unknown-outcome uncertainty; chronological validation separation and embargo; incremental value beyond strongest compatible baseline; asset/period/regime stability; probability calibration/communication; causal operational definition; and exact scope/user approval. Missing mandatory evidence is INCOMPLETE; contradicted requirements FAIL; NOT TESTED is never PASS.
+
+Targets remain distinct: level reach, favourable first touch and economic trade outcome. A probability for one cannot be relabelled as another. Descriptive frequency, identified interval or significant subgroup difference is not a calibrated point probability. U/C must remain visible and must not be silently dropped or recoded. The approved robust paired Brier interval is partial identification, not a conventional calibration test or sampling CI. The existing 768-cell influence bootstrap is not automatically transferable to a new estimator/target/feature family. Existing recent partition is exposed, not an untouched holdout.
+
+Incremental benefit must beat the strongest metric-compatible baseline on identical origins/target with predeclared uncertainty, multiplicity and unknown-outcome treatment. Coin flip alone is insufficient if the one-candle persistence baseline performs better. Buy-and-hold remains an economic net-return/opportunity-cost reference, not a Brier comparator. No practical-effect threshold is selected.
+
+Stability restrictions preserve BTC/ETH/BNB as core and SOL supplemental. SOL-only evidence cannot be generalized to core assets. Do not pool/shrink/borrow or impose minimum sample thresholds without approval. 4H evidence does not establish 1D performance. Validation-selected findings are exploratory and require prospective confirmation.
+
+Before E3, separately approve exact formula/inputs/output semantics, causal closed-bar timing, warmup/missing/zero-volume/segment behavior, asset/timeframe scope, levels/invalidation/SR interactions, presentation, Pine v6 tests and versioned evidence mapping. Indicator remains projection-only; user decides entries/exits; no autonomous execution or position sizing.
+
+Current classification: DATA-01 is supporting data foundation, not forecast; first-touch ledger and summaries are E1; seven-family pattern comparison is E1 (one SOL validation cell survives adjusted scenarios but small counts/wide intervals, no core survivor, no prospective confirmation); statistical path/level-reach references are E1; direct first-touch/structural comparisons are E1; no current forecast estimator or Pine feature is E2/E3. No finding is promoted.
+
+Every promotion record must identify candidate/version, target/scope, data/run digests, feature/model/formula, chronological boundaries/embargo, baselines, counts including unknowns, metrics/uncertainty/multiplicity, stability/failure modes, calibration/prospective status, operational tests, G-01–G-12 evidence/reviewer/exceptions and explicit user approval.
+
+No minimum effect size, calibration tolerance, prospective duration, minimum sample, stability threshold, retraining cadence, probability display or release policy is selected.
+
+**No estimator was fitted, validation rerun, candidate promoted or Pine code written.** Existing decisions remain unchanged. Research progress remains 80%; PRs remain open/unmerged.
