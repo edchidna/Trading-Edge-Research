@@ -22,7 +22,9 @@ CACHE = {}
 
 def ms(value):
     if str(value).isdigit():
-        return int(value)
+        stamp = int(value)
+        # Binance public-data archives use microsecond timestamps from 2025-01-01.
+        return stamp // 1000 if stamp > 100_000_000_000_000 else stamp
     return int(datetime.fromisoformat(str(value).replace("Z", "+00:00")).timestamp() * 1000)
 
 def get(url):
@@ -46,7 +48,7 @@ def daily_archive(symbol, interval, date):
             for row in csv.reader(io.StringIO(z.read(names[0]).decode("utf-8-sig"))):
                 if row and row[0].strip():
                     try:
-                        rows[int(row[0])] = row
+                        rows[ms(row[0])] = row
                     except ValueError:
                         pass
         CACHE[url] = (rows, actual)
@@ -119,8 +121,13 @@ def main():
                 else:
                     rows = rest_rows(symbol, "4h", opened)
                     row, digest, url = (rows[0] if rows else None), None, API
-                results.append({"symbol": symbol, "openTime": iso, "reference": reference,
-                                **compare(local, row), "archiveSha256": digest, "sourceUrl": url})
+                result = compare(local, row)
+                item = {"symbol": symbol, "openTime": iso, "reference": reference,
+                        **result, "archiveSha256": digest, "sourceUrl": url}
+                if result["status"] != "matching":
+                    item["projectRow"] = local
+                    item["referenceRow"] = row
+                results.append(item)
             except Exception as exc:
                 errors.append({"symbol": symbol, "openTime": iso, "reference": reference, "error": str(exc)})
                 results.append({"symbol": symbol, "openTime": iso, "reference": reference,
