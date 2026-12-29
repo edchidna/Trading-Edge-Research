@@ -5917,3 +5917,114 @@ No model family can currently be promoted. A simple conditional-volatility model
 The next gate is a written, model-specific state/transition specification and a predeclared falsification checklist. If the required stochastic and inferential conditions cannot be defended, retain the current block on historical CLT/subsampling inference and do not force a parametric route.
 
 **Status:** literature/model-family comparison and proposed falsification design only. No market-data analysis, model fit, simulation, parameter estimation, script, workflow, CSV, event definition, detector code or Pine code changed. No AR/GARCH, asymmetric volatility, stochastic-volatility or regime-switching model, lag order, regime count, innovation law, transition kernel, stationarity condition, dependence rate, CLT or inference procedure is approved. Research progress remains 80%; PRs #2, #3 and #4 remain open/unmerged.
+
+
+## 2026-12-29 — conditional-volatility state equations and OHLC bridge (specification audit; not approved)
+
+### Scope
+
+This is a mathematical specification exercise for a possible finite-dimensional Markov candidate. It does not authorize estimation, model selection, simulation or inference. BTC/ETH/BNB remain the core assets; SOL remains supplemental. The detector, event identities, first-touch definitions, data partitions and DATA-01 rules are unchanged.
+
+### Layer 1 — parsimonious joint close-return volatility candidate
+
+Let k=4 assets be indexed by i and let r_t be the k-vector of close-to-close log returns on a valid synchronized 4H timestamp. A simple VAR(1)-DCC-GARCH(1,1) candidate is:
+
+r_t = c + Φ r_{t-1} + ε_t,
+
+ε_t = D_t R_t^(1/2) z_t,
+
+D_t = diag(√h_{1,t}, …, √h_{k,t}),
+
+h_{i,t} = ω_i + α_i ε_{i,t-1}² + β_i h_{i,t-1},
+
+u_t = D_t^(-1) ε_t,
+
+Q_t = (1−a−b) Q̄ + a u_{t-1}u_{t-1}' + b Q_{t-1},
+
+R_t = diag(Q_t)^(-1/2) Q_t diag(Q_t)^(-1/2).
+
+Here Q̄ is a positive-definite target correlation matrix; the usual candidate restrictions include ω_i>0, α_i≥0, β_i≥0 and a,b≥0 with a+b<1. These are familiar parameter restrictions for a conventional specification, not a complete stationarity theorem for this project. The standardized innovation vector z_t would have mean zero, identity covariance and a predeclared joint distribution (for example, Gaussian or standardized multivariate Student-t with finite second moment). No innovation law is selected.
+
+The stochastic market state for this layer can be written as (r_t, ε_t, h_t, Q_t), together with fixed parameters. Given the specified innovation law and parameters, this is a finite recursive state. It represents contemporaneous and time-varying cross-asset close-return dependence; it does not assume BTC, ETH, BNB and SOL are independent.
+
+The DCC decomposition H_t=D_t R_t D_t is a parsimonious way to separate marginal conditional variances and conditional correlations. Its appeal is computational feasibility compared with unrestricted multivariate covariance parameterizations. It remains a candidate, not a finding that DCC is adequate here. See Engle's original DCC paper and the multivariate-volatility literature: https://escholarship.org/uc/item/56j4143f; https://doi.org/10.1002/jae.842.
+
+### Layer 2 — the missing OHLC observation kernel
+
+Close returns alone cannot generate the approved first-touch labels. For each asset, define observable candle geometry relative to the previous close C_{t−1}:
+
+g_t = log(O_t/C_{t−1})  (open gap),
+
+r_t = log(C_t/C_{t−1})  (close return),
+
+ℓ_t = log(H_t/L_t)      (log high-low range),
+
+z_t = (C_t−L_t)/(H_t−L_t)  (close location within the range, when H_t>L_t).
+
+Given C_t, ℓ_t and z_t, the high and low can be reconstructed as:
+
+L_t = C_t / [1 + z_t(exp(ℓ_t)−1)],
+
+H_t = exp(ℓ_t) L_t.
+
+The open is O_t=C_{t−1}exp(g_t). The conditional OHLC distribution must be supported only on geometries satisfying L_t≤min(O_t,C_t) and H_t≥max(O_t,C_t), with explicit handling for zero-range candles (H_t=L_t), which make z_t undefined. The support restriction matters: an unconstrained Gaussian model for arbitrary transformed OHLC components can generate impossible candles.
+
+A complete candidate therefore needs a joint conditional observation kernel for (g_t, r_t, ℓ_t, z_t) across assets, conditional on the previous state and with the OHLC feasibility constraints enforced. It must capture dependence between close returns, open gaps, ranges, close locations and cross-asset shocks. One possible architecture is to couple the return-volatility layer to a range/location kernel with its own finite recursive parameters ψ_t:
+
+p(OHLC_t | C_{t−1}, market_state_{t−1})
+ = q_{ψ_t}(g_t,r_t,ℓ_t,z_t),
+
+where q has support restricted to valid OHLC geometry and ψ_t has an explicitly specified finite update ψ_{t+1}=F(ψ_t, OHLC_t, r_t). This notation states the required object; it is not yet a chosen or fully specified distribution. In particular, no range recursion, endpoint/zero-range treatment, cross-component copula, or cross-asset tail dependence model has been selected.
+
+Range-based DCC research demonstrates that high/low information can be incorporated into conditional variance/correlation modelling and may improve covariance forecasts in some datasets. That does not provide a ready-made OHLC path law for this crypto first-touch problem; the proposed joint kernel still needs its own specification and tests. See Fiszeder, Fałdziński & Molnár (2020/2023): https://doi.org/10.1016/j.jempfin.2019.08.004 and https://doi.org/10.1016/j.jempfin.2022.12.007.
+
+### Layer 3 — deterministic detector and outcome state
+
+Append the already audited deterministic state without changing its rules:
+
+- the rolling OHLC history or expiry-aware extrema needed for Donchian lookbacks 20/40/55/80;
+- each UP/DOWN armed flag for every frozen configuration;
+- Wilder ATR(14) value and warm-up state for first-touch barrier construction;
+- per-asset integrity/segment status and prescribed reset state.
+
+Call this combined deterministic state D_t. The complete candidate state would be:
+
+X_t = (r_t, ε_t, h_t, Q_t, ψ_t, D_t).
+
+If the OHLC kernel is not finite-recursive, then X_t is not a demonstrated finite-dimensional Markov state. If integrity boundaries/reset rules are externally imposed by data availability rather than generated by the model, the analysis must condition on the observed valid segments or explicitly model the observation/missingness mechanism; a reset cannot be treated as a stochastic regeneration event by declaration.
+
+The 24/48-bar first-touch outcomes remain future-path functionals generated from successive OHLC draws. They are not included as known time-t state variables. Their finite horizon does not remove the recursive armed-state memory.
+
+### Parameter and theorem conditions still missing
+
+Even after q_ψ is specified, the following are separate proof obligations:
+
+1. Existence of a stationary/invariant law for the joint return-volatility-correlation-range state, under explicit parameter and innovation assumptions.
+2. A quantitative ergodicity/coupling rate for that full state, not merely for univariate conditional variances.
+3. Adequate moments for the actual timestamp-level event/category statistics and the intended CLT or criterion-inference theorem.
+4. A detector-state coupling result that includes Donchian triggers, armed flags, ATR and OHLC path outcomes.
+5. Correct treatment of integrity segmentation and the conditional training/validation design.
+6. Parameter-estimation uncertainty and any two-step estimation uncertainty for the marginal-volatility and correlation components.
+7. Cross-asset tail calibration and conditional OHLC support/calibration, not only linear residual correlation.
+
+The restrictions a+b<1 and α_i+β_i<1 sometimes used in simple specifications are not, by themselves, a complete proof of geometric ergodicity for this multivariate augmented process, nor do they establish the detector's coupling rate. The exact theorem must match the exact model, innovation law and statistic.
+
+### Falsification questions before any fitting
+
+- Does a close-return VAR(1)-DCC layer remove material linear and nonlinear serial dependence from standardized residuals and their squares, consistently across the chronological eras?
+- Does it reproduce contemporaneous and lagged cross-asset dependence and joint-tail behavior, rather than merely pairwise average correlations?
+- Can a constrained OHLC kernel reproduce open gaps, high-low ranges, close locations, zero-range candles and their joint dependence without assigning mass to impossible OHLC tuples?
+- Does the joint model reproduce empirical first-touch-relevant path properties at the 24/48-bar horizons, without using future data at forecast time?
+- Are fitted state parameters stable enough across training/validation eras and integrity segments to support the intended conditional law?
+- Can the exact parameterized process be shown to possess an invariant law and a usable quantitative convergence rate?
+- Can two copies with different initial detector flags be coupled under common future innovations, with a provable bound for synchronization of the entire detector/output state?
+
+A diagnostic pass is necessary for model adequacy but is not a proof of Markov sufficiency, stationarity, geometric ergodicity or a CLT. Failure of the OHLC kernel or theorem-assumption gate means the Markov route remains unavailable; do not silently fall back to close-only returns for first-touch inference.
+
+### Conclusion
+
+The return-volatility-correlation layer has a clear finite recursive candidate state. The full OHLC layer does not yet have a selected or fully specified feasible-support conditional law. Therefore the combined state X_t is only an architecture sketch, not a completed Markov model. It cannot currently justify historical confidence intervals, CLT inference or the prior 768-cell subsampling results.
+
+The next research task is to compare feasible OHLC observation-kernel designs (joint parametric density versus marginal distributions plus a dependence copula), with explicit zero-range and support handling, and determine which can be mathematically specified without excessive parameters. Do not fit either design before that comparison and a separate authorization.
+
+**Status:** equation/specification audit only. No data, model, parameter, fit, simulation, script, workflow, CSV, event definition, detector code or Pine code changed. No VAR(1)-DCC-GARCH, innovation distribution, OHLC kernel, range recursion, copula, stationarity condition, dependence rate, CLT or inference procedure is approved. Research progress remains 80%; PRs #2, #3 and #4 remain open/unmerged.
