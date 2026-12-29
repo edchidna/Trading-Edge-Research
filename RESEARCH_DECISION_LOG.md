@@ -3696,3 +3696,70 @@ Therefore the earlier finite-window alpha-mixing inheritance argument does not d
 Segment resets make the historical implementation computable but do not prove stationarity or mixing across segments. Code inspection alone cannot establish whether the armed-state process is stationary, mixing, regenerative or sufficiently approximable.
 
 **Status:** read-only source inspection only; scripts not executed or modified; no event ledger, market data, endpoints or inference recalculated. Primitive-moment inference remains proposal-only; research progress remains 80%.
+
+
+## 2026-12-29 — armed-state regeneration and finite-past approximation review (theory only; proposal)
+
+### 1. What a re-arm event does establish
+
+For each direction and detector configuration, the armed flag is a deterministic recursive state driven by the observed price path. After a breakout it is false; it becomes true again only when the documented close returns inside the applicable current Donchian boundary, or when the existing integrity/segment logic resets the detector.
+
+A re-arm is therefore a **synchronizing time for two copies of the Boolean detector state driven by the same future price path**: if one copy began armed and another began disarmed, then after the first qualifying re-arm both copies are armed, and subsequent flag updates agree as long as they receive the same inputs and reset treatment.
+
+This is useful, but it is not by itself a regenerative time for the full market-plus-detector process. The re-arm does not reset price, volatility, the Donchian input window, market regime, or other market history. The post-re-arm market path need not be independent of the pre-re-arm path. A regenerative process requires a stronger post-time independence / cycle-law property, not merely that one internal Boolean variable is overwritten.
+
+### 2. Exact finite-past coupling bound
+
+For a fixed observed price path, compare:
+- the actual recursive armed flag at time t; and
+- a truncated copy initialized as armed at time t−m, then updated using the same price inputs and the unchanged detector rules.
+
+If at least one qualifying re-arm occurs during (t−m,t], the two flags agree by that re-arm and remain equal through t. Consequently, for each direction/configuration,
+
+P(actual flag at t differs from m-past initialized flag at t)
+≤ P(no qualifying re-arm during the previous m bars).
+
+This is an exact pathwise coupling implication; it does not require independence. It provides a candidate finite-past approximation route. For the complete synchronized vector, a simple union bound across all included flags is available, but may be loose and its dimension/family must be frozen.
+
+The bound is not yet a usable NED or mixing rate. It requires a defensible upper bound on the tail probability of the backward time since the most recent re-arm (equivalently, on the forward waiting time to re-arm under a suitable stationary formulation). A geometric tail would be sufficient for many summability goals, but no geometric tail is assumed or demonstrated. Polynomial or heavier tails may be inadequate for the previously proposed CLT/subsampling conditions.
+
+### 3. Why re-arm is not automatically regeneration
+
+A qualifying re-arm is a stopping time with respect to the observed price history under the detector's filtration, but the following do not follow from that fact:
+- the market process after re-arm is independent of its pre-re-arm history;
+- post-re-arm cycles are identically distributed;
+- the current price/Donchian window belongs to an atom or a suitable small set with a valid splitting construction;
+- inter-re-arm times have finite moments or a sufficiently fast tail;
+- the process is stationary across integrity segments or market regimes.
+
+Even if an augmented market state were Markov, return of the Boolean component to true would not generally return the entire augmented state to a fixed atom. A Markov-chain regeneration argument would need a justified state-space model and an appropriate atom/minorisation or splitting construction. No such model or construction is established for this project.
+
+### 4. Requirements for a defensible approximation argument
+
+A future theoretical route would need all of the following, not just an empirical count of re-arms:
+1. Specify the underlying market/data-quality process and filtration, including the finite Donchian input window.
+2. Define the re-arm waiting-time variable separately for UP and DOWN, and for every frozen detector configuration.
+3. Establish a tail bound that is valid under the intended validation law, including treatment of conditional history if the claim is conditional on training.
+4. Show the bound is sufficiently strong for the chosen approximation norm and the exact CLT / criterion-inference theorem. For bounded indicator components, a probability-of-disagreement bound can control Lp approximation error, but the required summability exponent must be derived from the theorem actually used.
+5. Extend the argument to the full timestamp vector, integrity state and up-to-48-bar forward outcomes. The forward horizon adds finite dependence but does not cure an unbounded armed-state memory.
+6. Address stationarity or an explicitly justified locally stationary / segmented alternative. Integrity-boundary resets are deterministic data-quality handling, not automatically probabilistic regeneration.
+
+The coupling bound concerns only the Boolean detector state. It does not establish that the underlying price process is stationary or alpha-mixing, that the full event/category vector has a CLT, or that Romano–Shaikh subsampling conditions hold.
+
+### 5. Integrity segments and initialization
+
+The existing detector initializes its flags at segment boundaries. This makes each historical segment's calculation reproducible, but segment starts are not proven draws from a stationary equilibrium distribution. Different segment lengths, missing-slot patterns, shortened candles and market regimes may produce different distributions. Treating each segment start as a regeneration would be unjustified unless the post-start process law is shown to be independent of the preceding segment and appropriately invariant; no such claim is made.
+
+A burn-in argument would also need a bound on the probability that the initialized flag has not been overwritten by a re-arm after m bars. The same tail probability appears. No burn-in length is selected.
+
+### 6. Literature scope and conclusion
+
+Regenerative-process references define regeneration through independence of the post-regeneration process from the past (with an invariant post-time law / cycle structure), not simply an internal state reset:
+- Thorisson, “The Coupling of Regenerative Processes,” *Advances in Applied Probability* 15(3), 531–561, DOI https://doi.org/10.2307/1426618. The coupling and convergence results require explicit recurrence-time and distributional conditions.
+- Sigman & Wolff, “A Review of Regenerative Processes,” *SIAM Review* 35(2), DOI https://doi.org/10.1137/1035046. Reviews classical independent-cycle regeneration and weaker dependent-cycle extensions.
+- Davidson, *Stochastic Limit Theory*, Chapter 17, “Near-Epoch Dependence,” DOI https://doi.org/10.1093/0198774036.003.0017. NED is a quantitative approximation/dependence concept for functions of mixing processes; naming an approximation does not replace proving its error rate.
+- Glynn, “Some New Results in Regenerative Process Theory” (1982), Stanford technical report. Discusses mixing and CLTs for regenerative processes under additional cycle conditions.
+
+**Research conclusion:** natural re-arm events are not established regeneration points for the full process. They do provide an exact Boolean-state coupling mechanism and a candidate finite-past approximation inequality. Whether that inequality is useful depends on an as-yet-unproved re-arm waiting-time tail bound and separate assumptions for the market process. The current historical subsampling route therefore remains blocked; do not use the bound as if it were an established rate.
+
+**Status:** literature/theory review only. No re-arm frequencies, waiting-time distributions, market-data calculations, simulation, scripts, workflows, CSVs, event definitions, detector code or Pine code were changed. No fixed-age reset or altered detector is proposed. No regeneration, NED, mixing, stationarity, CLT or inference claim is approved. Research progress remains 80%; PRs remain open/unmerged.
