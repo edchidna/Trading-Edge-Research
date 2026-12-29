@@ -6519,3 +6519,56 @@ The latent factors in these examples are integrated out separately for each one-
 Before any fitting, the next specification review must decide whether these restrictions are scientifically acceptable, whether the rare state-coordinate slots are observable often enough, and whether a one-factor Gaussian baseline is an adequate *falsification comparator* rather than an intended production model. If the user does not approve these new assumptions, retain the symbolic likelihood audit and do not implement them.
 
 **Status:** J-min and C-min are explicit illustrative one-factor Gaussian parameterizations with 188 free parameters each, proposed for comparison only. No parameterization, factor, margin, estimator, numerical integration method, fit, simulation, code, workflow, CSV, event definition, detector code or Pine code is approved or changed. Research progress remains 80%; PRs #2, #3 and #4 remain open/unmerged.
+
+
+## 2026-12-29 — read-only OHLC discrete-state support audit (exact source decimals)
+
+### Method
+
+A read-only audit was run against the four existing main-branch CSV files. Their Git blob SHAs match the previously recorded DATA-01 snapshot:
+- BTCUSDT: 794d015f034d7a49ac23437322a5a3bbe0dc9683
+- ETHUSDT: a578079ce8035401bf231336651956e260020e87
+- BNBUSDT: 9e98df11c3bef5bf27a4b7572c24bc13679be01c
+- SOLUSDT: 9dd7e07bc8de9228acdfbb35079c874c1f9dd171
+
+Only exact full-duration 4H rows were admitted, using CloseTime = OpenTime + 14,399,999 ms. Shortened and zero-duration rows were excluded. OHLC equality was evaluated from the original decimal strings using exact decimal arithmetic; no floating-point epsilon, rounding, or atom threshold was introduced. Zero-range was correctly defined as O=H=L=C. A nonzero-range candle with H=max(O,C) and L=min(O,C) is the distinct wickless state, not a zero-range candle.
+
+### Per-asset state counts
+
+State definitions: ZR = zero-range; NW = nonzero-range with neither wick; U = upper wick only; L = lower wick only; B = both wicks.
+
+| Asset | Full-duration rows | ZR | NW | U | L | B |
+|---|---:|---:|---:|---:|---:|---:|
+| BTC | 20,441 | 0 | 2 | 179 | 203 | 20,057 |
+| ETH | 13,993 | 0 | 0 | 103 | 98 | 13,792 |
+| BNB | 13,994 | 0 | 2 | 134 | 313 | 13,545 |
+| SOL | 13,932 | 0 | 0 | 158 | 180 | 13,594 |
+| **Total** | **62,360** | **0** | **4** | **574** | **794** | **60,988** |
+
+There were no malformed rows in this pass. Excluded shortened/zero-duration rows were BTC 21 (20 shortened plus one zero-duration), ETH 6, BNB 6 and SOL 6, consistent with the prior DATA-01 counts.
+
+### Synchronized four-asset support
+
+The four assets have **13,932 common timestamps** at which all four rows are full-duration. On this synchronized subset:
+- BTC: ZR 0, NW 0, U 113, L 121, B 13,698.
+- ETH: ZR 0, NW 0, U 101, L 98, B 13,733.
+- BNB: ZR 0, NW 2, U 133, L 311, B 13,486.
+- SOL: ZR 0, NW 0, U 158, L 180, B 13,594.
+
+Only **38 of the 625** possible joint five-state patterns were observed; 587 were unobserved. The most frequent pattern was B|B|B|B (12,917 synchronized rows). The rarest observed patterns occurred once. The two synchronized BNB wickless rows did not coincide with a wickless row in any other asset.
+
+### Consequence for J-min and C-min
+
+This audit materially weakens the illustrative 188-parameter-per-candidate proposal:
+- The zero-range state has no observations in any asset. Its four state-specific continuous coordinate slots are entirely unsupported.
+- The wickless nonzero-range state has only four observations across the full dataset (two BTC, two BNB); on the synchronized subset, only the two BNB observations remain. Six of its eight cross-asset continuous slots have no observations, and the two BNB slots have only two observations each.
+- Thus at least 10 of the 52 state-coordinate slots have zero empirical support, while two more have only two observations. In the illustrative three-parameter-per-slot continuous specification, 30 parameters correspond to unsupported slots, and the two sparsely observed slots cannot support their six parameters each without strong sharing assumptions.
+- The discrete pattern support is also extremely sparse: most possible joint patterns are unobserved. A 625-cell unrestricted joint categorical mass is not estimable from these data.
+
+This does **not** establish that zero-range or wickless candles are impossible in the underlying process. It establishes only that the frozen historical source snapshot provides no or very few exact observations under the stated full-duration/exact-decimal rule. The source precision/rounding interpretation remains unfrozen; any alternative precision rule would be a new classification sensitivity and must be disclosed before it is used.
+
+### Decision consequence and next gate
+
+Do not fit J-min or C-min as written. Their 188-parameter counts are arithmetic counts for illustrative structures, not evidence of estimability. A future candidate would need a principled, predeclared way to share or regularize rare-state parameters and represent unobserved boundary states, or it should restrict its estimand/support explicitly. It must not silently merge categories, smooth zeros with epsilon, or claim empirical calibration for unobserved states. The next specification task is to assess support-preserving simplifications and whether the intended forecast domain can be limited to the empirically observed state support without invalidating the OHLC generator's support.
+
+**Status:** read-only source-support audit completed; no CSV, script, workflow, model or parameter was changed or fitted. This is a data-support finding, not an approval to redefine the atom rule or drop boundary states. Research progress remains 80%; PRs #2, #3 and #4 remain open/unmerged.
