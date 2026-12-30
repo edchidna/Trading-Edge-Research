@@ -11604,3 +11604,60 @@ A clean sufficient assumption can be stated directly as a triangular-array weigh
 uniformly over admissible centres and score coordinates. This is exactly the coupled-score covariance-row condition needed for local freezing, but is a high-level condition, not yet derived from the candle-level flip probability. To derive it, establish explicit discrepancy-weighted cumulant and pairing bounds from a common-innovation representation, with uniform constants and the actual lag-index geometry. A marginal flip bound alone is insufficient.
 
 **Decision:** withdraw the O(eta log(1/eta)) and O(L eta log(1/eta)) rates as established consequences; retain them only as superseded exploratory calculations. The coupled-score row gate is open. The local-freezing result remains conditional on the direct weighted covariance condition above. No wick formulas, zero-range convention, dependence model, estimator, bandwidth, lag cutoff or implementation is selected. No data or code was changed. Progress remains 80%.
+
+
+## 2026-12-30 — Conditional four-time expansion restores a valid coupled-score route
+
+The endpoint-distance shortcut is withdrawn, but the four-time covariance expansion gives a more appropriate route that handles interlaced lag pairs.
+
+For a scalar coordinate, let \(\delta_t=X_t-\widetilde X_t\) and
+\[
+\Delta Z_{t,h}=X_tX_{t-h}-\widetilde X_t\widetilde X_{t-h}
+=\delta_tX_{t-h}+\widetilde X_t\delta_{t-h}.
+\]
+For each covariance between two such terms, use the exact identity
+\[
+\operatorname{Cov}(A_1A_2,B_1B_2)
+=\operatorname{cum}(A_1,A_2,B_1,B_2)
++\operatorname{Cov}(A_1,B_1)\operatorname{Cov}(A_2,B_2)
++\operatorname{Cov}(A_1,B_2)\operatorname{Cov}(A_2,B_1).
+\]
+This produces mixed fourth-cumulant terms and two covariance-pairing terms. It does not require non-interlaced endpoints.
+
+For a stationary coupled pair (or a triangular-array version with the same bounds uniformly in time and centre), assume:
+1. The joint causal vector \((X_t,\widetilde X_t)\) has uniform GMC(4), with common geometric constants.
+2. The flags are bounded and \(P(X_t\ne\widetilde X_t)\le\eta\) uniformly, so \(\|\delta_t\|_2=O(\sqrt\eta)\).
+3. The resulting covariance decay bounds hold uniformly for discrepancy coordinates and ordinary coordinates.
+
+The physical-dependence bound and Cauchy–Schwarz then give the envelopes
+\[
+|\operatorname{Cov}(\delta_0,\delta_r)|
+\le C\min(\eta,\rho^{|r|}),\qquad
+|\operatorname{Cov}(\delta_0,V_r)|
+\le C\min(\sqrt\eta,\rho^{|r|}),
+\]
+for any bounded coordinate V of the joint vector (with constants uniform over the finite vector). Summation yields
+\[
+\|\gamma_{\delta\delta}\|_1
+=O\{\eta[1+\log(1/\eta)]\},\quad
+\|\gamma_{\delta V}\|_1
+=O\{\sqrt\eta[1+\log(1/\eta)]\}.
+\]
+
+For the covariance pairings, the lag-index sums can be rearranged by the differences \(r+h-k\) and \(h+k\). Each difference occurs at most L times in the h,k rectangle. After the score's 1/L normalization, the aligned pairing is bounded by
+\(C\|\gamma_{\delta\delta}\|_1\|\gamma_{VV}\|_1\), and the crossed pairing by products of discrepancy-to-ordinary covariance \(\ell^1\) norms. Thus all pairing contributions are
+\[
+O\{\eta[1+\log(1/\eta)]^2\}.
+\]
+The mixed fourth-cumulant terms are absolutely summable over their three relative indices under joint GMC(4); their contribution after division by L is O(1/L).
+
+Consequently, for L→∞, the coupled score has the conditional row bound
+\[
+\sum_r|\operatorname{Cov}(D_{0,L},D_{r,L})|
+=O\left(\eta[1+\log(1/\eta)]^2+L^{-1}\right).
+\]
+This handles interlaced configurations and is sharper/more defensible than the withdrawn minimum-endpoint-distance argument.
+
+**Important scope:** the result is established here as a conditional stationary lemma and a candidate uniform triangular-array lemma. The extension to the actual local nonstationary array requires uniform time-indexed mixed-cumulant summability and covariance-decay bounds, including cross-covariances between actual and frozen coordinates. Marginal GMC statements alone do not establish a common joint causal representation. Actual wick-flag GMC, common innovations, small-range/anti-concentration conditions and uniform constants remain unverified.
+
+**Decision:** use the four-time cumulant-plus-pairing expansion as the preferred route. Supersede the withdrawn O(L eta log(1/eta)) endpoint-distance rate. Retain the direct weighted covariance condition as the formal gate until the uniform triangular-array assumptions are proved. No wick formula, zero-range convention, estimator, bandwidth, lag cutoff or implementation is selected. No data or code was changed. Progress remains 80%.
