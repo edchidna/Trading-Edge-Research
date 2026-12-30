@@ -11083,3 +11083,43 @@ This decomposition shows why the iid Rademacher diagnostic is special: there \(\
 **Implication:** for the general flag process, the martingale and predictable components may both contribute to the limiting variance. A valid route must establish a joint CLT (or a direct quadratic-form CLT for their sum), including their cross-covariance. It is not valid to retain only the latest-innovation martingale term unless a separate condition makes the predictable component negligible.
 
 **Next task:** derive covariance/cumulant row bounds for \(R_{t,L}\) and its cross-covariance with D, preferably by a finite-memory approximation and the existing Shao–Wu quadratic-form block argument. Determine whether their combined variance has a finite nonzero limit after the L^{-1/2} normalization. The iid example remains diagnostic only.
+
+
+## 2026-12-30 — Markov diagnostic: the predictable lag-score component is non-negligible
+
+The next-step decomposition was tested on a stationary centered binary two-state Markov chain. Let X_t∈{-1,1} and
+\[
+E(X_t\mid\mathcal F_{t-1})=aX_{t-1},\qquad |a|<1.
+\]
+This chain is geometrically mixing; it admits a causal common-uniform construction in which two copies coalesce geometrically. Its conditional mean is exactly \(\mu_t=aX_{t-1}\).
+
+For unit lag weights, the predictable component is
+\[
+R_{t,L}=\frac a{\sqrt L}\sum_{h=2}^{L}
+\{X_{t-1}X_{t-h}-a^{h-2}\}
+=\frac a{\sqrt L}\left[
+X_{t-1}\sum_{k=1}^{L-1}X_{t-1-k}
+-\sum_{k=1}^{L-1}a^{k-1}\right].
+\]
+The h=1 term vanishes because X_{t-1}²=1. Since the stationary Markov chain has summable autocovariances, the variance of its length-(L−1) partial sum is asymptotic to
+\[
+(L-1)\frac{1+a}{1-a}.
+\]
+The leading random term in R has that same second moment because X_{t-1}²=1. Its mean correction is bounded as L grows. Therefore, for fixed a≠0,
+\[
+\operatorname{Var}(R_{t,L})\longrightarrow
+a^2\frac{1+a}{1-a}>0.
+\]
+Thus the predictable component is genuinely order one in L2 in this simple geometrically dependent binary process. It cannot be discarded on the basis of GMC/geometric mixing alone.
+
+There is also an exact one-sided orthogonality fact. Since D_t is a martingale difference and R_s is \(\mathcal F_{s-1}\)-measurable,
+\[
+\operatorname{Cov}(D_t,R_s)=0\quad\text{whenever }t\ge s.
+\]
+The opposite time ordering, \(\operatorname{Cov}(R_s,D_t)\) with t<s, is not forced to vanish. Consequently the long-run variance of D+R must retain the nonzero time-ordered cross-covariances; contemporaneous orthogonality is not enough to remove the cross term from the long-run variance.
+
+**What this diagnostic establishes:** the predictable part may have a nonzero limiting variance even for a simple finite-state chain with geometric dependence. The full score must be handled as D+R, or directly as a quadratic-form/lag-product statistic. It also provides a stationary benchmark in which the augmented process (X_t,μ_t) is geometrically dependent.
+
+**What it does not establish:** a general covariance/cumulant envelope for R or D×R under GMC(4) alone; a locally stationary triangular-array extension; or a uniform-in-time Gaussian approximation. The Markov transition structure is illustrative, not an assumption about wick flags.
+
+**Next task:** use the Markov benchmark to derive the exact covariance structure of the combined D+R score and identify which bounds depend on the Markov property. Then formulate the weakest general stationary quadratic-form condition that controls the predictable component and ordered cross-covariances. Keep local weighting, DATA-01 segment interiors, and uniform-center inference as separate proof gates. No estimator, bandwidth, lag cutoff, model, bootstrap or implementation is selected. Overall progress remains 80%.
