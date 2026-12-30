@@ -5402,5 +5402,5 @@ A single average of local correlations is not automatically a suitable substitut
 **References:**
 - Hounyo, U. (2023), “A Wild Bootstrap for Dependent Data,” *Econometric Theory* 39(2), 264–289. DOI https://doi.org/10.1017/S0266466621000487.
 - Lin, Y., Song, M. and van der Sluis, B. (2024 manuscript), “Bootstrap Inference for Linear Time-Varying Coefficient Models in Locally Stationary Time Series,” local blockwise wild bootstrap. https://pure.eur.nl/ws/portalfiles/portal/145170043/LSS_LBWB_full_manuscript.pdf.
-- Rho, Y. and Shao, X. (2018), “Bootstrap-assisted unit root testing with piecewise locally stationary errors,” *Econometric Theory*. DOI https://doi.org/10.1017/S0266466617000128.
+- Rho, Y. and Shao, X. (2019; published online 2018), “Bootstrap-assisted unit root testing with piecewise locally stationary errors,” *Econometric Theory* 35(1), 142–166. DOI https://doi.org/10.1017/S0266466618000038.
 - Kirch et al. (2017), “Moving Fourier Analysis for Locally Stationary Processes with the Bootstrap in View,” *Journal of Time Series Analysis*. DOI https://doi.org/10.1111/jtsa.12241.
