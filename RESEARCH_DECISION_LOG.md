@@ -5870,3 +5870,26 @@ No data-derived local moments, bandwidths, curves, estimates, bootstrap, simulat
 - Truquet, L. (2019), “Local stationarity and time-inhomogeneous Markov chains,” *Annals of Statistics* 47(4), 2023–2050. https://doi.org/10.1214/18-AOS1739.
 - Karmakar, S., Richter, S. and Wu, W.B. (2022), “Simultaneous Inference for Time-Varying Models,” *Journal of Econometrics* 227(2), 408–428. https://doi.org/10.1016/j.jeconom.2021.03.002.
 - Zhou, Z. and Wu, W.B. (2010), “Simultaneous Inference of Linear Models with Time Varying Coefficients,” *Journal of the Royal Statistical Society: Series B* 72(4), 513–531. https://doi.org/10.1111/j.1467-9868.2010.00743.x.
+
+
+## 2026-12-30 — nonstationary scalar local-mean SCB theorem candidate (proposal only)
+
+Audited Bonnerjee, Karmakar and Wu, “Gaussian Approximation for Non-Stationary Time Series with Optimal Rate and Explicit Construction,” including Conditions 2.1–2.2, Theorem 2.4 and Section 4.2 / Theorem 4.1.
+
+**Finding:** This is the strongest scalar simultaneous-confidence-band candidate identified so far. Under a causal independent-innovation representation, uniform polynomially decaying functional dependence, truncated uniform integrability, a sufficiently smooth mean curve, and a regular deterministic observation-time density, the paper obtains a supremum-over-time Gaussian approximation for a local-linear estimator. Its jackknife bias-corrected construction uses the maximum of the approximating Gaussian smoother to form a simultaneous band. The irregular design is of quantile-grid form with a smooth density bounded above and away from zero.
+
+**Potential use:** If each of the 36 bounded moment coordinates independently satisfies the scalar theorem, Bonferroni at alpha/36 yields joint coverage over all coordinates and all times. Dependence between the 36 coordinates does not invalidate the union bound. This avoids requiring a bespoke 36-dimensional maximum theorem, but does not relax the validity requirements for any scalar band.
+
+**Unresolved compatibility:**
+- Boundedness makes the tail/truncation requirement straightforward, but does not establish a causal innovation representation or the required uniform dependence-decay rate.
+- The eight wick flags are price-derived and overlapping; no qualifying uniform physical-dependence bound has been established.
+- The theorem's irregular design is a smooth quantile-type grid, not the actual DATA-01 pattern of deterministic missing slots, shortened candles and 43 hard integrity segments.
+- Independent short-segment inference may fail asymptotic sample-size requirements; bridging hard boundaries is prohibited.
+- Smooth mean assumptions do not cover unmodelled abrupt changes. Piecewise domains would need predeclared boundaries and separate boundary treatment.
+- Practical variance-clock estimation and exact theorem bandwidth/exponent restrictions still need detailed audit.
+
+**Decision status:** Not adopted. Strongest candidate, not a validated method. Continue read-only theorem and design-compatibility research. If assumptions cannot be defended, keep local moments descriptive and do not manufacture nominal bands.
+
+No data-derived estimates, bandwidths, standard errors, confidence bands, bootstrap, simulation or p-values were computed. No code, data, workflow or Pine files changed.
+
+Reference: Bonnerjee, S., Karmakar, S. and Wu, W.B., “Gaussian Approximation for Non-Stationary Time Series with Optimal Rate and Explicit Construction,” forthcoming in *The Annals of Statistics*. https://sayarkarmakar.github.io/publications/aos.pdf
