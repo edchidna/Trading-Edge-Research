@@ -11905,3 +11905,12 @@ The full `research-protocols/ai-trading-edge-analytical-specification-v1.md` (22
 **Decision:** do not infer flag formulas, thresholds, lookbacks, equality conventions, or zero-range behavior. Do not select a finite-state Markov representation, quantization, or state compression. The next prerequisite is recovery of the original governing wick-flag specification/source. Once recovered, enumerate each flag's exact input history and output map, then derive the minimum sufficient state and assess whether any Markov/mixing model is defensible. Until then, the direct joint-beta-mixing and common-innovation GMC routes remain conditional proof routes, not established properties of the project flags.
 
 No market data were inspected or changed. No scripts, workflows, models, estimators, or Pine code were changed. Progress remains 80%.
+
+
+## 2026-12-30 — Clarification: candle geometry is known, but the eight wick flags are not
+
+A prior-conversation recovery adds a limited geometric fact without resolving the flag definitions. For a candle with OHLC values O,H,L,C, define range R=H-L, upper wick U=H-max(O,C), lower wick D=min(O,C)-L, and body magnitude B=|C-O|. For R>0, the normalized components satisfy U/R + D/R + B/R = 1. This is an algebraic candle-geometry identity, not an approved set of wick flags.
+
+The eight operational flag formulas remain unavailable: no mapping from these components to eight binary outputs, thresholds, candle windows/lookbacks, comparison inclusivity, or zero-range behavior has been recovered. The previously mentioned 0.60/0.40 close-location thresholds were examples only, not approved rules. The separate experimental 0.5-ATR wick-warning comparison does not define these flags and had rejected wick as a standalone trigger; it must not be repurposed as their definition.
+
+**Decision:** preserve the geometry identity as known background only. Do not infer any of the eight flags from it, and do not treat illustrative thresholds or the separate wick-warning experiment as governing specifications. The minimum-state and dependence-model work remains blocked on the exact flag output map and edge-case conventions. No data or code changed. Progress remains 80%.
