@@ -8231,3 +8231,10 @@ e_{s+m}\le(1-\varepsilon)^m e_s+\epsilon_n/\varepsilon.
 \]
 
 **Decision:** record this as a concrete but strong sufficient construction for both joint-pair mixing and local mismatch control. It is not established for the project. A deterministic shift-register state may prevent one-step common minorization; a multi-step minorization would need proof. The exact wick flags/lookbacks/edge rules remain unavailable, so no state model can yet be specified. No quantization, data or code changed; progress remains 80%.
+
+
+## 2026-12-31 — Conditional multi-step minorization for finite-memory shift-register states
+
+A finite-memory shift-register can admit a common minorization after m steps even though its one-step transition has deterministic shift coordinates. If the output alphabet has size M, the output process is exactly order-m Markov, and every next-symbol probability is uniformly at least p_*>0 for all histories/times and both actual and frozen models, then every length-m future block has probability at least p_*^m. The m-step state kernels therefore share the minorization εν with uniform ν on the M^m possible blocks and ε=M^m p_*^m. This gives geometric mixing at block boundaries. If the one-step actual/frozen conditional laws are within δ_n in total variation, sequential maximal coupling bounds the m-step path discrepancy by mδ_n; fixed m and δ_n=O(b_n) therefore give O(b_n) local mismatch.
+
+**Decision:** retain this only as a conditional finite-alphabet/order-m Markov construction. The binary wick-flag vector is not known to be finite-order Markov; hidden OHLC geometry or latent regimes may be needed. The eight exact flag definitions/lookbacks remain missing, so no state or alphabet can be selected. No quantization, data or code changed; progress remains 80%.
