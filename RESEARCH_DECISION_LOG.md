@@ -7576,3 +7576,36 @@ It yields covariance row sum O(L), bracket variance O(mL), and bracket fluctuati
 **Next task:** determine whether the pair-response cumulant bounds follow from causal GMC(8) plus a suitable fourth-order cumulant summability condition; separately derive or refute the predictable-variance projective envelope. If either requires an additional high-level assumption, state it explicitly and assess model-verifiability. Frozen-to-actual transfer and uniform-in-u inference remain open.
 
 No implementation, estimator, lag cutoff, bandwidth, data run, script, workflow or Pine code is selected. Overall progress remains 80%.
+
+
+## 2026-12-30 — Corrections: fourth-order response cumulants and predictable-bracket covariance
+
+Two mathematical corrections supersede parts of the preceding pair-response decision.
+
+**1. Fourth moment requires fourth-order, not third-order, cumulants.** For the centered response sum \(S_{r,L}=\sum_{h≤L}a_hR_{r,h}\),
+\[
+E(S_{r,L}^4)=3\{\operatorname{Var}(S_{r,L})\}^2+
+\sum_{h_1,h_2,h_3,h_4≤L}a_{h_1}a_{h_2}a_{h_3}a_{h_4}
+\operatorname{cum}(R_{r,h_1},R_{r,h_2},R_{r,h_3},R_{r,h_4}).
+\]
+The correct sufficient response-array condition is therefore the four-index absolute cumulant bound
+\[
+\sum_{h_1,h_2,h_3,h_4≤L}|\operatorname{cum}(R_{r,h_1},R_{r,h_2},R_{r,h_3},R_{r,h_4})|
+≤CL\rho^{4r},
+\]
+alongside the previous covariance bound \(\sum_{h,k≤L}|\operatorname{Cov}(R_{r,h},R_{r,k})|≤CL\rho^{2r}\). These imply \(\|\sum_h a_hR_{r,h}\|_4=O(\sqrt L\rho^r)\). The earlier third-order cumulant condition is withdrawn.
+
+**2. GMC(4/8) does not automatically imply the conditional response-array envelope.** Shao–Wu's GMC(4) cumulant result concerns fourth-order cumulants of a single stationary causal process. The response array \(R_{r,h}=\mathcal P_0(X_rX_{r+h})\) is a two-index conditional projection of future-pair products. A uniform causal stationary representation in h, with cumulant constants decaying as \(\rho^{4r}\), has not been established. Thus the raw-process theorem cannot simply be applied to R.
+
+**3. Predictable-bracket covariance implication corrected.** The previously stated flat projective envelope O(1) for k≤L plus geometric tail does not by itself imply covariance row sum O(L); a crude projection-product inequality can give O(L²). The clean sufficient bracket condition is now stated directly:
+\[
+\sup_{m,L}\sum_{h\in\mathbb Z}|\operatorname{Cov}(V_s,V_{s+h})|≤CL,
+\quad V_s=E(D_s^2\mid\mathcal F_{s-1}).
+\]
+This yields bracket variance O(mL) and fluctuation O_p(√(L/m)). Any projective substitute must be shown to imply this rate with a valid L-dependent bound; the earlier flat envelope is insufficient.
+
+**Status:** the L2 martingale approximation result is unaffected. The L4 increment bound is conditional on the corrected four-index response cumulant envelope. The bracket CLT is conditional on the direct O(L) covariance row bound or a rigorously derived substitute. The frozen-regime martingale CLT remains open.
+
+**Next task:** investigate (i) whether the corrected pair-response cumulant envelope follows from GMC(8) plus a uniform causal response representation; (ii) whether the O(L) bracket row bound follows from response-process coupling; and (iii) whether a self-normalized, multiplier or block-bootstrap route avoids these unresolved martingale conditions. No inference method or implementation is selected. Progress remains 80%.
+
+**Reference:** Shao and Wu (2007), *Asymptotic Spectral Theory for Nonlinear Time Series*, Annals of Statistics 35(4), 1773–1801, especially the fourth-cumulant summability result for a single GMC(4) causal process. See also Shao and Wu (2004) for the GMC-to-cumulant implication. This literature result does not directly cover the conditional pair-response array.
