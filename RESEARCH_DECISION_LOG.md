@@ -6695,3 +6695,57 @@ This is a conservative bound, not an optimized rate or a certified joint bandwid
 - Re-derive the joint conditions on m=nb, L and b only after choosing which centering strategy is defensible. Do not infer a bandwidth or lag sequence from the partial rates.
 
 **Corrected conclusion:** exact PSD and the interior overlap result are established algebraically under the candidate assumptions. The centering error remains open and is more restrictive than previously stated. The prior claimed normal-equation cancellation is explicitly superseded by this correction. No estimator, kernel, bandwidth, lag cutoff, boundary treatment, segment eligibility rule, data run, inference, script, workflow or Pine implementation is selected or changed.
+
+
+## 2026-12-30 — Refined stochastic bound for square-root HAC centering
+
+**Further refinement; conditional bound, not a completed consistency theorem.** The preceding correction used a crude bounded-score bound for X'r_L. Under the same uniform summable-covariance dependence condition used for local means, this term admits a sharper stochastic bound because r_L is deterministic conditional on u, b and L.
+
+Let m=nb, assume S_1\asymp m, bounded a_i and scores, and a uniform summable covariance bound for the centered score vector. From \(\|r_L\|_\infty=O(L^2/m)\),
+\[
+\operatorname{Var}(X'r_L)
+\preceq C\sum_i a_i^2r_{L,i}^2
+=O(L^4/m),
+\]
+entrywise, hence \(X'r_L=O_p(L^2/\sqrt m)\) for fixed p. Therefore
+\[
+\frac{X'r_L}{S_1}=O_p(L^2/m^{3/2}),\qquad
+\frac{a'r_L}{S_1}=O(L^2/m).
+\]
+These bounds use summable covariance of the score sequence; geometric mixing plus bounded scores is one sufficient route under the stipulated model, but uniformity over u and the actual flag construction still needs justification.
+
+With \(d=\widehat g-g=O_p(m^{-1/2}+b)\), the exact centering expansion from the correction is consequently bounded by
+\[
+O_p\{L(m^{-1}+b^2)\}
++O_p\{(L^2/m^{3/2})(m^{-1/2}+b)\}
++O_p\{(L^2/m)(m^{-1}+b^2)\}.
+\]
+The second and third terms are negligible if both \(L/m\to0\) and \(Lb^2\to0\): for example,
+\[
+\frac{L^2b}{m^{3/2}}
+=\frac Lm\sqrt{\frac Lm\,Lb^2},
+\qquad
+\frac{L^2b^2}{m}
+=\frac Lm\,Lb^2.
+\]
+Thus the leading centering requirement suggested by this bound is
+\[
+L/m\to0,\qquad Lb^2\to0,
+\]
+in addition to the local-mean rate and the stated dependence/kernel assumptions. The second condition is not implied by the first. It arises because only an O(b) local-mean bias bound is currently justified. A symmetric kernel with a sufficiently smooth mean curve or a local-linear mean fit may improve the bias order, but that would require new assumptions and a fresh derivation; neither is selected.
+
+Combining only the presently derived candidate components gives the provisional interior target
+\[
+\|\widehat\Omega_L(u)-\Omega(u)\|
+=O_p(\sqrt{L/m})+O(1/L)+O(b)
++\text{finite-array/local-drift remainder}
++\text{uniform-centering remainder},
+\]
+where the centering remainder is conditionally controlled by the bounds above. A possible sufficient regime for the *listed* terms is
+\[
+b\to0,\quad m=nb\to\infty,\quad
+L\to\infty,\quad L/m\to0,\quad Lb^2\to0.
+\]
+This is still not a certified consistency theorem: growing-lag finite-array approximation, uniformity in u, boundary behavior, and the actual flag-process dependence assumptions remain open.
+
+**Research implication:** square-root localization remains the leading PSD construction candidate, but the corrected centering analysis now exposes an additional bandwidth/lag compatibility condition. Do not select numerical rates or infer practical feasibility until the remaining local-array and uniformity terms are proved. No data, estimates, inference, scripts, workflows or Pine code changed.
