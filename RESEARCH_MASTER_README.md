@@ -12716,3 +12716,121 @@ Csum_{r,k}ho^{|r-k|+|r+h|}
 also uniformly in h. These reindexing bounds do not require stationarity. The fourth-cumulant largest-gap argument is unchanged.
 
 **Correction:** interpret the previous (gamma(r)) notation as the stationary special case only; the uniform nonstationary pair-covariance bounds above are the intended general proof. The conclusion remains conditional on a uniform local beta envelope and bounded scores. No data, code, model or tuning parameters changed; progress remains 80%.
+
+
+## 2026-12-31 — Conditional pointwise growing-lag Bartlett HAC consistency under geometric beta mixing
+
+This section completes the stochastic variance step left open in the pointwise square-root-localized Bartlett HAC proof. It does not select the estimator or its tuning sequence.
+
+### 1. Stochastic error from the double-lag covariance-row bound
+
+Use the candidate estimator and notation from the 2026-12-30 pointwise HAC section. Let (Q_{t,h}^{ab}) be the centered lag-product score and suppose:
+- the score dimension p is fixed;
+- score coordinates are uniformly bounded;
+- the local score array has a uniform geometric beta-mixing envelope, hence the double-lag row bound already derived:
+[
+sup_hmax_{a,b,c,d}sum_{k,r}
+|operatorname{Cov}(Q_{t,h}^{ab},Q_{t-r,k}^{cd})|le C_Q;
+]
+- local taper weights are bounded, (S_1asymp m), and the pair coefficient (a_ta_{t-h}/S_1le C/m), uniformly for included pairs;
+- all lagged pairs remain within one admissible local window and DATA-01 integrity segment.
+
+For one matrix entry, write the centered stochastic part as
+[
+sum_{|h|le L}w_hsum_t c_{t,h}Q_{t,h},
+qquad |c_{t,h}|le C/m.
+]
+Its variance is bounded by
+[
+egin{aligned}
+operatorname{Var}(cdot)
+&le rac{C}{m^2}
+sum_{|h|le L}sum_t
+sum_{|k|le L}sum_s
+|operatorname{Cov}(Q_{t,h},Q_{s,k})|\
+&le rac{C}{m^2}(2L+1)m C_Q
+=O(L/m).
+end{aligned}
+]
+The last inequality uses the uniform row bound, with (r=s-t), and at most O(m) choices of t. Chebyshev gives an entrywise (O_p(sqrt{L/m})) rate. Since p=36 is fixed, equivalence of finite-dimensional matrix norms gives
+[
+|widehatOmega_L-EwidehatOmega_L|_{op}
+=O_p(sqrt{L/m}).
+]
+This establishes the candidate stochastic order under the stated local beta-mixing and weight assumptions. It does not require different lags to be independent. If the center ranges over a finite set of size J, a direct union-Chebyshev bound is (O_p(sqrt{JL/m})); a sharper logarithmic uniform rate needs a maximal/block argument for the HAC matrix process itself and is not implied by the mean-process result alone.
+
+### 2. Bias terms under summable local covariance smoothness
+
+Let (Gamma_h(u)) be the frozen local covariance at lag h. Geometric beta mixing and bounded scores imply uniform geometric covariance decay, so
+[
+sum_h(1+|h|)sup_u|Gamma_h(u)|<infty.
+]
+This controls the Bartlett downweighting and omitted-tail terms by O(1/L), and the compactly supported smooth-taper overlap term by O(1/m), for L=o(m) and an interior window with full lag padding.
+
+The time-variation term requires a distinct smoothness condition; mixing alone does not provide it. A sufficient condition is a within-regime derivative envelope
+[
+sum_{hinmathbb Z}sup_u
+|partial_uGamma_h(u)|<infty,
+]
+together with a uniform local-array-to-frozen-covariance approximation whose aggregate error over (|h|le L) is (O(L/n)). Then the time-variation contribution is (O(b+L/n)). This is the summable derivative condition already identified in the candidate decomposition; it is not inferred solely from beta mixing. Under these conditions the true-mean-centered expectation bias is
+[
+O!left(b+rac Ln+rac1m+rac1Light).
+]
+If only (sum_hsup_u|Gamma_h(u)|<infty) is available, retain the more conservative overlap term O(L/m), and do not claim the O(1/m) refinement.
+
+Combining stochastic and bias terms gives the conditional pointwise rate
+[
+|widehatOmega_L-Omega(u_0)|_{op}
+=O_p!left(
+sqrt{rac Lm}
++b+rac Ln+rac1m+rac1L
+ight)
+]
+for true-mean centering, under the stronger first-moment covariance and summable derivative assumptions. With weaker overlap control, replace (1/m) by (L/m).
+
+### 3. Estimated-mean and DATA-01 conditions remain separate
+
+The existing exact rank-one centering identity and its conditional error bound must still be added. Under its stated bounded-score, local-drift, covariance, and square-root-kernel assumptions, sufficient centering conditions include
+[
+L/m	o0,qquad Lb^2	o0,qquad
+L^2b/m^{3/2}	o0.
+]
+Do not treat the new stochastic variance calculation as proving these centering conditions. Nor does it authorize a local-linear mean fit or a replacement of the approved score definitions.
+
+All terms in each lag product must remain in the same valid DATA-01 segment and local window. Windows crossing missing slots, shortened/invalid rows, or chronological partition boundaries are inadmissible; no padding across such boundaries is allowed.
+
+A compact sufficient pointwise tuning window for this conditional result is
+[
+L	oinfty,quad m	oinfty,quad L/m	o0,quad
+b	o0,quad L/n	o0,
+]
+plus the displayed centering conditions and summable within-regime covariance-derivative assumption. This is a rate window, not a chosen numerical bandwidth or lag cutoff.
+
+### 4. Variance nondegeneracy is not implied by mixing
+
+Geometric beta mixing and boundedness imply finite long-run covariance, but they do not imply that it is positive definite or that every coordinate has positive long-run variance. Constant flags, duplicate coordinates, deterministic relations among flags, or cancellation in a linear combination can make the matrix singular.
+
+For coordinatewise standardized inference, a sufficient explicit condition is
+[
+inf_{uinmathcal U}min_{1le jle p}
+Omega_{jj}(u)ge c_0>0.
+]
+For procedures requiring matrix inversion, whitening, or a nondegenerate p-dimensional Gaussian density, require the stronger
+[
+inf_{uinmathcal U}lambda_{min}{Omega(u)}ge c_0>0.
+]
+An upper bound on (lambda_{max}) follows from the summable covariance envelope. A useful sufficient structural condition for the lower eigenvalue is a martingale-coboundary decomposition of the centered score,
+[
+X_t=D_t+G_{t-1}-G_t,
+]
+where (D_t) is a p-vector martingale difference and
+[
+E(D_tD_t'midmathcal F_{t-1})succeq c_0 I_p
+]
+uniformly. Under the usual square-integrability and stationarity/local-limit conditions, the long-run covariance is (E(D_tD_t')), hence bounded below. This is a strong sufficient condition, not a consequence of the raw-state Doeblin assumption, and it is not established for the 36 binary/product coordinates.
+
+For a max-type simultaneous band, full matrix positive definiteness may not be necessary if all marginal variances are bounded away from zero and the Gaussian approximation is valid; singular cross-coordinate correlation can be allowed by some max-statistic results. The exact nondegeneracy condition must therefore match the eventual inferential statistic. No such statistic is selected.
+
+### 5. Current conclusion
+
+The pointwise stochastic variance order (O_p(sqrt{L/m})) is now conditionally derived from the geometric beta-mixing double-lag row bound. Together with the already-recorded bias and estimated-centering identities, this gives a complete conditional pointwise consistency route for the square-root-localized Bartlett candidate. It is not an unconditional project guarantee: the raw-state Markov representation, kernel contraction/closeness, exact wick flags and finite lookback, summable covariance-derivative condition, and relevant variance lower bound remain unverified. Uniform-in-center HAC consistency and a 36-coordinate simultaneous Gaussian approximation remain open. No estimator, kernel, bandwidth, lag cutoff, data run, model, script, workflow or Pine code was selected or changed; progress remains 80%.
