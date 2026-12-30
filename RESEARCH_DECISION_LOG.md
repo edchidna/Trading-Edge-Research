@@ -5603,3 +5603,59 @@ No change-point detection, local-correlation estimation, bandwidth selection, bo
 - Dette, H., Wu, W. and Zhou, Z. (2019), “Change Point Analysis of Correlation in Non-stationary Time Series,” *Statistica Sinica* 29(2), 611–643. https://doi.org/10.5705/ss.2016.0493.
 - Zhang, T. and Shao, Y. (2024), “Time-Varying Correlation for Noncentered Nonstationary Time Series: Simultaneous Inference and Visualization,” *Statistica Sinica* 34(4), 2141–2160. https://doi.org/10.5705/ss.202022.0244.
 - Ng, W.L. et al. (2026 preprint), “Inference for Multiple Change-points in Piecewise Locally Stationary Time Series.” https://arxiv.org/abs/2601.07400.
+
+
+## 2026-12-30 — categorical locally stationary processes as a binary-data alternative (proposal only)
+
+### Why this literature matters
+
+The Zhang–Shao and Dette–Wu–Zhou frameworks impose strong stochastic-Lipschitz conditions directly on the observed series in high (L^q) norms. For a binary process whose Bernoulli law changes smoothly, the (L^q) distance between coupled observations can scale as the (q)-th root of the probability of a state change. This makes their high-order stochastic-Lipschitz assumptions potentially restrictive for smoothly varying binary wick flags.
+
+A more natural theory for categorical observations is Truquet's work on locally stationary, time-inhomogeneous Markov chains and categorical time series:
+
+- Truquet (2019), “Local stationarity and time-inhomogeneous Markov chains,” *Annals of Statistics* 47(4), 2274–230 ಸಮಯ? DOI 10.1214/18-AOS1739. It develops local approximation for time-inhomogeneous Markov chains using contracting Markov kernels, including finite-state chains with time-varying transition matrices.
+- Truquet (2020), “A perturbation analysis of Markov chains models with time-varying parameters,” *Bernoulli* 26(4), 2876–2906, DOI 10.3150/20-BEJ1210. It studies regularity/differentiability of invariant distributions for locally stationary Markov models, including categorical examples.
+- Truquet (2020), “Coupling and perturbation techniques for categorical time series,” *Bernoulli* 26(4), 3249–3279, DOI 10.3150/20-BEJ1225. It develops dependence, stationarity and ergodicity results for autoregressive categorical series with potentially infinite-order dependence and exogenous covariates.
+
+The accompanying categorical-process framework explicitly covers binary and multinomial series with time-varying transition probabilities. It controls local approximations of expectations and mixing, rather than requiring a continuous-valued derivative process for the observed categorical state. This is a better conceptual match to wick flags.
+
+### A possible finite-state formulation
+
+At each 4H timestamp, the eight synchronized wick indicators form a single categorical vector
+[
+J_t=(J_{1t},ldots,J_{8t})\in\{0,1\}^{8},
+]
+with 256 possible joint states. A first-order time-inhomogeneous Markov model would assign a transition matrix (P(u)) to the local time (u=t/T). If the local chain is ergodic with invariant distribution (pi(u)), then all local wick means and pairwise joint probabilities can be derived from (pi(u)), and hence so can the 28 local correlations.
+
+This formulation directly respects the synchronized cross-asset state and permits time-varying Bernoulli marginals and dependence through (P(u)). It avoids treating the binary observation itself as a smooth (L^8) random variable.
+
+### Major limitations
+
+- The 256-state first-order Markov model has up to (256\times256=65,536) transition probabilities at each local time before constraints or structure. The current training sample has only 5,752 grid slots, so a nonparametric transition-matrix estimate would be extremely sparse and practically untenable.
+- First-order Markov dependence is an unapproved modelling assumption. Wick indicators may depend on longer volatility regimes, lagged market states, and common latent shocks. A higher-order state augmentation would grow exponentially.
+- A structured low-dimensional transition model could reduce parameters, but choosing a factorization, latent state, or conditional-logit form would introduce new methodology requiring explicit rationale and user approval.
+- Truquet's categorical Markov results do not themselves provide a ready-made simultaneous confidence band for the 28 local correlations or a test of the graph sign-cycle restriction. That would require an additional delta-method/uniform-in-time/multiplicity argument.
+- The categorical presentation's Markov-in-random-environment formulation includes strict or sequential exogeneity conditions for covariates. The eight wick flags are jointly derived from market prices, so there is no obvious exogenous covariate decomposition. Treating seven flags as exogenous predictors of the eighth would be unjustified.
+- A finite-state chain with piecewise smooth transition matrices can represent smooth changes within regimes; abrupt regime boundaries still need an explicit piecewise model and inference that accounts for unknown boundaries.
+- The six shortened-candle exclusions and DATA-01 hard segment boundaries remain. A transition crossing an invalid timestamp is not observable; the chain must restart or the likelihood/estimator must explicitly accommodate the gap. No transition may be fabricated across a hard boundary.
+
+### Assessment
+
+Categorical local-stationarity theory addresses a real weakness in the continuous-valued local-correlation candidates: it allows the observed state itself to be binary while imposing smoothness on transition probabilities or conditional laws. It is therefore a better theoretical language for the data type.
+
+However, the straightforward 256-state Markov implementation is too parameter-heavy for the available history, and no low-dimensional joint model has been justified. This literature is a **model-class alternative**, not an adopted estimator or inference method. It does not yet solve the sign-cycle confidence-band problem.
+
+### Updated method ranking
+
+1. Direct sign-margin inference remains the target.
+2. Categorical locally stationary models are now the most natural model-class literature for binary wick indicators, but the feasible joint dependence representation is unresolved.
+3. Zhang–Shao local-correlation bands remain a useful comparator, but their (SLC_4) and dependence conditions may not fit smoothly varying Bernoulli observations.
+4. Dette–Wu–Zhou PLS correlation-change CUSUM remains a candidate stability diagnostic, not the sign-cycle test.
+5. The 2026 piecewise-locally-stationary tvAR method remains a framework reference, not directly transferable.
+
+No Markov model was fitted, no transition matrix estimated, no state order selected, no local probability/correlation curve computed, and no inference or data/code/workflow/Pine change was performed.
+
+**References:**
+- Truquet, L. (2019), “Local stationarity and time-inhomogeneous Markov chains,” *Annals of Statistics* 47(4), 2274–230? DOI https://doi.org/10.1214/18-AOS1739.
+- Truquet, L. (2020), “A perturbation analysis of Markov chains models with time-varying parameters,” *Bernoulli* 26(4), 2876–2906. https://doi.org/10.3150/20-BEJ1210.
+- Truquet, L. (2020), “Coupling and perturbation techniques for categorical time series,” *Bernoulli* 26(4), 3249–3279. https://doi.org/10.3150/20-BEJ1225.
