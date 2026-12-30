@@ -8815,3 +8815,14 @@ If the raw OHLC vector process has a uniform geometric beta-mixing envelope and 
 This removes threshold anti-concentration from the **mixing-transfer** step only. It does not establish local-law/frozen-target smoothness. For that separate step, require direct smoothness of the flag moments/covariances, raw-process TV coupling (which controls arbitrary measurable transforms), or an Lp coupling plus threshold-margin/small-range conditions. GMC of raw OHLC alone does not automatically transfer through discontinuous thresholds.
 
 **Decision/status:** retain raw OHLC uniform geometric beta mixing as an alternative sufficient dependence justification for the pointwise CLT and HAC covariance-row bounds. It remains unverified for crypto OHLC. Exact flags/lookback and local-law smoothness remain open. No diagnostics, estimates, inference, bootstrap, scripts, workflows, model or Pine code changed; progress remains 80%.
+
+
+## 2026-12-31 — Decision: do not assume raw OHLC price levels are geometrically beta-mixing
+
+The measurable-transformation result does not justify assuming untransformed OHLC price levels are geometrically beta-mixing. Crypto price levels can be persistent/nonstationary; a non-mixing source process does not become mixing after a deterministic wick transformation.
+
+A more plausible candidate, only if supported by the exact flag definitions, is a finite-window scale-free candle-shape/return feature vector sufficient for all flags. Its dependence could then be justified under a locally stationary/GMC or beta-mixing model, and measurable flag transformations inherit that dependence. No transform, normalization, reference price or model is selected. If flags use ATR or longer history, the sufficient input state must include those variables.
+
+Dependence-justification ranking: (1) direct actual-score dependence assumption (weakest mathematically but unverified); (2) a defined scale-free sufficient candle-feature process (potentially interpretable but blocked by missing formulas); (3) raw-state Markov/Doeblin (stronger); (4) causal GMC plus threshold-margin control (useful for local-law transfer but requires flag regularity).
+
+**Decision/status:** raw OHLC beta mixing is a formal transfer lemma only, not a selected model. Exact flag formulas/lookback remain prerequisite. No feature, data, model, diagnostic, estimate, inference, bootstrap, script, workflow or Pine code changed; progress remains 80%.
