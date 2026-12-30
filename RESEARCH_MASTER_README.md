@@ -10427,3 +10427,54 @@ The L2 projective envelope does **not** prove the predictable-bracket concentrat
 ### 4. Updated next task
 
 The projective approximation envelope is now derived conditionally from an exact endpoint decomposition. Next, derive the grouped L4 bound for the local martingale increments and the covariance row sum of their predictable-variance sequence. Track whether GMC(8) is sufficient and whether the bound is O(L) or larger. Only after this should the martingale CLT be treated as established for a frozen local regime. The local triangular-array transfer and uniform-in-u result remain separate.
+
+
+## 2026-12-30 — Predictable-bracket obstacle: the future–future projection terms must be grouped
+
+### 1. Exact local martingale increment decomposition
+
+For a weighted local score, the martingale increment at innovation time s is
+\[
+D_s(u)=\sum_{t\ge s}c_{m,t}(u)L^{-1/2}
+\sum_{h=0}^{L}w_h\mathcal P_sQ_{t,h}.
+\]
+Put k=t-s. The terms split into:
+- h>k: lagged endpoint is before s; factor as \(X_{s+k-h}\mathcal P_sX_{s+k}\) and group the weighted past partial sum over h;
+- h=k: the pair straddles s exactly; use the conditional-product identity from the preceding section;
+- h<k: both endpoints are after s; use the remote-innovation product bound.
+
+The first two groups have a direct geometric bound after grouping. For h>k, GMC(8) plus a uniform L8 bound O(√L) for weighted partial sums gives a per-k L4 bound O(ρ^k) after L^{-1/2} normalization. The h=k boundary term is O(ρ^k) in L4 under geometric predictive dependence. Summing k is O(1).
+
+### 2. The unresolved future–future block
+
+For h<k, both endpoints are future. The direct product-coupling inequality gives
+\[
+\|\mathcal P_sQ_{s+k,h}\|_4
+\le C\{\delta_8(k)+\delta_8(k-h)\}.
+\]
+For fixed k, summing h<k yields O(1) before L^{-1/2} normalization when k≤L. Summing this bound over k=1,…,L gives only
+\[
+\sum_{k\le L}L^{-1/2}
+\sum_{h<k}\|\mathcal P_sQ_{s+k,h}\|_4
+=O(\sqrt L).
+\]
+Thus the straightforward triangle inequality establishes at best \(\|D_s\|_4=O(\sqrt L)\), not O(1). It loses the dependence/cancellation among future–future products sharing endpoints.
+
+If this crude bound is used, \(\|V_s\|_2=\|E(D_s^2\mid\mathcal F_{s-1})\|_2=O(L)\). With only an effective dependence span O(L), the crude covariance row bound for \(V_s\) is O(L³). This would require a bracket concentration condition of order \(L^3/m\to0\), which conflicts with the previously needed lag-taper condition \(L^3/m\to\infty\). This is a failure of the crude proof route, not proof that the desired bracket condition is false.
+
+### 3. Required refinement
+
+The future–future terms must be regrouped by the earlier endpoint r=k-h:
+\[
+\sum_{r=1}^{L}\sum_{h\ge1}
+w_h\mathcal P_s(X_{s+r+h}X_{s+r}).
+\]
+A viable bound would control the L4 norm of the inner sum over h using summable covariance/cumulant structure of the conditional pair-response process, before summing over r. The needed target is a uniform O(√L) bound for the entire double sum before the outer L^{-1/2} normalization, which would make the future–future contribution to \(\|D_s\|_4\) O(1). This target is not yet derived from GMC(8) alone; a direct conditional pair-response cumulant condition may be needed.
+
+### 4. Research status and next task
+
+The L2 projective approximation envelope remains conditionally established under GMC(4) and the fourth-moment partial-sum bound. The martingale approximation remainder O(L) and sufficient L=o(√m) condition remain intact.
+
+The martingale CLT route is **not closed**: the future–future block currently gives only a crude O(√L) L4 increment bound, and its predictable-bracket consequence conflicts with the taper-bias rate. Do not claim a bracket CLT or uniform HAC theorem.
+
+**Next task:** derive or refute a conditional pair-response covariance/cumulant envelope that makes the future–future double sum O(√L) in L4. If no such bound follows from GMC(8), state the weakest additional high-level condition and determine whether it is testable from the candle model or requires a different inference route.
