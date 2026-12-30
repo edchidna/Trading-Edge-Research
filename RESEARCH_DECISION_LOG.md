@@ -8073,3 +8073,20 @@ Thus uniform geometric component bounds imply uniform joint GMC(4), but only und
 Shao and Wu (2007), *Asymptotic spectral theory for nonlinear time series*, Annals of Statistics 35(4), Theorem 4.1, establishes absolute joint-cumulant summability under a physical-dependence tail condition met by geometric order-4 contraction in the stationary causal setting (DOI 10.1214/009053606000001479). Mixed coordinate cumulants follow by finite-dimensional linear combinations and polarization.
 
 **Decision:** pursue this route to derive the C4 condition, but do not claim the stationary theorem automatically covers the nonstationary triangular array. Prove the coupling/cumulant bound uniformly over n,t,u, or retain uniform mixed-cumulant summability as an explicit assumption. Thresholded wick flags require their own joint GMC(4) proof; candle-level GMC alone is not enough without regularity at the threshold boundaries. The discrepancy covariance envelopes and local-freezing rate remain conditional until this is done. No estimator or implementation selected; no data or code changed. Progress remains 80%.
+
+
+## 2026-12-30 — Conditional threshold-transfer bound for binary wick flags
+
+Thresholding is discontinuous, so candle-level physical dependence does not automatically imply flag GMC. For a generic ratio flag F(C)=1{W(C)/R(C)>c}, assume W and R are Lipschitz in a normalized candle-input norm, |W|≤R, and uniformly:
+\[
+P(R<r)\le Br^\nu,\qquad
+P(|W/R-c|\le x, R\ge r)\le Ax^\kappa.
+\]
+If a coupled candle input C* has \(\|C-C^*\|_p\le d\), then
+\[
+P(F(C)\ne F(C^*))
+\le 2Br^\nu+Ax^\kappa+C(d/(rx))^p.
+\]
+Setting r=x=d^(1/4) gives O(d^zeta), where zeta=min(nu/4,kappa/4,p/2)>0. Thus geometric candle-level physical dependence transfers to geometric flag GMC(4), with a slower exponent, for a finite flag vector by union bound. The same argument gives local flip probability eta_n=O(b_n^zeta) if the normalized actual/frozen candle input difference is uniformly O(b_n).
+
+**Decision:** retain this as a conditional route only. It requires a suitable normalized candle norm, Lipschitz wick numerator/range, uniform small-range tails and threshold anti-concentration, plus a proved local candle approximation rate. The exact project wick definitions and zero-range convention remain unset, so none of these assumptions is verified. If established, the discrepancy contribution to the score row is O(b_n^zeta log²(1/b_n)); this does not close weight freezing, centre-grid approximation or the full SCB. No implementation selected; no data or code changed. Progress remains 80%.
