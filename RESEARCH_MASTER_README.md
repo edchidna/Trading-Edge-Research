@@ -10094,3 +10094,46 @@ The stochastic Dini result offers a plausible route for thresholded functionals,
 **Next proof task:** determine whether the lag-aggregate functional \(g_L\) has a stochastic-Dini modulus uniform enough in L, using the recovered flag-margin anti-concentration and the geometric contraction rate. Track the Dini integral's dependence on L and test whether it can support a triangular-array maximal inequality or only a fixed-L FCLT.
 
 **References:** Wu and Shao (2004), *Limit Theorems for Iterated Random Functions*, Journal of Applied Probability 41(2), 425–436, DOI 10.1239/jap/1082999076, Theorem 3 and Proposition 1. Wu (2005), *Nonlinear system theory: Another look at dependence*, PNAS 102, 14150–14154, DOI 10.1073/pnas.0506715102.
+
+
+## 2026-12-30 — Stochastic-Dini modulus for the growing-lag aggregate
+
+### 1. Fixed-L Dini continuity of a thresholded lag aggregate
+
+Wu and Shao (2004), Theorem 3, allow a fixed noninstantaneous functional \(g(Y_i)\) of a finite state block, provided its stochastic-Dini modulus satisfies
+\[
+\int_0^1\Delta_g(x)\,\frac{dx}{x}<\infty.
+\]
+Their Corollary 1 explicitly treats threshold indicators and shows how the modulus is controlled by the probability mass near the threshold. Thus indicator discontinuity alone does not prevent a fixed-functional FCLT.
+
+For the project lag aggregate, let
+\[
+g_L(Y_i)=\sum_{h=0}^{L}w_h
+\{F_{i,a}F_{i-h,b}-E(F_{i,a}F_{i-h,b})\},
+\]
+where the block Y_i contains the finite underlying candle-feature/state history needed to evaluate all flags at offsets 0,…,L. Suppose that whenever two block states are within metric distance x, each flag can differ only if one of its finite threshold margins lies within Cx of its boundary, and each such margin has a uniform anti-concentration bound O(x^kappa). Then each product term changes with probability O(x^kappa), and its L2 difference is O(x^{kappa/2}) because it is bounded. A triangle inequality over L+1 terms gives the conservative bound
+\[
+\Delta_{g_L}(x)\le C(L+1)x^{\kappa/2}.
+\]
+Consequently
+\[
+\int_0^1\Delta_{g_L}(x)\frac{dx}{x}
+\le C'(L+1)\frac{2}{\kappa}<\infty
+\]
+for every fixed L and every kappa>0. Therefore, under the remaining stationary GMC, moment and initialization assumptions of Wu–Shao Theorem 3, the fixed-L aggregate is eligible for that stationary partial-sum FCLT.
+
+### 2. Why this does not solve the growing-L problem
+
+The Dini integral bound grows as O(L). If the score is normalized by its natural standard-deviation scale \(\sqrt L\), the direct bound is still O(\sqrt L). The constants in the fixed-functional FCLT therefore are not uniform as L→∞. The theorem cannot be invoked as a triangular-array result for L=L_N without a sharper uniform modulus or a separate growing-functional theorem.
+
+A possible improvement would require cancellation among threshold-flip terms across lag h. For example, if the sum of pairwise covariances of the relevant flip indicators were uniformly O(L x^kappa), rather than the crude O(L² x^kappa), then the L2 norm of the normalized aggregate's local difference could be O(x^{kappa/2}) uniformly in L. This is a new dependence condition on the flip-indicator array; it does not follow from the current covariance row bound for the original lag-product scores and is not assumed.
+
+There is a second limitation: Wu–Shao Theorem 3 is stationary. Even a uniform-in-L Dini modulus would still need a local triangular-array transfer and a maximal-in-u argument over the DATA-01 segment-interior domain.
+
+### 3. Research decision and next task
+
+**Decision:** stochastic Dini continuity gives a defensible fixed-L route for thresholded lag-product functionals under anti-concentration. It does not close the project requirement because the elementary Dini bound grows with L (O(L), or O(sqrt(L)) after natural normalization). No uniform growing-L conclusion is drawn.
+
+**Next proof task:** determine whether a summable cross-lag covariance condition for threshold-flip indicators can be derived from the underlying GMC plus margin anti-concentration. If not, retain a high-level uniform stochastic-Dini condition as an explicit additional proof obligation. Then investigate a triangular-array FCLT/maximal inequality that allows L=L_N and local time u to vary jointly, rather than applying a fixed-L theorem outside its scope.
+
+**References:** Wu and Shao (2004), *Limit Theorems for Iterated Random Functions*, Journal of Applied Probability 41(2), 425–436, DOI 10.1239/jap/1082999076, Theorem 3, Corollary 1 and the indicator calculation at pp. 431–432. The O(L) Dini bound above is a direct triangle-inequality derivation for the project lag aggregate.
