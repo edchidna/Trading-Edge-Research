@@ -8152,3 +8152,12 @@ General state requirement: a flag that depends on the most recent m candles requ
 **Correction:** the earlier coupling recursion e_(t+1) <= q e_t + C b_n requires q to contract disagreement under the actual chosen pair coupling and state metric. The frozen kernel's Dobrushin coefficient alone does not prove this recursion. The joint pair's beta mixing also needs a direct proof; a blanket Doeblin minorization on the pair space may be unsuitable for a maximal coupling with restricted support. No finite-state Markov route is selected.
 
 **Decision:** recover exact governing wick-flag definitions before specifying a minimum state or model. Keep direct joint-beta-mixing conditional; do not invent wick formulas or zero-range behavior. No data or code changed. Progress remains 80%.
+
+
+## 2026-12-30 — Decision: do not infer wick flags from repository architecture or V1.2
+
+A recursive repository-tree audit found no Pine source file, no dedicated wick-flag specification, and no flag-definition document on the research branch (75 tracked paths), main (62 paths), or the candlestick-test branch (62 paths). The 228-line analytical specification defines architecture and research boundaries but contains no wick formulas, thresholds, lookbacks, equality conventions, or zero-range behavior. The root README and legacy research decision notes do not provide those definitions either.
+
+**Decision:** exact project wick flags remain unspecified in the accessible repository. Do not derive them from the analytical architecture, infer them from the pasted V1.2 source, or invent a proxy formula. Do not select a finite-state Markov model, quantization, or minimum-state compression until the governing flag definitions are recovered. After recovery, first enumerate each flag's candle inputs and memory/lookback, including tie and zero-range behavior; only then determine the exact output-generating state and assess any dependence model.
+
+The existing conditional joint-beta-mixing and common-innovation GMC routes remain conditional and unverified. This repository audit does not prove that no external specification exists; it records only what is absent from the inspected branches and files. No market data were inspected or changed. No scripts, workflows, models, estimators, or Pine code were changed. Progress remains 80%.
