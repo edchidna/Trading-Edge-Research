@@ -7196,3 +7196,20 @@ The maximum over the fixed 36-dimensional coordinate set remains finite. This is
 **No implementation decision:** no flag formulas, model, rate, estimator, bandwidth, inference method, data run, script, workflow, or Pine code is selected or changed. Overall research progress remains 80%.
 
 **Reference:** Shao and Wu (2007), *Asymptotic Spectral Theory for Nonlinear Time Series*, Annals of Statistics 35(4), 1773–1801, DOI 10.1214/009053606000001479; GMC definition (3.1), Lemma A.1, Lemma A.2.
+
+
+## 2026-12-30 — Decision: local HAC dependence transfer requires block approximation, a cumulant envelope, and segment-safe support
+
+**Decision recorded:** adopt the stationary-approximation framework of Dahlhaus, Richter and Wu (2019) as the candidate structure for transferring frozen-regime GMC(4) results to the local triangular array. The transfer remains conditional on three explicit obligations:
+
+1. **Fixed-block local approximation:** for every fixed offset radius M, the coupled L4 difference between the actual eight binary flags in a local window and their frozen stationary counterparts tends to zero uniformly in local center and interior anchor. For binary flags, the fourth power of this L4 difference is exactly the flag-flip probability. The 28 same-candle binary products inherit the bound.
+2. **Uniform summable cumulant envelope:** orders 2, 3 and 4 for both actual and frozen arrays must admit a common geometric envelope in the maximum relative time gap, uniformly over n, anchor, local center and the fixed coordinate set. A uniform nonstationary GMC(4) condition may be a primitive route, but the stationary Shao–Wu cumulant lemma cannot be presumed to extend without proof.
+3. **Segment-safe support:** every included lag-product tuple must remain within one DATA-01-valid segment; local windows crossing integrity boundaries are excluded or separately justified.
+
+Under these conditions, fixed-offset cumulant differences converge uniformly to zero, while the common geometric envelope supplies a summable dominating sequence. Uniform dominated convergence then transfers the total absolute cumulant sums, and hence the double-lag covariance row bound, to the local score array. This is a sufficient route, stronger than the bare row-bound target.
+
+**Important limits:** Dahlhaus–Richter–Wu Assumptions 2.1(S1) and 2.3 provide a general local approximation/dependence framework, and Proposition 2.5 covers suitable regular/Hölder transformations. It does not automatically cover discontinuous threshold indicators. A direct anti-concentration or threshold-flip argument is required for the eight wick flags; no formula, distributional density, threshold or rate is currently known. The local HAC variance rate, local bias, denominator/support error and uniform-in-u maximal result remain unproved.
+
+**No implementation decision:** no flag formula, anti-concentration assumption, exponent, dependence rate, model, bandwidth, estimator, inference method, data run, script, workflow or Pine code is selected or changed. Overall research progress remains 80%.
+
+**References:** Dahlhaus, Richter and Wu (2019), *Towards a General Theory for Nonlinear Locally Stationary Processes*, Bernoulli 25(2), 1013–1044, DOI 10.3150/17-BEJ1011; Assumptions 2.1(S1), 2.3(M1–M2), Proposition 2.5. Shao and Wu (2007), *Asymptotic Spectral Theory for Nonlinear Time Series*, Annals of Statistics 35(4), 1773–1801, DOI 10.1214/009053606000001479; Lemma A.1.
