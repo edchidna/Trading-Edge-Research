@@ -11546,3 +11546,32 @@ The pairwise envelope itself still needs proof. A plausible route is to split ti
 **Correction to interpretation:** the earlier \(O(\sqrt{\omega(\eta)})\) local-freezing statement remains valid only *conditional on the direct score-level covariance-row bound*. It is not yet derived from the generic wick-ratio flip lemma. The new conservative \(L\omega(\eta)\to0\) route is a candidate sufficient bridge only if its pairwise covariance envelope is verified.
 
 No lag cutoff, bandwidth, kernel, wick formula, zero-range convention or estimator is selected. No data, script, workflow, model or Pine code was changed. Progress remains 80%.
+
+
+## 2026-12-30 — Conditional endpoint-counting bound sharpens the coupled-score requirement
+
+For fixed lag pair h,k, the raw lag-product difference \(\Delta Z_{0,h}\) is supported on endpoint times \(\{0,-h\}\), while \(\Delta Z_{r,k}\) is supported on \(\{r,r-k\}\). Their endpoint sets overlap for at most four values of r. If the joint actual/frozen flag vector has per-time flip probability at most eta, each raw product difference is bounded and is zero unless at least one of its two endpoints flips. Hence for overlapping endpoint sets,
+\[
+|\operatorname{Cov}(\Delta Z_{0,h},\Delta Z_{r,k})|\le C\eta.
+\]
+
+For non-overlapping sets, let d be the minimum distance between the two endpoint sets. Under a common uniform geometric dependence envelope for the *joint actual/frozen process*, bounded endpoint functionals satisfy a covariance bound C rho^d. For fixed h,k, the number of r values with a given positive minimum distance d is bounded by a constant (at most the contributions from the four endpoint pairs). Combining the flip and dependence bounds gives
+\[
+\sum_r|\operatorname{Cov}(\Delta Z_{0,h},\Delta Z_{r,k})|
+\le C\sum_{d\ge0}\min(\eta,\rho^d)
+\le C\eta[1+\log(1/\eta)].
+\]
+This assumes the geometric envelope applies uniformly to these coupled difference functionals, not merely separately to the marginal actual and frozen processes.
+
+Substitution into the exact lag-pair triangle bound yields
+\[
+\sup_L\sum_r|\operatorname{Cov}(D_{0,L},D_{r,L})|
+\le C L\eta[1+\log(1/\eta)].
+\]
+Thus the conservative sufficient condition for the coupled-score row to vanish is
+\[
+L\eta[1+\log(1/\eta)]\to0.
+\]
+This sharpens the earlier log-cubed pairwise envelope by using the explicit two-endpoint geometry. It remains a triangle-inequality bound and may be conservative; it is not claimed necessary or optimal. It also does not remove the need to prove the joint actual/frozen geometric dependence envelope and a uniform local flip probability.
+
+**Decision:** use this endpoint-counting argument as the current conditional bridge from flag flips to the growing-L coupled-score row. Keep the previous generic log-cubed statement as a weaker historical sufficient route, but use the sharper logarithmic condition when its assumptions are explicitly stated. The actual wick formulas, zero-range convention, common innovation representation, and uniform dependence constants remain unverified. No data, scripts, workflows, models, estimators, or Pine code were changed. Progress remains 80%.
