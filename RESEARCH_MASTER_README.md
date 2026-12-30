@@ -11935,3 +11935,38 @@ This is a term-level mixed-cumulant result conditional on uniform joint beta mix
 **Important limitation:** the previous displayed coupled-score row bound cannot simply be amended by inserting this term without checking the exact definition, lag summation, and normalization of \(D_{n,t,L}(u)\). The repository notes do not yet provide a complete score expansion from which the multiplicity and normalization of the mixed cumulants can be verified. The previously stated row bound is therefore withdrawn as unproved. The covariance-pairing bounds remain conditional term-level results; the complete score-row approximation remains open.
 
 **Decision:** retain the log-cubed mixed-cumulant bound as a conditional lemma; withdraw the earlier final coupled-score row bound pending an explicit score definition and full expansion. No data or code changed. Progress remains 80%.
+
+
+## 2026-12-30 — Recovery: lag-product score definition exists; local discrepancy normalization is explicit
+
+A re-audit of earlier sections corrects the immediately preceding statement that the score definition was absent from the master notes. The stationary scalar lag-product score is explicitly defined as
+\[
+Y_{t,L}=L^{-1/2}\sum_{h=1}^{L}\{X_tX_{t-h}-E(X_tX_{t-h})\}.
+\]
+For a centered stationary scalar process, its exact product covariance expansion is
+\[
+\operatorname{Cov}(X_0X_{-h},X_rX_{r-k})
+=\operatorname{cum}(X_0,X_{-h},X_r,X_{r-k})
++\gamma(r)\gamma(r+h-k)
++\gamma(r-k)\gamma(r+h).
+\]
+Under absolute summability of \(\gamma\) and the three-relative-index fourth-cumulant array, the notes establish the stationary full-score row bound
+\[
+\sup_L\sum_r|\operatorname{Cov}(Y_{0,L},Y_{r,L})|<\infty.
+\]
+This controls the complete score, including both martingale and predictable components; it does not assume the predictable component vanishes.
+
+The local-freezing section also explicitly defines the normalized coupled discrepancy score
+\[
+D_{n,t,L}(u)=L^{-1/2}\sum_{h=1}^{L}\Delta Z_{n,t,h}(u),
+\quad
+\Delta Z_{n,t,h}(u)=X_{n,t}X_{n,t-h}-\widetilde X_{n,t}(u)\widetilde X_{n,t-h}(u),
+\]
+with deterministic centering differences irrelevant to covariance. Its exact score-level requirement is
+\[
+\sup_{u,t}\frac1L\sum_{h,k=1}^{L}\sum_r
+|\operatorname{Cov}(\Delta Z_{n,t,h}(u),\Delta Z_{n,t+r,k}(u))|=o(1).
+\]
+Thus the normalization and lag-pair accumulation target are recoverable. What is still missing is not the score definition: it is a valid proof that the weighted four-time cumulant and covariance-pairing sums satisfy this bound uniformly for the nonstationary triangular array. The earlier stationary full-score lemma does not transfer automatically to the coupled discrepancy because each product difference contains discrepancy coordinates and requires small-discrepancy bounds, while the local process is time-varying and jointly coupled.
+
+**Correction to record:** withdraw the claim that the complete score definition, lag expansion and normalization are absent. Retain the narrower statement that the uniform triangular-array discrepancy-row theorem is unproved. The earlier endpoint-minimum-distance argument remains invalid. The stationary GMC(4)/summable-cumulant route controls the ordinary score row, but its mixed actual/frozen extension still needs uniform joint dependence and flip-probability assumptions. No formula for the project's eight wick flags or zero-range convention has been recovered. No data, scripts, workflows, estimators, models, or Pine code changed. Progress remains 80%.
