@@ -10610,3 +10610,58 @@ This gives \(\operatorname{Var}(\sum_{s=1}^mV_s)=O(mL)\) and bracket fluctuation
 The L2 martingale approximation result is unaffected. The L4 increment route remains conditional on the corrected four-index pair-response cumulant envelope. The predictable bracket remains conditional on a direct O(L) covariance-row bound or a rigorously derived projective substitute. Thus the frozen-regime martingale CLT is still open.
 
 Next: (i) determine whether the corrected pair-response fourth-cumulant envelope can be derived from GMC(8) plus a uniform causal representation of the response sequence; (ii) derive the O(L) predictable-bracket covariance row bound from a response-process coupling, or identify a stronger high-level condition; (iii) if not, compare a self-normalized/multiplier or block-bootstrap route that avoids the unavailable bracket concentration proof. No method is selected.
+
+
+## 2026-12-30 — Alternative to the unresolved pair-response martingale bracket: stationary quadratic-form CLT
+
+### 1. A direct literature result matches the lag-product structure
+
+Shao and Wu (2007), *Asymptotic Spectral Theory for Nonlinear Time Series*, Theorem 3.1 and Appendix Lemma A.2, study the lag-window spectral estimator
+\[
+f_n(\lambda)=\frac1{2\pi}\sum_{|k|\le B_n}
+\hat r(k)a(k/B_n)e^{-ik\lambda},
+\quad
+\hat r(k)=n^{-1}\sum_tX_tX_{t+k}.
+\]
+Equivalently, after collecting by time index, their centered statistic is a sum of terms
+\[
+Y_u(\lambda)=\frac1{2\pi}\sum_{|k|\le B_n}
+X_uX_{u+k}a(k/B_n)\cos(k\lambda)
+-E[\cdot].
+\]
+Under stationary causal GMC(4), finite \(L^{4+\delta}\) moments, and their bandwidth condition, Theorem 3.1 proves a Gaussian limit for the lag-window estimator. Appendix Lemma A.2 establishes the variance scale
+\[
+\left\|\sum_{u=1}^{s_n}(Y_u-EY_u)\right\|^2
+\sim s_nB_n\sigma^2
+\quad\text{when }B_n=o(s_n).
+\]
+Their proof uses absolute summability of second- and fourth-order cumulants of the **raw stationary process** and a block approximation, not the conditional pair-response array introduced in the preceding project derivation.
+
+This is materially closer to the project statistic than the generic fixed-functional martingale route. For bounded binary flags, the required \(L^{4+\delta}\) moments are automatic. If the flag process itself can be shown to be stationary causal GMC(4), the theorem supplies a valid stationary scalar quadratic-form benchmark.
+
+### 2. What transfers and what does not
+
+- **Transfers directly as a benchmark:** a single stationary scalar flag coordinate, symmetric lag-window weights of the paper's form, and a global time sum. Cross-coordinate products can potentially be handled by polarization/Cramér–Wold, but the multivariate statement and covariance nondegeneracy must be checked.
+- **Does not transfer directly:** local time weights \(c_{m,t}(u)\), nonstationary triangular arrays, segment-specific boundary truncation, estimated local centering, and a supremum over local centers u. The paper's Theorem 3.1 is pointwise in frequency for a global stationary estimator; its Theorem 3.2 gives a frequency supremum, not a time-local SCB.
+- **Flag GMC is still a real condition:** boundedness alone is not enough. For threshold flags, a geometric coupling rate for the underlying continuous candle features plus a uniform anti-concentration bound at every threshold margin can yield geometric flag-flip probability and hence GMC(4). The actual wick formulas and near-zero-range handling remain necessary before this can be checked.
+- **No need to force the conditional pair-response route:** the corrected four-index pair-response cumulant envelope and O(L) bracket covariance condition remain sufficient conditions for the earlier martingale approach, but they are not necessary if a direct quadratic-form/block proof is developed from the stationary theorem.
+
+### 3. New proof route
+
+For the frozen local regime, first rewrite every covariance entry of the flag-vector lag-product score as a finite linear combination of scalar quadratic forms by polarization:
+\[
+X_{t,a}X_{t-h,b}
+=\frac14\{(X_{t,a}+X_{t-h,b})^2
+-(X_{t,a}-X_{t-h,b})^2\}.
+\]
+Each scalar combination is a bounded stationary causal process if the joint flag vector is causal stationary GMC(4). The symmetric lag window can then be handled by the Shao–Wu block argument, subject to verifying the exact kernel/weight class and variance nondegeneracy. This yields a fixed-u frozen-regime CLT benchmark without deriving a bespoke predictable-bracket concentration inequality.
+
+Next, extend to local deterministic weights. A plausible route is blockwise freezing of \(c_{m,t}(u)\): divide the local window into blocks of length p with L=o(p), p=o(m), and show the coefficient variation within each block is negligible while the block sums are approximated by independent GMC truncations. The required error must be uniform over the center u and over the DATA-01 segment interiors. This is a new weighted/block argument; it is not a consequence of Theorem 3.1 alone.
+
+### 4. Research decision and next task
+
+**Decision:** prioritize a direct quadratic-form/block proof for the stationary frozen-regime lag-product score, using Shao–Wu (2007) as the closest theorem-level foundation. Retain the bespoke pair-response martingale conditions as an alternate route, not the primary one.
+
+**Next task:** derive the weighted-block extension for local deterministic weights from the Shao–Wu proof. Explicitly bound (i) coefficient-freezing error, (ii) GMC finite-memory truncation error, (iii) block-boundary loss from lag support L, (iv) the Lindeberg condition for independent truncated block sums, and (v) uniformity over local centers and segment interiors. Determine whether the current rate region can satisfy all five. Do not claim a local-time CLT until these bounds are established.
+
+**References:** Shao and Wu (2007), *Asymptotic Spectral Theory for Nonlinear Time Series*, Annals of Statistics 35(4), 1773–1801, DOI 10.1214/009053606000001479, Theorem 3.1, Theorem 3.2 and Appendix Lemma A.2.
