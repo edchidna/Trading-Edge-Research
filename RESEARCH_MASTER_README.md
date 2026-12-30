@@ -7730,15 +7730,15 @@ geq 1-alpha.
 This union-bound argument does not require independence between moment coordinates. It does require each component's own time-uniform band to be valid under the actual nonstationary serial-dependence and boundary conditions.
 
 Given the resulting joint rectangular confidence set for
-((p_1,ldots,p_8,m_{12},ldots,m_{78})), each correlation interval can be defined as the infimum and supremum of the correlation transformation over the feasible set at that time, intersected with valid Bernoulli moment constraints. This set-image construction is conservative but preserves coverage: on the event that the true moment vector lies in the joint set, its true correlation lies in the image.
+the vector (p_1,...,p_8,m_12,...,m_78), each correlation interval can be defined as the infimum and supremum of the correlation transformation over the feasible set at that time, intersected with valid Bernoulli moment constraints. This set-image construction is conservative but preserves coverage: on the event that the true moment vector lies in the joint set, its true correlation lies in the image.
 
 Important qualifications:
 - A plug-in delta-method interval is not the same as the full set image and may fail near zero/one marginals or near zero correlation.
-- The image must enforce (0<p_a<1), feasible joint probabilities, and the Bernoulli Fréchet constraints (\max(0,p_a+p_b-1)\leq m_{ab}\leq\min(p_a,p_b)).
+- The image must enforce (0<p_a<1), feasible joint probabilities, and the Bernoulli Fréchet constraints max(0, p_a + p_b - 1) <= m_ab <= min(p_a, p_b).
 - Uniformly positive marginal variances are needed for a stable correlation estimand; if this cannot be defended, affected edges are non-estimable or unresolved.
 - The 36 component bands must cover the same predeclared time domain. Different pair-specific windows would complicate the common family and should not be silently mixed.
 - Bonferroni can be conservative, especially because moments share indicators and timestamps, but conservatism is preferable to invalid nominal coverage.
-- This construction handles multiplicity across the 36 moments and time only if the component bands are already simultaneous over all (u). Pointwise intervals followed by Bonferroni do not give time-uniform coverage.
+- This construction handles multiplicity across the 36 moments and time only if the component bands are already simultaneous over all time points u. Pointwise intervals followed by Bonferroni do not give time-uniform coverage.
 
 ### Remaining theorem gap
 
