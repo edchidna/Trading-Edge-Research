@@ -6001,3 +6001,28 @@ The representation has important edge cases and inferential limits:
 **Generic conditional conclusion:** if the chosen underlying OHLC-derived vector admits a uniform causal physical-dependence approximation, the feature map is Lipschitz on a predeclared domain bounded away from zero-range singularities, and each actual flag threshold has a uniform anti-concentration bound, the earlier threshold-coupling inequality transfers a weakened dependence rate to the binary flag. None of those stochastic conditions has been demonstrated for BTC/ETH/SOL/BNB 4H bars. They cannot be validated merely by fitting an empirical distribution to the same finite history.
 
 **Research decision:** retain bounded normalized candle geometry as a possible mathematical coordinate system only. Do not select it as the actual eight-feature definition, introduce a positive-range cutoff, classify zero-range bars, fit a stochastic OHLC model, or run threshold-margin diagnostics until the exact flags are recovered or a replacement specification is explicitly approved. The SCB theorem remains conditional and unadopted. No data, scripts, workflows, Pine code, fitted models or inferential outputs were changed.
+
+
+## 2026-12-30 — Direct bounded-vector route for binary moment curves (conditional proposal)
+
+A potentially cleaner route avoids proving that each thresholded wick flag inherits a dependence rate from a continuous OHLC feature. Once the exact eight flags (J_{a,t}\in\{0,1\}) are authoritatively specified, define the 36-dimensional bounded observation vector directly:
+
+\[
+W_t=(J_{1,t},\ldots,J_{8,t},\{J_{a,t}J_{b,t}:1\le a<b\le8\})^\top\in\{0,1\}^{36}.
+\]
+
+Its mean coordinates are exactly the eight marginal probabilities (p_a(t)=E[J_{a,t}]) and 28 joint probabilities (m_{ab}(t)=E[J_{a,t}J_{b,t}]). This targets the moment curves directly and avoids a continuous-feature Lipschitz argument and threshold anti-concentration condition. Boundedness supplies all finite moments of W, but does not itself supply temporal weak dependence, local stationarity, smoothness, or nondegenerate long-run covariance.
+
+**Relevant theoretical support:** Karmakar, Richter & Wu (2022), *Journal of Econometrics* 227, 408–428, DOI 10.1016/j.jeconom.2021.03.002, formulate functional dependence through a causal innovation representation and coupled replacement of one innovation (their Section 6.1), and construct simultaneous bands for time-varying M-estimators. Their framework requires local stationary approximations, summable lag-dependence weights with polynomial decay, smooth parameter curves, and uniformly nondegenerate information/long-run covariance. Their sandwich covariance accommodates misspecification; this is not an automatic theorem for an arbitrary 36-vector of binary observations. See the paper's causal representation and dependence definition, assumptions, and SCB theorem. Zhang & Wu (2017), *Annals of Statistics* 45, 1895–1919, DOI 10.1214/16-AOS1512, provide a complementary Gaussian-approximation framework for high-dimensional stationary time series under functional-dependence conditions, but do not by themselves provide the needed nonstationary time-varying bands.
+
+**Candidate construction (not adopted):** treat the 36 coordinates as a fixed-dimensional vector of marginal Bernoulli estimating equations. For coordinate r with mean curve \(\mu_r(t)\), the Bernoulli quasi-score is proportional to (W_{r,t}-\mu_r(t)); its expected score is zero at the marginal mean regardless of contemporaneous dependence among coordinates. Stack all 36 scores, retain their full long-run cross-covariance, and seek a joint time-uniform Gaussian approximation/SCB. This avoids assuming the 36 coordinates are independent. It still requires a careful proof that the chosen stacked estimating equations satisfy the relevant weak-Bahadur and Gaussian-approximation conditions, including smoothness, local approximation, dependence decay, boundary handling, bandwidth/bias control, and a uniformly positive covariance eigenvalue on the estimable subspace. Exact linear/algebraic redundancies or rare/constant flags can make that covariance singular; no regularization or dimension reduction is selected here.
+
+After valid simultaneous bands for p_a and m_ab exist, correlation/phi curves remain a nonlinear transformation:
+\[
+\rho_{ab}(t)=\frac{m_{ab}(t)-p_a(t)p_b(t)}{\sqrt{p_a(t)(1-p_a(t))p_b(t)(1-p_b(t))}}.
+\]
+A uniformly valid transformation requires marginal variances bounded away from zero on the inference domain and a valid simultaneous joint confidence set; otherwise the correlation is undefined/unstable and must not be reported as an ordinary band. The Fréchet constraints remain necessary for feasible joint moments. Sign claims require the full transformed confidence set to exclude zero.
+
+**Comparison with the threshold-coupling route:** the direct-vector route removes the need to establish anti-concentration at each unknown wick threshold, but it does not remove the need to establish temporal dependence for W itself. It effectively takes the binary vector as the primitive stochastic process. That is a substantive modeling assumption, not something demonstrated by the finite OHLC archive. The 36-dimensional vector also cannot be populated until the exact eight flag definitions and zero-range behavior are recovered or explicitly approved.
+
+**Decision:** retain this as the leading theoretical route to investigate, not as an adopted method. Do not fit local Bernoulli curves, estimate long-run covariance, run a bootstrap/SCB, choose bandwidths or thresholds, define flag replacements, or modify data/code/workflows. The theorem remains conditional. No inference or empirical diagnostics were run.
