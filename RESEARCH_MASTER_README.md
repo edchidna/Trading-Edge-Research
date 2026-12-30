@@ -13145,3 +13145,84 @@ Two distinct estimands must not be conflated:
 3. **Conditional structural alternative: piecewise-local inference**, only if a regime analysis independently demonstrates credible abrupt changes and boundaries can be fixed without using the same inference outcomes. It can be combined with Route 1 or Route 2 inside regimes; it is not a replacement for their calibration theory.
 
 This ranking is not an implementation decision. Before any inferential run, the pointwise target CLT, local bias, HAC studentizer, variance nondegeneracy and finite family definition must be closed. The fixed grid itself, alpha allocation, regime boundaries, bootstrap kernel/bandwidth and any numerical choices remain unselected. No data, model, estimate, bootstrap, inference, script, workflow or Pine code changed; research progress remains 80%.
+
+
+## 2026-12-31 — Conditional pointwise local-mean CLT by blocking under the actual-array beta envelope
+
+This checks the key prerequisite for the fixed-grid Bonferroni route. It derives a pointwise CLT for a bounded fixed-dimensional local score mean under a uniform geometric beta-mixing triangular-array condition. It does not assume the frozen process itself is the observed process.
+
+### 1. Setup
+
+For one fixed interior center u and one valid DATA-01 segment, let \(X_{n,t}\in\mathbb R^d\) be the bounded centered actual score vector, with fixed d (the project candidate has d=36). Let deterministic local weights \(w_{n,t}(u)\) satisfy
+\[
+\sum_t w_{n,t}(u)=1,\qquad
+\max_t|w_{n,t}(u)|\le C/m_n,\qquad
+m_n\sum_t w_{n,t}(u)^2\longrightarrow \kappa_u\in(0,\infty),
+\]
+and have support on O(m_n) consecutive valid observations. The local statistic is
+\[
+S_n(u)=\sqrt{m_n}\sum_t w_{n,t}(u)X_{n,t}.
+\]
+Assume uniformly on the support that the actual score array is geometrically absolutely regular:
+\[
+\beta_n(k)\le C_\beta\rho^k,\qquad 0<\rho<1,
+\]
+and that its lag covariances admit the local frozen approximation and summable envelope already derived. In particular, for every fixed lag h, the weighted covariance converges to the frozen covariance at u, and the lag tails are dominated by a summable geometric bound.
+
+### 2. Covariance limit
+
+Expanding the covariance gives
+\[
+\operatorname{Var}\{S_n(u)\}
+=m_n\sum_{t,s}w_{n,t}(u)w_{n,s}(u)
+\operatorname{Cov}(X_{n,t},X_{n,s}).
+\]
+Reindex by h=s−t. For each fixed h, the local weight overlap has the same limit as \(m_n\sum_t w_{n,t}^2\), while the actual lag-h covariance converges in the weighted average to \(\Gamma_h(u)\). The summable covariance envelope permits dominated convergence over h. Therefore
+\[
+\operatorname{Var}\{S_n(u)\}\longrightarrow
+\kappa_u\Omega(u),\qquad
+\Omega(u)=\sum_{h\in\mathbb Z}\Gamma_h(u).
+\]
+For a standard normalized kernel with weights proportional to \(K((t-t_u)/m_n)\), \(\kappa_u\) is the usual ratio of the kernel's squared integral to the square of its integral; no kernel is selected here.
+
+### 3. Blocking CLT
+
+Choose large-block length p_n and separating gap q_n such that
+\[
+q_n\asymp C_0\log m_n,\qquad
+q_n/p_n\to0,\qquad
+p_n/\sqrt{m_n}\to0,\qquad p_n\to\infty.
+\]
+Such a sequence exists, for example with p_n=m_n^a for any fixed \(0<a<1/2\), and C_0 sufficiently large relative to the geometric beta exponent.
+
+Partition the support into alternating large blocks and gaps. The total number of large blocks is O(m_n/p_n). Berbee coupling makes the large blocks independent with total coupling error bounded by
+\[
+C(m_n/p_n)\beta_n(q_n)\to0.
+\]
+The normalized contribution of discarded gaps has variance O(q_n/p_n) by the covariance-row envelope, so it is negligible. Since the scores are bounded and the largest normalized large-block contribution is O(p_n/\sqrt{m_n})=o(1), the independent block array satisfies Lindeberg. Its covariance converges to the limit in Section 2. The scalar Lindeberg–Feller theorem and Cramér–Wold therefore give
+\[
+S_n(u)\ \Rightarrow\ N_d(0,\kappa_u\Omega(u))
+\]
+provided the limiting covariance is finite; for coordinatewise studentization, each used diagonal entry must be strictly positive. Full positive definiteness is needed only for procedures that invert or whiten the full matrix.
+
+This argument is a triangular-array blocking proof. It uses no stationarity of the actual observations and does not require the actual/frozen pair process to be beta-mixing. The uniform beta envelope for the actual score process can be supplied conditionally by the raw-state Dobrushin route recorded above, if its premises are verified.
+
+### 4. What is still needed for intervals centered on the target curve
+
+The CLT above is centered at the estimator's expectation. To center an interval on the target \(g(u)\), the smoothing bias must be negligible at the CLT scale:
+\[
+\sqrt{m_n}\,
+|\mathbb E\widehat g_n(u)-g(u)|\to0,
+\]
+or a valid bias correction must be supplied. Under only a Hölder-\(\kappa\) target curve, a local-constant estimator generally has bias O(b_n^\kappa), so a sufficient undersmoothing condition is \(\sqrt{m_n}b_n^\kappa\to0\). A stronger smoothness/local-polynomial construction may change the bias order, but no such estimator is selected. The target-mean bias and the estimated-mean correction in the HAC studentizer are separate issues.
+
+For a studentized pointwise interval, also require:
+- pointwise consistency of the selected HAC estimator at u, including its estimated-centering correction;
+- the appropriate marginal long-run variance to be positive;
+- the local support, lag support and any burn-in to remain inside one valid DATA-01 segment and one chronological partition.
+
+### 5. Consequence for Route 1 and remaining limits
+
+For a **fixed finite** grid \(U=\{u_1,\ldots,u_J\}\), if the preceding CLT, bias condition and studentizer consistency hold at every center and every included target coordinate, each pointwise studentized interval is asymptotically valid. Bonferroni then gives simultaneous coverage over the finite family without a joint maximum theorem and without cross-center independence. If J grows with n, the pointwise CLT above is insufficient for the increasingly extreme Bonferroni quantile; a uniform moderate-deviation or high-dimensional approximation is still needed.
+
+**Decision/status:** accept the blocking CLT as a conditional pointwise result under boundedness, uniform geometric beta mixing of the actual score array, local covariance convergence/summability, normalized local weights and positive used marginal variances. This materially strengthens the fixed-grid route. It does not verify the actual raw-state Markov/mixing assumptions, exact wick-score construction, bias undersmoothing, segment eligibility, or HAC studentizer consistency for the data. No grid, kernel, bandwidth, lag cutoff, alpha allocation, model, data, estimates, bootstrap, inference, scripts, workflows or Pine code selected or changed; progress remains 80%.
