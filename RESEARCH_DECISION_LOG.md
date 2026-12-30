@@ -7319,3 +7319,38 @@ With the threshold-margin bound and an underlying O(d) Lp feature coupling, \(\e
 **Next task:** derive the full stochastic-error bound for the actual locally weighted lag-window estimator, comparing pair-specific denominators with the square-root Bartlett PSD construction, and check whether bias/stochastic/support conditions can coexist.
 
 **References:** Yang and Zhou (2022), *Spectral Inference under Complex Temporal Dynamics*, JASA 117(537), 133–155, DOI 10.1080/01621459.2020.1764365. Zhao (2015), *Inference for Local Autocorrelations in Locally Stationary Models*, JBES 33(2), 296–306, DOI 10.1080/07350015.2014.948177. The binary moment/cumulant modulus bounds are derived directly from boundedness, coupling and geometric envelopes.
+
+
+## 2026-12-30 — Decision: square-root Bartlett local HAC has a compatible conditional pointwise rate region
+
+**Decision recorded:** retain the square-root Bartlett quadratic form as the leading PSD-preserving HAC candidate:
+\[
+\widehat\Omega_L(u)=S_1^{-1}\sum_{i,j}w_{i-j}a_i a_j
+(F_i-\widehat g)(F_j-\widehat g)' ,
+\quad a_i=\sqrt{K((i/N-u)/b)},\quad S_1=\sum_iK_i,
+\]
+with Bartlett \(w_h=(1-|h|/(L+1))_+\). Its Toeplitz weight matrix is PSD, so the resulting covariance matrix is PSD under a common denominator.
+
+**Conditional stochastic result:** if the uniform cross-lag score covariance row bound holds over the local segment, weights are bounded, \(S_1\asymp Nb=m\), and \(L=o(m)\), then the pointwise entrywise variance is O(L/m), giving O_p(\sqrt{L/m}) for fixed dimension 36. This is not yet a uniform-in-u maximal result.
+
+**Conditional bias decomposition:**
+- local-time smoothing: O(b^r log(1/b)) when the LRV moment modulus is O(b^r log(1/b));
+- Bartlett taper: O(1/L) if the first absolute lag moment is uniformly finite;
+- square-root-kernel overlap: O(1/m) when \(\sqrt K\) is compactly supported and Lipschitz;
+- estimated-mean centering: leading O_p(L(m^{-1}+b^{2r})) if the local mean error is O_p(m^{-1/2}+b^r), with higher-order square-root-kernel remainders as recorded in the README.
+
+Sufficient bias-negligibility conditions relative to the stochastic scale include
+\[
+L/m\to0,\quad L^3/m\to\infty,\quad
+b^r\log(1/b)=o(\sqrt{L/m}),\quad
+b^{2r}\sqrt{Lm}\to0.
+\]
+For the illustrative r=4/5 case, \(b=N^{-0.4}\), \(L=N^{0.3}\) satisfies these exponent inequalities. These are existence witnesses only, not selected bandwidths. A nonempty polynomial-rate region exists for any r>0 under the displayed assumptions.
+
+**Integrity restriction:** every local window and its maximum lag extension must lie inside a single DATA-01-valid segment. The estimator and any eventual simultaneous inference are restricted to segment-interior centers with sufficient support. No missing/invalid candle is bridged.
+
+**Limits:** no uniform-in-u maximal inequality, entropy/grid bound, segment-count treatment, empirical GMC/anti-concentration verification, or completed local HAC theorem is established. No kernel, bandwidth, lag cutoff or estimator is selected. Overall research progress remains 80%.
+
+**Next task:** derive the uniform-in-u maximal bound over segment interiors, including grid/entropy cost, fixed 36-dimensional maximum, and segment boundaries. Determine whether the pointwise rate survives the supremum.
+
+**References:** Shao and Wu (2007), *Asymptotic Spectral Theory for Nonlinear Time Series*, Annals of Statistics 35(4), 1773–1801, DOI 10.1214/009053606000001479. Yang and Zhou (2022), *Spectral Inference under Complex Temporal Dynamics*, JASA 117(537), 133–155, DOI 10.1080/01621459.2020.1764365. The estimator-specific variance, overlap and centering calculations are conditional derivations.
