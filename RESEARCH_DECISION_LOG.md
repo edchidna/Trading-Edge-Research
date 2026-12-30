@@ -7237,3 +7237,20 @@ A finite number of threshold comparisons per flag is handled by a union bound; t
 **Limits:** this controls the discontinuous-indicator local approximation only conditionally. It does not establish the uniform triangular-array cumulant envelope, frozen-regime GMC(4), or the full local growing-lag HAC rate. No implementation decision is made. Overall research progress remains 80%.
 
 **Reference framework:** Dahlhaus, Richter and Wu (2019), *Towards a General Theory for Nonlinear Locally Stationary Processes*, Bernoulli 25(2), 1013–1044, DOI 10.3150/17-BEJ1011, Assumption 2.1(S1), Assumption 2.3 and Proposition 2.5. The threshold-flip inequality is derived directly from a union bound and Markov's inequality.
+
+
+## 2026-12-30 — Decision: quantitative local cumulant transfer under a common actual/frozen geometric envelope
+
+**Decision recorded:** under a common coupling of actual and frozen bounded binary coordinates with uniform per-coordinate flip probability at most \(\eta_n\), every fixed-offset joint cumulant of orders 2–4 differs by at most \(C_q\eta_n\). If, in addition, both the actual triangular array and its frozen stationary approximations satisfy a common geometric cumulant envelope in the maximum relative time gap, summing the minimum of the pointwise coupling bound and geometric tail over the relative-lag lattice gives
+\[
+O\!\left(\eta_n[1+\log(1/\eta_n)]^3\right)
+\]
+for the fourth-order three-relative-index cumulant sum and the associated lag-product covariance row-sum transfer. Lower-order cumulants and pair-covariance products are controlled by the same argument.
+
+**Local-window condition:** for offsets bounded by J_n, the underlying feature coupling scale must account for both stationary approximation and local-center displacement, conditionally of order \(n^{-\alpha}+(b_n+J_n/n)^\alpha\). Anti-concentration then converts this into a flag flip bound. A direct sufficient truncation route requires J_n→∞, J_n/n→0, b_n+J_n/n→0, \(J_n^3\eta_n(J_n)\to0\), and a negligible geometric tail \(J_n^2\rho^{J_n/c}\to0\), with segment-safe support throughout.
+
+**Critical restriction:** the geometric envelope is required for the actual nonstationary array as well as the frozen approximations. Frozen-regime GMC(4) alone cannot control the actual distant-lag tail. The candidate logarithmic J_n choice is conditional on the as-yet-unknown feature and threshold rates; no J_n, bandwidth, exponent, or model is selected.
+
+**Limits:** this establishes a sufficient dependence-transfer bound, not the full local HAC stochastic rate, local bias, denominator/support behavior, or a uniform-in-u maximal theorem. No implementation decision is made. Overall research progress remains 80%.
+
+**References:** Dahlhaus, Richter and Wu (2019), *Towards a General Theory for Nonlinear Locally Stationary Processes*, Bernoulli 25(2), 1013–1044, DOI 10.3150/17-BEJ1011, Assumptions 2.1(S1) and 2.3; Shao and Wu (2007), *Asymptotic Spectral Theory for Nonlinear Time Series*, Annals of Statistics 35(4), 1773–1801, DOI 10.1214/009053606000001479, Lemma A.1.
