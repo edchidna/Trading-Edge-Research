@@ -8046,3 +8046,24 @@ The four assets therefore reproduce the previously documented 43 integrity segme
 **Next unresolved gate:** recover the exact eight wick-flag formulas from an approved source or obtain explicit approval for a new specification. The current analytical specification and six-bar candlestick protocol do not define those flags. Until the exact transformations, thresholds and degenerate-candle rules are available, no flag-specific threshold-margin or causal-dependence proof can be completed.
 
 No CSV, script, workflow, Pine code or other market-data artifact was modified.
+
+
+## 2026-12-30 — source-recovery audit and generic threshold-coupling bound (proposal)
+
+The exact eight wick-flag formulas remain unrecovered. A targeted code search of the repository default-branch index for “wick flag”, “upper wick lower wick”, “wick_ratio”, “shadow”, and related candlestick-feature terms returned no matching files. The current research branch's analytical specification and six-bar candlestick protocol were rechecked and likewise do not specify the eight binary flags. Prior conversation retrieval found only a generic, unrelated candle example: `candleRange = max(high-low, syminfo.mintick)`, `closePosition=(close-low)/candleRange`, with bullish/bearish illustrative thresholds 0.60/0.40. That example was not identified as the eight research flags and is not approved as their definition. It must not be repurposed as such. No approved source for the eight definitions has been found.
+
+A useful general result can nevertheless be recorded without assigning any flag formula. Suppose a binary indicator is (J_t=1\{g(X_t)>c\}), and a causal coupled version (X_t^{(k)}) removes innovations older than k. If g is L-Lipschitz on the relevant domain, then for any ε>0:
+
+\[
+P(J_t\ne J_t^{(k)})\le P(|g(X_t)-c|\le\varepsilon)+P(|g(X_t)-g(X_t^{(k)})|>\varepsilon)
+\]
+
+\[
+\le C\varepsilon^\alpha+L^q\varepsilon^{-q}E\|X_t-X_t^{(k)}\|^q,
+\]
+
+provided a uniform anti-concentration/margin bound (P(|g(X_t)-c|\le\varepsilon)\le C\varepsilon^\alpha) and the stated q-th moment exists. If (\|X_t-X_t^{(k)}\|_q\le\delta_k), optimizing the right-hand side gives a bound of order (\delta_k^{q\alpha/(q+\alpha)}) (up to constants). Thus thresholding generally weakens the dependence-decay exponent; it does not preserve the underlying process's rate automatically.
+
+This bound is a generic derivation, not a verified condition for our wick flags. Its application requires: (i) the actual underlying causal representation and its coupled approximation rate; (ii) a well-defined Lipschitz feature map on the relevant domain; (iii) a uniform margin/anti-concentration condition near each actual threshold; and (iv) explicit handling of denominators/near-zero candle ranges if any feature is a ratio. If g is discontinuous, unbounded near a denominator boundary, or not Lipschitz without truncation, the displayed bound cannot simply be invoked. Boundedness of J alone does not supply these missing conditions.
+
+**Decision:** retain the exact eight definitions as an unresolved prerequisite. Do not adopt the illustrative close-position thresholds, infer wick definitions from TA-Lib patterns, or design a replacement formula without explicit user approval. The theorem and segment-wise design remain conditional proposals. No data fitting, simulation, inference, code or workflow changes were performed.
