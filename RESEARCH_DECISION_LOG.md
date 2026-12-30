@@ -8274,3 +8274,21 @@ Correction to the earlier minimum-state audit: with a common state space, unifor
 then maximal coupling of P_{n,s}(a,·) and P_u(f,·), plus the triangle inequality, bounds the next mismatch by ε_n when a=f and by q+ε_n otherwise. Hence \(e_{s+1}\le q e_s+\epsilon_n\) and \(e_{s+m}\le q^m e_s+\epsilon_n/(1-q)\).
 
 **Boundary:** this fixes the disagreement-contraction argument only. It does not by itself prove geometric beta mixing of the joint pair process under the selected maximal coupling; that condition remains separate and unverified. The earlier contrary statement is superseded. No data or code changed; progress remains 80%.
+
+
+## 2026-12-31 — Combined raw-state-to-score proof chain recorded conditionally
+
+Combine the corrected maximal-coupling recursion with the finite-window flag transfer. If actual and frozen raw OHLC states share a common state space, the frozen kernel has uniform Dobrushin coefficient q<1, and the actual kernel is uniformly within Cb_n of the frozen kernel in total variation over the local window, maximal coupling gives
+\[
+e_{s+1}\le q e_s+Cb_n,
+\quad
+e_{s+m}\le q^m e_s+Cb_n/(1-q).
+\]
+After m_n local steps with q^{m_n}=O(b_n), raw-state mismatch is O(b_n). If the flags are deterministic causal finite-window OHLC maps with fixed maximum lookback r_*, their flip probability is then O((r_*+1)b_n)=O(b_n). If the joint raw actual/frozen pair process is also uniformly geometrically beta-mixing, the paired flag process inherits that property. The conditional score-row result becomes
+\[
+O\!\left(b_n[1+\log(1/b_n)]
++b_n^2[1+\log(1/b_n)]^2
++L^{-1}b_n[1+\log(1/b_n)]^3\right)=o(1).
+\]
+
+**Decision:** this is the clearest conditional chain from a raw-state model to the score-row gate. The Dobrushin/TV assumptions establish mismatch contraction only; joint-pair beta mixing remains separate and must be proved for the chosen coupling. OHLC being a sufficient Markov state and the flags having finite fixed lookbacks are unverified. No formulas, model, data or code changed; progress remains 80%.
