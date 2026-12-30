@@ -13341,3 +13341,18 @@ Then \(L_n\to\infty\), the pointwise HAC stochastic error \(\sqrt{L_n/m_n}\) van
 **Scope:** fixed J and fixed target dimension are assumed. A growing center grid adds the finite-grid HAC maximal-rate condition and, for confidence coverage, a separate growing-tail approximation. DATA-01 segment lengths must themselves support the asymptotic sequence; one cannot substitute the total 62,360 valid candles for a short individual segment.
 
 **Decision/status:** accept the nonempty undersmoothing/lag-growth region as a conditional feasibility lemma. Do not select a, lambda, b_n, L_n, kernel or segment. The preferred 36-moment Bonferroni set-image route remains conditional on the actual score, pointwise CLT, target bias, HAC and variance premises. No data, estimates, inference, bootstrap, scripts, workflows, model or Pine code changed; progress remains 80%.
+
+
+## 2026-12-31 — Clarification: the fixed-grid pointwise CLT does not require a Markov state model
+
+The pointwise blocking CLT above is stated directly under a uniform geometric beta-mixing condition for the **actual bounded 36-coordinate score array**. A valid raw-state Markov representation and Dobrushin contraction are only one sufficient structural route for supplying that condition; they are not logically required by the fixed-grid Bonferroni method.
+
+The dependence premise can therefore be organized into three levels:
+
+1. **High-level direct condition:** assume the actual score vector is uniformly geometrically beta-mixing over the admissible local arrays/segments. This is the shortest theorem route and is sufficient for the covariance-row bound, pointwise blocking CLT and lag-aware finite-grid HAC concentration already derived.
+2. **Structural Markov route:** establish a valid raw-state Markov sufficient representation, uniform same-state TV closeness to frozen kernels, and frozen block Dobrushin contraction. This conditionally derives the required actual-array beta envelope and local covariance smoothness. It is stronger and more interpretable, but the market-state sufficiency premise is unverified.
+3. **Causal physical-dependence route:** establish a common causal innovation representation and uniform GMC/functional-dependence decay for the underlying candle-feature vector, then transfer it to the complete wick-score vector. For thresholded wick indicators this requires the exact flag definitions and a suitable threshold-margin/anti-concentration bound. Neither the representation nor the flag-transfer premises are verified.
+
+The high-level direct condition avoids inventing a Markov state, but it remains an assumption, not an empirical finding. Sample autocorrelations, block diagnostics, regime stability checks or estimated mixing curves can expose obvious incompatibility and inform sensitivity analysis; they cannot prove a uniform asymptotic beta-mixing envelope from one finite market history. If no structural/causal justification is defensible, the inferential result must remain descriptive rather than be promoted to nominal coverage.
+
+**Decision/status:** retain direct uniform geometric beta mixing as the weakest of the currently recorded sufficient dependence premises for the fixed-grid pointwise CLT; retain Markov contraction and causal GMC as alternative sufficient justifications, not requirements imposed by the interval construction itself. No dependence model is verified or selected. No data diagnostics, estimates, model, bootstrap, inference, scripts, workflows or Pine code changed; progress remains 80%.
