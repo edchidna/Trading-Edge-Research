@@ -8528,3 +8528,56 @@ with the additional requirement that the exact endpoint-weighted finite-array ap
 **5. What remains unproved.** This derivation does not establish the stochastic error rate of the HAC sum, the effect of estimated centering uniformly over h≤\ell, or a grid-uniform maximal inequality. The heuristic stochastic target is that the covariance-sum estimation error vanish when \ell grows sufficiently slowly relative to N, but no exact rate is adopted here. A pointwise result and a simultaneous-grid result remain distinct. Boundary windows need separate normalization. The 43 DATA-01 integrity segments still require independent length and eligibility assessment; no calculation may bridge their boundaries. Most importantly, the eight observed flags must genuinely admit the finite-state Markov representation with uniform contraction and Lipschitz transition probabilities. Deterministic OHLC construction and overlapping lookbacks do not establish that property.
 
 **Decision:** record the summable-in-lag Lipschitz envelope as a conditional theoretical derivation. It removes the need to retain \ell b and \ell^2/n as mandatory population-drift restrictions if its assumptions and proof details are accepted; keep them as conservative fallbacks until the finite-array endpoint-pair approximation is proved. Retain \ell/N\to0 only as a candidate stochastic regime, not a validated sufficient condition. Do not select numerical bandwidths/lags, declare segments eligible, estimate covariance, run inference/bootstrap, or change data, scripts, workflows or Pine code.
+
+
+## 2026-12-30 — Stochastic HAC error benchmark from cumulant summability
+
+This entry develops a conditional stochastic-rate argument for the endpoint-weighted local HAC candidate. It does not claim that a published stationary HAC theorem directly proves the locally weighted nonstationary estimator.
+
+**1. Stationary HAC benchmark.** Andrews (1991), Proposition 1, establishes for kernel HAC estimators under absolute covariance summability and absolute fourth-order cumulant summability that the estimator's variance is of order \(S_T/T\) when \(S_T\to\infty\) and \(S_T/T\to0\). The paper's mixing lemma shows that sufficiently fast alpha-mixing plus a uniform fourth-moment bound implies the needed cumulant summability. The finite-state Truquet assumptions give uniform geometric phi-mixing; for bounded score coordinates, this is stronger than the polynomial mixing decay needed by that lemma. Therefore the dependence component of the Andrews benchmark is compatible with the stipulated finite-state model.
+
+**2. Local effective-sample translation (candidate).** In a localization window of width b, the effective sample size is \(N=nb\). If the endpoint-paired local covariance products satisfy a uniform fourth-order cumulant summability bound, and their normalized pair weights have maximum order \(1/N\), squared-weight sum order \(1/N\), and uniformly controlled overlap across lags, the stationary HAC variance calculation suggests
+\[
+\operatorname{Var}\{\widehat\Omega_\ell(u)
+-E\widehat\Omega_\ell(u)\}
+=O(\ell/N),
+\qquad
+\widehat\Omega_\ell(u)-E\widehat\Omega_\ell(u)
+=O_p(\sqrt{\ell/N}).
+\]
+The 36-dimensional vector is fixed, so entrywise bounds extend to any fixed matrix norm by finite-dimensional equivalence. This is a *candidate local-array rate*, not a theorem already supplied by Andrews: the local kernel weights, two-endpoint overlap and time-varying array must be included in a separate proof.
+
+**3. Candidate total error decomposition.** Under uniform geometric mixing, bounded scores, the summable-in-lag Lipschitz covariance envelope already derived, and a valid local-array cumulant bound, the target decomposition is
+\[
+\widehat\Omega_\ell(u)-\Omega(u)
+=O_p(\sqrt{\ell/N})
++O(1/\ell)
++O(b)
++O(\text{finite-array approximation})
++O(\text{estimated-centering error}).
+\]
+The \(O(1/\ell)\) term is the Bartlett taper bias when \(\sum_h h\|\Gamma_h(u)\|<\infty\); geometric covariance decay supplies this weighted summability. The omitted geometric tail is smaller still. The \(O(b)\) term is local-time drift from the summable Lipschitz covariance envelope. The final two terms are deliberately left explicit: neither is yet proved uniformly for a growing lag cutoff and the exact endpoint-paired construction.
+
+If those final terms are shown to be o_p(1), the natural sufficient stochastic/bias regime is
+\[
+b\to0,\quad N=nb\to\infty,\quad
+\ell\to\infty,\quad \ell/N\to0.
+\]
+No numerical sequence is selected. This regime is a conditional proof target, not yet a certified consistency theorem for our estimator.
+
+**4. Centering is not a cosmetic detail.** The estimator centers every lag product using \(\widehat g(u)\), not the unknown frozen mean. A crude bound that multiplies the local-mean error by \ell would be too weak and could impose an unnecessary restriction. The proof should expand
+\[
+(F_i-\widehat g)(F_{i+h}-\widehat g)'
+-(F_i-g)(F_{i+h}-g)'
+\]
+into the two linear centering-error terms and the quadratic term. It must then exploit the weighted local sums and dependence bounds rather than simply summing absolute errors over h. The local mean has stochastic error of order \(N^{-1/2}\) under the same mixing assumptions, plus local-time bias O(b), but the effect of these errors on the whole HAC sum still requires a uniform-in-h argument. Until then, the centering term is an open proof obligation.
+
+**5. Positive semidefiniteness and pair weights.** Andrews explains that a lag kernel whose spectral window is nonnegative yields a positive-semidefinite HAC matrix for the standard common-weight construction; Bartlett is in this class. However, the earlier pair-specific normalization
+\[
+a_{i,h}(u)\propto K((t_i-u)/b)K((t_{i+h}-u)/b)
+\]
+changes normalization with h. The standard spectral-window argument therefore does not automatically establish positive semidefiniteness for that estimator. A safer design candidate is to derive the local HAC as a quadratic form from a single weighted residual sequence and a positive-semidefinite lag kernel, with one common normalization across lags. That design must still reproduce the target \(R(K)\Omega(u)/(nb)\) and retain the intended boundary behavior. Do not assume Bartlett alone cures arbitrary pairwise normalization.
+
+**6. Scope boundary.** Andrews' stationary result and its nonstationary extension concern HAC estimands formed from a different weighting structure; they are a benchmark, not a plug-in theorem for this local Markov estimator. The uniform geometric mixing/cumulant argument is conditional on the finite-state model. It does not establish the Markov property of the eight OHLC flags, a grid-uniform SCB, or eligibility of any of the 43 integrity segments. No numerical bandwidth, lag cutoff, boundary correction, estimator variant, or segment eligibility rule is selected.
+
+**Decision:** record \(O_p(\sqrt{\ell/N})\) as the stochastic-rate target motivated by classical HAC cumulant theory, and \(\ell/N\to0\) as the matching candidate regime. Keep the centering and endpoint-weight/PSD proof obligations open. The next task is to construct a common-normalization, PSD local HAC form and prove its equivalence to the desired local covariance target, or retain the endpoint-pair form with an explicit PSD proof. No data, estimates, bootstrap/inference, scripts, workflows or Pine code were changed.
