@@ -7906,3 +7906,16 @@ uniformly over the lag cutoff under the stated shell-count and uniform-envelope 
 DATA-01 validity establishes eligible observations and segment boundaries only. It does not prove common-innovation coupling, threshold anti-concentration, joint flag GMC, or uniform dependence constants.
 
 **Next task:** read-only inspect the repository artifacts/specification for exact wick flag formulas and zero-range treatment. If missing, preserve that uncertainty. Define empirical diagnostics for small-range and threshold-margin distributions on verified rows, but do not treat diagnostics as proofs of population assumptions. Then return to the growing-L Gaussian approximation and center-grid maximum. No collection, workflow, script, model, estimator or Pine implementation is authorized. Progress remains 80%.
+
+
+## 2026-12-30 — Decision: retain wick definitions as missing; specify descriptive range diagnostics without inventing cutoffs
+
+A repeat read-only audit of the current repository tree and analytical specification confirms that the eight binary wick flags, exact thresholds, input windows, and zero-range convention are not present in the source materials checked. Only geometric wick identities are recorded. Generic tick-size denominator floors and example close-location thresholds remain explicitly unapproved and must not be promoted into the flag definitions.
+
+The descriptive diagnostic protocol is fixed at the reporting level, not as a feature rule: use DATA-01-valid full-duration candles; preserve asset/segment/partition identity; report exact-zero range counts and empirical distributions of raw range, range/close, and segment-local range/ATR14 after warmup; do not choose a universal r0 or replace denominators. Once exact flag formulas are recovered, report the actual component threshold-margin distributions near zero, including segment/partition breakdowns and small-range sensitivity. No guessed proxy margin is permitted.
+
+These empirical summaries cannot prove population anti-concentration, uniform small-range probability bounds, or joint GMC(4). No CSV was read or processed in this continuation, and no script/workflow/data artifact was run or changed.
+
+**Decision:** preserve the missing specification as an explicit blocker. Do not infer formulas from standard candlestick conventions.
+
+**Next task:** recover the exact user-approved wick specification if available; otherwise keep flag-specific dependence unverified. Continue the theoretical growing-L Gaussian/block approximation from the conditional full-score covariance-row bound, with empirical range diagnostics and population assumptions kept separate. Progress remains 80%.
