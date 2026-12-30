@@ -12527,3 +12527,77 @@ Combining with the deterministic bias result gives, on the finite center set,
 using the general Lipschitz mean-curve bound. Replace \(b_n\) by the previously qualified second-order discrete-moment rate only on center subsets where its assumptions hold uniformly.
 
 **Status:** this closes a finite-grid stochastic-centering inequality only under the explicit uniform Bernstein premise. It does not prove that premise for the project's unknown wick-flag process, derive it from the existing mixing/coupling assumptions, or establish continuum stochastic equicontinuity. No center grid, kernel, bandwidth, lag cutoff or estimator is selected. No data, scripts, workflows, models or Pine code changed; progress remains 80%.
+
+
+## 2026-12-31 — Blocking audit: when finite-grid logarithmic centering is justified
+
+The previous finite-grid result assumed a direct Bernstein inequality for each weighted local mean. This audit separates three possible dependence regimes and derives what each actually supplies.
+
+### 1. Fixed finite-range dependence: direct Bernstein by residue classes
+
+Let (Z_{i,k}=F_{i,k}-E(F_{i,k})) be bounded by (M), and suppose the vector score sequence is (r)-dependent: sets of observations separated by more than (r) indices are independent. For deterministic normalized weights satisfying
+[
+0le p_{i,n}(u)le C/m_n,qquad sum_i p_{i,n}(u)=1,
+]
+split indices into (r+1) residue classes modulo (r+1). Within each class the weighted summands are mutually independent. If the uniform covariance-row envelope is
+[
+sup_{i,k}sum_j|operatorname{Cov}(Z_{i,k},Z_{j,k})|le C_0,
+]
+then each class has total variance at most (C_1/m_n), while each summand is bounded by (CM/m_n). Bernstein within each class, followed by a union bound over the fixed (r+1) classes, gives
+[
+P!left(left|sum_i p_{i,n}(u)Z_{i,k}ight|>xight)
+le C_rexp!left[-rac{c_r m_nx^2}{1+x}ight].
+]
+A union bound over d coordinates and J_n centers therefore yields
+[
+max_{uinmathcal U_n}|widehat g_n(u)-armu_n(u)|_infty
+=O_p!left(sqrt{rac{log(2dJ_n)}{m_n}}+
+rac{log(2dJ_n)}{m_n}ight).
+]
+This is a valid route to the previous direct-Bernstein rate, but only under actual finite-range independence. A finite-memory *function* of an independent-innovation sequence has this property; finite memory of a dependent Markov/raw-state process does not. A bounded finite-window function of an r-dependent raw process is r-dependent with the window span added to the dependence range.
+
+### 2. Uniform geometric beta-mixing: separated-block Bernstein with a logarithmic penalty
+
+A weaker route is available if the centered score vector is uniformly geometrically absolutely regular over the triangular array:
+[
+sup_nsup_teta_n(q)le C_eta e^{-c_eta q}.
+]
+Assume bounded scores, deterministic local weights with (p_i(u)le C/m_n), and the same uniform absolute covariance-row envelope. The latter gives
+[
+operatorname{Var}!left(sum_{iin I}p_i(u)Z_{i,k}ight)
+le C/m_n
+]
+for any union I of disjoint blocks, by (2p_ip_jle p_i^2+p_j^2) and (sum_i p_i^2le C/m_n).
+
+Partition the observations into consecutive blocks of length q. Split the blocks into odd and even block families; within either family adjacent selected blocks are separated by q observations. Apply Berbee coupling separately to each family, coupling its block-vector sigma-fields to independent copies. The coupling failure probability for the two families is bounded by a constant multiple of
+[
+(m_n/q),eta_n(q).
+]
+For a fixed center and coordinate, each weighted block sum is bounded by (Cq/m_n), and the sum of their variances is (O(1/m_n)). Bernstein for the independent coupled block sums, followed by recombination of the two families, gives the conditional tail form
+[
+P!left(left|sum_i p_{i,n}(u)Z_{i,k}ight|>xight)
+le 4exp!left[-rac{c,m_nx^2}{1+qx}ight]
++C(m_n/q)eta_n(q).
+]
+The same block coupling can be performed for the full d-dimensional score vector, so its coupling-error term need not be multiplied by J_n. A union bound over dJ_n center-coordinate pairs then gives the order
+[
+O_p!left(
+sqrt{rac{log(2dJ_n)}{m_n}}
++rac{q_nlog(2dJ_n)}{m_n}
+ight)
+]
+provided ((m_n/q_n)eta_n(q_n)	o0) sufficiently fast for the desired probability level. Under uniform geometric beta mixing, take (q_nasymplog(m_nJ_n)), with a sufficiently large constant. The leading logarithmic rate follows whenever
+[
+log^2(m_nJ_n),log(2dJ_n)=o(m_n);
+]
+in particular it follows for polynomial-size center grids. This is weaker than the direct Bernstein premise recorded earlier: it has an extra (q_n) in the linear term and requires an explicit mixing-tail condition.
+
+### 3. What the existing project assumptions establish
+
+- The frozen-regime GMC(4)/cumulant work supplies a stationary covariance-row bound under its stated causal Bernoulli-shift assumptions. It does not, by itself, supply a uniform exponential beta-mixing rate for the actual nonstationary triangular array.
+- The finite-state Doeblin/Dobrushin route could supply geometric mixing for a genuinely finite-state Markov raw sufficient state with uniform contraction. The notes still do not establish that OHLC is such a sufficient state, that the eight wick flags are the specified finite-window functions, or that the actual time-varying chain has the required uniform absolute-regularity bound.
+- The raw-state maximal-coupling mismatch recursion controls actual-versus-frozen state disagreement. It does not prove that the coupled pair process is geometrically beta-mixing. That remains a separate proof obligation.
+- Finite-memory flag definitions alone do not create independence: the independent-residue-class route requires independent innovations (or an independently established finite-dependence property), not merely finite memory over a dependent raw state.
+- If only the uniform covariance-row envelope is retained, then for each center Chebyshev gives (P(|widehat g-armu|>x)le C/(m_nx^2)). Union over dJ_n coordinates gives the conservative bound (O_p(sqrt{dJ_n/m_n})). For fixed d this is (O_p(sqrt{J_n/m_n})); it is (O_p(m_n^{-1/2})) only for bounded J_n. No logarithmic improvement follows from covariance control alone.
+
+**Status:** the previous direct uniform Bernstein premise is not derived from the currently established project assumptions. The logarithmic finite-grid rate is now supported by two conditional sufficient routes (finite-range independence, or uniform geometric beta mixing plus the covariance-row envelope and the displayed block-growth condition). Neither route is currently verified for the project's unknown wick-flag score array. Retain the covariance-only union-Chebyshev fallback where those stronger conditions are unavailable. Continuum stochastic equicontinuity remains a separate open problem. No center grid, kernel, bandwidth, lag cutoff or estimator selected; no data, scripts, workflows, models or Pine code changed; progress remains 80%.
