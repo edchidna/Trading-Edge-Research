@@ -6185,3 +6185,59 @@ This is a simultaneous envelope over all observed t in all included segments. It
 - The exact eight flag definitions and zero-range convention remain unresolved. The 43 integrity segments remain separate; no short segment is certified for asymptotics.
 
 **Decision:** the Lipschitz-envelope step is now a formal conditional lemma, and Truquet A1/A2 imply a common bound (L=mK/(1-\rho)) for all bounded binary moments. This strengthens the mathematical proposal but does not close the inference gate. The finite-grid SCB remains unselected and non-operational until the Markov model, local approximation constants, valid pointwise intervals/variance estimator, and segment conditions are justified. No data, model, grid, constants, estimates, standard errors, bootstrap, inference, segment eligibility, scripts, workflows or Pine code were changed.
+
+
+## 2026-12-30 — Direct local-moment estimation under Truquet's finite-state result; Hölder correction
+
+This continuation identifies a more direct estimator in Truquet (2019), while keeping the Markov route conditional and unselected.
+
+**1. Direct estimator already covered by the finite-state theory.** In Section 2.3, Truquet defines kernel-weighted estimates of the frozen-time invariant state probabilities,
+\[
+\widehat\pi_u(z)=\sum_{i=1}^{n} e_i(u)\,\mathbf 1\{Z_{n,i}=z\},
+\qquad \sum_i e_i(u)=1,
+\]
+and Theorem 2 gives a pointwise Gaussian limit for the finite-dimensional vector of centered state-frequency estimates (with a covariance expressed through the frozen chain's lagged state-indicator covariances). For each target function \(f_r(z)\in\{0,1\}\), define the fixed linear map
+\[
+\widehat g_r(u)=\sum_z f_r(z)\widehat\pi_u(z)
+=\sum_i e_i(u)f_r(Z_{n,i}).
+\]
+Thus the 8 marginal and 28 pair-product moment estimates are linear projections of the state-frequency estimator. By the multivariate CLT and the continuous mapping theorem, their 36-vector has a pointwise Gaussian limit under the same finite-state model and theorem conditions. This avoids fitting the 65,280 free parameters of an unrestricted 256-state transition matrix merely to estimate these 36 moments. The state-space dimension is fixed at 256 in this asymptotic argument; it is not a claim that the finite sample contains adequate observations in every state.
+
+**2. Dependence and covariance.** For the 36-dimensional score vector \(F(Z_t)=(f_1(Z_t),\ldots,f_{36}(Z_t))'\), the frozen-chain long-run covariance is
+\[
+\Omega(u)=\sum_{h=-\infty}^{\infty}
+\operatorname{Cov}\{F(Z_0(u)),F(Z_h(u))\}.
+\]
+For normalized kernel weights, the pointwise asymptotic covariance has the usual kernel factor multiplying this long-run covariance (the exact normalization follows the chosen kernel and weight convention). The 36-dimensional covariance can be formed as a linear projection of the 256-state covariance; it is not necessary to estimate or store a 256-by-256 transition matrix if a valid direct estimator of the 36 score-vector long-run covariance is available. However, Truquet's pointwise theorem supplies a population covariance formula, not a complete validated finite-sample HAC estimator for our application. A local HAC estimator, lag truncation, boundary treatment and consistency proof remain separate requirements. Cross-coordinate covariance is required for a joint 36-vector interval, but not for Bonferroni if each coordinate interval is separately valid.
+
+**3. Bias is a distinct gate.** Theorem 2's Gaussian limit is for the estimator centered at its expectation. Its displayed bias control is order \(O(b^\kappa)\), where \(b\) is the localization bandwidth and \(\kappa\) is the transition-kernel Hölder exponent. Without an explicit bias correction, a conventional centered-at-target pointwise interval needs an undersmoothing condition such as
+\[
+\sqrt{nb}\,b^\kappa\to0,
+\]
+in addition to the theorem's bandwidth requirement \(b\to0\) and \(nb^{1+\epsilon}\to\infty\) for some \(\epsilon>0\). These conditions can be compatible for a suitable small \(\epsilon<2\kappa\), but this is only an asymptotic feasibility observation; it does not select a bandwidth or establish uniform validity over grid points and segments. Bias correction would require its own theory and is not selected.
+
+**4. Correct the smoothness exponent in the envelope.** Truquet's A2 is stated with a Hölder exponent \(\kappa\in(0,1)\), not necessarily exponent one. If
+\[
+\sup_x\|Q_u(x,\cdot)-Q_v(x,\cdot)\|_{TV}
+\le K|u-v|^\kappa
+\]
+and \(\sup_u\delta(Q_u^m)\le\rho<1\), the same telescoping and invariant-measure argument yields
+\[
+\|\pi_u-\pi_v\|_{TV}
+\le \frac{mK}{1-\rho}|u-v|^\kappa.
+\]
+Hence all bounded binary moment curves are conditionally Hölder with the same exponent and constant. The earlier Lipschitz expression is only the stronger special case \(\kappa=1\), not the general statement of Truquet's assumption. The corresponding local approximation rate in Theorem 1 is of order
+\[
+C\left(|u-t/n|^\kappa+n^{-\kappa}\right),
+\]
+so the grid envelope for the finite-array mean must use
+\[
+w_{s,j}=C_s n_s^{-\kappa_s}
++L_s(\delta_s/2)^{\kappa_s},
+\qquad L_s=\frac{m_sK_s}{1-\rho_s},
+\]
+rather than assuming an \(O(1/n)\) term and a linear grid-width term in the general Hölder case. Constants and exponents must be justified uniformly; asymptotic big-O alone is not a numerical finite-sample margin.
+
+**5. Applicability and remaining gaps.** This is the strongest direct pointwise route found so far for the 36 moments: local weighted empirical averages of the 36 bounded functions can be estimated without fitting a 256-state transition matrix, and Truquet's finite-state theorem gives a pointwise Gaussian limit under its Markov and smoothness assumptions. It still requires the actual eight OHLC-derived flags to form a finite-state first-order Markov process with the stated contraction and slowly varying transition conditions. This is a substantial, unverified modeling assumption; the deterministic construction of the flags from price history does not establish it. The exact eight flags and zero-range convention are still missing. Pointwise CLT validity does not by itself provide a continuum-wide SCB, a uniformly valid grid family, a consistent practical long-run covariance estimator, finite-sample coverage, or eligibility of short DATA-01 segments.
+
+**Decision:** promote direct kernel estimation of the 36 moments under Truquet's finite-state Markov framework to the leading *conditional pointwise-inference candidate*. Retain the finite-grid/Hölder-envelope SCB as a conditional extension only. Do not adopt the Markov model, estimator, bandwidth, HAC method, grid, segment eligibility or inference procedure. No data, models, estimates, standard errors, bootstrap, inference, scripts, workflows or Pine code were changed.
