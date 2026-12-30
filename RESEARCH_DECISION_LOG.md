@@ -8723,3 +8723,12 @@ For the eight binary wick flags, the preferred implementation of the fixed-grid 
 This avoids a delta-method approximation near zero correlation and does not require off-diagonal HAC covariance entries for the Bonferroni coverage argument. It requires only the 36 marginal long-run variances. The set-image intervals may be conservative/wide. If the feasible set is empty or permits a zero marginal variance, fail closed and mark the affected result incomplete/non-estimable; do not continuity-correct, silently drop an edge or regularize.
 
 **Decision/status:** accept this as the preferred conditional construction within Route 1. It is still not executable: the pointwise CLT, target bias, marginal HAC consistency/nondegeneracy, exact wick flags, eligible segments, grid and full multiplicity family remain unresolved or unselected. No intervals, set optimizations, estimates, bootstrap, model, data, script, workflow or Pine code changed; progress remains 80%.
+
+
+## 2026-12-31 — Decision: pointwise undersmoothing and HAC lag growth are conditionally compatible
+
+For a Hölder-\(\kappa\) local moment curve with bias O(b_n^\kappa), let \(b_n=n^{-a}\) and \(m_n=nb_n\). Target-centered pointwise inference requires \(\sqrt{m_n}b_n^\kappa\to0\), i.e. \(a>1/(1+2\kappa)\). If the local-estimator theorem also requires \(nb_n^{1+\epsilon}\to\infty\), i.e. \(a<1/(1+\epsilon)\), these conditions have a nonempty interval whenever \(\epsilon<2\kappa\).
+
+For the HAC diagonal studentizer, let \(L_n=m_n^\lambda\). Under the Hölder-\(\kappa\) extension of the local covariance drift and estimated-centering bounds, sufficient lag conditions include \(0<\lambda<1\), \(L_nb_n^{2\kappa}\to0\), and \(L_n^2b_n^\kappa/m_n^{3/2}\to0\). The README records the corresponding explicit nonempty upper range for \(\lambda\). Thus the asymptotic bias, HAC stochastic error and centering restrictions can coexist; no numerical rates are selected.
+
+**Decision/status:** accept this as a conditional rate-feasibility result only. It does not verify the actual wick-score Hölder behavior, raw-state contraction, segment lengths, pointwise CLT or finite-sample performance. The finite-grid 36-moment Bonferroni set-image route remains the leading candidate, not adopted for execution. No data, estimates, inference, bootstrap, model, scripts, workflows or Pine code changed; progress remains 80%.
