@@ -8338,3 +8338,37 @@ O_p\{L(m^{-1}+b^2)
 +(L^2/m)(m^{-1}+b^2)\}.
 \]
 A sufficient rate set is L/m\to0, Lb^2\to0, and L^2b/m^{3/2}\to0, with m\to\infty and b\to0. Keep the third condition explicit; do not imply it follows from the first two. This concerns sample-mean centering only and does not justify population/frozen-mean substitution. Weight freezing, stochastic covariance approximation, segment boundaries and center-grid uniformity remain open. No estimator or tuning parameter selected; no data/code changed; progress remains 80%.
+
+
+## 2026-12-31 — Conditional error bound for frozen-regime population-mean substitution
+
+Let \(X\) contain fixed-dimensional score rows, \(a_i=\sqrt{K_i}\), \(S_1=\sum_i a_i^2\asymp m\), and \(A=D_aB_LD_a\). For the weighted local sample mean \(\widehat g=S_1^{-1}\sum_i a_i^2F_i\) and frozen-center population mean \(\mu_0=\mu(u)\), set \(\delta=\widehat g-\mu_0\), \(Y_0=X-\mathbf1\mu_0'\). The exact covariance-form difference is
+\[
+C_{\widehat g}-C_{\mu_0}
+=-S_1^{-1}Y_0'A\mathbf1\delta'
+-\delta\mathbf1'AY_0/S_1
++S_1^{-1}(\mathbf1'A\mathbf1)\delta\delta'.
+\]
+Writing \(B_La=(L+1)a+r\) gives the exact decomposition
+\[
+-(L+1)\delta\delta'
+-(Y_0'D_ar/S_1)\delta'
+-\delta(r'D_aY_0/S_1)
++(a'r/S_1)\delta\delta'.
+\]
+
+Under bounded fixed-dimensional scores, a uniformly summable covariance envelope for centered stochastic scores, local mean drift \(\sup_i\|E F_i-\mu(u)\|=O(b)\), zero-extended Lipschitz square-root kernel, full lag padding and \(\|r\|_\infty=O(L^2/m)\),
+\[
+\delta=O_p(m^{-1/2}+b),\quad
+Y_0'D_ar/S_1=O_p(L^2/m^{3/2}+L^2b/m),\quad
+a'r/S_1=O(L^2/m).
+\]
+Thus the discrepancy is
+\[
+O_p\{L(m^{-1}+b^2)
++(L^2m^{-3/2}+L^2b/m)(m^{-1/2}+b)
++(L^2/m)(m^{-1}+b^2)\}.
+\]
+Sufficient rates are \(L/m\to0\), \(Lb^2\to0\), and \(L^2b/m^{3/2}\to0\), with \(m\to\infty,b\to0\). Keep the third condition explicit.
+
+**Decision:** accept this as a separate conditional bound for substituting the frozen-center population mean \(\mu(u)\) for the weighted local sample mean. The \(O(b)\) term captures within-window population-mean drift and must not be omitted. A weighted local population-mean comparator \(S_1^{-1}\sum_i a_i^2E F_i\) is a different target, for which the sample-mean error is only \(O_p(m^{-1/2})\) under the stated stochastic assumptions; do not call that frozen-center substitution. This does not establish the project's score assumptions, a uniform local-HAC theorem, center-grid control, variance nondegeneracy, Gaussian approximation, or boundary validity. No estimator or tuning parameter selected; no data, code, workflow, model or Pine changes. Progress remains 80%.
