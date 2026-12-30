@@ -7839,3 +7839,47 @@ No data-derived local moments, bandwidths, curves, estimates, bootstrap, simulat
 - Truquet, L. (2019), “Local stationarity and time-inhomogeneous Markov chains,” *Annals of Statistics* 47(4), 2023–2050. https://doi.org/10.1214/18-AOS1739.
 - Karmakar, S., Richter, S. and Wu, W.B. (2022), “Simultaneous Inference for Time-Varying Models,” *Journal of Econometrics* 227(2), 408–428. https://doi.org/10.1016/j.jeconom.2021.03.002.
 - Zhou, Z. and Wu, W.B. (2010), “Simultaneous Inference of Linear Models with Time Varying Coefficients,” *Journal of the Royal Statistical Society: Series B* 72(4), 513–531. https://doi.org/10.1111/j.1467-9868.2010.00743.x.
+
+
+## 2026-12-30 — nonstationary Gaussian approximation candidate for scalar local-mean bands (proposal only)
+
+### New candidate: Bonnerjee, Karmakar and Wu
+
+The paper “Gaussian Approximation for Non-Stationary Time Series with Optimal Rate and Explicit Construction” was audited, including its nonstationary functional-dependence conditions, Gaussian approximation Theorem 2.4, and local-linear simultaneous-band application in Section 4.2.
+
+Relevant results:
+- The process is represented causally as (X_i=g_i(mathcal F_i)), with independent innovations and a **uniform** functional-dependence measure (delta_p(k)=\sup_i\|X_i-X_{i,\{i-k\}}\|_p).
+- Condition 2.1 requires finite cumulative dependence and polynomial tail decay: (\Theta_{i,p}=\sum_{k\ge i}\delta_p(k)\), with (\sup_i(i+1)^A\Theta_{i,p}<\infty) for some (A>1), subject to the theorem-specific lower bound on (A).
+- Condition 2.2 is a truncated uniform-integrability requirement. The bounded 36 moment indicators satisfy the tail/truncation aspect automatically, but boundedness alone does not establish the causal representation or dependence-decay condition.
+- Theorem 2.4 gives a Brownian approximation for the full partial-sum process, with an explicit variance clock and a logarithmic rate penalty.
+- Section 4.2 applies that approximation to local-linear estimation in a signal-plus-noise model with a smooth mean curve and an irregular deterministic observation grid (t_i=F^{-1}(i/n)), where (f=F'\) is smooth and bounded above and away from zero.
+- Theorem 4.1 gives a supremum-over-time Gaussian approximation on the interior domain. The paper then uses jackknife bias correction and the maximum of the approximating Gaussian smoother to construct a simultaneous confidence band.
+
+Why it is promising:
+- It directly addresses a scalar local mean under nonstationary, dependent noise rather than relying only on a pointwise CLT.
+- It does not require the observed process itself to be stationary.
+- The causal dependence condition is formulated for general nonstationary mechanisms, not only a finite-state first-order Markov chain.
+- A scalar band for each of the 36 bounded moment coordinates, followed by Bonferroni at level alpha/36, could yield familywise coverage over all 36 curves and all times without assuming independence between coordinates—provided every scalar band is valid for the actual process and domain.
+
+Why it is not yet a drop-in solution:
+- The theorem's causal innovation representation and sufficiently fast **uniform** physical-dependence decay are substantive assumptions. They cannot be inferred from bounded binary observations or verified from one observed historical series alone.
+- The 36 coordinates are overlapping functions of the same eight wick flags. Their dependence does not invalidate a Bonferroni union bound, but each scalar marginal theorem must still apply to its actual time series.
+- The paper's irregular grid is a smooth quantile-type design with a density bounded away from zero. DATA-01 has deterministic omissions, shortened candles and multiple hard integrity segments. These are not automatically covered by that design assumption.
+- Applying the theorem independently within many short integrity segments may not provide enough observations for its asymptotic conditions. Treating the segments as one smooth grid by bridging gaps would be invalid.
+- The smooth-mean assumption rules out unmodelled abrupt breaks inside the inferential domain. A piecewise analysis would need explicit regime boundaries and separate treatment of boundary uncertainty.
+- The theorem's Gaussian approximation and variance-clock estimation still require a valid practical implementation for the chosen design. The published local-linear application is not evidence that the necessary dependence and variance assumptions hold for our flags.
+
+### Current assessment and next gate
+
+This is now the **strongest scalar-SCB theorem candidate identified so far**, ahead of relying on the pointwise Truquet result or treating Karmakar–Richter–Wu's conditional logistic example as generic. It potentially closes the mathematical supremum-over-time step under a broad causal dependence model, but the actual wick-flag process has not been shown to meet that model.
+
+Next read-only research tasks:
+1. Extract the exact theorem-specific exponent and bandwidth conditions, and determine whether bounded observations simplify any of them without weakening the dependence assumptions.
+2. Work through whether DATA-01 can be handled by predeclared long contiguous inference domains, rather than smoothing across hard boundaries or fitting independent short segments.
+3. Determine what dependence assumptions could be justified from the price-derived wick-flag construction, and clearly separate unverifiable assumptions from diagnostics.
+4. If the assumptions cannot be defended, retain descriptive local moment curves only; do not report nominal confidence bands.
+
+No local moments, bandwidths, curves, standard errors, confidence bands, bootstrap replicates, simulations or p-values were computed. No data, script, workflow or Pine code was changed. This is a literature-based proposal, not an adopted method.
+
+**Reference:**
+- Bonnerjee, S., Karmakar, S. and Wu, W.B., “Gaussian Approximation for Non-Stationary Time Series with Optimal Rate and Explicit Construction,” forthcoming in *The Annals of Statistics* (paper version checked 2026-12-30). https://sayarkarmakar.github.io/publications/aos.pdf
