@@ -7726,3 +7726,30 @@ For a center grid of size \(|\mathcal U_n|\asymp1/b\), the target is a maximum r
 No uniform band, bootstrap, multiplier method, kernel, bandwidth or lag cutoff is selected. Overall progress remains 80%.
 
 **Reference:** Phandoidaen and Richter (2022), *Empirical Process Theory for Nonsmooth Functions under Functional Dependence*, Electronic Journal of Statistics 16, 3385–3429, DOI 10.1214/22-EJS2023.
+
+
+## 2026-12-30 — Decision: lag-score physical dependence has an O(L) generic empirical-process metric
+
+For bounded causal flags X_t satisfying GMC(4), define the normalized lag score
+\[
+Y_{t,L}=L^{-1/2}\sum_{h=0}^{L}w_h\{X_tX_{t-h}-E(X_tX_{t-h})\}.
+\]
+Under a uniform L4 weighted partial-sum bound O(√L), replace innovation \(\epsilon_{t-j}\) and split the product difference into current-endpoint and lagged-endpoint terms. Grouping the current-endpoint term gives O(ρ^j) in L2; summing the lagged-endpoint effects gives O(L^{-1/2}) for 1≤j≤L and O(L^{-1/2}ρ^{j-L}) after L. Thus
+\[
+\delta_{Y,2}(j;L)≤Cρ^j+CL^{-1/2}1_{j≤L}
++CL^{-1/2}ρ^{j-L}1_{j>L}.
+\]
+The corresponding tail dependence envelope is
+\[
+\Delta_L(k)≤Cρ^k+C(L-k+1)_+/√L+
+Cρ^{(k-L)_+}/√L.
+\]
+The Phandoidaen–Richter dependence seminorm therefore has generic order \(V_L(Y)=O(L)\), because roughly L tail indices contribute order one. Shared-endpoint grouping improves the remote term but does not remove the lagged-endpoint accumulation.
+
+**Consequence:** their bounded-V_n finite-class maximal corollary does not apply directly. Their general chaining theorem allows more general metric diameters in principle, but its entropy integral and rare-event terms must be evaluated with V_L=O(L) and score envelope O(√L). No O_p(√log(1/b)) maximum rate has been proved.
+
+**Next task:** test whether O(L) is a genuine worst-case feature or a crude bound by constructing a simple finite-dependence example and examining the lag-score covariance and maximum. If the bound is sharp, identify the weakest additional cancellation/lag-product maximal condition that would be required.
+
+This is conditional on GMC(4) for the flag process and a uniform fourth-moment weighted partial-sum bound. Exact wick formulas and threshold/zero-range conditions remain necessary to verify that premise. No uniform band or inference method is selected; progress remains 80%.
+
+**Reference:** Phandoidaen and Richter (2022), *Empirical Process Theory for Nonsmooth Functions under Functional Dependence*, EJS 16, 3385–3429, DOI 10.1214/22-EJS2023, Assumptions 2.2–2.7, Theorems 2.8, 4.1 and 4.3.
