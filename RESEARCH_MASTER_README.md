@@ -13553,3 +13553,20 @@ Do not confuse this with the separate **local-law/frozen-target** step. Uniform 
 Thus the anti-concentration gate can be removed from the dependence assumption if raw OHLC beta mixing is justified, but not automatically from the local-stationarity/bias gate. GMC of the raw process alone does not yield a threshold-flag GMC rate without additional regularity; beta mixing data processing is the cleaner route when available.
 
 **Decision/status:** add raw OHLC uniform geometric beta mixing as an alternative sufficient dependence justification for the pointwise CLT and HAC covariance-row bounds. It is weaker in transformation regularity than the causal GMC-to-flag route, but still an unverified population assumption for crypto OHLC. Exact flag formulas/lookback and the separate local-law smoothness condition remain unresolved. No data diagnostics, estimates, inference, bootstrap, scripts, workflows, model or Pine code changed; progress remains 80%.
+
+
+## 2026-12-31 — Qualification: raw OHLC price levels are not a credible default mixing state
+
+The preceding measurable-transformation lemma is mathematical, but it must not be misread as a recommendation to assume that the untransformed OHLC price-level vector is geometrically beta-mixing. Crypto price levels can be highly persistent/nonstationary, and a unit-root-like level process is not covered by the required short-memory mixing premise. Applying the data-processing inequality to a non-mixing level process does not make the wick flags mixing.
+
+A more plausible structural route may be available **if the exact wick flags are functions only of a finite-window, scale-free candle-shape/return representation** (for example, intrabar movements normalized by a specified reference price or range). If such a vector is defined by the approved flag formulas and has a defensible locally stationary/GMC or beta-mixing model, then its measurable finite-window flag transformations inherit the corresponding dependence bound. This is only a candidate representation: no feature transform, normalization, reference price, or model is selected here. If the flags use price levels, ATR, or longer history, the sufficient state must include those inputs and the dependence proof must cover them.
+
+Accordingly, rank the dependence justifications as follows:
+1. Direct dependence assumption on the exact 36-score vector: weakest mathematical premise, but it still needs substantive justification.
+2. Dependence of a precisely defined scale-free raw candle-feature vector sufficient for all eight flags: potentially more interpretable, but cannot be specified until the flags/lookback are recovered.
+3. A Markov sufficient-state/Doeblin route: mathematically clean but likely strongest and least plausible if applied to continuous OHLC levels without a justified minorization.
+4. Causal GMC for the underlying feature vector plus threshold-margin control: useful for local-law transfer, but threshold discontinuity must be handled.
+
+A diagnostic on price-level autocorrelation is not a proof either way for a scale-free feature process. Keep dependence diagnostics aligned with the exact variables entering the flags; do not diagnose levels and infer the behavior of unprovided normalized features.
+
+**Decision/status:** raw OHLC beta-mixing transfer remains a formal data-processing lemma only, not a selected model. Do not assume price-level beta mixing. Exact flag formulas, inputs and lookback are still the prerequisite for selecting a credible dependence representation. No feature formula, data, model, diagnostic, estimate, inference, bootstrap, script, workflow or Pine code changed; progress remains 80%.
