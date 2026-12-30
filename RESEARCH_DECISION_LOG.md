@@ -7941,3 +7941,18 @@ The local proof is split into: (A) finite-memory truncation in L2 uniformly over
 **Decision:** do not infer a common rate region until all five terms are bounded. The stationary Shao–Wu global rate cannot simply be transferred by replacing n with local effective size m_n. The covariance-row bound supports gap and endpoint variance estimates but does not prove memory truncation, block Lindeberg, local freezing, or center-grid maximal control.
 
 **Next task:** derive a usable higher-moment bound for the retained quadratic block sums under joint GMC(4) or a clearly stated stronger condition, and determine whether it can coexist with d_n≥L_n+q_n and d_n/p_n→0. Keep uniform-center maximum separate. No estimator, bandwidth, lag cutoff, bootstrap or implementation is selected. Progress remains 80%.
+
+
+## 2026-12-30 — Decision: retain a conservative bounded-block Lindeberg route and its feasibility condition
+
+Because each lag-product score is a normalized sum of L bounded binary products, its magnitude is O(√L). A retained local block of p time points with coefficients O(m^{-1/2}) is deterministically O(p√(L/m)). If the normalized score variance is nondegenerate, this gives Lindeberg whenever p√(L/m)→0.
+
+Finite-memory truncation to q innovations and lag support L require independent retained blocks to be separated by d≥L+q. Gap deletion is negligible under the actual-array covariance-row bound when d/p→0. The two block-size conditions are compatible if
+\[
+L(L+q)^2=o(m).
+\]
+This is a conservative sufficient condition, not a necessary or optimal rate and not a rate inherited from Shao–Wu.
+
+Under uniform flag-vector GMC(4), the finite-memory L4 coupling can be O(ρ^{q/4}); the lag-score L2 truncation is then O(√Lρ^{q/4}), and the normalized local weighted statistic has the conservative triangle bound O(√(mL)ρ^{q/4}). A logarithmic q can suppress this term if the geometric constants are uniform. Actual flag GMC and the common innovation representation remain unverified.
+
+**Decision:** keep this as a conditional proof route. It provides an explicit, conservative block feasibility inequality but does not close the local CLT. Require the actual-array row bound, local freezing, nondegenerate variance, and uniform-center maximum separately. No bandwidth, lag cutoff, estimator or implementation is selected. Progress remains 80%.
