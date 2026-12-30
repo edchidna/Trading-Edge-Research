@@ -7281,3 +7281,24 @@ Finite threshold unions and same-candle binary products preserve geometric decay
 **Next task:** compare a direct local spectral-at-zero estimator with the growing-lag product-score HAC route, paying particular attention to the binary flag SLC failure. Also derive explicit sufficient moment/contraction conditions for time-varying GARCH-type recursions without fitting them to project data.
 
 **References:** Yang and Zhou (2022), *Spectral Inference under Complex Temporal Dynamics*, JASA 117(537), 133–155, DOI 10.1080/01621459.2020.1764365, Definitions 2.1–2.3, Examples 2.1–2.3, Theorems 4.1, 4.2 and 5.1. Zhao (2015), *Inference for Local Autocorrelations in Locally Stationary Models*, JBES 33(2), 296–306, DOI 10.1080/07350015.2014.948177, Assumption 1, Theorem 1 and time-varying GARCH example. Wu (2005), *Nonlinear system theory: Another look at dependence*, PNAS 102, 14150–14154, DOI 10.1073/pnas.0506715102.
+
+
+## 2026-12-30 — Decision: retain local spectral-at-zero as an alternative, do not replace growing-lag HAC
+
+**Decision recorded:** the local spectral density at frequency zero and the growing-lag HAC estimator target the same frozen-regime long-run covariance matrix when the covariance series is absolutely summable:
+\[
+\Omega(u)=\sum_{h\in\mathbb Z}\Gamma(u,h)=2\pi f(u,0).
+\]
+Yang and Zhou (2022) provide a scalar local spectral estimator with uniform stochastic consistency and a time-frequency maximum-deviation result under GMC(2), SLC(2), moment and bandwidth conditions. A fixed-dimensional vector/matrix extension is plausible via vector Fourier transforms and outer products, but it is not established by their scalar theorem and requires a separate proof.
+
+**Threshold limitation:** ordinary threshold flags with a smooth bounded-density margin typically have flip probability O(|u-s|) and L2 distance O(|u-s|^{1/2}), rather than the linear L2 SLC(2) required by Yang–Zhou. The generic anti-concentration bound gives an exponent strictly below one for finite p and kappa=1. Thus their theorem cannot be directly applied to the binary wick flags without stronger direct coupling or a threshold-specific spectral theorem. Zhao (2015) requires SLC(4)-GMC(8) for its local-autocorrelation bands and is not an easier route for binary flags.
+
+**Comparison:** local spectral-at-zero could avoid the current growing-lag score-array covariance proof and offers a natural PSD matrix construction, but its multivariate extension, threshold-compatible local regularity, centering, and finite-sample/bias conditions remain open. Growing-lag HAC is closer to the current binary-target design and may rely on GMC plus smoothness of moments/covariances/cumulants rather than full sample-path SLC, but still requires the growing-lag row bound and uniform local maximal control.
+
+**Decision:** keep both as research candidates. Do not switch the selected methodology or implement either estimator. A continuous-feature spectrum is not a substitute for the 36-flag long-run covariance because it changes the estimand.
+
+**Next task:** derive local smoothness rates for binary flag means, pair covariances and fourth-order cumulants from the margin anti-concentration condition, then test whether these rates can control growing-lag HAC bias and local uniformity. In parallel, assess whether the scalar Yang–Zhou spectral theorem can be extended to a fixed-dimensional matrix spectrum at zero under weaker moment-function regularity.
+
+**No implementation decision:** no model, estimator, flag formula, threshold, parameter, bandwidth, inference method, data run, script, workflow or Pine code is selected or changed. Overall research progress remains 80%.
+
+**References:** Yang and Zhou (2022), *Spectral Inference under Complex Temporal Dynamics*, JASA 117(537), 133–155, DOI 10.1080/01621459.2020.1764365, Theorems 4.1, 4.2 and 5.1. Zhao (2015), *Inference for Local Autocorrelations in Locally Stationary Models*, JBES 33(2), 296–306, DOI 10.1080/07350015.2014.948177, Assumption 1 and Theorem 1.
