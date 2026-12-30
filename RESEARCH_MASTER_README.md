@@ -9142,3 +9142,58 @@ Next:
 **Status:** conditional theory route only. No Bernoulli-shift representation, threshold-margin assumption, estimator, bandwidth, centering rule, statistical regime, data run, inference, script, workflow or Pine code was approved or changed. Research progress remains 80%.
 
 **Reference:** Phandoidaen, N. and Richter, S. (2022), *Empirical Process Theory for Nonsmooth Functions under Functional Dependence*, Electronic Journal of Statistics 16, 3385–3429, DOI 10.1214/22-EJS2023; especially Assumptions 2.2–2.7, Theorem 2.8 and Corollary 2.11.
+
+
+## 2026-12-30 — Wick-flag source-definition audit and conditional dependence-rate derivation
+
+**Repository audit result: the eight wick flags remain undefined at the source level.** The current branch tree contains the master reference, decision log, one analytical specification, the first-touch and pattern-comparison protocols/scripts, and the listed research notes. The analytical specification and relevant executable research scripts were checked for wick-presence definitions; none supplies eight named wick flags, their exact score formulas, threshold constants, or finite input windows. The latest 36-vector section records only eight synchronized binary flags and their 28 pair products. That is a vector-shape description, not a reproducible feature definition.
+
+Accordingly, no flag-specific boundary or anti-concentration condition can yet be derived. Do not substitute standard upper/lower-shadow ratios, candle-colour rules, doji/body thresholds, ATR-normalized wick lengths, or any other conventional formula. Each would be a new methodology rather than recovered project evidence.
+
+### Conditional rate calculation (mathematical implication, not an empirical finding)
+
+For one eventual flag, suppose its exact score has a finite-window form (S_t=s(Y_t,\ldots,Y_{t-r+1})), and the flag is (J_t=1\{S_t>c\}). Let (S_t^{*(k)}) be the score after replacing the innovation at lag k in a proposed causal innovation representation. Assume, uniformly in t near the local time under study:
+
+1. **Raw-score coupling:** \(\|S_t-S_t^{*(k)}\|_q\le C\delta_q^Y(k-r+1)\), for some q>0 and a non-increasing raw-input coupling bound \(\delta_q^Y\). The finite-window offset is conservative; a sharper bound may use the sum of the r affected raw-coordinate couplings.
+2. **Boundary margin:** \(P(|S_t-c|\le\epsilon)\le C\epsilon^\alpha\) for small epsilon and some \(\alpha>0\).
+3. **Same threshold and score definition** are used before and after innovation replacement.
+
+Then, for every epsilon>0,
+\[
+P(J_t\ne J_t^{*(k)})
+\le P(|S_t-c|\le\epsilon)
+   +P(|S_t-S_t^{*(k)}|>\epsilon)
+\le C\epsilon^\alpha
+   +C\epsilon^{-q}\{\delta_q^Y(k-r+1)\}^{q}.
+\]
+Balancing the terms gives \(\epsilon\asymp\{\delta_q^Y(k-r+1)\}^{q/(q+\alpha)}\), hence
+\[
+P(J_t\ne J_t^{*(k)})
+=O\!\left(\{\delta_q^Y(k-r+1)\}^{q\alpha/(q+\alpha)}\right).
+\]
+For the usual binary-coordinate Lp coupling norm, since \(|J-J^*|\in\{0,1\}\),
+\[
+\|J_t-J_t^{*(k)}\|_p
+=O\!\left(\{\delta_q^Y(k-r+1)\}^{q\alpha/[p(q+\alpha)]}\right).
+\]
+Thus thresholding can materially slow the raw coupling exponent. This calculation is conditional on the stated raw-score Lq bound and margin condition; neither has been verified for any project wick flag. It is not a claim that observed OHLC data have an iid-innovation representation.
+
+For a pair-product coordinate, the deterministic inequality
+\[
+|J_{a,t}J_{b,t}-J_{a,t}^{*(k)}J_{b,t}^{*(k)}|
+\le |J_{a,t}-J_{a,t}^{*(k)}|
+  +|J_{b,t}-J_{b,t}^{*(k)}|
+\]
+shows that its Lp coupling norm is bounded by the sum of the two flag bounds. Therefore the 28 products inherit the slowest relevant component rate; they do not recover a faster rate by multiplication.
+
+### Consequence for the cited locally stationary empirical-process route
+
+The derived exponent must be checked against the exact functional-dependence norm and summability requirements in the selected theorem, not compared by name alone. In particular, the scalar threshold illustration in Phandoidaen–Richter (2022), Corollary 2.11, imposes its own Lipschitz distribution and polynomial-dependence conditions; it does not certify these conditions for nonlinear wick scores. The paper's general theorem also requires its remaining local-stationarity, perturbation, weighting/variance, and entropy conditions. Even if those conditions were verified, this would address the relevant local empirical-process limit, not independently prove a local spectral estimator, growing-lag HAC consistency, or a simultaneous band over time and all 36 coordinates.
+
+### Required source-definition package before flag-specific work
+
+For each of the eight flags, the project must recover or explicitly approve: (a) a stable name and UP/DOWN or direction-neutral meaning; (b) the exact OHLC inputs and candle indexing; (c) the score formula, including denominator/zero-denominator handling; (d) the threshold and strict/non-strict comparison; (e) the finite lookback/window and gap/segment reset behavior; and (f) whether the flag is evaluated on completed candles only. Only then can its boundary set, possible atoms, and a defensible margin condition be analyzed.
+
+**Decision:** record a hard definition gap. Retain the conditional rate derivation as a reusable theorem-level calculation, but do not assign rates to the eight unknown flags or claim the Phandoidaen–Richter conditions are met. Next retrieve the original source of the eight definitions if it exists outside the current repository tree; otherwise present a clearly labelled proposed feature specification for explicit approval before any implementation or empirical testing.
+
+**Status:** no flag formula, threshold, representation, margin assumption, dependence exponent, estimator, bandwidth, centering method, data run, inference, script, workflow or Pine code was selected or changed. Research progress remains 80%.
