@@ -8687,3 +8687,25 @@ The user authorized parallel investigation of (1) fixed-grid Bonferroni simultan
 3. Piecewise-local inference is a structural alternative only if independent evidence supports abrupt changes and regime boundaries can be fixed without reusing inference outcomes.
 
 This ranking does not adopt a grid, alpha allocation, bootstrap, regime model or numerical parameter. The three approaches are not mutually exclusive: piecewise regimes may host either finite-grid calibration method. No data, estimates, bootstrap, inference, model, script, workflow or Pine code changed; progress remains 80%.
+
+
+## 2026-12-31 — Decision: three-route comparison and conditional pointwise CLT for the fixed-grid route
+
+**User authorization:** investigate all three alternatives—fixed-grid Bonferroni, dependence-aware max bootstrap, and piecewise-local inference—in parallel, then compare suitability. Detailed comparison is recorded in the README.
+
+**Provisional ranking:** (1) fixed finite grid + Bonferroni is the primary candidate because it needs no independence across centers/coordinates and avoids the continuum stochastic-modulus theorem; (2) dependent multiplier max bootstrap is a possible less-conservative refinement after a valid influence expansion and conditional bootstrap theorem; (3) piecewise-local inference is a structural alternative only if independent evidence supports genuine abrupt changes and boundaries can be fixed without reusing inference outcomes. Piecewise-local modelling can be combined with either calibration route. No route, grid, regime boundary, alpha allocation, bootstrap or numerical tuning value is selected.
+
+**New conditional pointwise CLT.** For a bounded fixed-dimensional actual score array with uniform geometric beta-mixing, normalized deterministic local weights, fixed-lag overlap convergence, a uniformly summable weighted lag-covariance envelope, and the previously derived local frozen-covariance convergence, a direct large-block/small-gap proof gives
+\[
+\sqrt{m_n}\sum_t w_{n,t}(u)X_{n,t}
+\Rightarrow N_d(0,\kappa_u\Omega(u))
+\]
+at each fixed interior center. Choose \(q_n\asymp C\log m_n\), \(q_n/p_n\to0\), \(p_n\to\infty\), and \(p_n/\sqrt{m_n}\to0\). Berbee coupling error is \(O((m_n/p_n)\beta_n(q_n))=o(1)\); discarded-gap variance is O(q_n/p_n); bounded block contributions satisfy Lindeberg. Cramér–Wold yields the fixed-dimension vector limit. This does not require stationarity of the actual array or beta mixing of the actual/frozen pair process.
+
+The CLT is centered at the estimator's expectation. Target-centered intervals additionally require \(\sqrt{m_n}\) times the smoothing bias to vanish, or a valid bias correction. Studentized intervals require pointwise HAC consistency including estimated-centering correction and positive used marginal long-run variances. The raw-state contraction route can conditionally supply the actual-array geometric beta envelope, but the raw-state Markov representation and its premises remain unverified.
+
+**Important proof qualification:** the covariance limit explicitly requires fixed-lag weight-overlap convergence \(m_n\sum_t w_{n,t}w_{n,t+h}\to\kappa_u\) and a uniform summable weighted-lag bound. These do not follow from only \(\sum w=1\), \(\max|w|=O(1/m_n)\), and \(m_n\sum w^2\to\kappa_u\); the README now states them separately.
+
+**Implication:** for a fixed finite center grid and fixed target dimension, if the pointwise CLT, target-bias condition and studentizer consistency hold at every included center, Bonferroni gives asymptotic simultaneous coverage. A growing grid still needs moderate-deviation/high-dimensional tail control. The finite-grid HAC consistency rate alone is not a CLT or coverage theorem.
+
+**Decision/status:** accept the pointwise blocking CLT as a conditional lemma and retain fixed-grid Bonferroni as the leading candidate. Do not run inference or choose the grid. Actual score definitions, raw-state Markov/mixing premises, target bias, HAC studentizer consistency, variance floors, and segment eligibility remain unverified. No data, estimates, bootstrap, model, script, workflow or Pine code changed; progress remains 80%.
