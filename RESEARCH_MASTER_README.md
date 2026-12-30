@@ -11970,3 +11970,49 @@ with deterministic centering differences irrelevant to covariance. Its exact sco
 Thus the normalization and lag-pair accumulation target are recoverable. What is still missing is not the score definition: it is a valid proof that the weighted four-time cumulant and covariance-pairing sums satisfy this bound uniformly for the nonstationary triangular array. The earlier stationary full-score lemma does not transfer automatically to the coupled discrepancy because each product difference contains discrepancy coordinates and requires small-discrepancy bounds, while the local process is time-varying and jointly coupled.
 
 **Correction to record:** withdraw the claim that the complete score definition, lag expansion and normalization are absent. Retain the narrower statement that the uniform triangular-array discrepancy-row theorem is unproved. The earlier endpoint-minimum-distance argument remains invalid. The stationary GMC(4)/summable-cumulant route controls the ordinary score row, but its mixed actual/frozen extension still needs uniform joint dependence and flip-probability assumptions. No formula for the project's eight wick flags or zero-range convention has been recovered. No data, scripts, workflows, estimators, models, or Pine code changed. Progress remains 80%.
+
+
+## 2026-12-31 — Full four-time expansion closes the conditional lag-pair multiplicity calculation
+
+Let \(A_{n,t}\) and \(B_{n,t}(u)\) be bounded actual and frozen scalar flag coordinates, \(\delta_{n,t}(u)=A_{n,t}-B_{n,t}(u)\), and \(\Delta Z_{n,t,h}(u)=A_{n,t}A_{n,t-h}-B_{n,t}(u)B_{n,t-h}(u)\). The exact factorization is
+\[
+\Delta Z_{n,t,h}=\delta_{n,t}A_{n,t-h}+B_{n,t}\delta_{n,t-h}.
+\]
+Consequently \(\operatorname{Cov}(\Delta Z_{n,t,h},\Delta Z_{n,t+r,k})\) is a sum of four product covariances. Each has four bounded coordinates, exactly two of which are discrepancy coordinates. For any such term, with coordinates \((U_1,U_2)\) in the first product and \((U_3,U_4)\) in the second,
+\[
+\operatorname{Cov}(U_1U_2,U_3U_4)
+=\operatorname{cum}(U_1,U_2,U_3,U_4)
++\operatorname{Cov}(U_1,U_3)\operatorname{Cov}(U_2,U_4)
++\operatorname{Cov}(U_1,U_4)\operatorname{Cov}(U_2,U_3).
+\]
+
+Assume uniformly in n,u: (i) \(P(\delta_{n,t}(u)\ne0)\le\eta_n\) for every t; (ii) the joint pair process \((A_{n,t},B_{n,t}(u))\) has a uniform geometric beta-mixing envelope \(\beta_*(s)\le C\rho^s\), \(0<\rho<1\); and (iii) all coordinates are uniformly bounded. Then for any discrepancy coordinate \(\delta_s\) and any bounded coordinate V,
+\[
+|\operatorname{Cov}(\delta_s,V_{s+d})|,
+|\operatorname{Cov}(\delta_s,\delta_{s+d})|
+\le C f_{\eta_n}(d),\quad
+f_{\eta}(d)=\min\{\eta,\rho^{|d|}\},
+\]
+while ordinary-coordinate covariances are bounded by \(C g(d)\), \(g(d)=\rho^{|d|}\). Thus \(\|f_\eta\|_{\ell^1(\mathbb Z)}=O(\eta[1+\log(1/\eta)])\) and \(\|g\|_1=O(1)\).
+
+For the fourth-cumulant term, the cumulant expansion and the rare-discrepancy bound give \(O(\eta_n)\); splitting the four ordered time points at their largest adjacent gap s and using joint beta mixing gives the second bound \(O(\rho^s)\). Hence it is bounded by \(C\min(\eta_n,\rho^s)\). With one time point anchored, the number of lag triples \((h,k,r)\) in the largest-gap shell s is \(O((s+1)^2)\), so
+\[
+\sum_{h,k=1}^{L}\sum_{r\in\mathbb Z}
+|\operatorname{cum}(U_1,U_2,U_3,U_4)|
+=O\!\left(\eta_n[1+\log(1/\eta_n)]^3\right),
+\]
+uniformly in L. After the score normalization 1/L, this contributes \(O(\eta_n[1+\log(1/eta_n)]^3/L)\).
+
+For each covariance pairing, the two pairwise separations are linear functions of \((h,k,r)\). Fixing those two separations leaves at most L possible \((h,k,r)\) triples because h,k each range over 1,...,L. A pairing that matches the two discrepancy coordinates together is therefore bounded, after division by L, by \(C\|f_{\eta_n}\|_1\|g\|_1=O(\eta_n[1+\log(1/\eta_n)])\). A crossed pairing matching each discrepancy coordinate to an ordinary coordinate is bounded by \(C\|f_{\eta_n}\|_1^2=O(\eta_n^2[1+\log(1/\eta_n)]^2)\). These bounds cover all pairings in all four product-covariance terms; no independence between the two discrepancy events is assumed.
+
+Combining the terms yields the conditional full row bound
+\[
+\boxed{\sup_{u,t}\frac1L\sum_{h,k=1}^{L}\sum_{r\in\mathbb Z}
+|\operatorname{Cov}(\Delta Z_{n,t,h}(u),\Delta Z_{n,t+r,k}(u))|
+\le C\left[\eta_n(1+\log(1/\eta_n))
++\eta_n^2(1+\log(1/\eta_n))^2
++\frac{\eta_n(1+\log(1/\eta_n))^3}{L}\right].}
+\]
+In particular, the right side is o(1) as \(\eta_n\to0\), uniformly over integer L≥1. This closes the exact lag-pair multiplicity and normalization calculation conditionally, rather than merely bounding an isolated mixed cumulant.
+
+**Limitations and proof boundary:** the result requires a *joint* actual/frozen beta-mixing envelope uniform in n,u and a uniform per-time discrepancy probability. Separate marginal mixing of A and B is insufficient. It is a covariance-row result for the scalar bounded flag coordinate; extension to a finite flag vector follows coordinatewise only if the same constants/envelopes hold uniformly over all coordinates. It does not establish that the project's wick flags admit the required coupling, that their threshold discontinuities satisfy the needed anti-concentration, or that the joint pair process is geometrically beta-mixing. It also does not by itself prove local Gaussian approximation, nondegenerate variance, weight freezing, or the center-grid maximum. No flag definitions, zero-range convention, model, estimator, bandwidth, lag cutoff, data, scripts, workflows, or Pine code were selected or changed. Overall progress remains 80%.
