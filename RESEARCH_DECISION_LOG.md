@@ -8053,3 +8053,23 @@ O(\eta[1+\log(1/eta)]^2+L^{-1}).
 **Decision:** prefer this four-time expansion over endpoint-distance counting. It explicitly handles interlaced endpoints. However, the result is presently a conditional stationary lemma; the local nonstationary array requires uniform time-indexed covariance decay and mixed-cumulant summability, plus a common joint innovation representation. Do not infer these from separate marginal GMC claims. Keep the direct weighted covariance-row condition as the formal gate until the uniform triangular-array extension is proved.
 
 The previous O(L eta log(1/eta)) endpoint-distance rate is superseded and must not be cited as valid. No actual wick formulas, zero-range convention, estimator, bandwidth, lag cutoff or implementation is selected. No data or code was changed. Progress remains 80%.
+
+
+## 2026-12-30 — Common-innovation joint GMC(4) as the mixed-cumulant proof route
+
+The triangular-array coupled-score lemma requires uniform absolute summability of mixed fourth cumulants of the joint actual/frozen vector. A candidate route is a common causal innovation representation
+\[
+V_{n,t}(u)=(X_{n,t},\widetilde X_{n,t}(u))
+=G_{n,t,u}(\ldots,\epsilon_{t-1},\epsilon_t),
+\]
+with one innovation sequence shared by both components. Replacing \(\epsilon_{t-k}\) by the same independent copy in both coordinates gives
+\[
+\delta^V_{4,n,u,t}(k)
+\le C_d(\delta^X_{4,n,t}(k)+
+\delta^{\widetilde X}_{4,n,u,t}(k)).
+\]
+Thus uniform geometric component bounds imply uniform joint GMC(4), but only under this common coupling.
+
+Shao and Wu (2007), *Asymptotic spectral theory for nonlinear time series*, Annals of Statistics 35(4), Theorem 4.1, establishes absolute joint-cumulant summability under a physical-dependence tail condition met by geometric order-4 contraction in the stationary causal setting (DOI 10.1214/009053606000001479). Mixed coordinate cumulants follow by finite-dimensional linear combinations and polarization.
+
+**Decision:** pursue this route to derive the C4 condition, but do not claim the stationary theorem automatically covers the nonstationary triangular array. Prove the coupling/cumulant bound uniformly over n,t,u, or retain uniform mixed-cumulant summability as an explicit assumption. Thresholded wick flags require their own joint GMC(4) proof; candle-level GMC alone is not enough without regularity at the threshold boundaries. The discrepancy covariance envelopes and local-freezing rate remain conditional until this is done. No estimator or implementation selected; no data or code changed. Progress remains 80%.
