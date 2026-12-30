@@ -7505,3 +7505,30 @@ This interval is nonempty for 0<alpha<1. The previous illustrative alpha=0.4, la
 **Next task:** prove the projective-coefficient envelope by exactly decomposing \(\mathcal P_0(X_tX_{t-h})\) into current-endpoint, lagged-endpoint and remote terms. Group shared past partial sums before taking norms. Determine whether geometric GMC(4) suffices or whether GMC(8)/a separate fourth-moment condition is needed for the bracket.
 
 **Reference:** Wu (2007), *Strong Invariance Principles for Dependent Random Variables*, Annals of Probability 35(6), 2294–2320, DOI 10.1214/009117907000000060, Theorem 1(ii), equations (2)–(3). The cited theorem is stationary; the growing-L envelope is a separate project derivation.
+
+
+## 2026-12-30 — Decision: exact endpoint decomposition establishes the L2 projective envelope conditionally under GMC(4)
+
+For centered bounded causal flags X_t and lag products \(Q_{t,h}=X_tX_{t-h}-E(X_tX_{t-h})\), decompose \(\mathcal P_0Q_{j,h}\) into three cases:
+
+1. **h>j:** the lagged endpoint is in \(\mathcal F_{-1}\), so \(\mathcal P_0Q_{j,h}=X_{j-h}\mathcal P_0X_j\). Group over h before taking norms. Geometric GMC(4) gives \(\|\mathcal P_0X_j\|_4=O(\rho^j)\); a uniform fourth-moment bound for weighted flag partial sums gives \(\|\sum_{h=j+1}^Lw_hX_{j-h}\|_4=O(\sqrt L)\). After L^{-1/2} normalization, Hölder gives O(\rho^j) in L2.
+2. **h=j:** the pair straddles the innovation time exactly. The identity \(\mathcal P_0(X_jX_0)=X_0E(X_j\mid\mathcal F_0)-E[X_0E(X_j\mid\mathcal F_0)\mid\mathcal F_{-1}]\), together with geometric predictive dependence, gives O(\rho^j) in L2.
+3. **h<j:** both endpoints are future. Replacing innovation epsilon_0 and using boundedness gives \(\|\mathcal P_0Q_{j,h}\|_2\le C\{\delta_4(j)+\delta_4(j-h)\}\). Summing over h and applying L^{-1/2} gives O(L^{-1/2}) for 1≤j≤L and a geometric tail after L.
+
+At j=0, the projection is the current endpoint times a normalized weighted past partial sum and is O(1) in L2.
+
+The resulting sufficient envelope is
+\[
+\theta_{j,2}(L)\le C\rho^j+
+CL^{-1/2}\mathbf1_{1\le j\le L}
++CL^{-1/2}\rho^{(j-L)_+}\mathbf1_{j>L}.
+\]
+Its tail-sum squares total O(L²). Wu (2007), Theorem 1(ii) with q=2, gives a frozen stationary score martingale-approximation remainder O(L) in L2. Thus L=o(√m) is a sufficient condition for negligibility relative to √m.
+
+**Moment distinction:** this approximation uses GMC(4) plus the weighted flag partial-sum fourth-moment bound. It does not require GMC(8). However, this L2 result does not establish L4 martingale-increment bounds, predictable-bracket concentration, or Lindeberg; those remain separate and may require GMC(8) or direct conditions.
+
+**Next task:** derive the grouped L4 bound for local martingale increments and the covariance row sum of their predictable-variance sequence. Track the required moment/dependence order and whether the row sum is O(L) or larger. Frozen-to-actual transfer and uniform-in-u inference remain open.
+
+No exact wick formula, model, estimator, kernel, bandwidth, lag cutoff, data run, script, workflow or Pine code is selected. Overall research progress remains 80%.
+
+**Reference:** Wu (2007), *Strong Invariance Principles for Dependent Random Variables*, Annals of Probability 35(6), 2294–2320, DOI 10.1214/009117907000000060, Theorem 1(ii). The endpoint decomposition and L2 envelope are derived here.
