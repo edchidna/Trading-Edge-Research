@@ -7178,3 +7178,21 @@ For bounded coordinates, all finite moments exist, so the moment-existence part 
 **Next proof task:** derive a transparent sufficient condition on the original vector's coordinate-wise physical-dependence coefficients that implies the required uniform double-lag covariance bound, or show that an additional weighted/summability condition is indispensable. This derivation must keep the 36-dimensional vector fixed, distinguish the 8 marginal flags from the 28 products, and remain conditional until the flag formulas and data-generating representation are recovered.
 
 **Reference:** Wu (2009), *An asymptotic theory for sample covariances of Bernoulli shifts*, Stochastic Processes and their Applications 119(2), 453–467, DOI 10.1016/j.spa.2008.02.008; Section 2.1 Theorem 1 and proof, Section 2.2 Theorem 2, Remark 4.
+
+
+## 2026-12-30 — Decision: geometric fourth-moment contraction is a sufficient frozen-regime route
+
+**Decision recorded:** retain uniform coordinate-wise GMC(4) of the eight marginal binary flags as a sufficient candidate assumption for the frozen-regime cross-lag score covariance row bound. Under a common causal innovation representation, and provided the 28 additional coordinates really are same-candle products of pairs of those eight flags, the binary product inequality transfers the same geometric fourth-moment contraction rate to the full fixed 36-coordinate vector.
+
+**Derivation:** Shao and Wu (2007), Lemma A.1, bound order-q joint cumulants under GMC(q) by geometric decay in the largest relative time offset. For q=4, summing over the O(s^2) lattice points at maximum offset s gives absolute summability over all three relative time indices. Their result also supplies the order-two and order-three cumulant bounds. Expanding covariance between two lag-product scores therefore gives an absolutely summable fourth-cumulant term, summable third-cumulant terms when the original binary coordinates are not centered, and two absolutely summable pair-covariance products. Since (h,k,r) maps one-to-one to the three relative offsets (−h,r,r−k), this yields, for each of the finitely many coordinate tuples,
+\[
+\sup_h\sum_{k,r}
+|\operatorname{Cov}(Q_{0,h}^{ab},Q_{r,k}^{cd})|<\infty.
+\]
+The maximum over the fixed 36-dimensional coordinate set remains finite. This is a stationary frozen-regime conclusion.
+
+**Important limits:** this does not establish that the actual wick flags have a causal innovation representation or GMC(4); their exact formulas remain unrecovered. It also does not establish the local nonstationary transfer. The GMC constants/rate would need to be uniform over frozen local regimes, and a separate local approximation bound must control the score-array covariance over the growing lag range. DATA-01 integrity boundaries remain hard boundaries; no lag pair or local approximation may bridge them. Plain summability of coordinate-wise physical-dependence coefficients has not been shown sufficient by this derivation, and no polynomial-rate weakening is selected.
+
+**No implementation decision:** no flag formulas, model, rate, estimator, bandwidth, inference method, data run, script, workflow, or Pine code is selected or changed. Overall research progress remains 80%.
+
+**Reference:** Shao and Wu (2007), *Asymptotic Spectral Theory for Nonlinear Time Series*, Annals of Statistics 35(4), 1773–1801, DOI 10.1214/009053606000001479; GMC definition (3.1), Lemma A.1, Lemma A.2.
