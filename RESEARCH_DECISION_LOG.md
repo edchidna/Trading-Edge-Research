@@ -8761,3 +8761,14 @@ This does not justify treating different DATA-01 segments as independent. Integr
 **Updated suitability:** Bonferroni remains the simplest primary candidate. Plug-in Gaussian max is the preferred efficiency refinement for a fixed well-separated within-segment grid, conditional on full within-center HAC covariance consistency and the same pointwise CLT/bias/variance gates. A dependent multiplier bootstrap remains optional, not necessary for the exact linear moment estimator. Piecewise-local inference remains conditional on independently justified regimes.
 
 No Gaussian draws, critical values, intervals, set optimizations, bootstrap, diagnostics or estimates were run. No grid, alpha allocation, segment family or tuning value selected. No data, scripts, workflows, models or Pine code changed; progress remains 80%.
+
+
+## 2026-12-31 — Decision: use pairwise three-moment feasible sets for correlation intervals
+
+Refine the earlier 36-moment set-image construction. For each pair \(a<b\), the correlation depends only on \((p_a,p_b,m_{ab})\). Since the 36 moment intervals are simultaneously covered, construct a separate bivariate Bernoulli-feasible set for each triple using the Frechet constraints, then map that set through the exact correlation formula. A globally feasible 8-variate moment vector is not needed for pairwise correlation coverage.
+
+For fixed p,q, correlation is increasing in m. Therefore the lower/upper endpoints reduce to two-dimensional constrained optimizations using \(m_-=\max(m_L,0,p+q-1)\) and \(m_+=\min(m_U,p,q)\) over feasible p,q. Any future implementation must use certified global bounds, not an unverified local optimizer.
+
+Fail closed per pair: empty feasible set means that edge/center is unresolved; a feasible set allowing p or q at 0 or 1 means correlation is non-estimable unless a separately justified positive variance floor applies. Do not denominator-floor or continuity-correct. The same simultaneous event covers all pairs because it covers all 36 input moments.
+
+**Decision/status:** accept pairwise three-moment set images as the preferred correlation mapping; the earlier full 36-dimensional feasible intersection is unnecessary for pairwise targets. No intervals or optimizations computed, no alpha/grid/floor selected, no data/model/script/workflow/Pine changes; progress remains 80%.
