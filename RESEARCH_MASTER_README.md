@@ -11844,3 +11844,38 @@ which simplifies to \(O(\eta_n[1+\log(1/\eta_n)]+L^{-1})\) as eta_n→0. This ha
 **Critical limitation:** separate beta-mixing of X and of the frozen process does not imply beta-mixing of their joint pair under the intended coupling. The joint pair must be modelled/coupled and its beta coefficient bounded directly. A finite-state Markov model with a uniform Doeblin/minorization condition is one possible sufficient construction, but the observed OHLC-derived state may be too large or may fail uniform minorization; no such model is selected. This route also does not derive eta_n: local actual/frozen flip probability still needs a direct coupling bound, exact threshold analysis, or a verified model. No tick-grid smoothing, wick formula or zero-range convention is assumed.
 
 **Decision:** prioritize this direct joint-beta-mixing route over continuous-density threshold transfer if a valid uniform joint coupling model can be justified. Retain the GMC route as an alternative. Both remain conditional; no data were inspected or changed, and no implementation was selected. Progress remains 80%.
+
+
+## 2026-12-30 — Finite-state Markov coupling can supply both beta mixing and local flip control
+
+A constructive, discrete-compatible route is available if the flag-generating state can legitimately be represented by a finite-state, time-inhomogeneous Markov chain. This is a sufficient model class, not an assertion that OHLC flags are Markov.
+
+Let the actual state A_t and locally frozen state F_t take values in a common finite state space S. Suppose the frozen transition kernel P_u has a uniform Dobrushin contraction coefficient at most q<1:
+\[
+\sup_{x,y}\|P_u(x,\cdot)-P_u(y,\cdot)\|_{TV}\le q.
+\]
+Suppose the actual local kernel is uniformly close to the frozen kernel throughout the local window:
+\[
+\sup_x\|P_{n,s}(x,\cdot)-P_u(x,\cdot)\|_{TV}
+\le C b_n,\qquad |s/n-u|\le b_n.
+\]
+Use a maximal coupling of the two one-step transitions. By the triangle inequality for total variation, when the current states differ the next-step mismatch probability is at most q+Cb_n; when they agree it is at most Cb_n. Thus the mismatch probability e_s obeys
+\[
+e_{s+1}\le q e_s+C b_n.
+\]
+Across a local coupling window of m_n steps,
+\[
+e_{t}\le q^{m_n}e_{t-m_n}
++{C b_n\over1-q}.
+\]
+If m_n→∞ and q^{m_n}→0, the local flag/state flip probability is therefore
+\[
+\eta_n=O(q^{m_n}+b_n).
+\]
+For a window m_n proportional to n b_n, the standard localization condition n b_n→∞ makes the burn-in term geometrically negligible, leaving eta_n=O(b_n). This obtains the local discrepancy rate without any continuous wick-ratio density, threshold anti-concentration, or no-zero-range assumption, provided the flags are deterministic functions of the finite state and the coupling is valid.
+
+A separate uniform Doeblin/minorization condition on the **joint coupled pair transition kernel** is sufficient for geometric beta mixing of the pair process. Marginal Doeblin conditions for A and F separately do not automatically imply this joint condition; it must be verified for the chosen coupling kernel. Under that condition, the direct beta-mixing covariance/cumulant lemma above applies.
+
+**Model limitations:** raw OHLC prices are not naturally a small finite state space, and discretizing candle geometry can discard information or alter wick flags. A state containing overlapping candle history may be needed if the flags use multiple bars, increasing the state space. Uniform Dobrushin contraction may fail in persistent or regime-switching markets. Any quantization, state definition, transition fit, and adequacy test would need explicit approval before implementation. This is a mathematical sufficient construction only.
+
+**Decision:** record the finite-state Markov coupling as a possible route that simultaneously addresses eta_n and joint beta mixing, but do not select it or assume its conditions. Next theoretical test: determine the minimum state needed to make the exact approved flag process Markov, and whether a uniform contraction condition is plausible without lossy quantization. Exact wick definitions and zero-range behavior remain unresolved. No data or code changed. Progress remains 80%.
