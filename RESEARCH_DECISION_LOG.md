@@ -7354,3 +7354,31 @@ For the illustrative r=4/5 case, \(b=N^{-0.4}\), \(L=N^{0.3}\) satisfies these e
 **Next task:** derive the uniform-in-u maximal bound over segment interiors, including grid/entropy cost, fixed 36-dimensional maximum, and segment boundaries. Determine whether the pointwise rate survives the supremum.
 
 **References:** Shao and Wu (2007), *Asymptotic Spectral Theory for Nonlinear Time Series*, Annals of Statistics 35(4), 1773–1801, DOI 10.1214/009053606000001479. Yang and Zhou (2022), *Spectral Inference under Complex Temporal Dynamics*, JASA 117(537), 133–155, DOI 10.1080/01621459.2020.1764365. The estimator-specific variance, overlap and centering calculations are conditional derivations.
+
+
+## 2026-12-30 — Decision: uniform HAC inference needs concentration beyond the covariance row-sum bound
+
+**Decision recorded:** for a nonnegative kernel with compactly supported Lipschitz square root, bounded binary data, regular local denominator \(S_1(u)\asymp m=Nb\), and support contained in one valid segment, the square-root Bartlett estimator is deterministically Lipschitz in its center u at scale O(L/b). A grid with spacing \(b\epsilon_N/L\) approximates the supremum to O(epsilon_N); at \(\epsilon_N=\sqrt{L/m}\), its size is O(\sqrt{mL}/b), so \(\log M_N=O(\log N)\) for polynomial rates. The fixed 36-dimensional maximum adds only a constant.
+
+**Conditional maximal rate:** if a uniform pointwise Bernstein bound of the form
+\[
+P(\|\widehat\Omega_L(u)-E\widehat\Omega_L(u)\|_{\max}>x)
+\le C\exp[-c m x^2/(L+Lx)]
+\]
+is proved, the grid and union bound yield a uniform stochastic rate
+\[
+O_p\{\sqrt{L\log M_N/m}+L\log M_N/m\}.
+\]
+This is not yet established.
+
+**Critical gap:** the cross-lag covariance row bound gives only the fixed-u variance O(L/m). It does not imply exponential tails or a growing-grid maximum. Wu–Shao (2004), Proposition 1, provides an exponential inequality for bounded additive functionals of a stationary iterated-random-function process under a summable conditional-expectation condition. Their result does not establish that its constants remain uniform when the functional is the sum of L lag products and its block length grows with L.
+
+**Candidate proof routes:** (i) martingale approximation for the entire lag-aggregated score with predictable quadratic variation O(mL) and increments O(L), allowing Freedman-type concentration; or (ii) uniform high-order moment/cumulant bounds with explicit growth in L. GMC(4) alone is not known to supply the required growing-grid inequality; stronger GMC(q) or a dedicated bounded-process concentration result may be necessary.
+
+**Segment domain:** take the supremum only over centers whose full local window and lag extensions lie inside one DATA-01-valid segment and have denominator at least c m. A union bound over S_N segments adds log S_N. No lag or dependence chain bridges a missing/invalid candle; short segments without admissible centers are excluded.
+
+**Limits:** the pointwise HAC rate is not upgraded to a uniform-in-u rate. No concentration condition, bandwidth, lag cutoff, kernel, estimator, or inference method is selected. Overall research progress remains 80%.
+
+**Next task:** derive the martingale projection coefficients and predictable quadratic variation of the full lag-aggregated score under uniform GMC and bounded binary flags, tracking growth in L. Decide whether O(mL) variation and O(L) increments follow or require stronger assumptions.
+
+**References:** Wu and Shao (2004), *Limit Theorems for Iterated Random Functions*, Journal of Applied Probability 41(2), 425–436, DOI 10.1239/jap/1082999076, Proposition 1 and Theorem 3. Yang and Zhou (2022), *Spectral Inference under Complex Temporal Dynamics*, JASA 117(537), 133–155, DOI 10.1080/01621459.2020.1764365, Theorem 5.1.
