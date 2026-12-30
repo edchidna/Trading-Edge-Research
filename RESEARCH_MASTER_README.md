@@ -7625,6 +7625,6 @@ However, the straightforward 256-state Markov implementation is too parameter-he
 No Markov model was fitted, no transition matrix estimated, no state order selected, no local probability/correlation curve computed, and no inference or data/code/workflow/Pine change was performed.
 
 **References:**
-- Truquet, L. (2019), “Local stationarity and time-inhomogeneous Markov chains,” *Annals of Statistics* 47(4), 2274–230? DOI https://doi.org/10.1214/18-AOS1739.
+- Truquet, L. (2019), “Local stationarity and time-inhomogeneous Markov chains,” *Annals of Statistics* 47(4), 2023–2050 DOI https://doi.org/10.1214/18-AOS1739.
 - Truquet, L. (2020), “A perturbation analysis of Markov chains models with time-varying parameters,” *Bernoulli* 26(4), 2876–2906. https://doi.org/10.3150/20-BEJ1210.
 - Truquet, L. (2020), “Coupling and perturbation techniques for categorical time series,” *Bernoulli* 26(4), 3249–3279. https://doi.org/10.3150/20-BEJ1225.
