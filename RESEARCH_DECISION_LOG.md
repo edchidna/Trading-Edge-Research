@@ -8200,3 +8200,20 @@ The resulting conditional bound is
 uniformly over L≥1 as \(\eta_n\to0\).
 
 **Decision/status:** accept this as a conditional mathematical lemma and close the algebraic lag-pair multiplicity/normalization subtask. Do not treat it as an established property of the project's flags: it requires uniform joint beta mixing of the actual/frozen pair process and a uniform discrepancy probability, neither verified. It does not close local Gaussian approximation, nondegenerate variance, local weight freezing, or center-grid inference. Preserve the eight wick-flag definitions and zero-range convention as unresolved. No estimator, model, bandwidth, lag cutoff, data, scripts, workflow, or Pine code selected or changed. Progress remains 80%.
+
+
+## 2026-12-31 — Joint coupling contraction and pair mixing are separate requirements
+
+The finite-state coupling route was refined. To derive a local actual/frozen mismatch rate, the chosen pair coupling must contract disagreement when its coordinates differ and must have a small transition discrepancy when they agree. Under
+\[
+\sup_{a\ne f}P(A_{s+1}\ne F_{s+1}\mid A_s=a,F_s=f)\le q<1,
+\quad
+\sup_x\|P_{n,s}(x,\cdot)-P_u(x,\cdot)\|_{TV}\le\epsilon_n,
+\]
+with maximal coupling from matched states, the recursion is (e_{s+1}\le q e_s+\epsilon_n), hence (e_{s+m}\le q^m e_s+\epsilon_n/(1-q)). The q condition belongs to the pair coupling; frozen-marginal Dobrushin contraction alone is insufficient.
+
+The score lemma additionally needs geometric beta mixing of the **joint pair process**. A sufficient time-inhomogeneous Markov condition is uniform block contraction of the pair transition products in total variation, over all starting times, parameters and pair states. This is separate from disagreement contraction and is not implied by marginal mixing or by a small mismatch rate.
+
+Counterexample: if (A_t) is iid Bernoulli(1/2), H is one shared Bernoulli(1/2) variable, and (F_t=A_t\oplus H), both marginals are iid but H is recoverable from every pair, so the joint pair is not mixing.
+
+**Decision:** keep both joint-kernel conditions conditional and unverified. No exact flag state can be defined until the eight governing wick flags, their lookbacks, tie rules and zero-range behavior are recovered. No quantization, Markov model, data or code change is authorized or made. Progress remains 80%.
