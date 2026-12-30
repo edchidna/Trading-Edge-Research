@@ -5659,3 +5659,91 @@ No Markov model was fitted, no transition matrix estimated, no state order selec
 - Truquet, L. (2019), “Local stationarity and time-inhomogeneous Markov chains,” *Annals of Statistics* 47(4), 2023–2050 DOI https://doi.org/10.1214/18-AOS1739.
 - Truquet, L. (2020), “A perturbation analysis of Markov chains models with time-varying parameters,” *Bernoulli* 26(4), 2876–2906. https://doi.org/10.3150/20-BEJ1210.
 - Truquet, L. (2020), “Coupling and perturbation techniques for categorical time series,” *Bernoulli* 26(4), 3249–3279. https://doi.org/10.3150/20-BEJ1225.
+
+
+## 2026-12-30 — 36-moment local-correlation route and BerVAR parameter audit (proposal only)
+
+### Correction and refinement of the 256-state complexity statement
+
+The eight binary wick flags form a 256-state joint observation, but this does not force estimation of an unrestricted 256-by-256 transition matrix.
+
+An unrestricted first-order transition matrix has 65,536 entries (65,280 free row-stochastic parameters). That is one possible model, not the only categorical model. The BerVAR construction of Euán and Sun (2020) derives a transition mechanism from two latent multivariate Bernoulli vectors and is substantially more structured.
+
+For (m=8):
+- A fully unrestricted joint law for one 8-dimensional Bernoulli vector has (2^8-1=255) free probabilities.
+- BerVAR uses two such latent laws, (Y_t) and (Z_t), so a fully unrestricted latent specification has 510 free probabilities.
+- Its quasi-likelihood approximation parameterizes each latent law using 8 marginal probabilities and 28 pairwise correlations: 36 parameters per latent law, or 72 in total.
+- The quasi-likelihood matches first- and second-order moments, not all higher-order joint probabilities. The resulting multivariate Bernoulli distribution must still be valid; not every arbitrary set of margins and correlations is compatible.
+- BerVAR's model is stationary. Its theoretical consistency result assumes the observed vector process is an ergodic Markov chain and regularity/identifiability conditions. It is not a ready-made locally stationary model.
+
+Thus BerVAR avoids the full transition-matrix burden but still introduces a structured dynamic model with 72 latent moment parameters in its parsimonious quasi-likelihood form. It is a credible comparator, not a selected model.
+
+### The more direct alternative: estimate only the 36 moments our estimand needs
+
+Let (J_t=(J_{1t},ldots,J_{8t})in{0,1}^8) be the synchronized wick-indicator vector. Define the bounded 36-dimensional observable vector
+[
+W_t=left(J_{1t},ldots,J_{8t},
+{J_{at}J_{bt}:1leq a<bleq8}ight).
+]
+Its locally varying expectation contains exactly:
+- eight marginal probabilities (p_a(u)=E[J_a(u)]);
+- 28 pairwise joint probabilities (m_{ab}(u)=E[J_a(u)J_b(u)]).
+
+The local correlation is then the smooth transformation
+[
+ho_{ab}(u)=
+rac{m_{ab}(u)-p_a(u)p_b(u)}
+{sqrt{p_a(u)(1-p_a(u))p_b(u)(1-p_b(u))}}.
+]
+This is the same Pearson/phi correlation target already defined. It is not a model for all 256 joint-state probabilities and it does not require a Markov transition matrix.
+
+Advantages:
+- Only 36 local moment curves are needed; higher-order joint interactions are irrelevant to this specific pairwise-correlation estimand.
+- The same timestamp and smoothing weights can be used for all components, preserving synchronization.
+- A common joint confidence region for the 36 moment curves can be mapped through the correlation transformation. This is more coherent than estimating each pair with unrelated local windows.
+- Boundedness of every component is automatic.
+- The eight Bernoulli variances must remain uniformly bounded away from zero; otherwise the correlation transformation becomes unstable or undefined.
+
+### What the categorical local-stationarity theory contributes
+
+Truquet's categorical framework does not require a derivative process for the binary state itself. Instead, it establishes local approximation and regularity for expectations of functions of categorical states under time-varying transition kernels, together with dependence conditions. In the cited presentation, the approximation theorem assumes:
+- time-varying transition kernels are locally approximated at rate (O(|u-t/n|+1/n)) in an (L^r) norm;
+- the parameter/covariate process has polynomially decaying alpha-mixing coefficients with exponent (ho>2);
+- suitable moment and function-class conditions.
+
+For our finite binary vector, each coordinate of (W_t) is a bounded function of the joint categorical state. This makes the moment-curve target a natural application of that framework, provided a defensible categorical transition representation and its assumptions can be established.
+
+This does **not** itself supply a simultaneous confidence band for the 36 expectation curves. The missing inferential step is a valid vector-valued local empirical-process/Gaussian approximation under the chosen dependence assumptions, followed by uniform inference over time and the 36 coordinates (or a directly derived 28-correlation family). Existing time-varying regression SCB papers are useful theory comparators but cannot be cited as a turnkey theorem for these moment curves.
+
+### Coherent inference construction to investigate
+
+A possible route, not yet proven or approved:
+1. Estimate the 36 local expectation curves jointly using a common local-linear smoothing scheme.
+2. Establish a simultaneous confidence region covering all 36 curves over the entire prespecified time domain.
+3. Map that region through the smooth correlation transformation, using a uniform lower bound on all eight Bernoulli variances.
+4. Obtain simultaneous sign decisions for all 28 correlations and all times. An edge is positive only if its entire transformed interval is above zero, negative only if entirely below zero, otherwise unresolved.
+5. Evaluate the predeclared sign-cycle restriction using those simultaneous sign decisions. The exact cycle functional and zero-margin rule still need formal definition.
+
+A common confidence region is not automatically obtained by placing 36 marginal confidence bands side by side. Its joint coverage must be established. Likewise, a delta-method approximation is only valid away from degenerate marginal variances and requires uniform control of the nonlinear transformation.
+
+### Abrupt changes and data boundaries
+
+A globally smooth 36-moment curve would exclude abrupt changes. A piecewise locally stationary model could allow smooth evolution inside regimes and jumps at regime boundaries, but unknown break selection must be accounted for in the final inference. The 43 DATA-01 integrity segments are data-validity segments, not evidence of statistical regime changes; they must not be treated as discovered market regimes.
+
+No smoother or bootstrap may bridge shortened candles, missing slots, invalid rows, or other DATA-01 hard boundaries. The local inference domain and any boundary exclusions must be explicit. If a valid inferential domain cannot be established around a boundary, it must remain uncovered rather than be imputed.
+
+### Updated ranking
+
+1. **36-moment local-curve route:** currently the most direct estimand-aligned candidate. It avoids a full 256-state model and the binary (L^8) stochastic-Lipschitz issue by working with bounded observable moment functions. Its simultaneous-inference theorem remains unestablished.
+2. **Categorical locally stationary transition model:** useful to justify local expectation approximation and dependence; the finite-state transition representation must be parsimonious and credible.
+3. **BerVAR:** useful stationary multivariate-binary comparator for separating instantaneous from temporal dependence; no local-time-varying extension is established here.
+4. **Zhang–Shao and Dette–Wu–Zhou:** remain local-correlation and stability comparators with their previously recorded limitations.
+
+No moments were estimated, no bandwidth selected, no model fitted, no confidence region/band/bootstrap/simulation/p-value computed, and no data, script, workflow or Pine code changed.
+
+**References:**
+- Euán, C. and Sun, Y. (2020), “Bernoulli vector autoregressive model,” *Journal of Multivariate Analysis* 177, Article 104599. https://doi.org/10.1016/j.jmva.2020.104599.
+- Truquet, L. (2019), “Local stationarity and time-inhomogeneous Markov chains,” *Annals of Statistics* 47(4), 2023–2050. https://doi.org/10.1214/18-AOS1739.
+- Truquet, L. (2020), “A perturbation analysis of Markov chains models with time-varying parameters,” *Bernoulli* 26(4), 2876–2906. https://doi.org/10.3150/20-BEJ1210.
+- Karmakar, S., Richter, S. and Wu, W.B. (2022), “Simultaneous Inference for Time-Varying Models,” *Journal of Econometrics* 227(2), 408–428. https://doi.org/10.1016/j.jeconom.2021.03.002.
+- Zhou, Z. and Wu, W.B. (2010), “Simultaneous Inference of Linear Models with Time Varying Coefficients,” *Journal of the Royal Statistical Society: Series B* 72(4), 513–531. https://doi.org/10.1111/j.1467-9868.2010.00743.x.
