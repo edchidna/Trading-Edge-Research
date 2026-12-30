@@ -11511,3 +11511,38 @@ together with the coupled-difference covariance-row bound and the already-requir
 where \(\Delta_n\) is the maximum centre-grid spacing. This mesh rate is conditional on proving the derivative/increment bound; it is not automatic for a discontinuous kernel, at segment edges, or for a process with unbounded standardized derivative. The Gaussian maximum also needs nondegenerate coordinate variances and an anti-concentration condition; strong approximation at each fixed centre is insufficient.
 
 The grid size, bandwidth, lag cutoff, and mesh are not selected. The local block feasibility condition \(L_n(L_n+q_n)^2=o(m_n)\) remains only one conditional gate. The proof still needs the coupled-difference row bound, uniform weight freezing, nondegenerate covariance, a vector maximum-norm Gaussian approximation, and a verified grid modulus. No wick formulas or zero-range convention have been supplied; no data, scripts, workflows, models, estimators, Pine code, or implementation were changed. Overall progress remains 80%.
+
+
+## 2026-12-30 — Correction: growing-L coupled-score covariance needs an explicit lag-pair accumulation bound
+
+The previous local-freezing section proposed a coupled-score covariance-row bound of order \(\omega(\eta)=\eta[1+\log(1/\eta)]^3\), but the derivation from a per-time flag-flip probability was not completed. A common endpoint flip can affect every lag product in the sum, so the factor \(L^{-1/2}\) in the score does not by itself make the coupled difference uniformly small as L grows.
+
+For one coordinate, write
+\[
+D_{t,L}=L^{-1/2}\sum_{h=1}^L\Delta Z_{t,h},
+\]
+where \(\Delta Z_{t,h}\) is the actual-minus-frozen lag-product difference (including centering consistently). The exact triangle bound is
+\[
+\sum_r|\operatorname{Cov}(D_{0,L},D_{r,L})|
+\le {1\over L}\sum_{h=1}^L\sum_{k=1}^L
+\sum_r|\operatorname{Cov}(\Delta Z_{0,h},\Delta Z_{r,k})|.
+\]
+Thus a sufficient *direct* condition is that the right-hand side is \(o(1)\), uniformly in L, centre and coordinate. This is the precise coupled-difference row condition required by local freezing; it must not be replaced by a marginal flip probability without a separate summation proof.
+
+A deliberately conservative intermediate condition is
+\[
+\sup_{h,k\le L}\sum_r
+|\operatorname{Cov}(\Delta Z_{0,h},\Delta Z_{r,k})|
+\le C\omega(\eta).
+\]
+It implies a score row bound at most \(CL\omega(\eta)\), and therefore requires
+\[
+L\eta[1+\log(1/\eta)]^3\to0.
+\]
+This is only a sufficient condition under the stated pairwise covariance-row envelope; it is not claimed to be necessary or optimal. The factor L is the cost of applying the triangle inequality before exploiting possible cancellations or lag-pair structure.
+
+The pairwise envelope itself still needs proof. A plausible route is to split time-index configurations into overlapping endpoint sets, nearby non-overlapping sets, and separated sets. Overlapping configurations must be counted explicitly because a flip at a shared endpoint can affect multiple lag products. For separated sets, combine a flip-probability bound with a uniform geometric dependence envelope and sum the resulting near/far minimum. The resulting bound must be summed over h,k before asserting uniformity in L. A sharper proof may exploit cancellation or a two-index averaged envelope, but no such improvement is currently established.
+
+**Correction to interpretation:** the earlier \(O(\sqrt{\omega(\eta)})\) local-freezing statement remains valid only *conditional on the direct score-level covariance-row bound*. It is not yet derived from the generic wick-ratio flip lemma. The new conservative \(L\omega(\eta)\to0\) route is a candidate sufficient bridge only if its pairwise covariance envelope is verified.
+
+No lag cutoff, bandwidth, kernel, wick formula, zero-range convention or estimator is selected. No data, script, workflow, model or Pine code was changed. Progress remains 80%.
