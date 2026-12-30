@@ -13753,3 +13753,16 @@ This smoothed mixture correlation may describe broad co-occurrence across a regi
 **Suitability result:** the smoothed-target method is mathematically coherent for a broad temporal-mixture correlation, but it does not solve the original local/instantaneous association problem. Keep it as a separate descriptive/regime-level candidate, not the leading inference route for the projection engine. Do not change the target without approval.
 
 No kernel, bandwidth, weights, alpha, bootstrap, intervals, estimates or data runs were selected/performed. No model, scripts, workflows or Pine code changed.
+
+
+## 2026-12-31 — Additional candidate: online AR-multiplier bootstrap for weighted non-stationary level estimators
+
+A related 2026 UAI paper by Nagler, Brock & Palm, *Online Bootstrap Inference for the Trend of Nonstationary Time Series*, PMLR 337:4684–4711, is now added to the comparison. Its published abstract states that the procedure targets nonparametric level estimators expressible as weighted sample averages over time windows, including moving averages and exponential smoothing, and provides uniform-in-time uncertainty quantification for non-stationary streams. The authors position it for online monitoring and streaming settings.
+
+This estimator class is structurally closer to a rolling/weighted mean of our bounded wick-moment coordinates than a nonlinear fitted-model bootstrap. Potential advantages are online updating and uniform-in-time coverage for a level/trend estimator. But the abstract alone does not establish that the paper's exact assumptions, weight restrictions, innovation conditions or bootstrap construction cover our 36-coordinate binary/product score vector with DATA-01 segment restarts. The paper's implementation cannot be treated as validated for this project until its full theorem statements and simulation design are audited.
+
+The related Palm thesis explains why ordinary online AR multipliers in Part IV are first developed for stationary series and why transformed weights/non-stationary empirical processes require additional theory in Chapter 16. Its Chapter 16 explicitly notes that online computability alone does not imply validity for a non-stationary underlying process. Therefore do not transplant the stationary AR-weight construction directly.
+
+**Candidate role:** if the full UAI paper's assumptions match, this could become an efficient way to maintain uniform uncertainty bands for a rolling or exponentially weighted moment trend, potentially more aligned with an indicator's rolling state than a fixed broad kernel window. It still estimates a smoothed weighted level, not instantaneous means, and pairwise correlation of smoothed moments retains the temporal-mixture interpretation established above. It does not solve the missing wick definitions or dependence justification by itself.
+
+**Status:** literature lead only; not ranked above the already recorded conditional methods until full theorem audit. No online multipliers, simulation, data analysis, code, kernel, weighting scheme or indicator change performed.
