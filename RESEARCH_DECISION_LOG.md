@@ -8709,3 +8709,17 @@ The CLT is centered at the estimator's expectation. Target-centered intervals ad
 **Implication:** for a fixed finite center grid and fixed target dimension, if the pointwise CLT, target-bias condition and studentizer consistency hold at every included center, Bonferroni gives asymptotic simultaneous coverage. A growing grid still needs moderate-deviation/high-dimensional tail control. The finite-grid HAC consistency rate alone is not a CLT or coverage theorem.
 
 **Decision/status:** accept the pointwise blocking CLT as a conditional lemma and retain fixed-grid Bonferroni as the leading candidate. Do not run inference or choose the grid. Actual score definitions, raw-state Markov/mixing premises, target bias, HAC studentizer consistency, variance floors, and segment eligibility remain unverified. No data, estimates, bootstrap, model, script, workflow or Pine code changed; progress remains 80%.
+
+
+## 2026-12-31 — Decision: refine fixed-grid Bonferroni to 36-moment rectangles and correlation set images
+
+For the eight binary wick flags, the preferred implementation of the fixed-grid route is now specified more precisely as a conditional construction:
+
+1. At each of J predeclared centers, construct pointwise intervals for the eight marginal probabilities and 28 pairwise joint probabilities: 36 bounded moment coordinates.
+2. Bonferroni across M=36J (expanded by any additional assets/partitions/configurations included in the same family) gives simultaneous asymptotic coverage, conditional on the pointwise CLT, target-bias control and consistent positive marginal HAC variances.
+3. Intersect the 36-dimensional rectangle at each center with the Bernoulli feasibility constraints \(0\le p_a\le1\) and \(\max(0,p_a+p_b-1)\le m_{ab}\le\min(p_a,p_b)\).
+4. Map the feasible set through the exact Bernoulli correlation formula and report the infimum/supremum for each edge. On the simultaneous moment-coverage event, every true correlation lies in its set image.
+
+This avoids a delta-method approximation near zero correlation and does not require off-diagonal HAC covariance entries for the Bonferroni coverage argument. It requires only the 36 marginal long-run variances. The set-image intervals may be conservative/wide. If the feasible set is empty or permits a zero marginal variance, fail closed and mark the affected result incomplete/non-estimable; do not continuity-correct, silently drop an edge or regularize.
+
+**Decision/status:** accept this as the preferred conditional construction within Route 1. It is still not executable: the pointwise CLT, target bias, marginal HAC consistency/nondegeneracy, exact wick flags, eligible segments, grid and full multiplicity family remain unresolved or unselected. No intervals, set optimizations, estimates, bootstrap, model, data, script, workflow or Pine code changed; progress remains 80%.
