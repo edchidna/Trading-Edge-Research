@@ -11123,3 +11123,59 @@ The opposite time ordering, \(\operatorname{Cov}(R_s,D_t)\) with t<s, is not for
 **What it does not establish:** a general covariance/cumulant envelope for R or D×R under GMC(4) alone; a locally stationary triangular-array extension; or a uniform-in-time Gaussian approximation. The Markov transition structure is illustrative, not an assumption about wick flags.
 
 **Next task:** use the Markov benchmark to derive the exact covariance structure of the combined D+R score and identify which bounds depend on the Markov property. Then formulate the weakest general stationary quadratic-form condition that controls the predictable component and ordered cross-covariances. Keep local weighting, DATA-01 segment interiors, and uniform-center inference as separate proof gates. No estimator, bandwidth, lag cutoff, model, bootstrap or implementation is selected. Overall progress remains 80%.
+
+
+## 2026-12-30 — Exact Markov lag-score variance and correction to the predictable-component centering
+
+**Correction to the preceding Markov diagnostic:** the conditional mean term is
+\[
+\mu_tX_{t-h}=aX_{t-1}X_{t-h},\qquad
+E(\mu_tX_{t-h})=a^h,
+\]
+so the centered bracket is \(a\{X_{t-1}X_{t-h}-a^{h-1}\}\), not \(a\{X_{t-1}X_{t-h}-a^{h-2}\}\). Equivalently, after k=h−1, its centering is a^k. The limiting variance stated above is unchanged, but the exact finite-L centering is corrected here.
+
+The Markov chain has iid transition increments \(Z_t=X_tX_{t-1}\), with \(EZ_t=a\). Therefore
+\[
+X_tX_{t-h}=\prod_{j=0}^{h-1}Z_{t-j}.
+\]
+For intervals I,J of lengths h,k in this iid increment sequence,
+\[
+\operatorname{Cov}(\prod_{i\in I}Z_i,\prod_{j\in J}Z_j)
+=a^{|I\triangle J|}-a^{h+k}.
+\]
+Summing this covariance over all relative shifts, and then over h,k≤L, gives the long-run variance of
+\[
+Y_{t,L}=L^{-1/2}\sum_{h=1}^{L}(X_tX_{t-h}-a^h).
+\]
+For fixed d=|h−k| and h→∞, the relative-shift sum converges to
+\[
+f_d=a^d\left(d+1+\frac{2a^2}{1-a^2}\right).
+\]
+The geometric tail in d is summable for |a|<1. Hence the L→∞ long-run variance is
+\[
+\boxed{\sigma_Y^2
+=f_0+2\sum_{d=1}^{\infty}f_d
+=\left(\frac{1+a}{1-a}\right)^2.}
+\]
+
+The martingale component has
+\[
+\operatorname{Var}(D_{t,L})
+=(1-a^2)L^{-1}\operatorname{Var}\left(\sum_{h=1}^{L}X_{t-h}\right)
+\longrightarrow(1+a)^2.
+\]
+The predictable component has
+\[
+\operatorname{Var}(R_{t,L})
+\longrightarrow a^2\frac{1+a}{1-a}.
+\]
+Thus the aggregate ordered cross-covariance contribution to the long-run variance is
+\[
+\sigma_Y^2-(1+a)^2-a^2\frac{1+a}{1-a}
+=\frac{2a(1+a)}{(1-a)^2}.
+\]
+This term is generally nonzero (and may be negative when a<0). It confirms quantitatively that contemporaneous orthogonality and one-sided martingale orthogonality do not remove the cross contribution from the long-run variance.
+
+**Scope:** this is an exact stationary first-order Markov benchmark with unit lag weights. The calculation uses iid transition increments and the explicit conditional mean aX_{t−1}; it does not establish the corresponding limits for general GMC flags, nonconstant lag tapers, local triangular arrays, or uniform local-center inference.
+
+**Next task:** abstract the Markov calculation into sufficient stationary conditions for the full lag-product score: absolute summability of the covariance sequence of the normalized quadratic score, a nondegenerate limiting long-run variance, and control of the ordered D/R cross-covariances. Determine whether the usual scalar GMC(4) cumulant summability gives these conditions uniformly in L, or whether a direct lag-product covariance envelope is required. Then return to local coefficient freezing and center-grid maximal control. No method or implementation is selected. Overall progress remains 80%.
