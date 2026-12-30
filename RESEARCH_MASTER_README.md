@@ -12637,3 +12637,56 @@ For a Markov process, the conditional law of the future after a k-step gap depen
 **What remains unverified:** the project has not established that raw OHLC (or an approved sufficient augmentation of it) is Markov; the exact wick-flag definitions and their maximum lookback remain unavailable; no uniform numerical/model justification for q and the TV perturbation has been supplied. A finite-state space is not required for the contraction algebra, but a standard-Borel Markov state and a very strong uniform TV contraction are substantive assumptions. This result is conditional, not a claim that the actual market score array is geometrically beta-mixing.
 
 **Status:** amend the prior conclusion narrowly: uniform geometric beta mixing of the actual local score array follows from the raw-state Markov + frozen Dobrushin + same-state TV-closeness assumptions above. It does not follow from the raw-state mismatch recursion alone, nor does it establish pair-process mixing. Combined with the separated-block result, it conditionally supports the logarithmic finite-grid leading rate under the stated block-growth condition. The covariance-only (O_p(\sqrt{J_n/m_n})) fallback remains the currently unconditional project-level rate. No grid, kernel, bandwidth, lag cutoff or estimator selected; no data, scripts, workflows, models or Pine code changed; progress remains 80%.
+
+
+## 2026-12-31 — Uniform geometric beta mixing implies the double-lag covariance-row bound
+
+The local raw-state contraction route can conditionally supply not only concentration of the local score mean, but also the all-cross-coordinate covariance-row envelope used in the Bartlett/HAC calculations.
+
+Let (Y_{t,a}=F_{t,a}-E(F_{t,a})), with fixed dimension d and (|Y_{t,a}|le M). Suppose the local score vector is uniformly geometrically beta-mixing:
+[
+sup_{n,u,t}eta_{n,u}(g)le C_etaho^g,qquad 0<ho<1,
+]
+over all time indices and lags lying in each admissible local window. Define the centered lag-product score
+[
+Q_{t,h}^{ab}=Y_{t,a}Y_{t-h,b}
+-E(Y_{t,a}Y_{t-h,b}).
+]
+For any coordinate tuple (a,b,c,d), the exact product-covariance decomposition is
+[
+egin{aligned}
+operatorname{Cov}(Q_{0,h}^{ab},Q_{r,k}^{cd})
+={}&operatorname{cum}(Y_{0,a},Y_{-h,b},Y_{r,c},Y_{r-k,d})\
+&+operatorname{Cov}(Y_{0,a},Y_{r,c})
+  operatorname{Cov}(Y_{-h,b},Y_{r-k,d})\
+&+operatorname{Cov}(Y_{0,a},Y_{r-k,d})
+  operatorname{Cov}(Y_{-h,b},Y_{r,c}).
+end{aligned}
+]
+For bounded variables, the absolute covariance across a time gap g is bounded by a constant times (eta(g)). The fourth joint cumulant is likewise bounded by (C M^4eta(G)), where G is the largest gap between consecutive ordered time points among ({0,-h,r,r-k}): split the ordered variables at that largest gap; under independence across that split the fourth cumulant is zero, and beta mixing bounds the departure from independence.
+
+If the largest gap is G, the span of all four time points is at most 3G. Since one point is fixed at zero, both r and r-k lie in ([-3G,3G]). Thus, for fixed h, there are at most (O((G+1)^2)) integer pairs (r,k) having largest gap G. Consequently
+[
+sup_hsum_{r,kinmathbb Z}
+left|operatorname{cum}(Y_{0,a},Y_{-h,b},Y_{r,c},Y_{r-k,d})ight|
+le Csum_{Gge0}(G+1)^2ho^G<infty.
+]
+The two pair-covariance products are also absolutely summable uniformly in h, since
+[
+sum_{r,k}|gamma(r)gamma(r-k)|
+=left(sum_j|gamma(j)|ight)^2<infty,
+]
+and the crossed product has the same bound after reindexing. Fixed dimension allows taking the maximum over all coordinate tuples. Therefore
+[
+sup_{hinmathbb Z}max_{a,b,c,d}
+sum_{k,rinmathbb Z}
+|operatorname{Cov}(Q_{0,h}^{ab},Q_{r,k}^{cd})|
+le C_Q<infty.
+]
+The same argument works for a uniformly beta-mixing nonstationary triangular array: stationarity is not used, provided the beta envelope and boundedness are uniform throughout the local window. The finite-window score transformation only shifts the beta envelope by its fixed maximum lookback.
+
+**Consequence:** under the raw-state Markov + frozen Dobrushin + same-state TV-closeness route, plus bounded fixed-window score definitions, the actual local score process conditionally has uniform geometric beta mixing; this in turn supplies the double-lag covariance-row envelope without separately assuming GMC(4) for that purpose. It is an alternative sufficient route, not a proof that the project flags satisfy those model conditions. It does not establish local Gaussian approximation, covariance nondegeneracy, HAC consistency, or a simultaneous band.
+
+**Scope cautions:** all lagged observations used in each (Q_{t,h}) must lie inside the same admissible DATA-01 segment and local window; do not cross gaps, shortened candles, invalid rows, or partition boundaries. If the score coordinates are not bounded or are not fixed finite-window functions, this argument needs a separate moment/tail or state-augmentation proof. The exact wick flags and lookback remain unavailable.
+
+**Status:** retain this as a conditional replacement route for the stationary GMC(4)-based double-lag covariance-row lemma. The Markov contraction step uses the Dobrushin product inequality for time-inhomogeneous kernels (see Arlotto & Steele, *Mathematics of Operations Research* 41(4), 1448–1468 (2016), DOI 10.1287/moor.2016.0784). No model, score definition, grid, kernel, bandwidth, lag cutoff or estimator selected; no data, scripts, workflows, models or Pine code changed; progress remains 80%.
