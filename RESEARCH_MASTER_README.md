@@ -7373,3 +7373,73 @@ A single average of local correlations is not automatically a suitable substitut
 - Lin, Y., Song, M. and van der Sluis, B. (2024 manuscript), “Bootstrap Inference for Linear Time-Varying Coefficient Models in Locally Stationary Time Series,” local blockwise wild bootstrap. https://pure.eur.nl/ws/portalfiles/portal/145170043/LSS_LBWB_full_manuscript.pdf.
 - Rho, Y. and Shao, X. (2019; published online 2018), “Bootstrap-assisted unit root testing with piecewise locally stationary errors,” *Econometric Theory* 35(1), 142–166. DOI https://doi.org/10.1017/S0266466618000038.
 - Kirch et al. (2017), “Moving Fourier Analysis for Locally Stationary Processes with the Bootstrap in View,” *Journal of Time Series Analysis*. DOI https://doi.org/10.1111/jtsa.12241.
+
+
+## 2026-12-30 — local time-varying wick-correlation estimand and pairwise simultaneous-band route (proposal only)
+
+### A directly relevant result identified
+
+Zhang and Shao (2024), “Time-Varying Correlation for Noncentered Nonstationary Time Series: Simultaneous Inference and Visualization,” *Statistica Sinica* 34(4), 2141–2160, DOI 10.5705/ss.202022.0244, directly studies simultaneous inference for the time-varying correlation between two nonstationary time series when their trend/mean functions are unknown. Their abstract emphasizes that ordinary pre-centering can be problematic when means vary over time and develops a local-centering scheme aligned with the time point at which the local correlation is estimated.
+
+This is substantially closer to our target than the earlier time-varying regression or local-autocorrelation papers: each of our 28 edges is a correlation between two synchronized, potentially nonstationary binary wick-indicator series. The result is still pairwise, not a ready-made 8-dimensional correlation-matrix theorem.
+
+### Natural local estimand
+
+For each of the eight wick indicators (J_{a,t,T}\in\{0,1\}), let the local first and second cross-moments at rescaled time (u\in(0,1)) be
+[
+p_a(u)=E[J_{a,t,T}\mid t/T\approx u],\qquad
+m_{ab}(u)=E[J_{a,t,T}J_{b,t,T}\mid t/T\approx u].
+]
+Define each local edge by
+[
+\rho_{ab}(u)=
+\frac{m_{ab}(u)-p_a(u)p_b(u)}
+{\sqrt{p_a(u)(1-p_a(u))p_b(u)(1-p_b(u))}},
+\quad 1\le a<b\le8.
+]
+This is the time-varying Pearson/phi correlation of wick-presence events, not a return correlation and not a forecast probability. It allows both wick prevalence and dependence to evolve. The denominator must be bounded away from zero uniformly on the inference domain; otherwise a local edge is undefined or unstable.
+
+The moment process can be represented by the same 36 bounded coordinates used in the stationary analysis (eight indicators plus 28 pairwise products), now with time-varying expectations. A common local smoothing scheme for all coordinates would preserve a coherent estimated local moment matrix; local correlation is then a smooth transformation where all local Bernoulli variances are positive.
+
+### A route to simultaneous inference without a 28-dimensional max theorem
+
+A potentially useful conservative construction is:
+
+1. For each of the 28 pairs, apply a valid two-series simultaneous confidence-band procedure over the chosen time domain (u\in\mathcal U\), targeting the local correlation curve \(\rho_{ab}(u)\).
+2. Allocate familywise error across the 28 pairs using Bonferroni (nominal per-edge error \(\alpha/28\)). Because each pair's band is already simultaneous over time, this gives simultaneous coverage across all 28 edges and all (u\in\mathcal U\) without assuming independence between edges.
+3. At each time, classify an edge as positive only when its entire band is above zero, negative only when its entire band is below zero, and unresolved otherwise.
+4. Evaluate the predeclared sign-cycle restriction only from this simultaneous sign information. Any cycle-level claim must be formally specified before testing; pairwise sign labels alone do not define a new confirmatory hypothesis.
+
+This construction may avoid the need to establish one bespoke 28-dimensional Gaussian maximum approximation. It does not avoid the need for valid pairwise local-correlation bands, multiplicity control, or adequate local effective sample size. Bonferroni may be conservative, especially when many edges are strongly dependent.
+
+### Assumptions and limitations
+
+- Zhang–Shao's paper is for two nonstationary time series with unknown trend functions. Applying it to each binary wick-indicator pair is conceptually close, but its exact assumptions must be checked against bounded Bernoulli-valued, serially dependent, jointly generated indicator processes before adoption.
+- A locally stationary representation requires the data-generating mechanism to evolve smoothly on rescaled time, with local stationary approximations and adequate dependence decay. Abrupt structural breaks are not automatically covered.
+- Uniform positivity of each local Bernoulli variance is essential. If a wick type becomes extremely rare or nearly always present in some local period, its correlation is not reliably estimable there. This is a mathematical estimability condition, not a post-hoc reason to delete inconvenient edges.
+- Bandwidth controls a real bias/variance tradeoff: wide windows smooth away genuine changes; narrow windows produce noisy local correlations and weak local effective sample sizes. No bandwidth, boundary rule, or inference domain is selected.
+- The 2024 paper's pairwise result does not itself establish a joint 28-edge band. Bonferroni is a possible logical bridge only if each pairwise band has the advertised uniform coverage under the actual binary-process assumptions.
+- The local target differs from the earlier constant-within-partition correlation matrix. A time-averaged local correlation is not generally equal to the pooled correlation, because correlation is nonlinear and the marginal wick probabilities may vary.
+
+### Comparison with other local methods
+
+- Zhao (2015), “Inference for Local Autocorrelations in Locally Stationary Models,” *Journal of Business & Economic Statistics* 33(2), 296–306, DOI 10.1080/07350015.2014.948177, establishes local-autocorrelation estimation and simultaneous bands for a locally stationary Gaussian-process setting. Useful precedent for time-uniform dependence inference, but autocorrelation of one process is not the cross-series wick correlation required here.
+- Karmakar, Richter and Wu (2022), “Simultaneous Inference for Time-Varying Models,” *Journal of Econometrics* 227(2), 408–428, DOI 10.1016/j.jeconom.2021.03.002, develops simultaneous bands for time-varying regression/ARCH/GARCH parameters. It is broader in model classes but not directly a correlation-curve theorem.
+- Jentsch, Leucht, Meyer and Beering (2020), “Empirical Characteristic Functions-Based Estimation and Distance Correlation for Locally Stationary Processes,” *Journal of Time Series Analysis* 41(1), 110–133, DOI 10.1111/jtsa.12497, develops local distance-correlation theory for pairwise dependence. Distance correlation measures broader dependence, not the signed Pearson/phi correlation needed for the existing sign-cycle question; it is a different estimand rather than a drop-in replacement.
+
+### Provisional ranking and decision
+
+1. **Leading local-stationarity candidate:** Zhang–Shao pairwise local-correlation bands, with Bonferroni over the frozen 28 edges, conditional on checking the exact theorem assumptions for binary indicators and serial dependence.
+2. **Supporting theory:** Zhao local autocorrelation bands and Karmakar–Richter–Wu simultaneous time-varying parameter bands.
+3. **Alternative dependence measure only:** local distance correlation, because it does not preserve the signed correlation estimand.
+4. **Piecewise-local alternative:** still unresolved for abrupt breaks. Unknown break detection followed by ordinary within-segment inference would be post-selection unless break selection is separated or inference accounts for it.
+
+**Recommendation:** keep the existing pooled 28 correlations descriptive. Carry local pairwise wick correlations as the leading inferential candidate, because the scientific object is a relationship that may evolve over time and a direct time-varying correlation literature now exists. Do not yet replace the stationary candidate or approve an analysis: first verify Zhang–Shao's full assumptions, establish whether the binary wick series can satisfy them, define the sign-cycle null, and determine whether a smooth-local-stationarity approximation is defensible versus abrupt changes.
+
+No local correlations, bandwidths, change points, bands, p-values, simulations, bootstrap, model fits, data/script/workflow/Pine changes or inference were computed or run. This is a literature and estimand proposal only.
+
+**References:**
+- Zhang, T. and Shao, Y. (2024), *Statistica Sinica* 34(4), 2141–2160. https://doi.org/10.5705/ss.202022.0244.
+- Zhao, Z. (2015), *Journal of Business & Economic Statistics* 33(2), 296–306. https://doi.org/10.1080/07350015.2014.948177.
+- Karmakar, S., Richter, S. and Wu, W.B. (2022), *Journal of Econometrics* 227(2), 408–428. https://doi.org/10.1016/j.jeconom.2021.03.002.
+- Jentsch, C., Leucht, A., Meyer, M. and Beering, C. (2020), *Journal of Time Series Analysis* 41(1), 110–133. https://doi.org/10.1111/jtsa.12497.
