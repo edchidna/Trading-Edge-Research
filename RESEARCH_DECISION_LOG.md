@@ -8392,3 +8392,50 @@ O_p\{Lb^2+(L^2m^{-3/2}+L^2b/m)b+(L^2/m)b^2\}.
 This is separate from the sample estimation error around \(\bar\mu_w\), which is \(O_p(m^{-1/2})\) under the stated covariance envelope.
 
 **Decision:** retain O(b) as the general local-population-mean shift. An O(b^2) improvement is conditional on a twice differentiable mean curve, symmetric untruncated interior kernel support, and zero discrete weighted first moment. If the rescaled discrete first moment is merely O(1/m), record O(b^2+b/m), not O(b^2). Do not apply the symmetric improvement at DATA-01 segment boundaries or asymmetric/truncated windows. Under exact zero first moment, the covariance comparison sharpens to \(O_p\{Lb^4+(L^2m^{-3/2}+L^2b/m)b^2+(L^2/m)b^4\}\). This is a conditional decomposition, not evidence that project assumptions hold. No kernel, bandwidth, lag cutoff or estimator selected; no data/code/workflow/model/Pine changes. Progress remains 80%.
+
+
+## 2026-12-31 — Decision: retain uniform local-population mean-bias bounds conditionally
+
+Let \(\mathcal U_n\) be any set of admissible local centers. For each \(u\in\mathcal U_n\), let \(p_{i,n}(u)=a_{i,n}(u)^2/S_{1,n}(u)\) be the normalized nonnegative local weights, with \(S_{1,n}(u)\asymp m_n\) uniformly and support restricted to \(|v_i-u|\le Cb_n\) inside one DATA-01-valid segment. Write \(\mu(v)=E(F_i)\) at rescaled time \(v_i=i/n\), and
+\[
+ d_n(u)=\sum_i p_{i,n}(u)\mu(v_i)-\mu(u).
+\]
+
+If \(\mu\) is uniformly Lipschitz with constant \(M_1\), then, without requiring symmetry,
+\[
+\sup_{u\in\mathcal U_n}\|d_n(u)\|
+\le M_1 Cb_n.
+\]
+This bound remains valid for truncated/asymmetric support at a segment edge, provided the entire support is admissible and the same uniform support-radius and normalization bounds hold. It does not permit extending weights across a gap, shortened candle, invalid row or partition boundary.
+
+For centers whose support is symmetric and untruncated, assume additionally a uniformly bounded second derivative of \(\mu\). Define the rescaled discrete first moment
+\[
+M_{1,n}(u)=\sum_i p_{i,n}(u)\frac{v_i-u}{b_n}.
+\]
+Taylor expansion gives the uniform bound
+\[
+\|d_n(u)\|
+\le M_1b_n|M_{1,n}(u)|+\tfrac12M_2C^2b_n^2.
+\]
+Consequently, exact zero discrete first moment yields \(\sup_u\|d_n(u)\|=O(b_n^2)\); a uniform \(M_{1,n}(u)=O(m_n^{-1})\) yields \(O(b_n^2+b_n/m_n)\). Symmetry of a continuous kernel alone does not establish exact cancellation on a finite, possibly irregular or segment-truncated observation grid. At boundaries, retain the general \(O(b_n)\) bound unless the actual discrete moment is separately controlled.
+
+The covariance-form perturbation has a centerwise exact representation
+\[
+C_{\bar\mu_w(u)}-C_{\mu(u)}
+=-(L_n+1)d_n(u)d_n(u)'
+-q_n(u)d_n(u)'-d_n(u)q_n(u)'
++\gamma_n(u)d_n(u)d_n(u)',
+\]
+where \(q_n(u)=Y_0(u)'D_ar/S_1\), \(\gamma_n(u)=a'r/S_1\), and \(B_{L_n}a=(L_n+1)a+r\). Thus, if the previously stated remainder controls hold uniformly over \(u\in\mathcal U_n\), namely
+\[
+\sup_u\|q_n(u)\|=O_p(L_n^2m_n^{-3/2}+L_n^2b_n/m_n),\quad
+\sup_u|\gamma_n(u)|=O(L_n^2/m_n),
+\]
+then for any deterministic uniform bias bound \(\sup_u\|d_n(u)\|=O(r_n)\),
+\[
+\sup_u\|C_{\bar\mu_w(u)}-C_{\mu(u)}\|_{op}
+=O_p\{L_nr_n^2+(L_n^2m_n^{-3/2}+L_n^2b_n/m_n)r_n+(L_n^2/m_n)r_n^2\}.
+\]
+Use \(r_n=b_n\) for the general boundary-safe statement, \(r_n=b_n^2\) only under uniform exact first-moment cancellation, or \(r_n=b_n^2+b_n/m_n\) under the stated discrete-moment bound.
+
+**Decision/status:** accept the uniform deterministic mean-bias inequalities as conditional lemmas. They clarify that the interior second-order improvement is a property of the *actual normalized discrete weights and center set*, not merely of a symmetric kernel label. The covariance consequence is conditional on uniform-in-center control of \(q_n(u)\); pointwise stochastic bounds do not imply that supremum bound. No center grid, kernel, bandwidth, lag cutoff or estimator is selected. This does not close the center-grid Gaussian maximum, stochastic uniform centering, nondegenerate covariance, or DATA-01 boundary proof. No data, scripts, workflows, models or Pine code changed; progress remains 80%.
