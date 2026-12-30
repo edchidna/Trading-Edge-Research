@@ -7891,3 +7891,18 @@ Optimizing x yields the small-range terms plus \(O((\delta_n/r_0)^{p\kappa/(p+\k
 **Limit:** this is a conditional analytical bound. It does not prove Binance OHLC local coupling, threshold anti-concentration, uniform constants over segment interiors, or joint GMC(4) for actual flags. Empirical candle frequencies can diagnose these assumptions but cannot prove them.
 
 **Next task:** derive local covariance continuity from the joint flip bound and finite-vector covariance formula, and separately specify what DATA-01-valid empirical diagnostics can reveal about small ranges and threshold margins. No formula, convention, model, estimator, bandwidth, lag cutoff, bootstrap or implementation is selected. Progress remains 80%.
+
+
+## 2026-12-30 — Decision: local full-score covariance continuity requires actual and frozen geometric envelopes
+
+The generic wick-ratio flip bound and the finite-vector cumulant-shell argument together give a conditional local covariance transfer. If the actual local flag vector and frozen counterpart have joint flip probability eta_n, and both processes satisfy a common geometric fourth-order cumulant/covariance envelope, then the full normalized lag-product score's population long-run covariance differs by at most
+\[
+O\{\eta_n[1+\log(1/\eta_n)]^3\},
+\]
+uniformly over the lag cutoff under the stated shell-count and uniform-envelope conditions. The same bound supplies a candidate continuity modulus between frozen centers when eta is the center-separation flip probability.
+
+**Decision:** accept this as a conditional population-covariance continuity lemma, not as estimator consistency or a Gaussian approximation. Require geometric envelopes for both the actual array and frozen family; frozen GMC alone does not control the actual array's distant-lag tail.
+
+DATA-01 validity establishes eligible observations and segment boundaries only. It does not prove common-innovation coupling, threshold anti-concentration, joint flag GMC, or uniform dependence constants.
+
+**Next task:** read-only inspect the repository artifacts/specification for exact wick flag formulas and zero-range treatment. If missing, preserve that uncertainty. Define empirical diagnostics for small-range and threshold-margin distributions on verified rows, but do not treat diagnostics as proofs of population assumptions. Then return to the growing-L Gaussian approximation and center-grid maximum. No collection, workflow, script, model, estimator or Pine implementation is authorized. Progress remains 80%.
