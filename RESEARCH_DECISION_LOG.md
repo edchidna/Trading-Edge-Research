@@ -8501,3 +8501,31 @@ Combining with the deterministic bias result gives, on the finite center set,
 using the general Lipschitz mean-curve bound. Replace \(b_n\) by the previously qualified second-order discrete-moment rate only on center subsets where its assumptions hold uniformly.
 
 **Decision/status:** retain this as a conditional finite-grid lemma, not as an established property of the project score process. Require a proof of the uniform Bernstein premise from the eventual raw-OHLC/flag construction before using the rate in any simultaneous inference claim. It does not prove that premise for the project's unknown wick-flag process, derive it from the existing mixing/coupling assumptions, or establish continuum stochastic equicontinuity. No center grid, kernel, bandwidth, lag cutoff or estimator is selected. No data, scripts, workflows, models or Pine code changed; progress remains 80%.
+
+
+## 2026-12-31 — Decision: logarithmic finite-grid rate requires finite-range independence or uniform geometric mixing
+
+The finite-grid stochastic-centering lemma remains conditional. The follow-up blocking audit establishes two distinct sufficient routes, but neither is yet verified for the project's actual score array.
+
+1. **Finite-range independent route.** If bounded score rows are genuinely r-dependent, residue classes modulo r+1 are independent. With normalized local weights bounded by C/m and a uniform covariance-row envelope, Bernstein within each fixed residue class gives the direct tail (C_r\exp[-c_rm x^2/(1+x)]). The finite-grid maximum is then
+[
+O_p\left(\sqrt{\frac{\log(2dJ_n)}{m_n}}+
+\frac{\log(2dJ_n)}{m_n}\right).
+]
+This applies to a fixed finite-window function of independent innovations, or to a finite-window function of a raw process already proved r-dependent. It does not follow from finite memory alone when the raw process is dependent.
+
+2. **Uniform geometric beta-mixing route.** If the full centered score vector is uniformly absolutely regular with (eta_n(q)le C e^{-cq}), use blocks of length q, split into odd/even block families, and Berbee-couple each separated family to independent block copies. The covariance-row envelope gives total block variance O(1/m); each weighted block is bounded by O(q/m). This yields the tail
+[
+4\exp\left[-\frac{c m_nx^2}{1+q x}\right]
++C(m_n/q)\beta_n(q).
+]
+After the dJ_n union bound and (q_n\asymp\log(m_nJ_n)), the maximum is
+[
+O_p\left(\sqrt{\frac{\log(2dJ_n)}{m_n}}+
+\frac{\log(m_nJ_n)\log(2dJ_n)}{m_n}\right),
+]
+provided the coupling-error probability is driven sufficiently low. The leading square-root logarithmic rate follows, for example, when (log^2(m_nJ_n)\log(2dJ_n)=o(m_n)), including polynomial-size grids. This does not establish the sharper direct-Bernstein linear term without the block-length factor.
+
+3. **Covariance-only fallback.** With only the uniform covariance-row envelope, each center has variance O(1/m). Chebyshev plus a union bound gives (O_p(\sqrt{J_n/m_n})) for fixed d, not (O_p(\sqrt{\log J_n/m_n})). For bounded J_n it reduces to (O_p(m_n^{-1/2})).
+
+**Decision/status:** do not promote the logarithmic rate to an unconditional project result. The existing stationary GMC(4)/cumulant derivation supplies a covariance-row bound under its own assumptions, not a uniform exponential beta-mixing bound for the nonstationary triangular array. The finite-state Doeblin route remains conditional on a justified finite-state sufficient raw OHLC state, actual flag definitions, and uniform contraction. The raw-state mismatch recursion does not establish geometric beta mixing of the coupled pair process. Independent innovations and fixed finite-window wick-flag definitions are also unverified. Therefore retain the covariance-only union-Chebyshev rate as the currently defensible growing-grid fallback; retain the two logarithmic routes as conditional lemmas only. No grid, kernel, bandwidth, lag cutoff or estimator selected; no data, scripts, workflows, models or Pine code changed; progress remains 80%.
