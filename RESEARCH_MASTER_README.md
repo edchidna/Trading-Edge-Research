@@ -12340,3 +12340,43 @@ L^2b/m^{3/2}\to0,
 together with m\to\infty and b\to0. The third condition is retained explicitly rather than silently assumed to follow from the first two. This is a sufficient bound under the stated covariance and drift assumptions, not a necessary rate or a completed local-HAC theorem.
 
 **Decision:** preserve the exact rank-one identity and the full conditional remainder. Do not replace the local estimated mean with a population/frozen mean using this result; that substitution is a different perturbation. Weight freezing, stochastic covariance approximation, DATA-01 boundary handling and center-grid uniformity remain separate gates. No kernel, bandwidth, lag cutoff or estimator selected; no data, scripts, workflows, models or Pine code changed. Progress remains 80%.
+
+
+### 2026-12-31 — Conditional frozen-population-mean substitution bound
+
+Let \(X\) have fixed-dimensional score rows \(F_i'\), \(a_i=\sqrt{K_i}\), \(S_1=\sum_i a_i^2\asymp m\), and \(A=D_aB_LD_a\), with Bartlett weights and full lag padding inside one valid DATA-01 segment. Define the weighted local sample mean \(\widehat g=S_1^{-1}\sum_i a_i^2F_i\), and let \(\mu_0=\mu(u)\) be the frozen-regime population mean at the center of the local window. Put \(\delta=\widehat g-\mu_0\) and \(Y_0=X-\mathbf1\mu_0'\).
+
+The exact difference between covariance forms centered at the estimated mean and at the frozen population mean is
+\[
+C_{\widehat g}-C_{\mu_0}
+=-v_0\delta'-\delta v_0'+c\delta\delta',
+\quad
+v_0=S_1^{-1}Y_0'A\mathbf1,
+\quad
+c=S_1^{-1}\mathbf1'A\mathbf1.
+\]
+Using \(B_La=(L+1)a+r\), this becomes exactly
+\[
+-(L+1)\delta\delta'
+-q_0\delta'-\delta q_0'
++\frac{a'r}{S_1}\delta\delta',
+\quad
+q_0=\frac{Y_0'D_ar}{S_1}.
+\]
+This is the required mean-substitution identity; it is not the same as simply dropping the sample-centering correction.
+
+Assume bounded fixed-dimensional scores, a uniformly summable covariance envelope for the centered stochastic score, a locally Lipschitz population mean with \(\sup_{i\text{ in window}}\|E F_i-\mu_0\|=O(b)\), a zero-extended Lipschitz square-root kernel, and \(\|r\|_\infty=O(L^2/m)\). Then
+\[
+\delta=O_p(m^{-1/2}+b),\qquad
+q_0=O_p(L^2m^{-3/2}+L^2b/m),\qquad
+a'r/S_1=O(L^2/m).
+\]
+Consequently the frozen-center population-mean substitution discrepancy has the same conditional sufficient order as the preceding local-centering correction:
+\[
+O_p\{L(m^{-1}+b^2)
++(L^2m^{-3/2}+L^2b/m)(m^{-1/2}+b)
++(L^2/m)(m^{-1}+b^2)\}.
+\]
+Sufficient rates remain \(L/m\to0\), \(Lb^2\to0\), and \(L^2b/m^{3/2}\to0\), with \(m\to\infty\), \(b\to0\). The third condition remains explicit.
+
+**Interpretation and boundary:** the result compares the weighted local sample mean with the population mean frozen at the window center. The \(O(b)\) drift term is necessary because observations across the window need not have mean exactly \(\mu(u)\). If instead the comparator is the weighted local population mean \(\bar\mu_w=S_1^{-1}\sum_i a_i^2 E F_i\), then \(\widehat g-\bar\mu_w=O_p(m^{-1/2})\); that is a different, less drift-sensitive centering target and must not be conflated with the frozen-center mean. The bound is conditional, not a verified property of project scores or a complete local-HAC theorem. It does not establish uniformity over center grids, nondegenerate variance, local Gaussian approximation, or validity across DATA-01 boundaries. No mean definition, estimator, kernel, bandwidth, lag cutoff, data, script, workflow, model or Pine code is selected or changed.
