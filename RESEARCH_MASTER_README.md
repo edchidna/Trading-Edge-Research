@@ -9740,3 +9740,87 @@ C. **Continuous proxy process:** estimate spectral dependence of continuous cand
 **Next proof task:** derive local smoothness rates for binary flag moments, pair covariances and fourth-order cumulants from the underlying margin anti-concentration condition, and determine whether these rates are sufficient for the growing-lag HAC bias and uniformity requirements. Separately verify whether the Yang–Zhou theorem can be extended to a fixed-dimensional matrix spectrum at zero under those weaker moment-function conditions. No method or model is selected.
 
 **References:** Yang and Zhou (2022), *Spectral Inference under Complex Temporal Dynamics*, JASA 117(537), 133–155, DOI 10.1080/01621459.2020.1764365, Theorems 4.1, 4.2 and 5.1. Zhao (2015), *Inference for Local Autocorrelations in Locally Stationary Models*, JBES 33(2), 296–306, DOI 10.1080/07350015.2014.948177, Assumption 1 and Theorem 1.
+
+
+## 2026-12-30 — Local smoothness of binary flag moments and aggregate cumulants
+
+### 1. Boundedness converts flag coupling into moment smoothness
+
+Let \(F(u)\) and \(F(s)\) be coupled versions of one binary flag under two local regimes, and suppose
+\[
+\max_j P(F_j(u)\ne F_j(s))\le\eta(|u-s|).
+\]
+For any fixed product of q binary coordinates, telescoping the product gives
+\[
+|E\prod_{j=1}^qF_j(u)-E\prod_{j=1}^qF_j(s)|
+\le q\eta(|u-s|).
+\]
+A joint cumulant of fixed order q is a finite polynomial in joint moments of orders at most q. Hence its difference is also bounded by \(C_q\eta(|u-s|)\), uniformly over any fixed finite coordinate set and fixed relative offsets. This is a moment-function regularity statement; it does not imply an L2 or L4 stochastic-Lipschitz bound for the binary sample paths.
+
+Under the margin anti-concentration inequality, if the underlying margin perturbation is O(|u-s|) in Lp and the threshold margin has exponent kappa, then
+\[
+\eta(d)=O\!\left(d^{r}\right),
+\qquad r=\frac{p\kappa}{p+\kappa}.
+\]
+For the illustrative p=4, kappa=1 case, r=4/5. This is an example only, not a selected candle-process rate.
+
+### 2. Summing covariance differences over all lags
+
+Assume in addition that the actual and frozen binary processes have a common uniform geometric covariance envelope
+\[
+|\operatorname{Cov}(F_{0,a}(u),F_{h,b}(u))|
++
+|\operatorname{Cov}(F_{0,a}(s),F_{h,b}(s))|
+\le C\rho^{|h|},
+\qquad 0<\rho<1.
+\]
+For each h, coupling gives a covariance difference O(eta), while the geometric envelope gives O(rho^{|h|}). Thus
+\[
+\sum_{h\in\mathbb Z}
+|\Gamma_{ab}(u,h)-\Gamma_{ab}(s,h)|
+\le C\sum_{h\in\mathbb Z}\min\{\eta,\rho^{|h|}\}
+=O\!\left(\eta[1+\log(1/\eta)]\right).
+\]
+Consequently the frozen-regime long-run covariance entries satisfy
+\[
+|\Omega_{ab}(u)-\Omega_{ab}(s)|
+=O\!\left(\eta(|u-s|)[1+\log(1/\eta(|u-s|))]\right).
+\]
+Under the illustrative anti-concentration rate this is O(|u-s|^{4/5} log(1/|u-s|)). This establishes a modulus for the target LRV without requiring linear sample-path SLC of the binary flags.
+
+### 3. Fourth-order cumulant sum
+
+For a fourth-order cumulant, fixing one time index leaves three relative integer offsets. The same coupling/geometric-envelope minimum bound gives
+\[
+\sum_{h,k,r\in\mathbb Z}
+|\operatorname{cum}_u(F_{0,a},F_{-h,b},F_{r,c},F_{r-k,d})
+-\operatorname{cum}_s(F_{0,a},F_{-h,b},F_{r,c},F_{r-k,d})|
+=O\!\left(\eta[1+\log(1/\eta)]^3\right).
+\]
+The same conclusion applies to cross-coordinate tuples in the fixed 36-dimensional vector. Pair-covariance products in lag-product score covariance are controlled by the order-two result. This supplies a quantitative local smoothness condition for the aggregate dependence quantities entering the HAC variance calculation.
+
+### 4. Implications for local HAC bias (conditional bookkeeping)
+
+For a local-constant time kernel with effective window width b, the worst-case local-regime approximation bias for the LRV is bounded by
+\[
+O\!\left(\eta(b)[1+\log(1/\eta(b))]\right),
+\]
+provided the preceding coupling and geometric envelopes hold uniformly over the window. Under \(\eta(b)=O(b^r)\), this is O(b^r log(1/b)). A symmetric kernel does not automatically improve this to O(b²): that requires differentiability or a stronger expansion of the LRV curve, which has not been established for threshold flags.
+
+For a Bartlett lag taper with cutoff L, if \(\sum_h |h|\,|\Gamma(u,h)|<\infty\), the lag-window truncation/taper bias is O(1/L). Under geometric covariance decay this weighted sum is finite. These are separate biases: local-time smoothing and lag tapering.
+
+If the stochastic error benchmark remains O_p(sqrt(L/(nb))), then a conservative sufficient undersmoothing requirement for local-time bias to be negligible relative to that benchmark is
+\[
+b^r\log(1/b)=o\!\left(\sqrt{\frac{L}{nb}}\right),
+\]
+alongside 1/L being negligible at the desired scale, segment-interior support, and the previously derived score-array covariance condition. This is only a rate comparison; the benchmark itself and a uniform-in-time result remain to be proved for the selected estimator.
+
+### 5. Research decision and next task
+
+**Decision:** use moment/cumulant smoothness as a distinct route from sample-path SLC. Under uniform threshold coupling and geometric dependence envelopes, the binary flags can have Hölder-smooth means, covariance functions, LRV and aggregate fourth-order cumulant sums even when their L2 sample-path SLC is only fractional. This keeps the growing-lag HAC route viable in principle and explains why the spectral SCB theorem's SLC obstacle need not be fatal to HAC.
+
+Do not treat these bounds as a completed HAC theorem. The uniform geometric envelope, margin anti-concentration, local coupling, lag-product covariance variance, centering, local bias, denominator and uniform-in-u maximal control remain proof obligations. No exponent, bandwidth, cutoff, kernel or estimator is selected.
+
+**Next proof task:** derive a complete stochastic-error bound for the actual locally weighted lag-window estimator, including pair-specific support/denominators or the square-root Bartlett PSD alternative, using the moment/cumulant moduli above. Determine whether the bias inequalities can be satisfied simultaneously with the stochastic and segment-support conditions, without selecting numerical bandwidths.
+
+**References:** Yang and Zhou (2022), *Spectral Inference under Complex Temporal Dynamics*, JASA 117(537), 133–155, DOI 10.1080/01621459.2020.1764365, Definitions 2.1–2.3. Zhao (2015), *Inference for Local Autocorrelations in Locally Stationary Models*, JBES 33(2), 296–306, DOI 10.1080/07350015.2014.948177, Assumption 1 and Theorem 1. The moment/cumulant modulus bounds in this section are derived from boundedness, coupling, geometric envelopes and the threshold-flip inequality.
