@@ -6931,3 +6931,20 @@ Theorem 2.6's consistency is local in time around each fixed u and is not a unif
 **Updated assessment:** the spectral candidate has a clean PSD algebra and now a clear normalization, but its exact-zero-frequency, vector, nonzero-mean, and actual-score-process assumptions are unresolved. It remains a competitor, not a selected estimator. Do not claim the 2016 theorem proves a pointwise 36D local LRV estimator for our flags.
 
 **Reference:** Häfner, F. and Kirch, C. (2016), *Moving Fourier Analysis for Locally Stationary Processes with the Bootstrap in View*, Definition 2.4, Assumptions A.1–A.3, Theorems 2.1–2.6, especially Theorem 2.6. https://math.ovgu.de/imst1_media/Publikationen/Preprints/preprint_kirchhaefner16.pdf
+
+
+## 2026-12-30 — Weak-dependence route for local spectral estimation
+
+**Question:** Can local spectral estimation be justified under nonlinear weak-dependence assumptions without an iid-innovation linear representation?
+
+**Evidence and decision:**
+- Phandoidaen and Richter (2022), *Empirical Process Theory for Locally Stationary Processes*, Bernoulli 28(1), 453–480, DOI 10.3150/21-BEJ1351, provide functional-dependence-based empirical-process theory for locally stationary processes, including a functional CLT and maximal inequalities. This may support local-sum and local-centering bounds for bounded nonlinear scores. It does not directly prove local periodogram consistency at zero or a pointwise local LRV estimator for our 36-vector.
+- Häfner–Kirch's moving-periodogram consistency theory still relies on a locally stationary linear process with iid innovations and coefficient regularity. A Bernoulli-shift representation would be more flexible for nonlinear score construction, but a new proof is needed for matrix periodograms, fourth-order dependence, frequency smoothing, and centering.
+- *Convergence of Spectral Density Estimators in the Locally Stationary Framework* (Econometrics and Statistics 24, 2022, DOI 10.1016/j.ecosta.2020.06.001) establishes convergence of standard global spectral estimators to the time-averaged spectrum \(\int_0^1 f(u,\lambda)du\), not the pointwise local spectrum \(f(u,0)\). It is not evidence for our local target.
+- Casini's SLS/cumulant assumptions remain closer to the covariance-domain HAC target, but the cited results do not prove the pointwise growing-lag square-root localized estimator or its estimated-centering error.
+
+**Decision:** keep the spectral and square-root localized HAC candidates open. Do not select the spectral route merely because functional-dependence theory exists. Such theory may help with local empirical-process and centering bounds, but local matrix-periodogram consistency at zero remains a separate proof obligation. No nominal 36-coordinate simultaneous-band claim is justified yet.
+
+**Next task:** assess whether the actual 36-dimensional score vector admits a locally stationary Bernoulli-shift representation with summable functional-dependence measures. Determine whether it yields both uniform local-centering rates and pointwise matrix local-periodogram consistency at zero. Continue the independent pointwise growing-lag and centering proof for the Casini-compatible square-root HAC candidate.
+
+**Status:** no representation, estimator, bandwidth, centering method, data run, inference, script, workflow or Pine code approved or changed. Research progress remains 80%.
