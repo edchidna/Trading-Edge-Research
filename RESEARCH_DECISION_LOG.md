@@ -7626,3 +7626,24 @@ For bounded binary flags, all finite moments are automatic. If the joint flag ve
 No estimator, kernel, bandwidth, lag cutoff, model, data run, script, workflow or Pine code is selected. Overall progress remains 80%.
 
 **Reference:** Shao and Wu (2007), *Asymptotic Spectral Theory for Nonlinear Time Series*, Annals of Statistics 35(4), 1773–1801, DOI 10.1214/009053606000001479, Theorem 3.1, Theorem 3.2 and Appendix Lemma A.2.
+
+
+## 2026-12-30 — Decision: stationary block scales are compatible with slowly varying local weights
+
+Translate the Shao–Wu (2007) block construction to effective local sample size m=Nb and lag cutoff L. Their GMC truncation length is \(\ell\asymp\log m\); large blocks p and gaps q can be chosen at orders
+\[
+\psi_m=m/(\log m)^{2+\delta/8},\quad
+p\asymp\psi_m^{2/3}L^{1/3},\quad
+q\asymp\psi_m^{1/3}L^{2/3}.
+\]
+For bounded flags choose fixed \(\delta=8\), yielding \(\psi_m=m/(\log m)^3\). Their separation and block conditions are met if \(L=o(m/(\log m)^3)\), since then \(L+\ell=o(q)\), q=o(p), p=o(m).
+
+For local deterministic weights c_{m,t}(u), assume a uniform Lipschitz condition \(|c_{m,t}(u)-c_{m,t'}(u)|≤C|t-t'|/m\). Freezing coefficients at the first index of each large block creates pointwise coefficient error O(p/m). Conditional on block variance O(pL), the L2 error per block is O((p/m)√(pL)); summing squared errors over O(m/p) independent truncated blocks gives total error O((p/m)√(mL)), negligible relative to √(mL) because p=o(m). Separating gaps have relative variance O(q/p) if their weighted score variance is O(qL), negligible because q=o(p).
+
+**Important limits:** these calculations do not prove the local-array theorem. The cross-product vector variance bound, uniform GMC truncation error, kernel normalization/boundary contribution, growing center-grid maximal approximation, and multiple DATA-01 segment interiors remain open. Pointwise stationary CLT cannot be promoted to uniform-in-u inference by coefficient freezing alone.
+
+**Rate comparison:** the quadratic-form/block route could permit L=o(m/log³m), substantially less restrictive than the bespoke martingale approximation condition L=o(√m). This is only a conditional stationary/local-weight compatibility result; no bandwidth or lag cutoff is selected.
+
+**Next task:** derive explicit local kernel normalization and support-boundary bounds, then establish uniform truncation and center-grid Gaussian approximation. Keep all segment windows DATA-01-safe. No implementation or research progress increase; overall progress remains 80%.
+
+**Reference:** Shao and Wu (2007), *Asymptotic Spectral Theory for Nonlinear Time Series*, Annals of Statistics 35(4), 1773–1801, DOI 10.1214/009053606000001479, Appendix A.2.
