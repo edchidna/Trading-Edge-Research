@@ -8186,3 +8186,17 @@ For bounded \(\delta_0\) with \(P(\delta_0\ne0)\le\eta_n\), each cumulant expans
 The master README already defines the stationary lag-product score \(Y_{t,L}=L^{-1/2}\sum_{h=1}^L\{X_tX_{t-h}-E(X_tX_{t-h})\}\), gives its exact covariance expansion into one fourth cumulant and two covariance pairings, and records a stationary uniform covariance-row bound under absolute covariance and fourth-cumulant summability. It also explicitly defines the local coupled discrepancy \(D_{n,t,L}(u)=L^{-1/2}\sum_{h=1}^L\Delta Z_{n,t,h}(u)\), with \(\Delta Z_{n,t,h}=X_{n,t}X_{n,t-h}-\widetilde X_{n,t}(u)\widetilde X_{n,t-h}(u)\), and the exact lag-pair row target \(L^{-1}\sum_{h,k}\sum_r|\operatorname{Cov}(\Delta Z_{n,t,h},\Delta Z_{n,t+r,k})|=o(1)\).
 
 **Correction:** the score definition and normalization are not missing. The unresolved item is the proof of the uniform nonstationary coupled-discrepancy row bound from explicit joint dependence/flip assumptions. The ordinary stationary score theorem cannot be substituted for that result. Preserve the withdrawn endpoint-minimum-distance argument as invalid; do not restore a score-row rate until the interlaced four-time cumulant and pairing sums are rigorously controlled under the local triangular-array coupling. No wick formulas, zero-range convention, model, estimator, bandwidth, lag cutoff, data, or code were selected or changed. Progress remains 80%.
+
+
+## 2026-12-31 — Conditional full coupled lag-pair covariance-row bound derived
+
+For bounded actual/frozen flags A and B, define \(\delta_t=A_t-B_t\) and factor the product discrepancy exactly as \(\Delta Z_{t,h}=\delta_tA_{t-h}+B_t\delta_{t-h}\). Expanding the covariance of two such discrepancies gives four product covariances, each equal to one fourth cumulant plus two covariance pairings. Under a uniform joint geometric beta-mixing envelope for the pair process (A,B) and \(P(\delta_t\ne0)\le\eta_n\), the cumulant sum is \(O(\eta_n[1+\log(1/\eta_n)]^3)\). For each pairing, fixing its two pairwise separations leaves at most L lag triples; discrepancy/ordinary covariance l1 norms are respectively \(O(\eta_n[1+\log(1/\eta_n)])\) and O(1). The two pairing types therefore contribute, after the score's 1/L normalization, \(O(\eta_n[1+\log(1/\eta_n)])\) and \(O(\eta_n^2[1+\log(1/\eta_n)]^2)\).
+
+The resulting conditional bound is
+\[
+\sup_{u,t}\frac1L\sum_{h,k=1}^{L}\sum_r|\operatorname{Cov}(\Delta Z_{n,t,h}(u),\Delta Z_{n,t+r,k}(u))|
+\le C\{\eta_n(1+\log(1/\eta_n))+\eta_n^2(1+\log(1/\eta_n))^2+L^{-1}\eta_n(1+\log(1/\eta_n))^3\}=o(1),
+\]
+uniformly over L≥1 as \(\eta_n\to0\).
+
+**Decision/status:** accept this as a conditional mathematical lemma and close the algebraic lag-pair multiplicity/normalization subtask. Do not treat it as an established property of the project's flags: it requires uniform joint beta mixing of the actual/frozen pair process and a uniform discrepancy probability, neither verified. It does not close local Gaussian approximation, nondegenerate variance, local weight freezing, or center-grid inference. Preserve the eight wick-flag definitions and zero-range convention as unresolved. No estimator, model, bandwidth, lag cutoff, data, scripts, workflow, or Pine code selected or changed. Progress remains 80%.
