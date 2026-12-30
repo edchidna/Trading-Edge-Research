@@ -11359,3 +11359,24 @@ The empirical diagnostic plan can be specified without choosing a small-range cu
 **Current diagnostic status:** no wick margin can yet be evaluated because the exact eight formulas and thresholds are absent. The range-only descriptive plan is ready, but no CSV was read or processed in this continuation. No data collection, analysis script, workflow or data artifact was run or changed.
 
 **Next task:** recover the missing flag specification from the governing user-approved study case or earlier source artifact if available; do not use standard candlestick conventions as a substitute. In parallel, return to the proof side and derive the growing-L Gaussian/block approximation conditions using the already established conditional covariance-row bound. Keep range diagnostics, population anti-concentration, and Gaussian approximation as three distinct evidence gates. Overall progress remains 80%.
+
+
+## 2026-12-30 — Correction: Shao–Wu stationary spectral CLT does not set the local growing-L rate
+
+A primary-source re-check of Shao and Wu (2007) sharpens and limits the earlier block analogy.
+
+Their Theorem 3.1 concerns the *global stationary smoothed periodogram* (equivalently a lag-window sum of sample autocovariances with cosine/frequency weights). As printed, it assumes a scalar causal stationary process with GMC, \(X_t\in L^{4+\delta}\), and
+\[
+B_n=o\{n/(\log n)^{2+8/\delta}\},
+\]
+and obtains a pointwise-in-frequency Gaussian limit. For bounded coordinates, finite moments are automatic, but the required causal joint GMC representation remains an assumption. The theorem's statistic is not our local-time-kernel weighted 36-coordinate score.
+
+Their Appendix Lemma A.2 establishes a variance equivalence for its stationary quadratic block score when \(B_n=o(s_n)\). It is a variance calculation, not by itself a CLT for an arbitrary locally weighted cross-coordinate quadratic score. The proof of Theorem 3.1 additionally uses logarithmic finite-memory truncation, independent large blocks separated by gaps, a boundary correction, and a Lindeberg step. These ingredients suggest a route to adapt, but the local weights, vector cross-products, time-varying frozen law, and DATA-01 segment boundaries all require new error bounds.
+
+Their Theorem 3.2 gives a maximal stochastic order over *frequency* for the same global stationary spectral estimator under a different bandwidth restriction and a positive spectral density. It does not give a supremum over local time centers, does not handle a triangular array, and does not establish a simultaneous Gaussian band for our local curves.
+
+**Correction to earlier exploratory rate language:** the previously mentioned \(L=o(m/(\log m)^3)\) is not a rate proved by Shao–Wu for our statistic and must not be cited as an established admissible region. Likewise, substituting the effective local sample size \(m=Nb\) for their global n is not justified without a local block proof. The valid statement is only that their stationary proof architecture is a candidate template under its own scalar stationary assumptions.
+
+**What can be carried forward:** (i) the GMC(4) cumulant summability and stationary covariance-row results already derived; (ii) the general large-block/small-gap plus finite-memory approximation architecture; (iii) the need for a Lindeberg condition on independent truncated block sums; and (iv) a separate boundary-negligibility condition. No numerical local lag-rate is selected.
+
+**Next task:** formulate the local weighted block decomposition explicitly. For each center u, separate (a) finite-memory truncation error, (b) large-block independence after removing gaps of width at least the memory plus lag support, (c) total discarded-gap and segment-endpoint variance, (d) Lindeberg for the retained vector block sums, and (e) freezing/local-weight approximation error. Derive a simultaneous rate region only after each term is bounded uniformly over centers and the 36 coordinates. Keep the center-grid maximum as a further, separate approximation gate. No estimator, kernel, bandwidth, lag cutoff, or bootstrap is selected.
