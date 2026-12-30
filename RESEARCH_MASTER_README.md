@@ -11418,3 +11418,46 @@ For regular blocks, \(|G_n|/m_n=O(d_n/p_n)\), so d_n/p_n→0 makes the gap contr
 **Order of proof:** first establish (A) and the actual-array row bound; then (B) and (C); next establish (D) for the retained independent vector blocks; then establish (E) and combine. Only after a uniform pointwise-in-u approximation exists should a center-grid/chaining argument be attempted. A covariance-row bound alone gives an L2 increment estimate, not the tail inequality or entropy control needed for a maximum over centers.
 
 **Current status:** the decomposition is explicit, but no common rate region for (q_n,d_n,p_n,L_n,m_n) is yet established. In particular, no substitution of local m_n into the global stationary Shao–Wu bandwidth condition is justified. The unknown flag formulas still block verification of the threshold and innovation assumptions. No estimator, kernel, bandwidth, lag cutoff, bootstrap or implementation is selected. Overall progress remains 80%.
+
+
+## 2026-12-30 — Conservative block Lindeberg bound yields a conditional local lag-rate region
+
+A crude but rigorous Lindeberg route is available because the flag coordinates and their binary products are bounded. For a unit-weight normalized lag-product coordinate,
+\[
+Y_{t,L}=L^{-1/2}\sum_{h=1}^{L}Z_{t,h},
+\qquad |Z_{t,h}-EZ_{t,h}|\le C,
+\]
+so \(|Y_{t,L}|\le C\sqrt L\). With local coefficients \(|c_{n,t}(u)|\le C m_n^{-1/2}\), a retained block sum over p_n time points satisfies the deterministic bound
+\[
+|U_{r,n}(u)|\le C p_n\sqrt{L_n/m_n}.
+\]
+If the full normalized score has variance bounded away from zero and infinity, the independent-block Lindeberg condition follows from
+\[
+p_n\sqrt{L_n/m_n}\to0.
+\]
+
+Finite-memory truncation to q_n innovations makes the lag-score support width at most L_n+q_n. Choose gap width d_n≥L_n+q_n so retained blocks are independent. Negligible gap deletion under the uniform actual-array covariance-row bound requires d_n/p_n→0. There exists p_n satisfying both
+\[
+L_n+q_n=o(p_n),\qquad p_n=o(\sqrt{m_n/L_n})
+\]
+if and only if the conservative compatibility condition
+\[
+\boxed{L_n(L_n+q_n)^2=o(m_n)}
+\]
+holds (up to fixed constants). This is a sufficient feasibility region for this crude deterministic Lindeberg method, not an optimal or necessary lag rate.
+
+Under a uniform GMC(4) finite-memory coupling for the *flag vector*, the L4 truncation error of each bounded coordinate can be bounded geometrically, say \(\|X_t-\widetilde X_t^{(q)}\|_4\le C\rho^{q/4}\). Telescoping products and summing L lag terms gives
+\[
+\|Y_{t,L}-\widetilde Y_{t,L}^{(q)}\|_2
+\le C\sqrt L\rho^{q/4}.
+\]
+The triangle inequality for the normalized local weighted sum then gives the conservative total truncation bound
+\[
+\|T_n(u)-T_n^{(q)}(u)\|_2
+\le C\sqrt{m_nL_n}\rho^{q_n/4}.
+\]
+Thus a logarithmic q_n can make this term vanish under uniform geometric constants; for example, it is sufficient to choose q_n so that \(\sqrt{m_nL_n}\rho^{q_n/4}\to0\). This remains conditional on a causal common-innovation representation and uniform GMC(4) for the actual flag vector, neither of which is established for the project.
+
+**What this closes conditionally:** finite-memory truncation and retained-block Lindeberg can be handled with explicit conservative inequalities; combined with d_n≥L_n+q_n, d_n/p_n→0, and the actual-array covariance-row bound, the gap and block-independence steps are compatible when L_n(L_n+q_n)^2=o(m_n).
+
+**What remains open:** uniform actual-array row bound; uniform local freezing and kernel-weight approximation; nondegenerate block variance; multivariate Cramér–Wold covariance; and center-grid/chaining maximum. The last cannot be inferred from pointwise Lindeberg. This is not a selected bandwidth or lag cutoff. Overall progress remains 80%.
