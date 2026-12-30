@@ -8732,3 +8732,17 @@ For a Hölder-\(\kappa\) local moment curve with bias O(b_n^\kappa), let \(b_n=n
 For the HAC diagonal studentizer, let \(L_n=m_n^\lambda\). Under the Hölder-\(\kappa\) extension of the local covariance drift and estimated-centering bounds, sufficient lag conditions include \(0<\lambda<1\), \(L_nb_n^{2\kappa}\to0\), and \(L_n^2b_n^\kappa/m_n^{3/2}\to0\). The README records the corresponding explicit nonempty upper range for \(\lambda\). Thus the asymptotic bias, HAC stochastic error and centering restrictions can coexist; no numerical rates are selected.
 
 **Decision/status:** accept this as a conditional rate-feasibility result only. It does not verify the actual wick-score Hölder behavior, raw-state contraction, segment lengths, pointwise CLT or finite-sample performance. The finite-grid 36-moment Bonferroni set-image route remains the leading candidate, not adopted for execution. No data, estimates, inference, bootstrap, model, scripts, workflows or Pine code changed; progress remains 80%.
+
+
+## 2026-12-31 — Decision: raw-state Markov structure is not required if actual-score beta mixing is justified directly
+
+The fixed-grid pointwise blocking CLT requires a uniform geometric beta-mixing envelope for the actual bounded 36-coordinate score array, plus local covariance convergence and the stated weight/block conditions. It does not inherently require a Markov representation.
+
+Retain three possible dependence justifications:
+1. Direct high-level uniform geometric beta mixing of the actual score array (weakest sufficient premise in the current proof chain, but still unverified).
+2. Raw-state Markov sufficiency + same-state TV closeness + frozen block Dobrushin contraction (a stronger structural route that conditionally derives the beta envelope and covariance smoothness).
+3. Common causal innovations + uniform GMC/functional dependence for underlying candle features, transferred to the wick-score vector using exact flag definitions and threshold anti-concentration (also unverified).
+
+Empirical dependence diagnostics can challenge assumptions and support sensitivity analysis, but cannot prove a uniform asymptotic beta-mixing envelope from one finite market path. If no structural or causal justification is defensible, retain descriptive analysis only and do not claim nominal interval coverage.
+
+**Decision/status:** direct actual-score beta mixing is the least structurally restrictive sufficient condition currently available for Route 1; no dependence model is verified or selected. No data diagnostics, estimates, model, bootstrap, inference, scripts, workflows or Pine code changed; progress remains 80%.
