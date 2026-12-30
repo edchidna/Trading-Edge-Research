@@ -12016,3 +12016,36 @@ Combining the terms yields the conditional full row bound
 In particular, the right side is o(1) as \(\eta_n\to0\), uniformly over integer L≥1. This closes the exact lag-pair multiplicity and normalization calculation conditionally, rather than merely bounding an isolated mixed cumulant.
 
 **Limitations and proof boundary:** the result requires a *joint* actual/frozen beta-mixing envelope uniform in n,u and a uniform per-time discrepancy probability. Separate marginal mixing of A and B is insufficient. It is a covariance-row result for the scalar bounded flag coordinate; extension to a finite flag vector follows coordinatewise only if the same constants/envelopes hold uniformly over all coordinates. It does not establish that the project's wick flags admit the required coupling, that their threshold discontinuities satisfy the needed anti-concentration, or that the joint pair process is geometrically beta-mixing. It also does not by itself prove local Gaussian approximation, nondegenerate variance, weight freezing, or the center-grid maximum. No flag definitions, zero-range convention, model, estimator, bandwidth, lag cutoff, data, scripts, workflows, or Pine code were selected or changed. Overall progress remains 80%.
+
+
+## 2026-12-31 — Joint-kernel contraction is required for the finite-state coupling route
+
+The finite-state coupling route was narrowed to two distinct joint-process conditions. Let the actual/frozen state pair be (Z_s=(A_s,F_s)), with a coupling transition kernel (Q_{n,s,u}) whose marginals are the specified actual and frozen kernels.
+
+**Disagreement contraction (for the local flip rate).** A sufficient one-step condition is
+\[
+\sup_{a\ne f}P(A_{s+1}\ne F_{s+1}\mid A_s=a,F_s=f)\le q<1,
+\]
+together with the matched-state perturbation bound
+\[
+\sup_x\|P_{n,s}(x,\cdot)-P_u(x,\cdot)\|_{TV}\le\epsilon_n
+\]
+and a maximal coupling when (A_s=F_s=x). Then
+\[
+e_{s+1}\le q e_s+\epsilon_n,
+\qquad
+e_{s+m}\le q^m e_s+\epsilon_n/(1-q).
+\]
+This gives a uniform small mismatch only if the disagreement contraction is a property of the **chosen pair coupling**. A Dobrushin coefficient for the frozen marginal kernel alone does not imply it.
+
+**Pair-process mixing (for the beta-mixing score lemma).** Separately, a sufficient time-inhomogeneous Markov condition is a uniform block contraction of the pair kernel: for some fixed block length m and q_*<1,
+\[
+\sup_{n,u,s}\sup_{z,z'}
+\|Q_{n,s:s+m,u}(z,\cdot)-Q_{n,s:s+m,u}(z',\cdot)\|_{TV}
+\le q_*.
+\]
+Under the Markov property and this uniform condition, the pair process has a geometric absolute-regularity envelope. This is a condition on the joint pair transition products, not a consequence of separate marginal mixing or of the small mismatch bound. The disagreement-contraction and pair-mixing conditions are logically distinct and must each be verified for the proposed coupling.
+
+A counterexample shows why the distinction matters: let (A_t) be iid Bernoulli(1/2), let H be one independent Bernoulli(1/2) variable shared across all times, and set (F_t=A_t\oplus H). Both marginals are iid, but H is recoverable from every pair ((A_t,F_t)), so the joint pair process is not mixing. Thus even very strong marginal mixing does not establish the joint beta-mixing premise.
+
+**Decision:** retain the joint-kernel conditions as a conditional theorem route only. No actual/frozen transition kernels or coupling have been specified. The exact eight wick-flag mappings, lookbacks, tie rules and zero-range behavior remain unavailable, so the required Markov state cannot be identified. A finite-window flag may require a shift-register state; raw OHLC may require latent state; quantization would be a new approximation and is not authorized. Do not infer a finite-state model from tick discreteness or from marginal dependence results. No model, state encoding, estimator, data, script, workflow or Pine code was selected or changed. Research progress remains 80%.
