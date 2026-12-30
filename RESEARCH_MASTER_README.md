@@ -7289,7 +7289,7 @@ Under bounded influence scores, fixed (q), multiplier moments sufficient for the
 
 - the deleted full-grid terms contribute (O_p(q/\sqrt T));
 - the normalization difference contributes (O_p(q/T)) times the normalized multiplier sum;
-- replacing full-grid estimated scores with eligible-grid estimated scores changes each common-time score by (O_p(q/T)), giving an aggregate (O_p(q/\sqrt T)) under the usual (O_p(\sqrt T)) absolute multiplier-sum bound.
+- replacing full-grid estimated scores with eligible-grid estimated scores changes each common-time score by (O_p(q/T)). With finite first moments for the multipliers, the absolute sum (\\sum_{t=1}^T|W_t|) is (O_p(T)); the normalized absolute-sum bound therefore gives an aggregate (O_p(q/\\sqrt T)) contribution.
 
 Consequently the two 28-dimensional bootstrap numerators are conditionally close in probability at the first-order scale, provided the stated bounds hold. This is a coupling argument, not yet a theorem citation or a completed proof under Shao's exact multiplier construction.
 
