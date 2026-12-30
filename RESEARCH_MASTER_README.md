@@ -10821,3 +10821,56 @@ The kernel normalization and boundary calculations add p/m→0 and q/p→0, alre
 5. Specify the minimum segment length/interior and how inference behaves when a segment has no admissible centers.
 
 **Status:** local normalization and boundary scaling are now explicit and internally consistent. The local CLT and uniform band remain unproved. No kernel, bandwidth, lag cutoff, model, data run, script, workflow or Pine code is selected.
+
+
+## 2026-12-30 — Local-center covariance modulus and the remaining maximal-approximation gap
+
+### 1. A conditional L2 modulus in the center parameter
+
+Use the normalized local score
+\[
+Z_m(u)=m^{-1/2}\sum_t c_{t,N}(u)\{Y_{t,L}-EY_{t,L}\},
+\]
+with \(c_{t,N}(u)=mK((t/N-u)/b)/S_N(u)\), full kernel support inside one valid segment, and m=Nb. Assume in addition to the kernel conditions already recorded:
+- the covariance row sum of the centered score sequence is uniformly bounded, \(\sup_{m,L,t}\sum_j|\operatorname{Cov}(Y_{t,L},Y_{j,L})|≤C\);
+- the local coefficient family has the corresponding squared-difference bound
+\[
+m^{-1}\sum_t|c_{t,N}(u)-c_{t,N}(v)|^2
+≤C\min\{1,(|u-v|/b)^2\}.
+\]
+The second bound follows from the Lipschitz kernel and Riemann-sum normalization for |u-v|≤b; for larger separations it follows from bounded coefficients and compact support.
+
+Then
+\[
+\operatorname{Var}\{Z_m(u)-Z_m(v)\}
+≤C\min\{1,(|u-v|/b)^2\}.
+\]
+This is a conditional covariance-metric modulus, not a Gaussian approximation. It says the natural correlation length in rescaled center-time is b.
+
+### 2. Entropy scale and why it does not close the uniform band
+
+On a segment-center interval of length at most one, the covariance metric has covering number bounded at the heuristic/metric level by
+\[
+N(\epsilon)\lesssim 1+(b\epsilon)^{-1}
+\]
+for 0<epsilon≤1. Its Gaussian entropy integral is therefore of order \(\sqrt{\log(1/b)}\), consistent with a maximum over approximately 1/b effectively distinct local windows.
+
+This identifies the expected logarithmic cost of uniformity, but it does **not** prove the required distributional approximation for the maximum. To do that one still needs a high-dimensional/empirical-process Gaussian coupling or a suitable strong approximation for the dependent triangular array, plus an anti-concentration bound for the approximating maximum. A pointwise CLT and an L2 increment bound alone are insufficient.
+
+A finite grid with spacing d_u gives at most O(1/d_u) centers. The variance modulus makes neighboring grid values close in L2 when d_u/b→0, but controlling the maximum of all between-grid increments requires a uniform higher-moment maximal inequality or chaining theorem. No such bound has yet been verified for the lag-growing Y_{t,L} array under the current flag assumptions.
+
+### 3. What the stationary frequency theorem does and does not provide
+
+Shao–Wu (2007), Theorem 3.2, proves an O_P(√log n) upper bound for the supremum over frequency of a stationary global spectral estimator. Their proof exploits the trigonometric-polynomial structure and frequency-specific block bounds. The center parameter u changes the local data weights and the effective observation window; it is not the same index and the theorem cannot be quoted as a local-center Gaussian approximation. Their discussion also notes the difficulty of obtaining a distributional maximum result for nonlinear processes.
+
+The locally stationary empirical-process framework of Phandoidaen and Richter (2020) provides functional CLTs and maximal inequalities under functional-dependence conditions, but its results must be checked against this triangular array of lag-growing quadratic products and the binary threshold transformations. It is a possible framework, not an automatic theorem match.
+
+### 4. Next proof decision
+
+The stationary/local-pointwise route is now separated from the uniform-band route:
+- **Pointwise local CLT:** requires the frozen quadratic-form CLT, local covariance convergence, and uniform frozen-to-actual approximation at each fixed center.
+- **Uniform-in-u band:** additionally requires a maximal Gaussian approximation/chaining result over O(1/b) effective centers and anti-concentration for the maximum.
+
+Next, determine whether the lag-product score array admits a uniform q>2 moment/maximal inequality under GMC(4+delta), with constants explicit in L, and whether those constants are compatible with the block rate L=o(m/log³m). If not, investigate a block multiplier/bootstrap calibration that directly resamples the maximum while preserving center dependence. Neither route is selected.
+
+**References:** Shao and Wu (2007), Theorem 3.2 and Appendix A.3; Phandoidaen and Richter (2020), *Empirical Process Theory for Locally Stationary Processes*, arXiv:2007.05737.
