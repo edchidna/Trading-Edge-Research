@@ -8312,3 +8312,29 @@ A burn-in \(m_n=\lceil\log(1/b_n)/|\log q|\rceil\) makes q^{m_n}≤b_n. Keeping 
 For square-root local weights a_i=\sqrt{K_i}, S_1=\sum_i a_i^2\asymp m with m=nb, and Bartlett Toeplitz matrix B_L, the exact PSD covariance form is S_1^{-1}X'D_aB_LD_aX. Compare its coefficient a_i a_j with the symmetric midpoint coefficient (a_i^2+a_j^2)/2. Their difference is exactly -\tfrac12(a_i-a_j)^2. If the zero-extended square-root kernel profile is uniformly Lipschitz at grid scale 1/m, the row-sum/operator-norm difference is O(L^3/m^2). With bounded fixed-dimensional score rows, ||X||_F^2=O(m), so the normalized covariance-form difference is O(L^3/m^2).
 
 **Decision:** retain L^3/m^2\to0 as a sufficient, deterministic weight-freezing condition for this symmetric midpoint comparison. It improves the one-sided freeze bound O(L^2/m), but is not asserted necessary or optimal. The midpoint comparison matrix need not be PSD; preserve the original square-root/Bartlett form if PSD is required. Use the same local estimated mean on both sides so this lemma isolates weights only. Population/frozen-mean substitution, local centering, stochastic covariance approximation, boundary effects and center-grid uniformity remain separate proof gates. Require full lag padding inside one DATA-01-valid segment. No kernel, bandwidth, lag cutoff or estimator is selected; no data or code changed; progress remains 80%.
+
+
+## 2026-12-31 — Decision: retain exact local-mean centering identity and full conditional rate
+
+For A=D_aB_LD_a, a_i=\sqrt{K_i}, S_1=\sum a_i^2\asymp m, and weighted local mean \widehat g=X'a^2/S_1, centering the covariance form changes it by the exact rank-one expression
+\[
+-S_1^{-1}X'A\mathbf1\widehat g'
+-\widehat g\mathbf1'AX/S_1
++S_1^{-1}(\mathbf1'A\mathbf1)\widehat g\widehat g'.
+\]
+Writing B_La=(L+1)a+r gives the exact decomposition
+\[
+-(L+1)\widehat g\widehat g'
+-(X'D_ar/S_1)\widehat g'
+-\widehat g(r'D_aX/S_1)
++(a'r/S_1)\widehat g\widehat g'.
+\]
+For a zero-extended Lipschitz square-root kernel and full lag padding, ||r||_infty=O(L^2/m). Under bounded fixed-dimensional scores, summable covariance envelope for the centered stochastic score and local mean drift O(b), the terms satisfy \widehat g=O_p(m^{-1/2}+b), X'D_ar/S_1=O_p(L^2/m^{3/2}+L^2b/m), and a'r/S_1=O(L^2/m).
+
+**Decision:** retain the full conditional discrepancy rate
+\[
+O_p\{L(m^{-1}+b^2)
++(L^2m^{-3/2}+L^2b/m)(m^{-1/2}+b)
++(L^2/m)(m^{-1}+b^2)\}.
+\]
+A sufficient rate set is L/m\to0, Lb^2\to0, and L^2b/m^{3/2}\to0, with m\to\infty and b\to0. Keep the third condition explicit; do not imply it follows from the first two. This concerns sample-mean centering only and does not justify population/frozen-mean substitution. Weight freezing, stochastic covariance approximation, segment boundaries and center-grid uniformity remain open. No estimator or tuning parameter selected; no data/code changed; progress remains 80%.
