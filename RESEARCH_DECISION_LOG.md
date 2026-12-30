@@ -6472,3 +6472,92 @@ changes normalization with h. The standard spectral-window argument therefore do
 **6. Scope boundary.** Andrews' stationary result and its nonstationary extension concern HAC estimands formed from a different weighting structure; they are a benchmark, not a plug-in theorem for this local Markov estimator. The uniform geometric mixing/cumulant argument is conditional on the finite-state model. It does not establish the Markov property of the eight OHLC flags, a grid-uniform SCB, or eligibility of any of the 43 integrity segments. No numerical bandwidth, lag cutoff, boundary correction, estimator variant, or segment eligibility rule is selected.
 
 **Decision:** record \(O_p(\sqrt{\ell/N})\) as the stochastic-rate target motivated by classical HAC cumulant theory, and \(\ell/N\to0\) as the matching candidate regime. Keep the centering and endpoint-weight/PSD proof obligations open. The next task is to construct a common-normalization, PSD local HAC form and prove its equivalence to the desired local covariance target, or retain the endpoint-pair form with an explicit PSD proof. No data, estimates, bootstrap/inference, scripts, workflows or Pine code were changed.
+
+
+## 2026-12-30 — Common-normalization PSD local HAC candidate
+
+**Status: mathematical candidate only; not an approved estimator or implementation.** This construction addresses the exact PSD gap in the earlier endpoint-pair-normalized HAC proposal. It is designed for an interior evaluation point u, a nonnegative localization kernel K with finite support (a signed localization kernel is not needed here), and a Bartlett lag window. It does not settle boundary inference or the estimated-centering proof.
+
+### 1. Construct one localized residual sequence
+
+Write
+\[
+K_i(u)=K\!\left(\frac{i/n-u}{b}\right),\qquad
+\widehat g(u)=\frac{\sum_iK_i(u)F_i}{S_1(u)},\qquad
+S_1(u)=\sum_iK_i(u).
+\]
+Define the single sequence
+\[
+Z_i(u)=K_i(u)\{F_i-\widehat g(u)\},\qquad
+S_2(u)=\sum_iK_i(u)^2.
+\]
+The same Z_i and the same positive denominator S_2 are used at lag zero and at every positive and negative lag. Terms outside the observed index range are zero-padded; this avoids changing the normalization at the sample endpoints, although it does not itself solve statistical boundary bias.
+
+### 2. Common-normalization HAC form and exact PSD property
+
+For an integer cutoff L and Bartlett weights
+\[
+w_h=1-\frac{|h|}{L+1}\quad (|h|\le L),\qquad w_h=0\quad (|h|>L),
+\]
+consider
+\[
+\widehat\Omega_L(u)=
+\frac{1}{S_2(u)}
+\sum_{i=1}^{n}\sum_{j=1}^{n}
+w_{i-j}\,Z_i(u)Z_j(u)'.
+\]
+Equivalently, this is the lag-zero cross-product plus the weighted positive-lag terms and their transposes, all divided by S_2. For any fixed vector a,
+\[
+a'\widehat\Omega_L(u)a
+=\frac{1}{S_2(u)}
+\sum_{i,j}w_{i-j}
+\{a'Z_i(u)\}\{a'Z_j(u)\}\ge0,
+\]
+because the finite Bartlett Toeplitz matrix [w_{i-j}] is positive semidefinite (its spectral window is the nonnegative Fejér kernel), and S_2>0 whenever the local window contains positive kernel weight. Thus the matrix is PSD in finite samples, not merely asymptotically. This is the standard common-weight spectral-window argument; it does not apply automatically to a different denominator at each lag. Andrews' HAC discussion provides the classical spectral-window benchmark, but not a theorem for this locally weighted array.
+
+### 3. Why the local long-run covariance target is plausible
+
+For a fixed lag h, temporarily replace estimated centering by the frozen mean g(u). Under local stationarity and summable dependence, the expectation of the lag-h numerator is approximately
+\[
+\sum_iK_i(u)K_{i+h}(u)\,\Gamma_h(u),
+\]
+up to local-time drift and finite-array approximation. Dividing by S_2 gives the multiplicative overlap
+\[
+\rho_{h,n}(u)=
+\frac{\sum_iK_i(u)K_{i+h}(u)}
+     {\sum_iK_i(u)^2}.
+\]
+For a Lipschitz compactly supported kernel and an interior u, translation continuity in the discrete L2 norm implies \(\rho_{h,n}(u)\to1\) for fixed h as \(h/(nb)\to0\), provided the denominator is of order nb and the design grid is regular. A uniform version over \(|h|\le L\) is a candidate if \(L/(nb)\to0\); its exact rate and edge-of-support treatment still need to be written out. Hence each fixed-lag expectation can approach \(\Gamma_h(u)\), and the Bartlett sum can target \(\Omega(u)=\sum_{h=-\infty}^{\infty}\Gamma_h(u)\) if the growing-lag tail and stochastic error are controlled.
+
+This formulation uses K_i K_{i+h} in the numerator but does **not** divide by a lag-specific overlap. The common S_2 denominator is what preserves the quadratic-form PSD property. The price is a small finite-window overlap distortion \(\rho_{h,n}-1\), which must be bounded uniformly over the retained lags rather than silently normalized away.
+
+### 4. Correct covariance scale for the local mean
+
+If \(\int K(x)\,dx=1\), then for an interior point and a regular grid,
+\[
+S_1\sim nb,\qquad S_2\sim nb\int K(x)^2\,dx.
+\]
+The local-mean covariance therefore has leading scale
+\[
+\operatorname{Var}\{\widehat g(u)\}
+\approx
+\frac{\int K(x)^2\,dx}{nb}\,\Omega(u).
+\]
+Thus the natural plug-in candidate is
+\[
+\widehat V(u)=
+\frac{S_2(u)}{S_1(u)^2}\,
+\widehat\Omega_L(u).
+\]
+For a normalized kernel this factor is asymptotically \(R(K)/(nb)\), with \(R(K)=\int K^2\). For an unnormalized kernel, the corresponding constant is \(\int K^2/(\int K)^2\). This separates estimation of the long-run covariance from the exact finite-sample local-mean scaling. The factor is positive, so the plug-in covariance remains PSD.
+
+### 5. Proof obligations that remain open
+
+1. **Estimated centering:** replace g(u) by \(\widehat g(u)\) inside every Z_i. The resulting linear and quadratic centering terms must be controlled for the full HAC sum, uniformly over retained lags and evaluation points. The local mean rate alone does not prove this.
+2. **Growing-lag overlap:** prove a uniform bound for \(\rho_{h,n}(u)-1\), including compact-support edge effects, and combine it with the local-time drift and finite-array approximation. The heuristic condition \(L/(nb)\to0\) is not yet a certified sufficient condition for the complete estimator.
+3. **Stochastic error:** establish a fourth-order cumulant/weighted-array bound for this particular Z_i sequence. The previously recorded \(O_p(\sqrt{L/(nb)})\) rate remains a candidate benchmark, not a proved rate for this construction.
+4. **Taper bias and tail:** under weighted summability such as \(\sum_h h\|\Gamma_h(u)\|<\infty\), the Bartlett truncation bias is of order \(1/L\); verify the same uniformly for the locally weighted array.
+5. **Boundary points:** the displayed S_1/S_2 asymptotics and overlap argument are interior-point statements. Boundary renormalization changes the equivalent kernel and covariance constant. Do not use the interior R(K) factor at a boundary without a separate derivation.
+6. **Kernel and data assumptions:** require S_2>0, regular observation spacing, and sufficient kernel regularity. The finite-state mixing assumptions remain conditional; the Markov property of the actual OHLC-derived flag vector has not been established.
+
+**Candidate conclusion:** this common-S_2 weighted-sequence form resolves the algebraic PSD concern exactly and has the right interior first-order covariance scaling. It is a stronger candidate than the earlier lag-specific-normalization form. It is not yet selected, and no bandwidth, lag cutoff, boundary rule, segment eligibility rule, data run, inference, or Pine implementation is authorized or changed. The next proof task is the uniform growing-lag overlap bound together with estimated-centering control for this exact sequence.
