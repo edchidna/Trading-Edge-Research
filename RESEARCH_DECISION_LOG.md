@@ -5199,3 +5199,46 @@ For the current 28 correlations, a candidate route is:
 - Shao (2010), “The Dependent Wild Bootstrap,” JASA 105(489), 218–235, DOI https://doi.org/10.1198/jasa.2009.tm08744. Theorem 3.1 (regular-grid distribution approximation), especially lines discussing the smooth-function model and its assumptions; Section 4 is a separate irregular-lattice variance-estimator treatment.
 - Friedrich, Smeekes and Urbain (2020), “Autoregressive wild bootstrap inference for nonparametric trends,” working paper: https://cris.maastrichtuniversity.nl/ws/portalfiles/portal/53572520/Smeekes_2020_Autoregressive_wild_bootstrap_inference.pdf. This is a related dependent wild-bootstrap literature lead, not a direct theorem for the present correlation max test.
 - Hounyo (2023), “A Wild Bootstrap for Dependent Data,” Econometric Theory 39(2), 264–289, DOI https://doi.org/10.1017/S0266466621000487. Related smooth-function inference under near-epoch dependence and heterogeneity; not directly a missing-grid 28-coordinate max result.
+
+
+## 2026-12-30 — dependent wild-bootstrap alternatives and joint-limit conditions (proposal only)
+
+### Shao Theorem 3.1: explicit joint-limit and covariance requirements
+
+A further theorem-level review clarifies what the regular-grid route would need.
+
+- Shao's Theorem 3.1 is stated for a scalar smooth function (H(\bar X_n)) of a stationary (p)-dimensional process. Its assumptions include a strong-mixing summability condition, a finite (2+\delta) moment, summability of fourth-order cumulants, a nonsingular long-run covariance matrix \(\Sigma_\infty\), and an \(\ell\)-dependent multiplier process with the stated kernel and bandwidth conditions.
+- The proof first establishes a multivariate Gaussian approximation for the sample-mean vector and its DWB counterpart (Appendix equation A.1), before applying the smooth-function argument. This supports a possible Cramér–Wold route for the fixed 28-dimensional correlation vector, but does not make the vector result assumption-free.
+- For any fixed (c\in\mathbb R^{28}), (c'G(\bar X_n)) is a scalar smooth function of the finite-dimensional moment vector. The scalar theorem can cover that direction only when its derivative at the population moment is nonzero and the underlying moment-vector assumptions hold. A complete proof must establish the conditional Cramér–Wold convergence uniformly enough for the intended joint law, not merely report 28 marginal bootstrap diagnostics.
+- The max-absolute-studentized mapping is continuous when each of the 28 coordinate standard errors is strictly positive. The full joint Gaussian covariance may be singular without necessarily preventing a max distribution, but Shao's stated theorem assumes the covariance of its underlying moment vector is nonsingular. We cannot silently replace that assumption with a weaker one. A reduced moment representation or a theorem allowing singular covariance would require a separate derivation.
+- The underlying moment vector can be formed from the eight wick indicators and their 28 pairwise products. All components are bounded, so finite-moment requirements are straightforward; strong-mixing summability, fourth-order cumulant summability, nonsingular long-run covariance and nonzero coordinate long-run variances are not established by boundedness.
+
+### Finite-deletion coupling: refined proof obligations
+
+The prior order calculations remain useful but are not yet a complete bootstrap theorem.
+
+- For a fixed number (q=6) of omitted positions and bounded moment vector (X_t), the eligible-only and full-grid sample means differ by (O(q/T)), uniformly in omission locations. The root-(T) difference is (O(q/\sqrt T)=o(1)).
+- For a compact-support multiplier covariance kernel, each omitted grid position has at most (O(\ell)) nonzero covariance partners. With bounded influence scores, the omitted rows and columns of the normalized conditional covariance sum are therefore of order (O(q\ell/T)), provided \(\ell=o(T)\). This is a deterministic order bound under the stated boundedness and kernel-support conditions, not yet a bound for the complete studentized statistic.
+- A rigorous bridge must also account for: estimated rather than population influence functions; sample centering; the difference between eligible and full-grid denominators; the multiplier covariance factorization; studentizer consistency; and the conditional distribution of the maximum. The same multiplier realization must be coupled on common observed positions.
+- The latent full-grid interpretation remains an explicit assumption. The shortened source candles are not valid observations of full-duration OHLC geometry. We neither impute nor substitute them. The asymptotic argument concerns a hypothetical underlying full-duration process at those six positions and the eligible-only estimator's first-order equivalence to its population target. If that latent target is not acceptable, this bridge is not available.
+
+### Additional bootstrap literature reviewed
+
+**Autoregressive wild bootstrap (AWB):** Friedrich, Smeekes and Urbain (2020), *Journal of Econometrics* 214(1), 81–109, DOI 10.1016/j.jeconom.2019.05.006, establish pointwise and simultaneous confidence-band validity for a smooth deterministic trend with serial dependence, heteroskedasticity and a general missing-data mechanism. Their formal model includes a smoothly varying missing probability bounded away from zero, a weakly dependent missingness process, and an exogeneity condition relating missingness to the stochastic error process. Their target is a nonparametric trend, with local smoothing and a time-varying missingness design. This is not the current stationary smooth-function correlation estimand, and the six deterministic shortened-candle exclusions do not automatically satisfy their missingness model. AWB is a literature comparator, not a selected method.
+
+**Wild bootstrap for dependent data (WBDD):** Hounyo (2023), *Econometric Theory* 39(2), 264–289, DOI 10.1017/S0266466621000487, establishes first-order distribution approximation for smooth functions of sample means under near-epoch dependence and develops a variance estimator robust to heteroskedasticity and dependence of unknown form. The published result is a promising alternative if stationary strong-mixing assumptions prove too restrictive. However, it does not directly establish a fixed-mask missing-grid bridge, nor a joint 28-dimensional max-statistic with the required simultaneous intervals. It cannot currently replace DWB without a new derivation.
+
+### Updated assessment
+
+1. **Regular-grid DWB plus fixed-finite-deletion bridge:** remains the leading candidate if the latent full-grid estimand and stationary mixing/cumulant assumptions can be defended. The joint Cramér–Wold/max result, nonsingular moment-vector long-run covariance, studentization and finite-sample bridge remain unproved.
+2. **WBDD:** potentially relevant if dependence/heterogeneity assumptions motivate near-epoch-dependent theory, but no direct missing-grid or joint max theorem for this application has been established.
+3. **AWB:** has strong missing-data and simultaneous-band theory for a different smooth-trend model and missingness mechanism; not directly transferable.
+4. **Irregular-lattice DWB variance theory and AM fixed-b HAC:** retain their previously recorded scope limitations.
+5. **Mask-resampling stationary bootstrap / within-run block resampling:** remain unselected.
+
+**Decision:** no inference method is selected or approved. No bootstrap, simulation, CI, p-value, fit, data change, script/workflow change or Pine change was made. Next gate: decide whether the latent full-grid target is substantively acceptable; then prove the exact 28-coordinate finite-deletion coupling and joint maximum approximation under explicit dependence and nonsingularity assumptions. If the assumptions cannot be defended, the sign test remains not inferentially executable on the current historical partitions.
+
+**References:**
+- Shao (2010), “The Dependent Wild Bootstrap,” JASA 105(489), 218–235, DOI https://doi.org/10.1198/jasa.2009.tm08744. Theorem 3.1 and Appendix proof, especially the multivariate sample-mean approximation.
+- Friedrich, Smeekes and Urbain (2020), “Autoregressive wild bootstrap inference for nonparametric trends,” *Journal of Econometrics* 214(1), 81–109, DOI https://doi.org/10.1016/j.jeconom.2019.05.006.
+- Hounyo (2023), “A Wild Bootstrap for Dependent Data,” *Econometric Theory* 39(2), 264–289, DOI https://doi.org/10.1017/S0266466621000487.
