@@ -8030,3 +8030,26 @@ Expand \(\Delta Z_{t,h}=\delta_tX_{t-h}+\widetilde X_t\delta_{t-h}\), where \(\d
 Do not claim it follows from marginal flip probability alone. Derive it only after proving discrepancy-weighted mixed-cumulant and pairing bounds under the actual lag-index geometry. The prior logarithmic rates are superseded exploratory calculations, not valid conclusions.
 
 No model, wick formula, zero-range convention, estimator, bandwidth, lag cutoff or implementation is selected. No data or code was changed. Progress remains 80%.
+
+
+## 2026-12-30 — Decision: use the four-time cumulant/pairing expansion for coupled lag-score control
+
+The minimum-endpoint-distance argument is invalid for interlaced lag-product configurations and remains withdrawn. The preferred route is the exact four-variable identity: each covariance of product differences is a mixed fourth cumulant plus two covariance pairings. Write
+\[
+\Delta Z_{t,h}=\delta_tX_{t-h}+\widetilde X_t\delta_{t-h},
+\qquad \delta_t=X_t-\widetilde X_t.
+\]
+
+For a stationary joint actual/frozen causal vector with uniform GMC(4), bounded flags, and uniform flip probability at most eta, \(\|\delta_t\|_2=O(\sqrt\eta)\). Under the corresponding physical-dependence covariance envelopes,
+\[
+\|\gamma_{\delta\delta}\|_1=O(\eta[1+\log(1/\eta)]),\quad
+\|\gamma_{\delta V}\|_1=O(\sqrt\eta[1+\log(1/\eta)]).
+\]
+Rearranging the lag-pair sums by \(r+h-k\) and \(h+k\), each difference occurs at most L times in the h,k rectangle. After division by L, the two covariance pairings are therefore O(eta[1+log(1/eta)]²). Joint GMC(4) gives absolute summability of the mixed fourth cumulants over the three relative indices, contributing O(1/L). The resulting conditional stationary score-row bound is
+\[
+O(\eta[1+\log(1/eta)]^2+L^{-1}).
+\]
+
+**Decision:** prefer this four-time expansion over endpoint-distance counting. It explicitly handles interlaced endpoints. However, the result is presently a conditional stationary lemma; the local nonstationary array requires uniform time-indexed covariance decay and mixed-cumulant summability, plus a common joint innovation representation. Do not infer these from separate marginal GMC claims. Keep the direct weighted covariance-row condition as the formal gate until the uniform triangular-array extension is proved.
+
+The previous O(L eta log(1/eta)) endpoint-distance rate is superseded and must not be cited as valid. No actual wick formulas, zero-range convention, estimator, bandwidth, lag cutoff or implementation is selected. No data or code was changed. Progress remains 80%.
