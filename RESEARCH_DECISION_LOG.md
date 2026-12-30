@@ -7213,3 +7213,27 @@ Under these conditions, fixed-offset cumulant differences converge uniformly to 
 **No implementation decision:** no flag formula, anti-concentration assumption, exponent, dependence rate, model, bandwidth, estimator, inference method, data run, script, workflow or Pine code is selected or changed. Overall research progress remains 80%.
 
 **References:** Dahlhaus, Richter and Wu (2019), *Towards a General Theory for Nonlinear Locally Stationary Processes*, Bernoulli 25(2), 1013–1044, DOI 10.3150/17-BEJ1011; Assumptions 2.1(S1), 2.3(M1–M2), Proposition 2.5. Shao and Wu (2007), *Asymptotic Spectral Theory for Nonlinear Time Series*, Annals of Statistics 35(4), 1773–1801, DOI 10.1214/009053606000001479; Lemma A.1.
+
+
+## 2026-12-30 — Decision: threshold-flip control via anti-concentration plus coupling
+
+**Decision recorded:** retain the following as a conditional sufficient route for the eight discontinuous binary wick flags. For a flag boundary margin g(V)-c and frozen counterpart g(V~)-c, assume uniformly
+\[
+P(|g(V~)-c|\le x)\le Ax^\kappa,
+\qquad E|g(V)-g(V~)|^p\le C\delta_n^p.
+\]
+The flip probability is bounded by the small-margin event plus the coupling-tail event. Optimizing their sum gives
+\[
+P(F\ne F~)=O(\delta_n^{p\kappa/(p+\kappa)}),
+\quad
+\|F-F~\|_4=O(\delta_n^{p\kappa/[4(p+\kappa)]}).
+\]
+For illustration only, p=4 and a bounded threshold-margin density (kappa=1) give flip probability order \(\delta_n^{4/5}\) and binary L4 error order \(\delta_n^{1/5}\). These are not assumed properties or selected rates for project candles.
+
+A finite number of threshold comparisons per flag is handled by a union bound; the 28 same-candle binary products inherit the rate. If a margin contains a wick/range ratio, it may fail to be Lipschitz near zero range. Any use of a lower-range restriction must separately bound the excluded small-range probability, or else the complete ratio margin and zero-range convention must be analyzed directly.
+
+**Proof obligations:** recover the exact eight flag formulas and all thresholds; identify each margin and singular set; establish a uniform anti-concentration bound and a coupling moment bound for every margin; handle zero/near-zero range; then compare the resulting L4 rate with local-window and HAC error scales. No candle density, exponent, coupling rate, threshold or zero-range rule is assumed.
+
+**Limits:** this controls the discontinuous-indicator local approximation only conditionally. It does not establish the uniform triangular-array cumulant envelope, frozen-regime GMC(4), or the full local growing-lag HAC rate. No implementation decision is made. Overall research progress remains 80%.
+
+**Reference framework:** Dahlhaus, Richter and Wu (2019), *Towards a General Theory for Nonlinear Locally Stationary Processes*, Bernoulli 25(2), 1013–1044, DOI 10.3150/17-BEJ1011, Assumption 2.1(S1), Assumption 2.3 and Proposition 2.5. The threshold-flip inequality is derived directly from a union bound and Markov's inequality.
