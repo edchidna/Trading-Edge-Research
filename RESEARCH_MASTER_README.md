@@ -12986,3 +12986,68 @@ The preceding summable covariance-Lipschitz result also implies that \(\Omega(u)
 **Project limitation:** none of these conditions can currently be checked for the 36 binary/product coordinates because their exact definitions and the valid raw-state transition model are not established. Constant, duplicate, or algebraically dependent coordinates may create a zero-variance combination; dependence alone is not enough to conclude singularity, but it makes the rank/non-coboundary audit necessary. A max-type method may require only the coordinatewise condition, subject to its Gaussian approximation theorem.
 
 **Status:** accept the Poisson non-coboundary characterization and compact-domain continuity implication as conditional mathematical refinements. Do not claim the project's variance floor is verified. No score definitions, state model, data, estimates, inference, scripts, workflows or Pine code changed; progress remains 80%.
+
+
+## 2026-12-31 — Conditional HAC-specific finite-grid maximal rate by lag-aware blocking
+
+This derives a sharper finite-grid stochastic bound than the union-Chebyshev fallback. It is a new conditional blocking argument for the HAC matrix, not a reuse of the local-mean Bernstein result.
+
+Let the fixed score dimension be d, the finite center grid have size \(J_n\), the effective local sample size be \(m_n\), and the lag cutoff be \(L_n\). For one matrix entry and center u, write the true-mean-centered local HAC error as
+\[
+m_n^{-1}\sum_t W_{t,u},\qquad
+W_{t,u}=\sum_{|h|\le L_n}a_{t,h}(u)Q_{t,h},
+\]
+where \(Q_{t,h}\) is the centered lag-product score and the deterministic coefficients satisfy \(\sup_{t,h,u}|a_{t,h}(u)|\le C\). This coefficient bound follows from local pair weights of order \(1/m_n\) after multiplying the estimator by \(m_n\). Each \(W_{t,u}\) is bounded by \(C L_n\) and depends only on score rows from \(t-L_n\) through \(t+L_n\).
+
+Assume uniformly over centers and admissible segments:
+1. the underlying score process is geometrically beta-mixing, \(\beta(k)\le C_\beta e^{-c_\beta k}\);
+2. the double-lag covariance-row bound holds:
+\[
+\sup_h\max_{a,b,c,d}\sum_{r,k}
+|\operatorname{Cov}(Q_{0,h}^{ab},Q_{r,k}^{cd})|\le C_Q;
+\]
+3. local coefficients are deterministic and uniformly bounded as above, with all score rows and lag pairs inside one DATA-01 segment.
+
+For any block of p consecutive W terms, the covariance-row bound gives
+\[
+\operatorname{Var}\left(\sum_{t\in I_p}W_{t,u}\right)
+\le C pL_n.
+\]
+Indeed, expand the block variance over t,s,h,k; for each fixed t,h, the sum over s,k is bounded by the double-lag row constant. The block sum is bounded in absolute value by \(C pL_n\).
+
+Because W_t depends on a score window of radius L_n, two W blocks separated by a gap g have underlying score supports separated by at least \(g-2L_n\). Use alternating large blocks of length p_n and small gaps of length g_n. The large-block family can be Berbee-coupled to independent blocks with total coupling error at most \(C(m_n/p_n)\beta(g_n-2L_n)\). The small-gap family is treated as a second alternating block family, with coupling error at most \(C(m_n/g_n)\beta(p_n-2L_n)\). Bernstein's inequality for the two independent block families, followed by a union bound over \(d^2J_n\) entries/centers, gives the stochastic order
+\[
+O_p\left[
+\sqrt{\frac{L_n\ell_n}{m_n}}
++\frac{p_nL_n\ell_n}{m_n}
++\sqrt{\frac{L_ng_n\ell_n}{p_nm_n}}
++\frac{g_nL_n\ell_n}{m_n}
+\right],
+\qquad \ell_n=\log(2d^2J_n),
+\]
+provided the two coupling-error probabilities vanish after the grid union bound. The two square-root/linear pairs are respectively the large-block and small-gap contributions.
+
+Choose
+\[
+g_n=2L_n+C_0\log(m_nJ_n),
+\]
+with C_0 large enough for the geometric beta tail, and choose p_n so that
+\[
+g_n\ll p_n\ll \sqrt{\frac{m_n}{L_n\ell_n}}.
+\]
+Such a p_n exists if
+\[
+\bigl(L_n+\log(m_nJ_n)\bigr)
+\sqrt{\frac{L_n\ell_n}{m_n}}\longrightarrow0.
+\]
+Then the last three terms are smaller order than the leading term, and
+\[
+\max_{u\in\mathcal U_n}
+\|\widehat\Omega_{L_n}(u)-E\widehat\Omega_{L_n}(u)\|_{op}
+=O_p\left(\sqrt{\frac{L_n\log(2d^2J_n)}{m_n}}\right)
+\]
+for fixed d. The result is for true-mean centering; the estimated-mean correction must still be bounded uniformly over the grid. Uniform bias, DATA-01 padding, and the population approximation conditions are also separate requirements.
+
+**Limitations:** the lag-aware blocking is essential because each W_t uses a score window of width 2L_n. A block gap of order log(mJ) alone is insufficient unless it also exceeds 2L_n. The growth condition is sufficient and conservative, not optimized. It does not establish a continuum supremum; a stochastic modulus and grid approximation are still required. It also does not establish the beta envelope or covariance-row bound for the actual market scores—the raw-state Markov/contraction route remains conditional on a valid state and score construction.
+
+**Decision/status:** accept this as a conditional finite-grid HAC maximal-rate lemma under the explicit geometric-beta, double-lag-row, coefficient and growth assumptions. It sharpens the earlier \(O_p(\sqrt{J_nL_n/m_n})\) union-Chebyshev fallback when the growth condition holds. Do not promote it to an unconditional project guarantee or claim a continuum SCB. No grid, lag cutoff, bandwidth, estimator, data, scripts, workflows, models, estimates, inference, bootstrap or Pine code selected or changed; progress remains 80%.
