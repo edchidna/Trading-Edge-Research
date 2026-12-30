@@ -7548,3 +7548,31 @@ The crude future–future bound implies at best \(\|D_s\|_4=O(\sqrt L)\), hence 
 **Status:** the GMC(4)-based L2 projective approximation envelope and O(L) remainder remain conditionally valid, with sufficient L=o(√m). The martingale CLT, predictable-bracket concentration and uniform HAC result remain open.
 
 **Next task:** derive or refute the conditional pair-response covariance/cumulant envelope needed for the future–future block. If it does not follow from GMC(8), state the weakest additional high-level condition and assess whether it is model-verifiable or requires another inference route. No estimator, lag cutoff, bandwidth, data run, script, workflow or Pine code is selected. Overall research progress remains 80%.
+
+
+## 2026-12-30 — Decision: conditional pair-response cumulants provide a sufficient route for the future–future block
+
+Define \(R_{r,h}=\mathcal P_0(X_rX_{r+h})\), r,h≥1. Regrouping the future–future terms by earlier endpoint gives \(D_s^{FF}=L^{-1/2}\sum_r\sum_{h≤L}c_{s+r+h}w_hR_{r,h}\).
+
+A sufficient pair-response condition, uniform in r, L and bounded deterministic weights, is
+\[
+\sum_{h,k≤L}|\operatorname{Cov}(R_{r,h},R_{r,k})|
+\le CL\rho^{2r},
+\quad
+\sum_{h_1,h_2,h_3≤L}|\operatorname{cum}(R_{r,h_1},R_{r,h_2},R_{r,h_3})|
+\le CL\rho^{4r}.
+\]
+The fourth-moment expansion then yields an L4 norm O(√L ρ^r) for the inner h-sum. Summing r and applying L^{-1/2} gives \(\|D_s^{FF}\|_4=O(1)\). Combined with the grouped past-endpoint and exact-boundary terms, this is sufficient for a uniform L4 martingale-increment bound.
+
+**Important:** this is a condition on the conditional pair-response array, not raw flag covariance. It is not yet derived from ordinary GMC(8), and its validity for the project flags is unknown.
+
+For the predictable variance \(V_s=E(D_s^2\mid\mathcal F_{s-1})\), a separate sufficient projective envelope is
+\[
+\|\mathcal P_{s-k}V_s\|_2
+\le C\mathbf1_{1≤k≤L}+C\rho^{k-L}\mathbf1_{k>L}.
+\]
+It yields covariance row sum O(L), bracket variance O(mL), and bracket fluctuation O_p(√(L/m)). Together with expected bracket convergence, L/m→0 and the increment L4 bound, this would establish the frozen-regime martingale CLT. This variance-envelope condition is not yet derived from GMC(8) or the pair-response condition.
+
+**Next task:** determine whether the pair-response cumulant bounds follow from causal GMC(8) plus a suitable fourth-order cumulant summability condition; separately derive or refute the predictable-variance projective envelope. If either requires an additional high-level assumption, state it explicitly and assess model-verifiability. Frozen-to-actual transfer and uniform-in-u inference remain open.
+
+No implementation, estimator, lag cutoff, bandwidth, data run, script, workflow or Pine code is selected. Overall progress remains 80%.
