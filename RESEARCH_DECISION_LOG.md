@@ -8843,3 +8843,16 @@ The same thesis's Proposition 9.2.1 and Example 9.2.2 establish a multiplier boo
 **Updated candidate ranking:** (1) local-window relative CLT + centerwise multiplier max with outer Bonferroni, if the local-window estimand and mean-centering conditions are acceptable; (2) centerwise Gaussian max + outer Bonferroni under prior HAC/local-stationarity conditions; (3) scalar Bonferroni; (4) piecewise-local only with independent regime justification. Do not replace the existing preferred route yet.
 
 **Decision/status:** accept the relative-CLT and multiplier theorem as a serious conditional alternative, not an implementation decision. Remaining gates: actual score definitions, dependence envelope, exact weights, acceptability of local-window expectation as estimand, and time-varying mean-estimator MSE. No data, diagnostics, estimates, intervals, multiplier draws, bootstrap, scripts, workflows, model or Pine code changed; progress remains 80%.
+
+
+## 2026-12-31 — Decision: add conservative smoothed-target multiplier bands as a separate route
+
+Palm (2026), Corollary 10.1.1, provides a uniform relative CLT for a kernel-smoothed mean curve under a twice continuously differentiable compactly supported probability kernel, uniformly bounded fifth moments, and \(\sup_n\beta_n(k)\lesssim k^{-7}\). Bounded wick-moment scores satisfy the moment condition automatically; the mixing rate is strong and unverified.
+
+Corollary 10.1.2 gives at-least-\(1-\alpha\) asymptotic coverage for the **smoothed mean** using block multipliers if the bootstrap variance contribution from the gap between smoothed and pointwise means diverges at some location. This is a deliberately conservative route that avoids pretending arbitrary pointwise means can be consistently estimated from one path. It may produce very wide bands.
+
+The estimand is materially different: a fixed-bandwidth kernel-smoothed average of the time-varying moment means over a fixed fraction of one DATA-01 segment. The associated correlation is formed from the smoothed first and pairwise moments; it is not an instantaneous pointwise correlation. Each segment must be long enough and kernel support must stay inside it; no pooling across integrity breaks.
+
+**Updated suitability:** if a broad smoothed-regime summary is acceptable, this is a serious conservative candidate; if an instantaneous/local pointwise curve is required, retain the Gaussian-max/HAC route with its smoothness and covariance-consistency gates. The general relative-CLT multiplier route remains another candidate for local-window expectation targets but requires its time-varying mean-estimator MSE condition. Scalar Bonferroni remains the simpler fallback.
+
+**Decision/status:** no estimand change is adopted. No kernel, bandwidth, segment, multiplier or interval selected/computed. No data, estimates, bootstrap, scripts, workflows, model or Pine code changed; progress remains 80%.
