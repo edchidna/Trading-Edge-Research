@@ -10665,3 +10665,55 @@ Next, extend to local deterministic weights. A plausible route is blockwise free
 **Next task:** derive the weighted-block extension for local deterministic weights from the Shao–Wu proof. Explicitly bound (i) coefficient-freezing error, (ii) GMC finite-memory truncation error, (iii) block-boundary loss from lag support L, (iv) the Lindeberg condition for independent truncated block sums, and (v) uniformity over local centers and segment interiors. Determine whether the current rate region can satisfy all five. Do not claim a local-time CLT until these bounds are established.
 
 **References:** Shao and Wu (2007), *Asymptotic Spectral Theory for Nonlinear Time Series*, Annals of Statistics 35(4), 1773–1801, DOI 10.1214/009053606000001479, Theorem 3.1, Theorem 3.2 and Appendix Lemma A.2.
+
+
+## 2026-12-30 — Translating the Shao–Wu block scales to a locally weighted window
+
+Let m=Nb be the effective local sample size and L the lag cutoff. Shao–Wu's stationary quadratic-form proof uses a GMC truncation length \(\ell\asymp\log m\), a large-block length p and a separating gap q, with
+\[
+\psi_m=m/(\log m)^{2+\delta/8},\quad
+p\asymp\psi_m^{2/3}L^{1/3},\quad
+q\asymp\psi_m^{1/3}L^{2/3}.
+\]
+Their requirements reduce to
+\[
+L+\ell=o(q),\quad q=o(p),\quad p=o(m).
+\]
+For bounded flags, every finite moment exists, so one may choose any fixed \(\delta>0\) in their \(L^{4+\delta}\) condition. Taking \(\delta=8\) gives \(\psi_m=m/(\log m)^3\). Then all three block conditions hold whenever
+\[
+L=o\{m/(\log m)^3\},\qquad L\to\infty.
+\]
+This is a stationary global-score benchmark, not yet the project's local-time theorem.
+
+### Coefficient freezing within a large block
+
+For a local weighted score
+\[
+T_m(u)=\sum_{t=1}^{m}c_{m,t}(u)Y_{t,L},
+\]
+assume \(\sup_{m,t,u}|c_{m,t}(u)|\le C\) and a Lipschitz-in-rescaled-time condition
+\[
+|c_{m,t}(u)-c_{m,t'}(u)|
+\le C|t-t'|/m.
+\]
+On a large block of length p, replace c by its value at the block's first index. The coefficient error is at most Cp/m pointwise. If the unweighted block-sum variance is O(pL), the L2 norm of the frozen-block error is at most
+\[
+C(p/m)\sqrt{pL}.
+\]
+Across independent/truncated large blocks, summing squared errors over about m/p blocks gives total error
+\[
+O\left(\frac{p}{m}\sqrt{mL}\right).
+\]
+Relative to the natural score scale \(\sqrt{mL}\), this is O(p/m), negligible because p=o(m). The separating gaps contribute relative variance O(q/p), negligible because q=o(p), provided their weighted score variance is also O(qL) uniformly.
+
+This coefficient-freezing calculation is conditional on the required weighted block variance bound and does not by itself control the GMC truncation error or local boundary terms. For a kernel localized to a segment interior, blocks intersecting the support boundary must be counted separately; at most O(p) observations per boundary are affected, so their variance is negligible only after checking the exact kernel normalization and that the local support contains many complete blocks.
+
+### Remaining local-array gaps
+
+1. The local weights must satisfy the displayed Lipschitz bound uniformly in u and segment, including any normalization by the local kernel sum.
+2. The lag-product block variance O(pL) must hold for the vector of flags and cross-products, not only the scalar spectral estimator. Polarization plus Cramér–Wold is a candidate for each fixed linear combination.
+3. The finite-memory approximation error must remain negligible after local weighting and uniformly over the center grid.
+4. The number of centers grows with m. Pointwise block CLT does not provide a time-uniform Gaussian approximation; an entropy/maximal argument or a genuinely uniform block theorem is still required.
+5. DATA-01 segment boundaries create multiple local domains. The minimum usable interior width and number of complete blocks per segment must be explicit; no window crosses a hard boundary.
+
+**Rate conclusion:** the stationary Shao–Wu block construction is compatible with L=o(m/log^3 m) for bounded flags. The earlier martingale sufficient condition L=o(√m) is more restrictive but not needed if this quadratic-form route is proved. No rate is selected for implementation. The project's local-time and uniform-in-u proof remains open.
