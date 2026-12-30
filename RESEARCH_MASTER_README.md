@@ -8020,3 +8020,29 @@ Use the final published citation (not “forthcoming”):
 Bonnerjee, S., Karmakar, S. and Wu, W.B. (2024), “Gaussian Approximation for Nonstationary Time Series with Optimal Rate and Explicit Construction,” *The Annals of Statistics*, 52(5), 2293–2317, DOI 10.1214/24-AOS2436.
 
 The theorem remains a conditional candidate, not an adopted method. The causal dependence condition and flag-specific threshold-margin proof remain unresolved because the exact eight flag formulas have not been located. No segment lengths were computed, no segment was declared eligible, and no bandwidth or confidence band was selected or calculated. No market data, scripts, workflows or Pine code were changed.
+
+
+## 2026-12-30 — read-only DATA-01 segment-length audit for candidate SCB design
+
+A read-only audit was performed directly against the four current branch CSV blobs. A valid observation was defined exactly as a full-duration 4H row with CloseTime = OpenTime + 14,399,999 ms. Every shortened/zero-duration row terminates the current segment and is excluded; a nonconsecutive next valid OpenTime starts a new segment. No smoothing or re-indexing across a boundary was performed. This is a structural count audit only, not a theorem-eligibility decision.
+
+| Asset | Source rows | Valid full bars | Shortened rows | Zero-duration rows | Contiguous valid segments | Segment lengths (bars; ascending) |
+|---|---:|---:|---:|---:|---:|---|
+| BTCUSDT | 20,462 | 20,441 | 20 | 1 | 22 | 30, 45, 71, 123, 154, 209, 282, 308, 382, 383, 392, 407, 517, 538, 549, 641, 658, 706, 715, 820, 1,058, 11,453 |
+| ETHUSDT | 13,999 | 13,993 | 6 | 0 | 7 | 30, 282, 308, 407, 658, 855, 11,453 |
+| SOLUSDT | 13,938 | 13,932 | 6 | 0 | 7 | 30, 282, 308, 407, 658, 794, 11,453 |
+| BNBUSDT | 14,000 | 13,994 | 6 | 0 | 7 | 30, 282, 308, 407, 658, 855, 11,454 |
+| **Total** | **62,399** | **62,360** | **38** | **1** | **43** | — |
+
+The four assets therefore reproduce the previously documented 43 integrity segments and 62,360 valid full bars. Segment sizes range from 30 to 11,454 bars. Six segments are shorter than 100 bars: BTC 30/45/71 and one 30-bar segment in each of ETH, SOL and BNB. Eight are shorter than 200 bars: the preceding six plus BTC 123/154. These are descriptive counts, not selected inferential cutoffs.
+
+**Inference implications:**
+- The theorem's asymptotic requirements cannot be certified by these finite segment lengths alone. In particular, the four 30-bar segments are plainly not a credible basis for a nontrivial asymptotic SCB claim; the other short segments also require careful assessment. No segment is declared eligible or ineligible under a formal predeclared rule because no such rule has been established.
+- The longest segments dominate the available contiguous history, but pooling them or treating the four markets as independent replications would require a separate dependence/estimand argument. Equal rescaled coordinates across segments do not identify equal UTC times.
+- The segment-wise SCB proposal would create separate UTC-mapped curve pieces. Bands must remain blank at every hard boundary and cover only theorem-supported interior points. No interpolation, extrapolation or smoothing across gaps.
+- A familywise Bonferroni count of 43 × 36 = 1,548 is only the multiplicity count if all 43 segments and 36 components are ultimately included. It does not establish theorem validity or make short segments usable.
+- The source snapshots are the existing frozen branch files, not updated market data. No feature curves, bandwidths, estimates, confidence bands, standard errors, bootstrap, simulation, p-values or sign-cycle decisions were calculated.
+
+**Next unresolved gate:** recover the exact eight wick-flag formulas from an approved source or obtain explicit approval for a new specification. The current analytical specification and six-bar candlestick protocol do not define those flags. Until the exact transformations, thresholds and degenerate-candle rules are available, no flag-specific threshold-margin or causal-dependence proof can be completed.
+
+No CSV, script, workflow, Pine code or other market-data artifact was modified.
