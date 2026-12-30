@@ -7328,3 +7328,48 @@ These are order factors, not error bounds with known constants. They show why as
 **Assessment:** the fixed-finite-deletion route is now more concrete. The Giraitis–Marotta low-cluster result supports the mask geometry for a mean of a stationary linear process, while the direct bounded-score argument sketches why deleting six terms should also be first-order negligible for a smooth fixed-dimensional correlation map and a compact-support DWB construction. Neither source directly supplies the full joint 28-statistic theorem. Regular-grid DWB remains only a candidate, and the latent full-grid estimand remains unapproved.
 
 **Decision:** theory and documentation only. No bootstrap, simulation, empirical coupling check, confidence interval, p-value, fit, data/script/workflow/Pine change or inference was run. Research progress remains 80%; PRs #2, #3 and #4 remain open/unmerged.
+
+
+## 2026-12-30 — stationarity challenge and locally stationary alternatives (literature review; proposal only)
+
+### Why this is now the main inferential risk
+
+The fixed-finite-deletion argument addresses six unavailable timestamps. It does not address whether a single stationary wick-dependence population is a sensible model for crypto markets across a multi-year partition.
+
+The existing train, validation and previously exposed recent periods are chronological splits, not evidence that each period is internally stationary. Treating each partition separately avoids pooling across those three eras, but still requires a stationary/weakly dependent approximation within each partition. That assumption has not been established.
+
+If the eight wick-indicator means or their pairwise co-occurrence probabilities vary over calendar time, the pooled 36-moment vector estimates a time-aggregated object. Its Pearson correlations need not equal the average of local correlations: changes in the marginal wick rates and between-regime mean shifts contribute to pooled covariance. Consequently, a pooled 28-edge sign graph could reflect regime composition as well as contemporaneous cross-asset dependence. A one-factor sign-cycle conclusion would then be about the pooled historical mixture, not necessarily a stable market-wide relationship.
+
+### Alternative theory reviewed
+
+**Wild bootstrap for dependent data (WBDD), Hounyo (2023):** the published abstract establishes first-order distribution approximation for smooth functions of sample means under near-epoch dependence and describes variance-estimator robustness to heteroskedasticity and dependence of unknown form. This may relax some strong-mixing restrictions. It does not, from the verified theorem description, establish the required locally stationary triangular-array result, fixed-mask bridge, or 28-dimensional max-statistic for this application. It remains a comparator, not a solution.
+
+**Local blockwise wild bootstrap (LBWB), Lin, Song and van der Sluis (2024 manuscript):** develops bootstrap inference for linear time-varying coefficient models under local stationarity. The authors motivate it partly by the limitations of methods restricted to strict stationarity. Its target is a time-varying coefficient curve in a specified regression model, not a smooth function of the 36 wick moments or a uniform max-statistic for 28 correlations. It is evidence that locally stationary bootstrap theory exists, but it is not directly transferable.
+
+**Piecewise locally stationary DWB, Rho and Shao (2018):** develops dependent-wild-bootstrap inference for unit-root testing with piecewise locally stationary errors. This supports the possibility of DWB methods under a specific form of nonstationarity, but the statistic and null distribution are different. It does not validate the present correlation test.
+
+**Locally stationary frequency-domain bootstrap literature:** methods such as the wild time-frequency toggle bootstrap have been used for time-varying autocorrelation bands. Those are frequency-domain/local-spectral procedures and do not directly yield the present finite-dimensional wick-correlation max test.
+
+### Candidate estimands if strict stationarity is not defensible
+
+1. **Partition-specific pooled descriptive correlations:** retain the existing 28 correlations per partition as descriptive summaries only. No within-partition population inference unless stationarity/weak-dependence assumptions are separately supported.
+2. **Local correlation functions:** define (ho_{ij}(u)) for rescaled calendar time (u\in[0,1]), and ask whether the sign-cycle restriction holds pointwise or uniformly over time. This changes the scientific null and requires local smoothing, a time-bandwidth choice, and simultaneous inference over both 28 edges and time. No such choices are approved.
+3. **Piecewise-constant/regime-specific correlations:** estimate separate dependence structures within regimes. This requires a predeclared break model or independent regime labels; selecting breakpoints after viewing the same data would add another layer of selection and multiplicity. No break model is approved.
+4. **Prospective rolling local summaries:** treat the historical sample as exploratory and collect a new prospective sequence with fixed rolling windows and a frozen update rule. This changes the estimand to a time-local operational monitoring target and requires an approved capture and analysis protocol. No collection or workflow change is approved.
+
+A single average of local correlations is not automatically a suitable substitute: correlation is nonlinear, and the sign of an average can differ from the sign of local dependence over much of the period. Any local alternative must specify whether the intended null is pointwise, uniformly valid, or about a predeclared integrated functional.
+
+### Current assessment
+
+- The six-deletion problem now has a plausible asymptotic route under a latent full-grid interpretation.
+- The larger unresolved issue is whether the underlying 36-dimensional wick moment process is stationary within the chosen historical partition at all.
+- WBDD and locally stationary bootstrap papers broaden the literature options, but none directly proves the desired 28-dimensional joint max approximation under this dataset's structure.
+- Until a defensible temporal model is chosen, a valid six-row deletion bridge would not by itself make the sign test inferentially executable.
+
+**Decision:** retain regular-grid DWB plus finite deletion as a conditional theory candidate only. Add local/piecewise-local methods to the literature comparison, not the selected-method list. Keep current partition correlations descriptive unless stationarity is independently defended. No bootstrap, local smoothing, break detection, simulation, confidence interval, p-value, fit, data/script/workflow/Pine change or inference was run.
+
+**References:**
+- Hounyo, U. (2023), “A Wild Bootstrap for Dependent Data,” *Econometric Theory* 39(2), 264–289. DOI https://doi.org/10.1017/S0266466621000487.
+- Lin, Y., Song, M. and van der Sluis, B. (2024 manuscript), “Bootstrap Inference for Linear Time-Varying Coefficient Models in Locally Stationary Time Series,” local blockwise wild bootstrap. https://pure.eur.nl/ws/portalfiles/portal/145170043/LSS_LBWB_full_manuscript.pdf.
+- Rho, Y. and Shao, X. (2018), “Bootstrap-assisted unit root testing with piecewise locally stationary errors,” *Econometric Theory*. DOI https://doi.org/10.1017/S0266466617000128.
+- Kirch et al. (2017), “Moving Fourier Analysis for Locally Stationary Processes with the Bootstrap in View,” *Journal of Time Series Analysis*. DOI https://doi.org/10.1111/jtsa.12241.
