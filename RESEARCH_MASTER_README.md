@@ -9078,3 +9078,67 @@ Can the local spectral-density-at-zero candidate be justified under weaker nonli
 - Häfner, F. and Kirch, C. (2016), *Moving Fourier Analysis for Locally Stationary Processes with the Bootstrap in View*.
 
 **Status:** research comparison only. No dependence representation, estimator, bandwidth, centering method, regime boundary, data run, inference, script, workflow or Pine code was selected or changed.
+
+
+## 2026-12-30 — Thresholded wick flags under functional dependence
+
+### Exact target and representation question
+
+The relevant vector for the correlation-sign research is not an unspecified collection of 36 price features. It is the fixed bounded moment vector built from eight synchronized binary wick-presence flags:
+\[
+J_t=(J_{1t},\ldots,J_{8t})\in\{0,1\}^8,
+\qquad
+X_t=(J_{1t},\ldots,J_{8t},J_{1t}J_{2t},\ldots,J_{7t}J_{8t})\in[0,1]^{36}.
+\]
+The 28 product coordinates are all unordered pair products. This matters because the transformation from eight flags to 36 coordinates is finite-dimensional and Lipschitz on the discrete cube; it does not add a new infinite-memory dependence mechanism.
+
+A plausible conditional representation is:
+1. A raw multivariate candle/price-feature process (Y_{t,n}) is a locally stationary Bernoulli shift driven by iid innovations, with a uniform functional-dependence measure.
+2. Each wick flag is a fixed measurable threshold rule applied to a finite block of (Y_{t,n},Y_{t-1,n},\ldots,Y_{t-q,n}), with q fixed as n grows.
+3. The eight flags and their 28 products are then measurable finite-block transformations of that same Bernoulli shift.
+
+If the raw process is instead only an observed deterministic OHLC history with no defensible innovation representation, the Bernoulli-shift assumption is not established. A single historical series cannot verify it. No empirical evidence or model has yet established this representation for BTC, ETH, BNB or SOL.
+
+### What survives thresholding
+
+For a fixed finite block, replacing one innovation changes a derived flag only if at least one affected raw input in that block changes enough to cross the flag's decision boundary. Thus finite-window transformation preserves a Bernoulli-shift representation, but it does **not** automatically preserve the raw process's functional-dependence decay rate.
+
+A useful sufficient anti-concentration condition is a uniform conditional margin bound around every wick-rule boundary. For a scalar decision score (S_t) and threshold c, suppose
+\[
+\sup_{t,n}\Pr(|S_t-c|\leq\epsilon)\leq C\epsilon^\alpha
+\]
+for small epsilon, and the coupled score difference has an Lq bound inherited from the raw functional-dependence measure. Then, for any epsilon > 0,
+\[
+\Pr(\mathbf 1\{S_t>c\}\ne\mathbf 1\{S_t^*>c\})
+\leq C\epsilon^\alpha+
+\epsilon^{-q}\mathbb E|S_t-S_t^*|^q.
+\]
+Optimizing epsilon gives a generally slower functional-dependence rate for the binary flag. The same order controls pair-product coordinates because
+\[
+|J_aJ_b-J_a^*J_b^*|
+\leq |J_a-J_a^*|+|J_b-J_b^*|.
+\]
+For several boundaries or several raw candles in the finite block, use a finite union bound. These are conditional derivations, not verified properties of the current wick definitions or data.
+
+The Phandoidaen–Richter nonsmooth empirical-process framework is directly relevant: it explicitly models locally stationary Bernoulli shifts and permits nonsmooth function classes, but requires compatibility of the conditional expectation classes with a functional-dependence bound (Assumption 2.2), an L2 perturbation/anti-concentration condition (Assumption 2.3), local stationarity (Assumption 2.5), and further variance/weight regularity (Assumption 2.6). Their Corollary 2.11 demonstrates the mechanism for scalar threshold indicators under Lipschitz conditional and marginal distribution functions and polynomial functional-dependence decay. Theorem 2.8 supplies functional convergence for the specified empirical-process class. This is materially closer to binary wick flags than smooth-only local-stationarity theorems.
+
+### What this literature can and cannot deliver
+
+- **Can potentially deliver:** a pointwise-in-u Gaussian limit for localized sums of a fixed finite collection of bounded threshold/product coordinates, if the raw candle process has the Bernoulli-shift representation and all transformed dependence, anti-concentration, local-stationarity and variance-limit conditions are proved.
+- **Can potentially help with:** local mean estimation and pointwise covariance identities for the 36-vector. The theorem's local case is centered at a fixed rescaled time v; it is not automatically a uniform-in-u simultaneous confidence band.
+- **Does not deliver:** consistency of our growing-lag square-root Bartlett HAC estimator, consistency of a matrix local periodogram at frequency zero, or a 36-coordinate simultaneous band over the whole time domain. Those require additional estimator-specific and uniform-process arguments.
+- **Important qualification:** the paper's scalar threshold example uses a Lipschitz conditional distribution function. A wick-presence rule may be a nonlinear threshold of multiple OHLC values/ratios and may have atoms or mass near its boundary. The required conditional small-ball/anti-concentration property must be stated for the actual score boundary; it cannot be assumed from the flags being binary.
+
+### Revised assessment and next proof task
+
+This gives a concrete **conditional route** for the 36-moment local mean process without imposing a finite-state Markov model or an iid linear-process representation on the flags themselves. It still starts with an iid-innovation Bernoulli-shift representation for the underlying raw process, and it requires a threshold-margin condition strong enough that the induced flag dependence remains summable at the rate required by the theorem.
+
+Next:
+1. Recover and formalize the exact eight wick-presence definitions (including thresholds, ratios, candle inputs and finite lookback) from the governing research notes before deriving a flag-specific margin condition.
+2. Determine whether the raw candle vector can plausibly be represented as a locally stationary Bernoulli shift, and list the assumptions that cannot be tested from the finite observed history.
+3. Propagate the raw functional-dependence rate through each threshold and the 28 products; check the decay exponent needed for Phandoidaen–Richter's assumptions.
+4. Keep the local spectral and square-root HAC consistency proofs separate. A local mean CLT does not prove either LRV estimator consistent or provide uniform-in-time inference.
+
+**Status:** conditional theory route only. No Bernoulli-shift representation, threshold-margin assumption, estimator, bandwidth, centering rule, statistical regime, data run, inference, script, workflow or Pine code was approved or changed. Research progress remains 80%.
+
+**Reference:** Phandoidaen, N. and Richter, S. (2022), *Empirical Process Theory for Nonsmooth Functions under Functional Dependence*, Electronic Journal of Statistics 16, 3385–3429, DOI 10.1214/22-EJS2023; especially Assumptions 2.2–2.7, Theorem 2.8 and Corollary 2.11.
