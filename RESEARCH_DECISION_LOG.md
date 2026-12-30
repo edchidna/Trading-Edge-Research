@@ -8786,3 +8786,12 @@ Literature comparison:
 For the weighted-mean 36-moment estimator, the influence representation is exact and linear. A nonlinear fitted-model Bahadur expansion is not needed. The dependent multiplier bootstrap still needs a conditional validity proof for this local triangular array and its covariance estimator. The plug-in Gaussian max remains a simpler efficiency refinement, while Bonferroni remains the robust primary candidate.
 
 **Decision/status:** no route or formula changed. Flag definitions remain missing. No data, estimates, intervals, bootstrap, script, workflow, model or Pine code changed; progress remains 80%.
+
+
+## 2026-12-31 — Decision: retain the dependence gate; arbitrary dependence cannot support shrinking nominal intervals
+
+An additional default-branch repository code search for wick ratio, upper wick, lower wick, wick flag and candle shadow returned no matching source definitions. Together with the governing PDF and prior source audit, the eight wick flags remain unspecified. This does not prove no private/earlier artifact exists; do not invent definitions.
+
+For bounded scores under arbitrary serial dependence, shrinking distribution-free intervals are impossible from one path in general. Counterexample: \(X_t=Z\) for all t with one \(Z\sim\mathrm{Bernoulli}(p)\); the entire sample contains one Bernoulli draw regardless of n. Therefore nominal shrinking intervals require a defensible dependence restriction (mixing, finite dependence, causal GMC, martingale structure with variance control, or an externally justified covariance-sum bound). Empirical ACF/block diagnostics cannot prove such a population condition.
+
+**Decision/status:** if no dependence restriction can be defended for the actual score vector, retain descriptive estimates and sensitivity analysis only; do not label heuristic bootstrap intervals as calibrated. The finite-grid Bonferroni/Gaussian-max procedures and piecewise-local option do not remove this gate. No data, estimates, intervals, bootstrap, script, workflow, model or Pine code changed; progress remains 80%.
