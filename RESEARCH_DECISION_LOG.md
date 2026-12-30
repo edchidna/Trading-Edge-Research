@@ -7802,3 +7802,28 @@ For the general filtration decomposition, D_t is a martingale difference and R_s
 **Decision:** retain D, R, and their ordered cross-covariances. Do not claim a martingale-only CLT. The Markov chain is a diagnostic stationary benchmark, not an assumed wick-flag model and not evidence that the general GMC(4) case is solved.
 
 **Next task:** derive the exact combined D+R covariance for the Markov benchmark, isolate which steps use its first-order transition law, and formulate the weakest general stationary quadratic-form condition controlling R and the ordered cross terms. Local weighting, DATA-01 segment boundaries, and uniform-center Gaussian approximation remain separate open gates. No estimator, bandwidth, lag cutoff, model, bootstrap or implementation is selected. Progress remains 80%.
+
+
+## 2026-12-30 — Decision: Markov benchmark gives exact combined long-run variance; correct finite-L centering
+
+The previous Markov diagnostic contained an exponent typo in the centering of R. Since \(E(X_{t-1}X_{t-h})=a^{h-1}\), the correct expression is
+\[
+R_{t,L}=\frac a{\sqrt L}\sum_{h=2}^{L}
+\{X_{t-1}X_{t-h}-a^{h-1}\}.
+\]
+The previously stated limiting variance of R is unchanged.
+
+For the symmetric binary Markov chain, the transition increments \(Z_t=X_tX_{t-1}\) are iid with mean a. Writing each lag product as a product over an interval of Z's yields, for interval lengths h,k, covariance \(a^{|I\triangle J|}-a^{h+k}\). Summing over relative shifts and then over lag pairs gives
+\[
+f_d=a^d\left(d+1+\frac{2a^2}{1-a^2}\right),\qquad d=|h-k|,
+\]
+and the limiting long-run variance of the normalized full lag score is
+\[
+\sigma_Y^2=f_0+2\sum_{d≥1}f_d
+=\left(\frac{1+a}{1-a}\right)^2.
+\]
+The martingale and predictable component variances converge respectively to \((1+a)^2\) and \(a^2(1+a)/(1-a)\). The remaining ordered cross-covariance contribution is \(2a(1+a)/(1-a)^2\), generally nonzero. This is a concrete demonstration that the full D+R long-run variance cannot be obtained by adding only their marginal variances.
+
+**Decision:** preserve the complete D+R score and ordered cross terms. The exact Markov result is a benchmark and a check for future derivations, not a general GMC(4) theorem.
+
+**Next task:** identify sufficient general stationary conditions for uniform-in-L covariance summability and a nondegenerate long-run variance of the lag-product score. Test whether scalar GMC(4) cumulant summability suffices or whether a direct lag-product covariance envelope is necessary. Then resume the local coefficient-freezing and center-grid maximal proof gates. No estimator, bandwidth, lag cutoff, model, bootstrap or implementation is selected. Progress remains 80%.
