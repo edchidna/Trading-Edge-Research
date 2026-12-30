@@ -8826,3 +8826,20 @@ A more plausible candidate, only if supported by the exact flag definitions, is 
 Dependence-justification ranking: (1) direct actual-score dependence assumption (weakest mathematically but unverified); (2) a defined scale-free sufficient candle-feature process (potentially interpretable but blocked by missing formulas); (3) raw-state Markov/Doeblin (stronger); (4) causal GMC plus threshold-margin control (useful for local-law transfer but requires flag regularity).
 
 **Decision/status:** raw OHLC beta mixing is a formal transfer lemma only, not a selected model. Exact flag formulas/lookback remain prerequisite. No feature, data, model, diagnostic, estimate, inference, bootstrap, script, workflow or Pine code changed; progress remains 80%.
+
+
+## 2026-12-31 — Decision: add non-stationary relative-CLT and multiplier-bootstrap route
+
+New source: Nicolai Maximilian Palm (2026), *Bootstrap methods and relative central limit theorems for non-stationary time series*, LMU Munich dissertation (submitted 1 June 2026; defended 13 October 2026), based partly on Palm & Nagler (2025), arXiv:2505.02197, and Palm & Nagler (2024), AISTATS.
+
+**Theorem 8.1.1** supplies a finite-dimensional relative CLT for non-stationary beta-mixing triangular arrays. For fixed d, bounded \(\gamma>2\) moments, normalized absolute covariance sums \(k_n^{-1}\sum_{i,j}|\operatorname{Cov}(X_{n,i}^{(r)},X_{n,j}^{(s)})|\le K\), and \(k_n\beta_n(k_n^\alpha)^{(\gamma-2)/\gamma}\to0\) for some \(\alpha<(\gamma-2)/(2(\gamma-1))\), the centered scaled sum is approximated by a Gaussian sequence with its own n-dependent covariance. No fixed covariance limit is required. For bounded scores, the moment condition is automatic; the thesis's \(\gamma=4\) example gives polynomial beta-decay exponent \(\rho>6\) as sufficient. Geometric beta mixing is stronger.
+
+Apply this to local weights by setting \(a_{n,i}=m_nw_{n,i}\), uniformly bounded when \(\max_i|w_{n,i}|=O(1/m_n)\), and using the local support length \(k_n\asymp m_n\). The natural target is the exact local weighted expectation \(\theta_{n,j}=\sum_iw_{n,i,j}E[F_{n,i}]\). This avoids requiring a frozen covariance limit, but does **not** automatically infer a pointwise frozen moment \(g(u_j)\); that interpretation still needs local smoothness/bias control. For a finite J, apply the 36-dimensional result centerwise and Bonferroni across center-units, with no cross-center independence assumption.
+
+The same thesis's Proposition 9.2.1 and Example 9.2.2 establish a multiplier bootstrap for non-stationary beta-mixing arrays under the stronger weighted relative-CLT conditions, multiplier covariance-locality and mixing restrictions. Example 9.2.2 uses overlapping block multipliers formed from i.i.d. exponential increments. This supersedes the previous blanket statement that the available multiplier-bootstrap literature is only stationary.
+
+**Practical limitation:** Proposition 9.3.1 additionally requires an estimator of the time-varying coordinate means \(E[F_{n,i}]\) with uniform MSE \(o(\nu_n(\epsilon)^{-1})\), plus relative compactness. Estimating arbitrary drifting means from one path is not automatic. A local-constant estimate does not meet this condition without further smoothness or a justified local approximation.
+
+**Updated candidate ranking:** (1) local-window relative CLT + centerwise multiplier max with outer Bonferroni, if the local-window estimand and mean-centering conditions are acceptable; (2) centerwise Gaussian max + outer Bonferroni under prior HAC/local-stationarity conditions; (3) scalar Bonferroni; (4) piecewise-local only with independent regime justification. Do not replace the existing preferred route yet.
+
+**Decision/status:** accept the relative-CLT and multiplier theorem as a serious conditional alternative, not an implementation decision. Remaining gates: actual score definitions, dependence envelope, exact weights, acceptability of local-window expectation as estimand, and time-varying mean-estimator MSE. No data, diagnostics, estimates, intervals, multiplier draws, bootstrap, scripts, workflows, model or Pine code changed; progress remains 80%.
