@@ -11235,3 +11235,39 @@ A nondegenerate scalar Gaussian limit would additionally require \(\sum_r\gamma(
 **Limitations:** this is a covariance result, not a CLT. A Gaussian limit still requires a valid quadratic-form/block or martingale approximation and Lindeberg/block conditions. It is scalar, unit-lag-weight, stationary. The multivariate cross-flag score, nonconstant lag tapers, locally stationary coefficient arrays, DATA-01 segment-safe windows, and uniform-in-center Gaussian approximation remain open. GMC(4) must be checked against the stated three-index cumulant summability theorem/conditions, rather than assumed to imply it without verification.
 
 **Next task:** (1) verify precisely whether the cited GMC(4) cumulant theorem yields the required absolute three-index sum for the flag process; (2) extend the covariance expansion to the finite multivariate cross-flag score vector; (3) combine this row bound with the local square-root kernel coefficient metric; and (4) keep the Gaussian/block approximation and center-grid maximum as separate gates. No estimator, kernel, bandwidth, lag cutoff, model, bootstrap or implementation is selected. Overall progress remains 80%.
+
+
+## 2026-12-30 — GMC(4) implication verified; finite-vector cross-flag covariance extension
+
+The pending literature check is resolved for the stationary case. Shao and Wu (2007), Lemma A.1 and the proof of Lemma A.2, show that GMC(4) gives absolute summability of the fourth-order cumulants over the three relative time indices. Their Remark 4.2 explicitly states that condition (A5), absolute cumulant summability through order four, follows under GMC(4); their Remark 3.1 explains the moment upgrade. For bounded binary flags the required fourth-plus moments are automatic. GMC(4) also implies GMC(2), giving geometrically decaying and hence absolutely summable autocovariances. Thus **if the stationary flag process itself is causal GMC(4)**, both assumptions in the preceding full-score covariance calculation are satisfied. This is a conditional theorem implication, not evidence that the wick flags have GMC(4).
+
+The scalar covariance expansion extends to a finite-dimensional jointly stationary flag vector \(X_t=(X_t^1,\ldots,X_t^p)'\) under a joint vector GMC(4) representation. For score coordinate (a,b), define
+\[
+Y_{t,L}^{ab}=L^{-1/2}\sum_{h=1}^{L}
+\{X_t^aX_{t-h}^b-E(X_t^aX_{t-h}^b)\}.
+\]
+For two coordinates (a,b),(c,d), the covariance expansion is
+\[
+\operatorname{Cov}(X_0^aX_{-h}^b,X_r^cX_{r-k}^d)
+=\operatorname{cum}(X_0^a,X_{-h}^b,X_r^c,X_{r-k}^d)
++\gamma_{ac}(r)\gamma_{bd}(r-k+h)
++\gamma_{ad}(r-k)\gamma_{bc}(r+h),
+\]
+where \(\gamma_{ij}(r)=\operatorname{Cov}(X_0^i,X_r^j)\). Joint fourth-cumulant summability and absolute summability of every cross-autocovariance sequence give the same uniform-in-L covariance-row bound for every fixed finite collection of score coordinates.
+
+For unit lag weights, the first pairing converges to
+\[
+\left(\sum_r\gamma_{ac}(r)\right)
+\left(\sum_r\gamma_{bd}(r)\right),
+\]
+while the second pairing vanishes by the same h+k dominated-convergence argument; the fourth-cumulant contribution is O(1/L). Thus the limiting long-run covariance between score coordinates (a,b) and (c,d) is the product of the corresponding long-run cross-covariances. This supplies a finite-dimensional covariance limit, though not yet a Gaussian limit.
+
+**Critical qualification:** this requires a *joint* vector causal GMC(4) coupling for the entire finite flag vector, not merely separate marginal GMC statements. If the flags are threshold functions of a common underlying candle/innovation process, the required coupling must be established for the vector together. The exact eight flag definitions, threshold-margin anti-concentration, and near-zero-range convention remain unavailable, so this premise is not verified for the project.
+
+**What is now closed conditionally:** for stationary scalar or finite-vector flags satisfying joint GMC(4), the full normalized unit-weight lag-product score has a uniformly bounded covariance row sum and an explicit limiting long-run covariance. The predictable component and its ordered cross terms are included automatically.
+
+**Still open:** Gaussian/block approximation for the growing-L quadratic score; nonconstant lag tapers; locally stationary time-varying coefficients and local bias; DATA-01 full-support segment interiors; uniform-in-center maximum/chaining; and the actual flag GMC(4) proof. Shao–Wu's frequency-supremum theorem is not a local-time-center band theorem.
+
+**Next task:** derive a joint threshold-flip coupling bound for the complete finite flag vector from the underlying candle approximation, including the range-away-from-zero or explicit ratio-margin condition. Then use it to verify uniform local covariance continuity across DATA-01-valid segment interiors. Keep the pointwise Gaussian approximation and uniform-center maximum as separate gates. No formula, flag convention, estimator, kernel, bandwidth, lag cutoff, bootstrap or implementation is selected. Overall progress remains 80%.
+
+**Reference:** Shao and Wu (2007), *Asymptotic Spectral Theory for Nonlinear Time Series*, Annals of Statistics 35(4), 1773–1801, DOI 10.1214/009053606000001479, especially (3.1), Remark 3.1, Remark 4.2, Lemma A.1 and Lemma A.2.
