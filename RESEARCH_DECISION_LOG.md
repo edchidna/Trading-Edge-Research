@@ -7469,3 +7469,39 @@ The shared-endpoint decomposition's O(eta^{1/4}+sqrt(eta log(1/eta))) bound requ
 **Corrected decision status:** retain the sharper expression only as a conditional common-coupling candidate. Do not claim it establishes a uniform-in-L Wu–Shao Dini modulus. The direct triangle bound O(L) remains the only unconditional bound for their full supremum definition. A valid route would require a covariance envelope uniform under the close-block coupling class, or a new proof that adapts the Wu–Shao martingale argument directly to the natural common-innovation coupling and growing L.
 
 No uniform-in-L FCLT or maximal inequality is claimed. No implementation decision is made; overall progress remains 80%.
+
+
+## 2026-12-30 — Decision: use direct common-filtration martingale approximation for growing L
+
+**Decision recorded:** pursue a martingale approximation of the full lag aggregate under its natural common-innovation filtration, rather than requiring the full Wu–Shao stochastic-Dini supremum over arbitrary close block couplings.
+
+For a centered bounded frozen flag coordinate, define
+\[
+Y_{t,L}=L^{-1/2}\sum_{h=0}^{L}w_h
+\{X_tX_{t-h}-E(X_tX_{t-h})\}.
+\]
+A sufficient projective-coefficient envelope to establish is
+\[
+\theta_{j,4}(L)=\sup_t\|\mathcal P_0Y_{t,L}\|_4
+\le C\rho^j+C L^{-1/2}\mathbf1_{1\le j\le L}
++C\rho^{j-L}\mathbf1_{j>L}.
+\]
+Its tail sum has squared sum O(L²). Wu (2007), Theorem 1(ii) at q=4, then gives a stationary frozen-score martingale approximation remainder O(L) in L4. Negligibility relative to the natural \(\sqrt m\) score scale follows under the conservative sufficient condition
+\[
+L=o(\sqrt m),\qquad m=Nb.
+\]
+This is stronger than the earlier L=o(m) condition, and is not known to be necessary.
+
+**Separate bracket conditions:** to obtain a martingale CLT, also establish uniformly: (i) local martingale increments \(D_s=\sum_t c_{m,t}(u)\mathcal P_sY_{t,L}\) have bounded L4 norm after grouping shared-endpoint terms; (ii) predictable variance terms \(V_s=E(D_s^2\mid\mathcal F_{s-1})\) have covariance row sum O(L); and (iii) the normalized expected bracket converges to the local long-run variance. These imply bracket fluctuation O_p(\sqrt{L/m}) and Lindeberg via \(m^{-2}\sum_sE|D_s|^4=O(1/m)\). The increment and bracket bounds are proof obligations; GMC(4) alone has not been shown to imply them.
+
+**Compatible rates:** combining L^3/m→∞ (lag taper bias), L=o(√m) (martingale approximation), and m=Nb with b=N^{-alpha}, L=N^lambda gives
+\[
+(1-\alpha)/3<\lambda<(1-\alpha)/2.
+\]
+This interval is nonempty for 0<alpha<1. The previous illustrative alpha=0.4, lambda=0.25, r=4/5 example satisfies the stricter lag interval and the earlier bias/centering exponent checks. It is only an existence witness, not a selected setting.
+
+**Limits:** the projective envelope, grouped increment bound, predictable-bracket row sum, frozen-to-actual triangular-array transfer, and uniform-in-u maximal result remain unproved. Exact wick flag formulas remain unavailable. Segment support remains DATA-01-safe only; no invalid candle or missing slot may be bridged. No estimator, kernel, bandwidth, lag cutoff or inference method is selected. Overall research progress remains 80%.
+
+**Next task:** prove the projective-coefficient envelope by exactly decomposing \(\mathcal P_0(X_tX_{t-h})\) into current-endpoint, lagged-endpoint and remote terms. Group shared past partial sums before taking norms. Determine whether geometric GMC(4) suffices or whether GMC(8)/a separate fourth-moment condition is needed for the bracket.
+
+**Reference:** Wu (2007), *Strong Invariance Principles for Dependent Random Variables*, Annals of Probability 35(6), 2294–2320, DOI 10.1214/009117907000000060, Theorem 1(ii), equations (2)–(3). The cited theorem is stationary; the growing-L envelope is a separate project derivation.
