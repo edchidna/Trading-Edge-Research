@@ -6948,3 +6948,25 @@ Theorem 2.6's consistency is local in time around each fixed u and is not a unif
 **Next task:** assess whether the actual 36-dimensional score vector admits a locally stationary Bernoulli-shift representation with summable functional-dependence measures. Determine whether it yields both uniform local-centering rates and pointwise matrix local-periodogram consistency at zero. Continue the independent pointwise growing-lag and centering proof for the Casini-compatible square-root HAC candidate.
 
 **Status:** no representation, estimator, bandwidth, centering method, data run, inference, script, workflow or Pine code approved or changed. Research progress remains 80%.
+
+
+## 2026-12-30 — Thresholded wick flags under functional dependence
+
+**Target clarification:** the relevant 36-vector is (X_t=(J_{1t},\ldots,J_{8t},J_{1t}J_{2t},\ldots,J_{7t}J_{8t})\), formed from eight synchronized binary wick-presence flags and their 28 unordered pair products.
+
+**Conditional representation:** if the raw candle/price-feature vector is a locally stationary Bernoulli shift driven by iid innovations, and each flag is a fixed measurable threshold function of a finite block of raw observations, then the flag vector and all 28 products inherit a Bernoulli-shift representation. This does not establish the representation for observed OHLC history; no such model has been justified for BTC, ETH, BNB or SOL.
+
+**Threshold effect:** thresholding does not automatically preserve the raw process's functional-dependence decay. A sufficient anti-concentration/margin condition around each decision boundary, combined with an Lq coupling bound for the raw score, yields
+\[
+P(1\{S_t>c\}\ne1\{S_t^*>c\})
+\le C\epsilon^\alpha+\epsilon^{-q}E|S_t-S_t^*|^q.
+\]
+Optimizing epsilon gives a slower dependence rate for the binary flag. Pair products preserve the order by the inequality (|J_aJ_b-J_a^*J_b^*|\le |J_a-J_a^*|+|J_b-J_b^*|). These are conditional bounds; the actual wick formulas and boundary anti-concentration have not been checked.
+
+**Literature fit:** Phandoidaen and Richter (2022), EJS 16, 3385–3429, DOI 10.1214/22-EJS2023, explicitly handle locally stationary Bernoulli shifts and nonsmooth function classes. Assumptions 2.2–2.7 include functional-dependence compatibility, an L2 perturbation/anti-concentration condition, local stationarity and variance/weight regularity. Theorem 2.8 gives functional convergence for the specified class; Corollary 2.11 demonstrates scalar threshold indicators under Lipschitz conditional/marginal distribution functions and polynomial dependence decay. The local result is at a fixed rescaled time and does not supply our uniform-in-time 36-coordinate SCB.
+
+**Decision:** retain this as a conditional route for pointwise local means of the 36-vector, not as proof of a local spectral estimator, growing-lag HAC consistency or simultaneous bands. Require the exact eight wick definitions before deriving a flag-specific margin assumption. Do not infer innovation structure or anti-concentration from boundedness or from one historical sample.
+
+**Next task:** retrieve/freeze the exact eight wick-presence formulas and their finite input windows from the governing research notes; derive the threshold-boundary margin requirements for each; assess whether the induced functional-dependence decay satisfies the Phandoidaen–Richter conditions. Keep local LRV estimator proofs separate.
+
+**Status:** no representation, threshold-margin assumption, estimator, bandwidth, centering rule, data run, inference, script, workflow or Pine code approved or changed. Research progress remains 80%.
