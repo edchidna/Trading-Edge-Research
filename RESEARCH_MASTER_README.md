@@ -8670,3 +8670,70 @@ For a normalized kernel this factor is asymptotically \(R(K)/(nb)\), with \(R(K)
 6. **Kernel and data assumptions:** require S_2>0, regular observation spacing, and sufficient kernel regularity. The finite-state mixing assumptions remain conditional; the Markov property of the actual OHLC-derived flag vector has not been established.
 
 **Candidate conclusion:** this common-S_2 weighted-sequence form resolves the algebraic PSD concern exactly and has the right interior first-order covariance scaling. It is a stronger candidate than the earlier lag-specific-normalization form. It is not yet selected, and no bandwidth, lag cutoff, boundary rule, segment eligibility rule, data run, inference, or Pine implementation is authorized or changed. The next proof task is the uniform growing-lag overlap bound together with estimated-centering control for this exact sequence.
+
+
+## 2026-12-30 — Square-root localization refinement
+
+**Refinement to the preceding common-normalization candidate.** The K_i-weighted sequence has exact PSD, but its estimated-centering expansion aligns less directly with the local-mean normal equation. A square-root localization sequence is a cleaner candidate and should be analyzed first. This refinement supersedes the preceding K_i/S_2 form as the *preferred proof candidate*, but it is still not selected or approved.
+
+Let a_i(u)=sqrt(K_i(u)), where K_i is nonnegative and the zero-extended a(x)=sqrt(K(x)) is compactly supported and Lipschitz. Define
+\[
+\widehat g(u)=\frac{\sum_iK_i(u)F_i}{S_1(u)},\quad
+S_1(u)=\sum_iK_i(u)=\sum_i a_i(u)^2,
+\quad
+Z_i(u)=a_i(u)\{F_i-\widehat g(u)\}.
+\]
+Use the same Bartlett Toeplitz matrix B_L=[w_{i-j}] and common denominator S_1:
+\[
+\widehat\Omega_L^{1/2K}(u)=
+\frac{1}{S_1(u)}\sum_{i,j}w_{i-j}Z_i(u)Z_j(u)'.
+\]
+This is exactly PSD by the same quadratic-form argument. For fixed h, its population lag factor is
+\[
+\frac{\sum_i a_i(u)a_{i+h}(u)}{S_1(u)}\longrightarrow1,
+\]
+so it has the desired fixed-lag covariance normalization. The covariance plug-in for the local mean remains
+\[
+\widehat V(u)=\frac{S_2(u)}{S_1(u)^2}
+\widehat\Omega_L^{1/2K}(u),\qquad
+S_2(u)=\sum_iK_i(u)^2.
+\]
+For an interior regular grid, this factor tends to \(R(K)/(nb)\) when \(\int K=1\).
+
+### Uniform overlap bound
+
+Put m=nb and let the rescaled grid spacing be 1/m. If a(x)=sqrt(K(x)) is compactly supported, Lipschitz and nonzero in L2, then S_1 is bounded below by c m for an interior point and sufficiently large m. For shift d=h/m,
+\[
+\left|\sum_i a(x_i)a(x_i+d)-\sum_i a(x_i)^2\right|
+\le \sum_i |a(x_i)|\,|a(x_i+d)-a(x_i)|
+\le C m|d|=C h.
+\]
+The compact support gives O(m) contributing grid points, and Lipschitz continuity gives |a(x+d)-a(x)|≤Lip(a)|d|. Consequently,
+\[
+\sup_{0\le h\le L}
+\left|
+\frac{\sum_i a_i a_{i+h}}{S_1}-1
+\right|
+=O\!\left(\frac{L}{nb}\right)
+\]
+for the interior regular-grid setup. This supplies the previously missing elementary overlap control under the stated kernel conditions. It does not by itself bound all local-time drift or finite-array terms.
+
+### Why square-root weights improve the centering algebra
+
+Let e_i=F_i-\widehat g(u). The local-mean normal equation is exact:
+\[
+\sum_i a_i(u)^2e_i=\sum_iK_i(u)\{F_i-\widehat g(u)\}=0.
+\]
+In the Bartlett quadratic form, the linear centering cross term involves
+\[
+A=\sum_i a_i e_i\,(B_La)_i.
+\]
+If the convolution B_La is close to c_La over the effective support, then
+\[
+A=c_L\sum_i a_i^2e_i+
+\sum_i a_ie_i\{(B_La)_i-c_La_i\}
+=\sum_i a_ie_i\{(B_La)_i-c_La_i\}.
+\]
+The leading term cancels exactly by the normal equation. This is structurally better than the K_i-weighted sequence, whose analogous leading term involves \(\sum_iK_i^2e_i\), not the local-mean normal equation. It does **not** yet prove the centering remainder is negligible: a uniform bound on the convolution approximation, including support edges and the growing cutoff, and a stochastic bound on the residual-weighted remainder are still required. The quadratic centering term must also be bounded.
+
+**Updated candidate ranking:** analyze the square-root localization sequence first; retain the K_i/S_2 sequence as a valid PSD alternative, not the lead candidate. The overlap error is now explicitly bounded by O(L/(nb)) under compact support, Lipschitz square-root kernel and regular interior grid. No estimator is selected. No numerical bandwidth or lag cutoff, boundary method, segment rule, data run, inference, or Pine implementation is selected or changed.
