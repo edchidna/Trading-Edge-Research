@@ -13523,3 +13523,33 @@ This hybrid supersedes the block-diagonal-across-centers plug-in max as the pref
 4. Piecewise-local inference: structural alternative only for independently justified regime changes; it may be combined with either of the first two calibration methods.
 
 The fixed-grid pointwise CLT, target-bias control, covariance consistency, positive marginal variances, and DATA-01 support eligibility remain mandatory. No Gaussian draws, critical values, intervals, bootstrap or estimates were computed; no grid or alpha allocation was selected.
+
+
+## 2026-12-31 — Dependence-transfer refinement: raw OHLC beta mixing passes through threshold flags without a margin condition
+
+A useful distinction separates **mixing transfer** from **local-law approximation**.
+
+Suppose the raw OHLC vector process \(C_{n,t}\) has a uniform geometric absolute-regularity envelope over each admissible local array:
+\[
+\beta_C(k)\le C_\beta\rho^k.
+\]
+If the complete flag vector at time t is any deterministic measurable function of a fixed finite raw-data window,
+\[
+J_{n,t}=\Phi(C_{n,t},C_{n,t-1},\ldots,C_{n,t-r_*}),
+\]
+then its sigma-fields are sub-sigma-fields of the corresponding raw OHLC sigma-fields. By monotonicity of absolute-regularity coefficients under measurable transformations,
+\[
+\beta_J(k)\le \beta_C((k-r_*)_+)
+\]
+up to the coefficient convention and finite initial lags. Products of flags and the 36 bounded moment scores are also measurable functions of the same finite window, so they inherit the same geometric tail after the fixed shift.
+
+**No threshold-margin or anti-concentration condition is needed for this mixing-transfer step.** This remains true for discontinuous indicator thresholds and does not require Lipschitz wick ratios. The exact flag formulas are still needed to establish that the transformation is a fixed finite-window map and to determine r_*.
+
+Do not confuse this with the separate **local-law/frozen-target** step. Uniform beta mixing of raw OHLC controls dependence but does not imply that the time-varying distribution of OHLC changes smoothly with u. To approximate the local flag mean/covariance by a frozen target, one still needs either:
+1. a direct smoothness/local covariance approximation assumption on the flag-score array; or
+2. a raw-process TV coupling/local-kernel perturbation strong enough to control arbitrary measurable flag transformations; or
+3. an Lp/physical-dependence coupling plus a threshold-margin/small-range condition to control flag flips.
+
+Thus the anti-concentration gate can be removed from the dependence assumption if raw OHLC beta mixing is justified, but not automatically from the local-stationarity/bias gate. GMC of the raw process alone does not yield a threshold-flag GMC rate without additional regularity; beta mixing data processing is the cleaner route when available.
+
+**Decision/status:** add raw OHLC uniform geometric beta mixing as an alternative sufficient dependence justification for the pointwise CLT and HAC covariance-row bounds. It is weaker in transformation regularity than the causal GMC-to-flag route, but still an unverified population assumption for crypto OHLC. Exact flag formulas/lookback and the separate local-law smoothness condition remain unresolved. No data diagnostics, estimates, inference, bootstrap, scripts, workflows, model or Pine code changed; progress remains 80%.
