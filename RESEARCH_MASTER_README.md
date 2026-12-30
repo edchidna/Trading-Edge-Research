@@ -12947,3 +12947,42 @@ Neither Dobrushin contraction nor time-Lipschitz kernels imply a positive long-r
 This condition cannot be checked without the exact 36 score definitions and their state representation. Duplicate flags, deterministic products, constants, or coboundary coordinates may still make the long-run covariance singular even under rapid mixing. Keep nondegeneracy as a separate unresolved, statistic-specific proof gate.
 
 **Decision/status:** accept the general-state frozen covariance smoothness and aggregate local-array approximation as conditional derivations under the explicit assumptions above. They replace the generic O(L_n/n) aggregate-drift premise only when the two-sided block-contraction, local support, initialization/burn-in and segment conditions are verified. Keep variance nondegeneracy unresolved and score-specific. The actual raw-state Markov representation, uniform contraction, TV-Lipschitz kernels, exact wick flags/lookback and positive innovation-variance condition remain unverified. No data, scripts, workflows, models, estimates, inference, bootstrap or Pine code changed; progress remains 80%.
+
+
+## 2026-12-31 — Refinement: long-run variance nondegeneracy is a Poisson non-coboundary condition
+
+Under the same uniformly geometrically contracting frozen Markov kernel \(P_u\), every bounded centered score coordinate has a bounded Poisson solution
+\[
+g_u-P_ug_u=f-\pi_u f,
+\qquad
+g_u=\sum_{k=0}^{\infty}P_u^k(f-\pi_u f),
+\]
+where convergence is in the bounded-function norm after centering. For a stationary frozen chain, define
+\[
+D_t=g_u(S_t)-P_ug_u(S_{t-1}).
+\]
+Then \(D_t\) is a martingale difference and
+\[
+f(S_{t-1})-\pi_u f
+=D_t+g_u(S_{t-1})-g_u(S_t).
+\]
+The telescoping term is negligible in normalized partial sums, so the long-run covariance is the martingale innovation covariance:
+\[
+\Omega(u)
+=E_{\pi_u}\!\left[
+\operatorname{Var}_{P_u(S,\cdot)}\{g_u(S')\}
+\right].
+\]
+For the vector score, apply this coordinatewise and retain the full conditional covariance matrix.
+
+This gives an exact criterion under the stated Poisson/martingale approximation conditions:
+- \(\Omega_{jj}(u)>0\) iff coordinate j's Poisson solution has nonzero conditional innovation variance on a set of positive \(\pi_u\)-measure;
+- \(\Omega(u)\) is positive definite iff no nonzero linear combination of the score coordinates has zero conditional innovation variance, equivalently no such combination is a Markov coboundary in this decomposition.
+
+This is more precise than requiring a generic positive conditional variance of the raw score itself: the relevant innovation is that of the **Poisson solution**, not necessarily the one-step variance of \(f(S_t)\).
+
+The preceding summable covariance-Lipschitz result also implies that \(\Omega(u)=\sum_{h\in\mathbb Z}\Gamma_h(u)\) is Lipschitz, hence continuous. Therefore, on a compact inference domain \(\mathcal U\), pointwise positive definiteness at every u implies a uniform eigenvalue floor \(\inf_{u\in\mathcal U}\lambda_{\min}\{\Omega(u)\}>0\). The coordinatewise analogue holds if every used diagonal entry is positive at every u. This compactness shortcut does not establish pointwise positivity; it only converts a verified pointwise non-coboundary condition into a uniform bound.
+
+**Project limitation:** none of these conditions can currently be checked for the 36 binary/product coordinates because their exact definitions and the valid raw-state transition model are not established. Constant, duplicate, or algebraically dependent coordinates may create a zero-variance combination; dependence alone is not enough to conclude singularity, but it makes the rank/non-coboundary audit necessary. A max-type method may require only the coordinatewise condition, subject to its Gaussian approximation theorem.
+
+**Status:** accept the Poisson non-coboundary characterization and compact-domain continuity implication as conditional mathematical refinements. Do not claim the project's variance floor is verified. No score definitions, state model, data, estimates, inference, scripts, workflows or Pine code changed; progress remains 80%.
