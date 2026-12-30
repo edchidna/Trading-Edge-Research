@@ -9942,3 +9942,74 @@ Do not select a kernel, bandwidth, lag cutoff, or estimator. The uniform-in-time
 **Next proof task:** establish a uniform-in-u maximal bound for the square-root Bartlett matrix estimator over the segment-interior domain, including the entropy/grid cost, 36-dimensional entrywise maximum, and possible segment-count contribution. Determine whether the pointwise rate survives the required supremum without changing the estimator.
 
 **References:** Shao and Wu (2007), *Asymptotic Spectral Theory for Nonlinear Time Series*, Annals of Statistics 35(4), 1773–1801, DOI 10.1214/009053606000001479, Lemmas A.1–A.2. Yang and Zhou (2022), *Spectral Inference under Complex Temporal Dynamics*, JASA 117(537), 133–155, DOI 10.1080/01621459.2020.1764365, Definitions 2.1–2.3 and Theorems 4.1–5.1. The estimator-specific variance, overlap and centering calculations here are conditional derivations.
+
+
+## 2026-12-30 — Uniform-in-time maximal bound: grid reduction and the missing concentration step
+
+### 1. Deterministic regularity of the estimator in its time index
+
+For the square-root Bartlett estimator, assume \(a(x)=\sqrt{K(x)}\) is compactly supported and Lipschitz, K is nonnegative, and the local denominator satisfies \(S_1(u)\asymp m=Nb\) uniformly on the admissible segment-interior domain. Since each binary observation is bounded, the weighted local mean is bounded and Lipschitz in u at scale 1/b. The quadratic form contains O(mL) nonzero time-lag pairs. Differentiating its weights and common denominator therefore gives the deterministic bound
+\[
+\sup_{u\ne v}
+\frac{\|\widehat\Omega_L(u)-\widehat\Omega_L(v)\|_{\max}}{|u-v|}
+\le C L/b,
+\]
+provided the support/denominator remains regular between u and v. The same bound holds for its expectation. This is a bound on the estimator as a function of its center; it does not require the binary observations themselves to vary smoothly with u.
+
+Consequently, a grid with spacing
+\[
+\Delta_u\asymp \frac{b\,\epsilon_N}{L}
+\]
+approximates the full supremum to within O(epsilon_N). Taking \(\epsilon_N\) at the target stochastic scale \(\sqrt{L/m}\) gives a grid cardinality of order
+\[
+M_N=O\!\left(\frac{L}{b}\sqrt{\frac{m}{L}}\right)
+=O\!\left(\frac{\sqrt{mL}}{b}\right).
+\]
+For polynomial b and L, \(\log M_N=O(\log N)\). The 36-dimensional matrix maximum adds only a fixed factor 36².
+
+### 2. What a union bound would deliver — conditional on concentration
+
+If, at every grid point and uniformly over segment interiors, the centered estimator obeyed a Bernstein-type inequality
+\[
+P\left(\|\widehat\Omega_L(u)-E\widehat\Omega_L(u)\|_{\max}>x\right)
+\le C_0\exp\left[-c_0
+\frac{m x^2}{L+Lx}\right],
+\]
+then a union bound over the grid and matrix entries, plus deterministic interpolation, would give
+\[
+\sup_{u\in\mathcal U_N}
+\|\widehat\Omega_L(u)-E\widehat\Omega_L(u)\|_{\max}
+=O_p\!\left(
+\sqrt{\frac{L\log M_N}{m}}
++\frac{L\log M_N}{m}
+\right).
+\]
+For \(L\log M_N/m\to0\), this is the pointwise rate with a \(\sqrt{\log M_N}\) factor. This is the desired candidate maximal rate, not a result established by the covariance row-sum bound alone.
+
+### 3. Why second-order covariance summability is insufficient
+
+The earlier row-sum condition proves a variance bound O(L/m) at a fixed u. It does not supply exponential tails, high moments uniformly in L, or control of the maximum over a growing grid. A second-moment union bound would introduce a factor M_N and is generally too crude.
+
+Wu and Shao (2004), Proposition 1, give an exponential inequality for bounded additive functionals of a stationary iterated-random-function process when
+\[
+\sup_x\sum_{n\ge0}|E[g(Y_n)\mid X_0=x]|<\infty.
+\]
+This is relevant because a lag-product aggregate is a bounded function of a finite observation block. However, in our application the block length grows with L and the functional is a sum of L lag products. Their proposition does not state that its constants remain uniform in this growing L. We therefore cannot quote it as the needed Bernstein inequality.
+
+A sufficient route would be a martingale approximation for the entire lag-aggregated score process whose predictable quadratic variation is O(mL) and whose increments are O(L), uniformly in L and local center. Freedman's inequality would then yield the displayed Bernstein scale. The existing covariance row bound controls unconditional variance but does not prove this predictable-variation bound or the required martingale approximation.
+
+Alternative route: establish uniform high-order cumulant/moment inequalities for the lag-aggregated score, with constants controlled as L grows, then apply a high-moment grid bound. GMC(4) alone is not enough for arbitrary high moments; stronger GMC(q) or a suitable bounded-process concentration theorem may be needed.
+
+### 4. DATA-01 segments and the supremum domain
+
+Define \(\mathcal U_N\) to contain only centers whose entire local kernel window and all lag extensions up to L lie inside one DATA-01-valid segment, and for which \(S_1(u)\ge c m\). No pair or dependence chain is allowed to bridge a missing/invalid candle. The deterministic grid is constructed separately over these admissible intervals. If the number of valid segments is S_N, a union bound contributes \(\log S_N\) to the grid complexity; the observed S_N=43 is a fixed-sample integrity fact, not an assumption that the asymptotic segment count is fixed. Short segments with no admissible centers are excluded rather than patched.
+
+### 5. Research decision and next task
+
+**Decision:** the supremum problem splits cleanly into (i) deterministic time-index Lipschitz control of the weighted estimator, which reduces the continuum to a grid of logarithmic size under polynomial rates, and (ii) a stochastic concentration/maximal inequality for the lag-aggregated score. The latter is not implied by the current second-order covariance row bound. The pointwise O_p(\sqrt{L/m}) result therefore does not yet extend to a uniform-in-u result.
+
+Record a candidate sufficient route: a uniform martingale approximation with predictable quadratic variation O(mL) and increments O(L), or an equivalent uniform Bernstein/high-moment inequality for the aggregate lag score. Wu–Shao's fixed-block exponential inequality is relevant background but its constants for a block/function growing with L must be derived.
+
+**Next proof task:** bound the martingale projection coefficients and predictable quadratic variation of the full lag-aggregated score under uniform GMC and bounded binary flags, tracking their dependence on L. Determine whether the required O(mL) variation and O(L) increment bounds follow, or whether a stronger dependence condition is needed. Keep the segment-interior domain explicit.
+
+**References:** Wu and Shao (2004), *Limit Theorems for Iterated Random Functions*, Journal of Applied Probability 41(2), 425–436, DOI 10.1239/jap/1082999076, Proposition 1 and Theorem 3. Yang and Zhou (2022), *Spectral Inference under Complex Temporal Dynamics*, JASA 117(537), 133–155, DOI 10.1080/01621459.2020.1764365, Theorem 5.1 as a comparison for time-uniform spectral concentration under its stronger regularity conditions. The grid and estimator-Lipschitz calculations here are conditional derivations.
