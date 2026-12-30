@@ -9040,3 +9040,41 @@ Theorem 2.6's consistency is local in time around each fixed u and is not a unif
 **Updated assessment:** the spectral candidate has a clean PSD algebra and now a clear normalization, but its exact-zero-frequency, vector, nonzero-mean, and actual-score-process assumptions are unresolved. It remains a competitor, not a selected estimator. Do not claim the 2016 theorem proves a pointwise 36D local LRV estimator for our flags.
 
 **Reference:** Häfner, F. and Kirch, C. (2016), *Moving Fourier Analysis for Locally Stationary Processes with the Bootstrap in View*, Definition 2.4, Assumptions A.1–A.3, Theorems 2.1–2.6, especially Theorem 2.6. https://math.ovgu.de/imst1_media/Publikationen/Preprints/preprint_kirchhaefner16.pdf
+
+
+## 2026-12-30 — Weak-dependence route for local spectral estimation
+
+### Question
+
+Can the local spectral-density-at-zero candidate be justified under weaker nonlinear dependence assumptions, without requiring a locally stationary linear process driven by iid innovations? The comparison target remains the 36-dimensional bounded score vector derived from OHLC data. No new estimator or dependence assumption is approved by this review.
+
+### Findings
+
+1. **Functional-dependence theory is a plausible route for local empirical-process control, not yet a local spectral-estimator theorem.** Phandoidaen and Richter (2022), *Empirical Process Theory for Locally Stationary Processes*, Bernoulli 28(1), 453–480, DOI 10.3150/21-BEJ1351, formulate locally stationary dependence through functional-dependence measures. They establish a functional central limit theorem and maximal inequalities, with applications including uniform convergence rates for nonparametric regression with locally stationary noise. This is relevant to controlling local sums and potentially the local-centering process for bounded nonlinear score vectors. The paper does not directly establish consistency of our local periodogram at frequency zero or a pointwise local long-run covariance estimator for the 36-vector.
+
+2. **The moving-periodogram spectral route still has a representation gap.** Häfner and Kirch's local spectral consistency theory uses a locally stationary linear-process representation with iid innovations and coefficient regularity. A Bernoulli-shift/functional-dependence representation for the score vector would be more flexible for nonlinear features, but transferring their local spectral theorem to that setting requires a separate proof for the matrix periodogram, its fourth-order dependence, frequency smoothing, and local centering. Boundedness of the flags supplies moments, not the required dependence decay or local approximation.
+
+3. **Global spectral consistency is not pointwise local consistency.** The 2022 paper *Convergence of Spectral Density Estimators in the Locally Stationary Framework*, Econometrics and Statistics 24, 94–115, DOI 10.1016/j.ecosta.2020.06.001, proves that standard global kernel spectral estimators converge to the time-averaged spectrum \(\int_0^1 f(u,\lambda)du\). That result does not estimate \(f(u,0)\) at a specified local time u. It cannot be cited as proof for our pointwise local target.
+
+4. **Casini's SLS/cumulant route remains closer to the target but is not a shortcut to local periodogram consistency.** Casini's segmented locally stationary framework assumes summability of local autocovariances and fourth-order cumulants, along with smooth local approximation conditions. It is compatible with non-Gaussian dependence at the level of the stated cumulant conditions and supports a PSD double-kernel HAC estimator for a global time-aggregated covariance target. The cited results do not establish our pointwise local periodogram estimator or its 36-dimensional uniform-in-time inference.
+
+### Consequence for the candidate comparison
+
+- The functional-dependence route may supply tools for local empirical-process bounds and local-mean estimation, if a defensible Bernoulli-shift approximation for the actual score vector can be established.
+- The spectral route would additionally need a theorem or derivation connecting that dependence representation to local Fourier/periodogram covariance, including matrix-valued cross-spectra and low-frequency centering.
+- The Casini route remains the more direct candidate for local covariance-domain HAC, but its pointwise growing-lag estimator proof and estimated-centering control remain unfinished.
+- Neither cited route supports a claim of simultaneous confidence-band coverage for all 36 coordinates over time.
+
+### Current assessment
+
+**Do not promote the local spectral estimator on the basis of weaker-dependence literature alone.** The new functional-dependence results strengthen a possible route for local sums, but do not close the local spectral consistency gap. Keep both PSD candidates open. If a score-vector Bernoulli-shift representation and a local spectral theorem cannot be defended, the spectral candidate should remain descriptive/research-only rather than carry nominal inference claims.
+
+**Next proof task:** determine whether the 36-dimensional score vector can be represented as a locally stationary Bernoulli shift with summable functional-dependence measures, and whether that representation yields (i) uniform local-centering rates and (ii) a pointwise matrix local-periodogram consistency result at zero. In parallel, continue the pointwise growing-lag proof for the Casini-compatible square-root localized HAC estimator. These are theoretical checks only; no data or implementation is authorized.
+
+**References**
+- Phandoidaen, N. and Richter, S. (2022), *Empirical Process Theory for Locally Stationary Processes*, Bernoulli 28(1), 453–480, DOI 10.3150/21-BEJ1351.
+- *Convergence of Spectral Density Estimators in the Locally Stationary Framework* (2022), Econometrics and Statistics 24, 94–115, DOI 10.1016/j.ecosta.2020.06.001.
+- Casini, A. (2023), *Theory of Evolutionary Spectra for Heteroskedasticity and Autocorrelation Robust Inference in Possibly Misspecified and Nonstationary Models*, Journal of Econometrics 235(2), 372–392, DOI 10.1016/j.jeconom.2022.05.001.
+- Häfner, F. and Kirch, C. (2016), *Moving Fourier Analysis for Locally Stationary Processes with the Bootstrap in View*.
+
+**Status:** research comparison only. No dependence representation, estimator, bandwidth, centering method, regime boundary, data run, inference, script, workflow or Pine code was selected or changed.
