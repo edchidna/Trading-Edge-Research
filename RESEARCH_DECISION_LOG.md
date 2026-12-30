@@ -8217,3 +8217,17 @@ The score lemma additionally needs geometric beta mixing of the **joint pair pro
 Counterexample: if (A_t) is iid Bernoulli(1/2), H is one shared Bernoulli(1/2) variable, and (F_t=A_t\oplus H), both marginals are iid but H is recoverable from every pair, so the joint pair is not mixing.
 
 **Decision:** keep both joint-kernel conditions conditional and unverified. No exact flag state can be defined until the eight governing wick flags, their lookbacks, tie rules and zero-range behavior are recovered. No quantization, Markov model, data or code change is authorized or made. Progress remains 80%.
+
+
+## 2026-12-31 — Shared-Doeblin coupling gives a constructive sufficient condition
+
+A common minorization can make the joint coupling route constructive. If all actual and frozen transition kernels satisfy (P(x,\cdot)\ge\varepsilon\nu(\cdot)) for the same fixed measure \(\nu\) and uniform \(\varepsilon>0\), decompose each into the common \(\varepsilon\nu\) component plus a residual kernel. At each step, reset both coordinates to one common draw from \(\nu\) with probability \(\varepsilon\); otherwise maximally couple the residuals.
+
+The pair kernel then has a diagonal minorization of mass \(\varepsilon\), giving geometric absolute regularity. A mismatched pair coalesces on the reset event, so its next mismatch probability is at most \(1-\varepsilon\). From a matched state, if the actual/frozen one-step kernels differ in total variation by at most \(\epsilon_n\), maximal residual coupling gives mismatch probability at most \(\epsilon_n\). Thus
+\[
+e_{s+1}\le(1-\varepsilon)e_s+\epsilon_n,
+\quad
+e_{s+m}\le(1-\varepsilon)^m e_s+\epsilon_n/\varepsilon.
+\]
+
+**Decision:** record this as a concrete but strong sufficient construction for both joint-pair mixing and local mismatch control. It is not established for the project. A deterministic shift-register state may prevent one-step common minorization; a multi-step minorization would need proof. The exact wick flags/lookbacks/edge rules remain unavailable, so no state model can yet be specified. No quantization, data or code changed; progress remains 80%.
