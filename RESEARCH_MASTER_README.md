@@ -9294,3 +9294,59 @@ The square-root Bartlett candidate remains a plausible covariance-domain route b
 **Decision:** retain the estimator as an unselected candidate. Treat the displayed bias/variance orders as conditional proof targets, not established guarantees. Keep the local spectral estimator as a competing route. No estimator, tuning sequence, centering method, model, inference procedure, data run, script, workflow or Pine code was selected or changed. Research progress remains 80%.
 
 **Reference:** Casini (2023), *Theory of Evolutionary Spectra for Heteroskedasticity and Autocorrelation Robust Inference in Possibly Misspecified and Nonstationary Models*, Journal of Econometrics 235(2), 372–392, DOI 10.1016/j.jeconom.2022.05.001; Definition 2.1, Assumptions 3.1–3.2, Lemma 3.1, Section 2.2 and Theorem 3.2.
+
+
+## 2026-12-30 — Physical-dependence conditions versus the growing-lag HAC variance requirement
+
+### 1. What Wu (2009) actually supplies
+
+Wu (2009), *An asymptotic theory for sample covariances of Bernoulli shifts*, defines the causal Bernoulli-shift process \(X_t=g(\ldots,\epsilon_{t-1},\epsilon_t)\) and its innovation-replacement physical-dependence measure \(\delta_p(k)\).
+
+- **Theorem 1 (fixed lag):** for a centered stationary scalar process with \(X_t\in L^4\) and \(\sum_{k\ge0}\delta_4(k)<\infty\), a fixed finite vector of sample covariance statistics has a CLT. Its proof bounds the projection norm of a lag-product using \(\|X_t\|_4\) and the \(\delta_4\) tail.
+- **Theorem 2 (moving lag):** under the same \(L^4\) summability, it establishes a CLT for a fixed-dimensional vector of sample covariances at a sequence of lags \(k_n\to\infty\), with \(k_n/n\to0\). The dimension h in that theorem is fixed; it is not a CLT or variance bound for the sum of all lags from 1 through a growing cutoff L.
+- **Remark 4:** the fixed-lag projection argument extends to polynomial functions of finite blocks, with the physical-dependence summability moment raised to \(2d\) for polynomial degree d. This is useful for fixed-dimensional product/moment statistics. Binary wick flags and their pair-products are bounded, but that fact alone does not establish a causal Bernoulli-shift representation or summability of their physical-dependence coefficients.
+
+The theorem therefore supports a fixed-lag building block, not the proposed local, tapered, 36-dimensional, growing-lag HAC consistency claim. It is important not to over-read Theorem 2: its moving lag is a fixed-size vector of remote covariance lags, not the full HAC sum.
+
+### 2. Boundedness and product-coordinate coupling
+
+Let \(X_t\in\{0,1\}^{36}\) be the proposed bounded coordinate vector, if and when its representation is justified. For coordinates a,b define the lag-product score
+\[
+Q_{t,h}^{ab}=X_{t,a}X_{t-h,b}
+-E(X_{t,a}X_{t-h,b}).
+\]
+Under a common innovation replacement, the elementary binary inequality
+\[
+|xy-x'y'|\le |x-x'|+|y-y'|,\qquad x,y,x',y'\in\{0,1\},
+\]
+implies that the Lp coupling size of a lag-product is bounded by the sum of the coupling sizes of its two factors, evaluated at their respective time offsets. For causal shifts, summing over innovation offsets gives a bound of at most twice the coordinate-level dependence tail, uniformly in h, provided the coordinate-level tail is summable. For a finite vector of 36 coordinates, fixed dimension allows a finite maximum/sum over coordinates without a dimension-growth penalty.
+
+This controls the dependence of each individual lag-product score. It does **not** by itself control the covariance between all pairs of lag-product scores as h and k jointly range up to L.
+
+### 3. The exact aggregate condition that would deliver the desired stochastic order
+
+Write the stochastic part of the local HAC estimate as a weighted sum of the centered lag-product scores. A direct sufficient target is a uniform local score-array covariance bound. For each matrix entry (a,b), require
+\[
+\sup_{u\in\mathcal U}\sup_{|h|\le L_n}
+\sum_{|k|\le L_n}\sum_{r\in\mathbb Z}
+\left|\operatorname{Cov}_u
+  (Q_{0,h}^{ab},Q_{r,k}^{ab})\right|
+\le C,
+\]
+with a constant independent of n and L_n, and an analogous finite bound for the cross-coordinate entries needed for a fixed-dimensional matrix norm. Together with bounded local weights and effective sample size m, this yields variance of the full lag-aggregated entry of order at most \(C L_n/m\), hence stochastic error \(O_p(\sqrt{L_n/m})\). For the nonstationary array, this must hold uniformly over the local windows and regime interiors, with a separately controlled local approximation error.
+
+This condition is intentionally stated on the **lag-product score array**, not merely on the original 36-vector. It makes explicit what the desired HAC rate needs. A fourth-order cumulant expansion of the covariance of two lag-products contains a fourth-order joint cumulant of the original coordinates plus the two cross-pair covariance products (and any mean terms if not centered). Thus one possible route is to prove a sufficiently strong, uniform summability condition for those fourth-order cumulants and pair-covariance products. The exact uniformity in both lag indices and time must be demonstrated; ordinary fixed-lag cumulant summability is insufficient.
+
+### 4. Why summable physical dependence is promising but not yet a complete reduction
+
+The Wu fixed-lag proof uses a projection decomposition and the product inequality to establish summability for each fixed lag score. That is strong evidence that physical dependence is a useful primitive assumption. However, obtaining the aggregate condition above uniformly over a growing two-dimensional lag index set requires an additional argument controlling cross-lag covariance and the triangular-array local weights. A simple Minkowski bound over L individual lag errors generally gives an \(O_p(L/\sqrt m)\) upper bound, not the desired \(O_p(\sqrt{L/m})\). The sharper square-root-L rate requires aggregate covariance control (or an equally strong maximal/martingale argument); it cannot be asserted from coordinate-wise summability alone.
+
+For bounded coordinates, all finite moments exist, so the moment-existence part of standard cumulant arguments is automatic. The difficult parts are the innovation representation, uniform decay after thresholding, time-uniform local-stationarity control, and joint-lag summability. The unknown wick flag definitions leave the first two unverified for this project. DATA-01 segmentation also means that any local window crossing an integrity boundary must be excluded or treated with an explicit segment-specific construction; no stationarity or dependence condition may be allowed to bridge such a boundary.
+
+### 5. Research decision and next step
+
+**Decision:** retain \(\sum_k\delta_4(k)<\infty\) as a useful candidate primitive condition for fixed-lag product statistics under a justified Bernoulli-shift representation. Do not claim that it alone proves the \(O_p(\sqrt{L/m})\) variance rate for the local 36-dimensional HAC estimator. Add the uniform lag-product covariance bound above as an explicit proof obligation. No mixing rate, cumulant rate, innovation representation, estimator, bandwidth, or inference method is selected.
+
+**Next proof task:** derive a transparent sufficient condition on the original vector's coordinate-wise physical-dependence coefficients that implies the required uniform double-lag covariance bound, or show that an additional weighted/summability condition is indispensable. This derivation must keep the 36-dimensional vector fixed, distinguish the 8 marginal flags from the 28 products, and remain conditional until the flag formulas and data-generating representation are recovered.
+
+**Reference:** Wu (2009), *An asymptotic theory for sample covariances of Bernoulli shifts*, Stochastic Processes and their Applications 119(2), 453–467, DOI 10.1016/j.spa.2008.02.008; Section 2.1 Theorem 1 and proof, Section 2.2 Theorem 2, Remark 4.
