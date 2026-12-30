@@ -10924,3 +10924,74 @@ The crude metric diameter O(L) would make the entropy integral scale like L√lo
 **Next task:** calculate the exact functional-dependence coefficients of \(\bar f_L\) under geometric flag GMC, retaining the shared-endpoint grouping. Determine the best possible order of \(V_n(\bar f_L)\); then insert it into Phandoidaen–Richter's finite-class maximal inequality for \(|\mathcal U_n|\asymp1/b\). If the resulting rate is too large, formulate the weakest additional lag-product dependence condition needed. No maximal method is selected.
 
 **References:** Phandoidaen and Richter (2022), *Empirical Process Theory for Nonsmooth Functions under Functional Dependence*, EJS 16, 3385–3429, DOI 10.1214/22-EJS2023; Theorem 2.8, Assumption 2.6(ii), Theorems 4.1 and 4.3, Corollaries 4.2 and 4.5.
+
+
+## 2026-12-30 — Functional-dependence coefficients of the normalized lag-product class
+
+### 1. Exact replacement decomposition
+
+Let X_t be a centered bounded binary flag with causal GMC(4), so its one-innovation replacement coefficient satisfies \(\delta_4(j)≤C\rho^j\). For
+\[
+Y_{t,L}=L^{-1/2}\sum_{h=0}^{L}w_h
+\{X_tX_{t-h}-E(X_tX_{t-h})\},\quad |w_h|≤C,
+\]
+replace innovation \(\epsilon_{t-j}\) by an independent copy and denote the coupled flag by X*. The product difference splits as
+\[
+X_tX_{t-h}-X_t^*X_{t-h}^*
+=(X_t-X_t^*)X_{t-h}
++X_t^*(X_{t-h}-X_{t-h}^*).
+\]
+Group the first term over h before taking norms:
+\[
+L^{-1/2}(X_t-X_t^*)
+\sum_{h=0}^{L}w_hX_{t-h}.
+\]
+If the weighted partial sums have a uniform fourth-moment bound O(√L), Hölder's inequality gives an L2 contribution O(ρ^j), using \(\|X_t-X_t^*\|_4=O(\rho^j)\). This grouping avoids the crude O(√L ρ^j) loss.
+
+For the second term, the replacement at t-j cannot affect X_{t-h} when h>j. For h≤min(j,L), geometric GMC and the triangle inequality give
+\[
+L^{-1/2}\sum_{h=0}^{\min(j,L)}C\rho^{j-h}
+≤\begin{cases}
+C L^{-1/2},&1≤j≤L,\\
+C L^{-1/2}\rho^{j-L},&j>L.
+\end{cases}
+\]
+Consequently, the normalized lag functional has the conditional L2 physical-dependence envelope
+\[
+\boxed{
+\delta_{Y,2}(j;L)
+≤C\rho^j+
+CL^{-1/2}\mathbf1_{1≤j≤L}
++CL^{-1/2}\rho^{j-L}\mathbf1_{j>L}.
+}
+\]
+This requires GMC(4) for the flags and the stated fourth-moment weighted partial-sum bound. It does not follow from boundedness alone.
+
+### 2. Consequence for the Phandoidaen–Richter dependence metric
+
+The tail dependence envelope entering their empirical-process metric is
+\[
+\Delta_L(k):=\sum_{j≥k}\delta_{Y,2}(j;L)
+≤C\rho^k+C\frac{(L-k+1)_+}{\sqrt L}
++C\frac{\rho^{(k-L)_+}}{\sqrt L}.
+\]
+Since \(\|Y_{t,L}\|_2=O(1)\), the resulting dependence seminorm obeys
+\[
+V_L(Y)=\|Y\|_2+
+\sum_{k≥1}\min\{\|Y\|_2,C\Delta_L(k)\}
+=O(L).
+\]
+The order O(L) comes from approximately L indices for which the tail sum is at least constant; it is not removed by the shared-endpoint grouping. The grouping improves the remote term but the lagged-endpoint boundary contributions still accumulate across the growing lag window.
+
+Thus the bounded-V_n version of the Phandoidaen–Richter finite-class maximal corollary is not directly available. Their general chaining theorem can in principle accommodate a growing metric diameter, but its entropy integral and rare-event terms must be evaluated with V_L=O(L) and the score envelope \(\|Y\|_\infty=O(\sqrt L)\). No useful O_p(√log(1/b)) maximum rate has yet been established from those bounds.
+
+### 3. What would improve the rate
+
+A sharper result would need more than ordinary GMC of each flag coordinate. Possible sufficient inputs include:
+- cancellation/summability of the lagged-endpoint replacement sequence beyond the absolute triangle bound;
+- a direct uniform bound on the functional-dependence tail metric \(V_L(Y)\) that is o(L), ideally O(1) or O(log L);
+- or a maximal inequality specialized to quadratic lag sums that uses their covariance/cumulant structure rather than the generic Lipschitz-envelope bound.
+
+These are alternative proof conditions, not assumptions currently accepted for the project. The exact eight wick flag definitions, their threshold-margin anti-concentration, and zero-range convention are still needed to verify the underlying flag GMC premise.
+
+**Conclusion:** the common-innovation decomposition yields an explicit L2 physical-dependence envelope, but the generic empirical-process metric grows O(L). This is the current bottleneck for using a general nonsmooth empirical-process theorem to control the maximum over local centers. The next step is to determine whether the O(L) metric is a genuine worst-case feature or a bound artifact by constructing a simple finite-dependence example and checking the lag-score covariance/maximum directly.
