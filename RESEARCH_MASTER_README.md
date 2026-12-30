@@ -11708,3 +11708,34 @@ Thus a sufficient local-freezing gate is
 provided the uniform covariance envelopes and mixed-cumulant summability actually hold. This is a triangular-array lemma under explicit high-level assumptions, not yet a consequence of the candle data or a proved implication of marginal GMC(4). In particular, the mixed-cumulant condition must be derived for the common-innovation actual/frozen pair, and the discrepancy covariance envelopes must be verified for thresholded wick flags.
 
 **Decision:** adopt this uniform triangular-array statement as the next proof target and sufficient conditional route. Keep the direct weighted covariance-row condition as the formal gate until the assumptions are established from the exact wick definitions and a common-innovation model. The withdrawn endpoint-distance rate remains invalid. No estimator, bandwidth, lag cutoff, wick formula, zero-range convention or implementation is selected. No data or code was changed. Progress remains 80%.
+
+
+## 2026-12-30 — Common-innovation route to uniform mixed fourth-cumulant summability
+
+The explicit mixed fourth-cumulant condition in the triangular-array lemma may be derivable rather than primitive, if the actual and frozen flag vectors admit a common causal innovation representation.
+
+Let
+\[
+V_{n,t}(u)=\big(X_{n,t},\widetilde X_{n,t}(u)\big)
+=G_{n,t,u}(\ldots,\epsilon_{t-1},\epsilon_t),
+\]
+where the same iid innovation sequence is used in both components. Define the joint physical-dependence coefficient by replacing \(\epsilon_{t-k}\) with one independent copy **simultaneously in both components**:
+\[
+\delta^V_{4,n,u,t}(k)
+=\|V_{n,t}(u)-V^*_{n,t}(u)\|_4.
+\]
+By finite-dimensional norm equivalence and Minkowski,
+\[
+\delta^V_{4,n,u,t}(k)
+\le C_d\{\delta^X_{4,n,t}(k)
++\delta^{\widetilde X}_{4,n,u,t}(k)\}.
+\]
+Therefore, if both component representations have uniform geometric physical-dependence bounds with common constants, the joint vector does too. This implication requires a common innovation sequence and the same replacement in both components; separate marginal couplings do not establish the joint coupling.
+
+For a stationary causal process, Shao and Wu (2007), *Asymptotic spectral theory for nonlinear time series*, Annals of Statistics 35(4), Theorem 4.1 and its GMC discussion, give absolute joint-cumulant summability under a physical-dependence tail condition satisfied by geometric order-4 contraction. The result can be applied to scalar linear combinations of the finite-dimensional joint vector; polarization then gives summability for mixed coordinate cumulants. Since \(\delta_t=X_t-\widetilde X_t\) is a linear combination of joint-vector coordinates, mixed cumulants with discrepancy arguments are included. Citation: DOI 10.1214/009053606000001479.
+
+**Nonstationary qualification:** the cited theorem is not, by itself, a proof for the present triangular array. The required extension is to show that its coupling/cumulant bound holds uniformly in n,t,u when (i) the joint causal representation is time-varying, (ii) the innovation law is common, and (iii) the joint GMC(4) constants are uniform. A direct proof should order the three relative time gaps, couple across the largest separating gap, and bound the resulting cumulant by a uniform geometric function of that gap; summing over the O(s²) triples with largest gap s is finite. This is the proof obligation, not yet a verified theorem application.
+
+If established, this uniform joint-GMC route supplies the C4 bound in the previous triangular-array lemma. It does not establish the discrepancy covariance envelopes from wick flips unless the joint vector itself has the stated GMC(4) property. Thresholding may prevent candle-level contraction from transferring automatically to binary flags.
+
+**Decision:** pursue common-innovation joint GMC(4) as the route to discharge mixed-cumulant summability. Keep the uniform mixed-cumulant condition explicit until the time-varying coupling proof is completed. No wick formula, zero-range convention, estimator, bandwidth, lag cutoff or implementation is selected. No data or code was changed. Progress remains 80%.
