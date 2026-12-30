@@ -7302,3 +7302,20 @@ Yang and Zhou (2022) provide a scalar local spectral estimator with uniform stoc
 **No implementation decision:** no model, estimator, flag formula, threshold, parameter, bandwidth, inference method, data run, script, workflow or Pine code is selected or changed. Overall research progress remains 80%.
 
 **References:** Yang and Zhou (2022), *Spectral Inference under Complex Temporal Dynamics*, JASA 117(537), 133–155, DOI 10.1080/01621459.2020.1764365, Theorems 4.1, 4.2 and 5.1. Zhao (2015), *Inference for Local Autocorrelations in Locally Stationary Models*, JBES 33(2), 296–306, DOI 10.1080/07350015.2014.948177, Assumption 1 and Theorem 1.
+
+
+## 2026-12-30 — Decision: use binary moment/cumulant smoothness separately from sample-path SLC
+
+**Decision recorded:** under a coupling that bounds the local-regime flag-flip probability by \(\eta(d)\), boundedness implies O(eta) differences in every fixed-order binary product moment and fixed-order joint cumulant. If both local regimes also satisfy a common geometric covariance/cumulant envelope, summing the minimum of the O(eta) coupling difference and the geometric tail yields:
+- LRV entry modulus: \(O(\eta\log(1/\eta))\), from summing over one lag;
+- fourth-order aggregate cumulant modulus: \(O(\eta\log^3(1/\eta))\), from summing over three relative lags.
+
+With the threshold-margin bound and an underlying O(d) Lp feature coupling, \(\eta(d)=O(d^{p\kappa/(p+\kappa)})\). These moment-function moduli can hold even when binary sample-path L2/L4 SLC is only fractional. Therefore the SLC obstacle to applying Yang–Zhou spectral SCR theory does not, by itself, rule out a growing-lag HAC theory based on smooth moments and cumulants.
+
+**Bias bookkeeping:** for local-constant time smoothing of the LRV, the conditional local-regime bias is O(eta(b) log(1/eta(b))). Under eta(b)=O(b^r), this is O(b^r log(1/b)); symmetry alone does not make it O(b²). A Bartlett lag taper has O(1/L) bias if the first absolute lag moment \(\sum_h |h||\Gamma(u,h)|\) is finite, which follows from a uniform geometric covariance envelope. If the stochastic error is eventually shown to be O_p(sqrt(L/(nb))), a conservative bias-negligibility condition is \(b^r\log(1/b)=o(\sqrt{L/(nb)})\), with the taper bias also negligible at the target scale. These are conditional rate comparisons, not a completed theorem.
+
+**Limits:** the score-array covariance variance bound, local centering, pair support/denominators, PSD construction, uniform-in-time maximal control and DATA-01 segment support remain open. No exponent, bandwidth, cutoff, kernel or estimator is selected. Overall research progress remains 80%.
+
+**Next task:** derive the full stochastic-error bound for the actual locally weighted lag-window estimator, comparing pair-specific denominators with the square-root Bartlett PSD construction, and check whether bias/stochastic/support conditions can coexist.
+
+**References:** Yang and Zhou (2022), *Spectral Inference under Complex Temporal Dynamics*, JASA 117(537), 133–155, DOI 10.1080/01621459.2020.1764365. Zhao (2015), *Inference for Local Autocorrelations in Locally Stationary Models*, JBES 33(2), 296–306, DOI 10.1080/07350015.2014.948177. The binary moment/cumulant modulus bounds are derived directly from boundedness, coupling and geometric envelopes.
