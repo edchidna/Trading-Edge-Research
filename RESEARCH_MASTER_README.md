@@ -13356,3 +13356,71 @@ The dependence premise can therefore be organized into three levels:
 The high-level direct condition avoids inventing a Markov state, but it remains an assumption, not an empirical finding. Sample autocorrelations, block diagnostics, regime stability checks or estimated mixing curves can expose obvious incompatibility and inform sensitivity analysis; they cannot prove a uniform asymptotic beta-mixing envelope from one finite market history. If no structural/causal justification is defensible, the inferential result must remain descriptive rather than be promoted to nominal coverage.
 
 **Decision/status:** retain direct uniform geometric beta mixing as the weakest of the currently recorded sufficient dependence premises for the fixed-grid pointwise CLT; retain Markov contraction and causal GMC as alternative sufficient justifications, not requirements imposed by the interval construction itself. No dependence model is verified or selected. No data diagnostics, estimates, model, bootstrap, inference, scripts, workflows or Pine code changed; progress remains 80%.
+
+
+## 2026-12-31 — Route 2 simplification: plug-in Gaussian max for the exact linear 36-moment estimator
+
+The earlier Route 2 description made the influence-function expansion sound more difficult than it is for the primary moment estimator. Each of the 36 estimators is a deterministic weighted mean of a bounded score coordinate. Its first-order representation is exact:
+\[
+\widehat g_r(u_j)-E\widehat g_r(u_j)
+=\sum_t w_{t,j}\{F_{t,r}-EF_{t,r}\}.
+\]
+There is no nonlinear fitted-model Bahadur expansion to derive for these moment means. The nonlinear correlation mapping is applied only after constructing a simultaneous moment confidence region.
+
+This permits a simpler secondary alternative to Bonferroni: a **plug-in Gaussian maximum calibration**.
+
+### 1. Within-center covariance calibration
+
+At each fixed center u_j, let \(\widehat V_j\) estimate the covariance matrix of
+\[
+\sqrt{m_j}\{\widehat g(u_j)-E\widehat g(u_j)\},
+\]
+including the local kernel factor. The pointwise Bartlett/HAC candidate already has a conditional consistency proof in operator norm under the recorded bounded-score, uniform geometric beta-mixing, covariance-row, local-smoothness, lag-growth, estimated-centering and DATA-01 support conditions. Let \(\widehat D_j\) be diagonal with entries \(\sqrt{\widehat V_{j,rr}}\), and \(\widehat R_j=\widehat D_j^{-1}\widehat V_j\widehat D_j^{-1}\).
+
+For fixed J centers that are distinct fixed interior points **within the same valid segment**, local windows shrink relative to segment length while their center separation grows proportionally to segment length. If the actual score array is geometrically beta-mixing, cross-center covariance is bounded by
+\[
+\left|\operatorname{Cov}\left(
+\sqrt{m_j}\widehat g_r(u_j),
+\sqrt{m_k}\widehat g_s(u_k)
+\right)\right|
+\le C\sqrt{m_jm_k}\,\rho^{d_{jk}-r_*},
+\]
+where d_{jk} is the minimum observation gap between the two local supports and r_* is the finite score lookback. Since d_{jk}\asymp n_s|u_j-u_k| and m_j,m_k=o(n_s), this tends to zero. Thus the joint fixed-grid Gaussian limit is block diagonal across distinct fixed centers within that segment; dependence among the 36 coordinates at each center remains and is captured by R_j.
+
+This asymptotic independence conclusion is **not** available for centers whose separation shrinks with bandwidth, centers in adjacent windows, or centers in different DATA-01 segments. Integrity segments are not declared probabilistically independent. Do not silently set cross-segment covariance to zero.
+
+### 2. Critical value and moment intervals
+
+For the restricted within-segment fixed grid, simulate a Gaussian vector
+\[
+Z^*\sim N_{36J}\{0,\operatorname{blockdiag}(R_1,\ldots,R_J)\}
+\]
+and let c_{1-\alpha} be the (1−alpha) quantile of
+\[
+\max_{j\le J,\ r\le36}|Z^*_{j,r}|.
+\]
+Use the estimated block correlations \(\widehat R_j\) to obtain the plug-in critical value. Then construct
+\[
+\widehat g_r(u_j)\ \pm\
+c_{1-\alpha}\sqrt{\widehat V_{j,rr}/m_j}.
+\]
+If the finite-grid CLT and covariance consistency hold, all marginal variances are positive, and the Gaussian max distribution is continuous, the plug-in critical value is asymptotically valid. A singular within-center covariance matrix is allowed for this max statistic if every coordinate variance is positive; no matrix inverse is required. The resulting simultaneous moment rectangle can be mapped through the same Bernoulli-feasible correlation set-image construction already recorded.
+
+This calibration can be less conservative than Bonferroni because it uses the within-center dependence among all 36 coordinates. It is not a nonparametric bootstrap: it is a finite-dimensional Gaussian plug-in approximation justified by the CLT and covariance consistency.
+
+### 3. Segment and grid restrictions
+
+- The cleanest version applies separately within each DATA-01 segment, with a fixed finite grid of distinct interior centers whose supports and lag padding stay in that segment.
+- If several segment-specific families are to be covered together, use Bonferroni across segment families unless a valid cross-segment covariance model is established. Do not assume integrity segmentation implies independence.
+- If grid centers are chosen adaptively, approach one another as n grows, or include neighboring windows, the block-diagonal limit is not justified; use a full cross-center covariance estimator with a separate consistency proof, or retain Bonferroni.
+- The max calibration does not eliminate the pointwise CLT, bias, HAC, variance nondegeneracy or DATA-01 eligibility gates.
+
+### 4. Updated route comparison
+
+For a fixed, well-separated grid inside one valid segment:
+- **Bonferroni** remains the simplest and most robust primary method; it needs only 36 marginal variances per center and no cross-coordinate covariance.
+- **Plug-in Gaussian max** is now the preferred efficiency refinement if the full within-center 36×36 HAC covariance is consistent. It is simpler than a dependent multiplier bootstrap for this exact linear estimator.
+- **Dependent multiplier bootstrap** remains a possible fallback if the Gaussian approximation is inadequate in finite samples or the grid geometry requires nontrivial cross-center covariance. Its conditional validity still needs to be proved; Shao's stationary DWB theorem is not automatically a locally stationary triangular-array result.
+- **Piecewise-local inference** remains a separate structural choice for credible abrupt regimes and can be combined with either calibration method.
+
+No Gaussian draws, critical values, intervals, set optimizations, bootstrap, data diagnostics or estimates were run. No grid, segment family, alpha allocation or numerical tuning value was selected.
