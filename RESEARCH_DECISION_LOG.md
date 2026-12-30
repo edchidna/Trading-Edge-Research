@@ -8645,3 +8645,27 @@ Thus a coordinate has positive long-run variance exactly when its Poisson soluti
 The accepted summable covariance-Lipschitz envelope makes \(\Omega(u)\) continuous. On a compact inference domain, verifying pointwise positive definiteness at every u is therefore sufficient to obtain a uniform positive eigenvalue floor; the same applies to coordinatewise diagonal floors. Compactness does not prove pointwise positivity.
 
 **Decision/status:** accept the Poisson non-coboundary characterization and compact-domain implication as conditional refinements. The project's 36 score definitions and valid raw-state transition model remain unavailable, so no pointwise non-coboundary or variance-floor condition is verified. No data, scripts, workflows, models, estimates, inference, bootstrap or Pine code changed; progress remains 80%.
+
+
+## 2026-12-31 — Decision: lag-aware blocking gives a conditional logarithmic finite-grid HAC rate
+
+A HAC-specific big-block/small-block argument sharpens the earlier union-Chebyshev fallback. For each center and matrix entry, write the true-mean-centered estimator as \(m_n^{-1}\sum_tW_{t,u}\), where \(W_{t,u}\) is a deterministic bounded-coefficient sum of the centered lag products \(Q_{t,h}\), \(|h|\le L_n\). Then \(|W_{t,u}|\le C L_n\), it depends on score rows from t−L_n through t+L_n, and the double-lag covariance-row bound gives variance at most \(CpL_n\) for a block of p consecutive W terms.
+
+Use large blocks of length p_n separated by gaps g_n. Because each W term has a score support radius L_n, the underlying score supports of large blocks are separated by at least \(g_n-2L_n\). The large-block family has O(m_n/p_n) blocks and Berbee coupling error at most \(C(m_n/p_n)\beta(g_n-2L_n)\). The small-gap family also has O(m_n/p_n) blocks; its coupling error is at most \(C(m_n/p_n)\beta(p_n-2L_n)\). Bernstein bounds for both independent-coupled families and a union bound over \(d^2J_n\) entries/centers yield
+\[
+O_p\left(
+\sqrt{\frac{L_n\ell_n}{m_n}}
++\frac{p_nL_n\ell_n}{m_n}
++\sqrt{\frac{L_ng_n\ell_n}{p_nm_n}}
++\frac{g_nL_n\ell_n}{m_n}
+\right),\quad \ell_n=\log(2d^2J_n).
+\]
+Taking \(g_n=2L_n+C_0\log(m_nJ_n)\) and \(g_n\ll p_n\ll\sqrt{m_n/(L_n\ell_n)}\) makes the final three terms smaller than the first. Such a p_n exists under
+\[
+(L_n+\log(m_nJ_n))\sqrt{L_n\ell_n/m_n}\to0.
+\]
+This gives the conditional true-mean-centered finite-grid rate \(O_p(\sqrt{L_n\log(2d^2J_n)/m_n})\) for fixed d.
+
+**Correction within the derivation:** the small-gap family has O(m_n/p_n) blocks, not O(m_n/g_n); its coupling-error count is therefore O(m_n/p_n). The README has been corrected before recording this decision.
+
+**Decision/status:** accept the lag-aware blocking rate as a conditional HAC-specific finite-grid lemma under uniform geometric beta mixing, the double-lag covariance-row bound, bounded deterministic local coefficients, same-segment support, and the displayed growth condition. It is not the local-mean Bernstein result. Estimated-mean centering and uniform bias remain separate; continuum stochastic equicontinuity remains open. The project-level raw-state and score assumptions remain unverified. No grid, lag cutoff, bandwidth, estimator, data, scripts, workflows, models, estimates, inference, bootstrap or Pine code changed; progress remains 80%.
