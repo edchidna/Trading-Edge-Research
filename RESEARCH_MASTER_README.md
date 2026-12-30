@@ -12690,3 +12690,29 @@ The same argument works for a uniformly beta-mixing nonstationary triangular arr
 **Scope cautions:** all lagged observations used in each (Q_{t,h}) must lie inside the same admissible DATA-01 segment and local window; do not cross gaps, shortened candles, invalid rows, or partition boundaries. If the score coordinates are not bounded or are not fixed finite-window functions, this argument needs a separate moment/tail or state-augmentation proof. The exact wick flags and lookback remain unavailable.
 
 **Status:** retain this as a conditional replacement route for the stationary GMC(4)-based double-lag covariance-row lemma. The Markov contraction step uses the Dobrushin product inequality for time-inhomogeneous kernels (see Arlotto & Steele, *Mathematics of Operations Research* 41(4), 1448–1468 (2016), DOI 10.1287/moor.2016.0784). No model, score definition, grid, kernel, bandwidth, lag cutoff or estimator selected; no data, scripts, workflows, models or Pine code changed; progress remains 80%.
+
+
+## 2026-12-31 — Notation correction: pair-covariance products for nonstationary arrays
+
+The preceding double-lag covariance-row derivation is intended to cover nonstationary local triangular arrays. Its pair-product display used stationary shorthand (gamma(cdot)), which should not be read as assuming covariance stationarity. In the nonstationary case use the uniform bound
+[
+|operatorname{Cov}(Y_{s,a},Y_{t,b})|
+le C_gammaho^{|t-s|}
+]
+for all relevant local indices and coordinates, which follows from boundedness and the uniform beta-mixing envelope.
+
+Then the first pair-product sum is bounded by
+[
+Csum_{r,k}ho^{|r|+|r-k-h|}
+=Cleft(sum_rho^{|r|}ight)
+ left(sum_jho^{|j|}ight)<infty,
+]
+uniformly in h. The crossed pair-product sum is bounded by
+[
+Csum_{r,k}ho^{|r-k|+|r+h|}
+=Cleft(sum_jho^{|j|}ight)
+ left(sum_rho^{|r+h|}ight)<infty,
+]
+also uniformly in h. These reindexing bounds do not require stationarity. The fourth-cumulant largest-gap argument is unchanged.
+
+**Correction:** interpret the previous (gamma(r)) notation as the stationary special case only; the uniform nonstationary pair-covariance bounds above are the intended general proof. The conclusion remains conditional on a uniform local beta envelope and bounded scores. No data, code, model or tuning parameters changed; progress remains 80%.
