@@ -6353,3 +6353,69 @@ The DATA-01 history contains 43 integrity segments. Each segment must be treated
 **5. Literature boundary.** Zhou and Wu (2010) provide a useful comparator for simultaneous inference with time-varying long-run covariance, but their causal locally stationary representation and stochastic-Lipschitz conditions are additional structure, not consequences of finite-state \phi-mixing alone. Their procedure therefore does not close our direct-HAC proof gap or establish validity for deterministic OHLC-derived flags. Truquet's Theorem 2 remains the closest pointwise finite-state result; it supplies the population covariance expression and a Gaussian limit, not the proposed HAC estimator's consistency theorem.
 
 **Decision:** retain the endpoint-paired local HAC as the leading *unselected* covariance-estimation candidate. Carry forward the basic \(b,N,\ell\) regime and the conservative accumulated-drift restrictions as proof targets only. The next theoretical gate is to prove a summable-in-lag Lipschitz bound for \Gamma_h(u), then establish the stochastic HAC error under the triangular-array mixing conditions and separately formulate a grid-uniform result. Do not select numerical bandwidths/lags, declare any of the 43 segments eligible, compute covariance estimates, run bootstrap/inference, or alter scripts, workflows, data, or Pine code.
+
+
+## 2026-12-30 — Summable lag-covariance smoothness under finite-state contraction
+
+This entry derives a conditional population bound for the frozen-chain covariance curve. It is a mathematical consequence of Truquet's finite-state A1–A2 framework, not evidence that the OHLC-derived flags satisfy that framework.
+
+**1. Setup and notation.** Let \(Q_u\) be the frozen transition kernel and \(\pi_u\) its invariant distribution. Assume A1: for some integer m and r<1, \(c(Q_u^m)\le r\) uniformly in u; and A2: \(\sup_x\|Q_u(x,\cdot)-Q_v(x,\cdot)\|_{TV}\le L|u-v|\). Let f and g be bounded scalar state functions, and define their centered versions \(f_u=f-\pi_u f\), \(g_u=g-\pi_u g\). Their lag-h covariance is
+\[
+\Gamma_{f,g,h}(u)=\pi_u\{f_u Q_u^h g_u\}.
+\]
+The 36-vector covariance entries are this same expression for the corresponding bounded coordinate functions.
+
+**2. Contraction bounds.** By Dobrushin contraction and the semigroup property,
+\[
+c(Q_u^j)\le r^{\lfloor j/m\rfloor}.
+\]
+For every zero-mass signed measure \nu and bounded function a,
+\[
+\|\nu Q_u^j\|_{TV}\le r^{\lfloor j/m\rfloor}\|\nu\|_{TV},
+\qquad
+\operatorname{osc}(Q_u^j a)
+\le r^{\lfloor j/m\rfloor}\operatorname{osc}(a).
+\]
+The invariant distributions are Lipschitz under A1–A2. One direct comparison gives
+\[
+\|\pi_u-\pi_v\|_{TV}
+\le \frac{mL}{1-r}|u-v|,
+\]
+up to the paper's total-variation convention (the factor is retained consistently with the earlier project derivation). Consequently the centered functions change in sup norm by at most a constant times \(|u-v|\).
+
+**3. Lag covariance perturbation.** Use the telescoping identity
+\[
+Q_u^h-Q_v^h
+=\sum_{j=0}^{h-1}Q_u^j(Q_u-Q_v)Q_v^{h-1-j}.
+\]
+For any bounded a, A2 and the fact that each row difference has total mass zero imply
+\[
+\|(Q_u-Q_v)a\|_\infty
+\le L|u-v|\operatorname{osc}(a)
+\]
+under the stated TV convention. In the j-th telescoping term, the zero-mass signed measure on the left contracts at rate \(r^{\lfloor j/m\rfloor}\); the oscillation of the function on the right contracts at rate \(r^{\lfloor(h-1-j)/m\rfloor}\). Their product is bounded by a constant times \(r^{\lfloor(h-1)/m\rfloor}\), uniformly in j. Summing h terms gives an \(h r^{\lfloor(h-1)/m\rfloor}|u-v|\) contribution. The changes in \pi_u, f_u and g_u contribute only a constant times \(r^{\lfloor h/m\rfloor}|u-v|\), plus a harmless bounded adjustment for small h.
+
+Thus, for a finite constant C depending only on the uniform contraction, L and score bounds, one obtains the conditional envelope
+\[
+|\Gamma_{f,g,h}(u)-\Gamma_{f,g,h}(v)|
+\le C(h+1)r^{\lfloor(h-1)_+/m\rfloor}|u-v|.
+\]
+The same bound applies entrywise to the fixed 36×36 covariance matrix, with a common C after taking the maximum over its finite set of coordinate pairs. In particular,
+\[
+\sum_{h=0}^{\infty}
+\sup_{u\ne v}
+\frac{|\Gamma_{ab,h}(u)-\Gamma_{ab,h}(v)|}{|u-v|}
+<\infty.
+\]
+The population long-run covariance \Omega(u) is therefore Lipschitz, and its lag-truncation tail is geometrically bounded. This is the main theoretical gain: local-time variation of the *population sum* can be bounded by O(b) without accumulating a factor of \ell, provided the bound is valid uniformly.
+
+**4. Consequence for local HAC proof plan.** For a pair-weighted local HAC estimator whose two endpoints both lie within O(b) of u, the deterministic drift between the local frozen covariance sum and \Omega(u) is O(b), plus the geometric lag tail O(\ell r^{\lfloor(\ell-1)/m\rfloor}). Thus the earlier conservative \ell b and \ell^2/n restrictions are not intrinsically required for this population-drift component; they were safeguards against an unproved per-lag bound. The refined candidate proof target becomes
+\[
+b\to0,\quad N=nb\to\infty,\quad
+\ell\to\infty,\quad \ell/N\to0,
+\]
+with the additional requirement that the exact endpoint-weighted finite-array approximation error be controlled. Truquet's fixed-block local approximation theorem alone does not automatically give a bound uniform in a growing lag \ell; that step still needs a separate triangular-array argument.
+
+**5. What remains unproved.** This derivation does not establish the stochastic error rate of the HAC sum, the effect of estimated centering uniformly over h≤\ell, or a grid-uniform maximal inequality. The heuristic stochastic target is that the covariance-sum estimation error vanish when \ell grows sufficiently slowly relative to N, but no exact rate is adopted here. A pointwise result and a simultaneous-grid result remain distinct. Boundary windows need separate normalization. The 43 DATA-01 integrity segments still require independent length and eligibility assessment; no calculation may bridge their boundaries. Most importantly, the eight observed flags must genuinely admit the finite-state Markov representation with uniform contraction and Lipschitz transition probabilities. Deterministic OHLC construction and overlapping lookbacks do not establish that property.
+
+**Decision:** record the summable-in-lag Lipschitz envelope as a conditional theoretical derivation. It removes the need to retain \ell b and \ell^2/n as mandatory population-drift restrictions if its assumptions and proof details are accepted; keep them as conservative fallbacks until the finite-array endpoint-pair approximation is proved. Retain \ell/N\to0 only as a candidate stochastic regime, not a validated sufficient condition. Do not select numerical bandwidths/lags, declare segments eligible, estimate covariance, run inference/bootstrap, or change data, scripts, workflows or Pine code.
