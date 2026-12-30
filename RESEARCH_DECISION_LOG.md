@@ -8746,3 +8746,18 @@ Retain three possible dependence justifications:
 Empirical dependence diagnostics can challenge assumptions and support sensitivity analysis, but cannot prove a uniform asymptotic beta-mixing envelope from one finite market path. If no structural or causal justification is defensible, retain descriptive analysis only and do not claim nominal interval coverage.
 
 **Decision/status:** direct actual-score beta mixing is the least structurally restrictive sufficient condition currently available for Route 1; no dependence model is verified or selected. No data diagnostics, estimates, model, bootstrap, inference, scripts, workflows or Pine code changed; progress remains 80%.
+
+
+## 2026-12-31 — Decision: simplify Route 2 to plug-in Gaussian max for the exact linear moment estimator
+
+The 36 primary moment estimators are weighted means of bounded score coordinates, so their influence representation is exact; there is no nonlinear fitted-model Bahadur expansion to derive. The nonlinear correlation mapping occurs only after simultaneous moment coverage.
+
+A simpler secondary calibration than dependent multiplier bootstrap is now recorded: at each center estimate the full 36×36 covariance \(V_j\) of the scaled local moment vector with the existing Bartlett/HAC candidate; studentize by its diagonal; simulate a finite-dimensional Gaussian vector with block-diagonal correlation matrices across centers; and use the quantile of the maximum absolute standardized coordinate. The same 36-moment rectangle can then be mapped to Bernoulli-feasible correlation set images.
+
+The block-diagonal covariance across centers is justified only for a fixed finite set of distinct interior centers within the **same** DATA-01 segment: their shrinking local windows become separated by a growing observation gap, and uniform geometric beta mixing makes their cross-center covariance vanish. The 36 coordinates at each center may remain dependent and that dependence is captured by the full within-center covariance matrix. A singular within-center matrix is permissible for the max statistic if every marginal variance is positive; no inverse is needed.
+
+This does not justify treating different DATA-01 segments as independent. Integrity segmentation is not a probabilistic independence claim. For multiple segment families, use Bonferroni across segments unless cross-segment covariance is separately justified. If centers approach one another with n, have overlapping supports, or are selected adaptively, the block-diagonal argument fails; retain Bonferroni or prove consistency of a full cross-center covariance estimator.
+
+**Updated suitability:** Bonferroni remains the simplest primary candidate. Plug-in Gaussian max is the preferred efficiency refinement for a fixed well-separated within-segment grid, conditional on full within-center HAC covariance consistency and the same pointwise CLT/bias/variance gates. A dependent multiplier bootstrap remains optional, not necessary for the exact linear moment estimator. Piecewise-local inference remains conditional on independently justified regimes.
+
+No Gaussian draws, critical values, intervals, set optimizations, bootstrap, diagnostics or estimates were run. No grid, alpha allocation, segment family or tuning value selected. No data, scripts, workflows, models or Pine code changed; progress remains 80%.
