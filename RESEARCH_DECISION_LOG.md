@@ -8090,3 +8090,12 @@ P(F(C)\ne F(C^*))
 Setting r=x=d^(1/4) gives O(d^zeta), where zeta=min(nu/4,kappa/4,p/2)>0. Thus geometric candle-level physical dependence transfers to geometric flag GMC(4), with a slower exponent, for a finite flag vector by union bound. The same argument gives local flip probability eta_n=O(b_n^zeta) if the normalized actual/frozen candle input difference is uniformly O(b_n).
 
 **Decision:** retain this as a conditional route only. It requires a suitable normalized candle norm, Lipschitz wick numerator/range, uniform small-range tails and threshold anti-concentration, plus a proved local candle approximation rate. The exact project wick definitions and zero-range convention remain unset, so none of these assumptions is verified. If established, the discrepancy contribution to the score row is O(b_n^zeta log²(1/b_n)); this does not close weight freezing, centre-grid approximation or the full SCB. No implementation selected; no data or code changed. Progress remains 80%.
+
+
+## 2026-12-30 — Decision: do not assume continuous anti-concentration for tick-discrete wick flags
+
+The threshold-transfer lemma requires uniform small-range and threshold-margin conditions. These are not innocuous for exchange OHLC data: observed prices lie on finite tick grids, so wick ratios are discrete at fixed resolution and can have positive mass exactly at, or persistently near, a fixed threshold. A continuous-density argument does not establish the required bound. Also, \(P(R<r)\le Br^\nu\) implies no atom at zero range; a valid zero-range candle atom would violate it. The single zero-duration DATA-01 record is a separate integrity issue and is not evidence about zero-range candle frequency.
+
+A tick-aware margin envelope with resolution floor tau_n does not produce a vanishing flip rate unless tau_n tends to zero or the threshold-neighbourhood mass itself is controlled. Fixed exchange tick size does not provide that asymptotic automatically.
+
+**Decision:** do not assume a continuous OHLC density, no atom at the wick threshold, or no zero-range mass. Keep threshold-transfer conditions unverified. The next audit, if using this route, must inspect the exact wick definitions and valid zero-range/threshold-neighbourhood frequencies under the already approved read-only protocol, without choosing a zero-range convention. Prefer a direct flag-level dependence proof if the threshold assumptions fail. No data were inspected or changed in this step; no implementation selected. Progress remains 80%.
