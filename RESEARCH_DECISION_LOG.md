@@ -8806,3 +8806,12 @@ This uses within-center cross-coordinate dependence to reduce conservatism relat
 **Supersession:** retain the earlier block-diagonal-across-centers Gaussian max only as an optional special case for fixed separated centers within one segment. The preferred Gaussian refinement is now centerwise max + outer Bonferroni. Scalar Bonferroni over all statements remains the simplest fallback. Dependent multiplier bootstrap remains optional and requires more proof.
 
 **Decision/status:** accept this hybrid as the preferred efficiency refinement, conditional on the pointwise 36-vector CLT, target-bias control and within-center HAC covariance consistency. No Gaussian draws, critical values, intervals or estimates computed; no grid/alpha chosen; no data, scripts, workflows, models or Pine code changed; progress remains 80%.
+
+
+## 2026-12-31 — Decision: raw OHLC geometric beta mixing transfers through finite-window threshold flags
+
+If the raw OHLC vector process has a uniform geometric beta-mixing envelope and the complete flag vector is a deterministic measurable function of a fixed finite raw-data window with maximum lookback r_*, then the flag/score sigma-fields are sub-sigma-fields of the raw process. Hence \(\beta_J(k)\le\beta_C((k-r_*)_+)\), up to the beta convention. The 36 moment scores and their products inherit the same geometric dependence tail. This transfer does not require threshold-margin anti-concentration, even for discontinuous indicator flags.
+
+This removes threshold anti-concentration from the **mixing-transfer** step only. It does not establish local-law/frozen-target smoothness. For that separate step, require direct smoothness of the flag moments/covariances, raw-process TV coupling (which controls arbitrary measurable transforms), or an Lp coupling plus threshold-margin/small-range conditions. GMC of raw OHLC alone does not automatically transfer through discontinuous thresholds.
+
+**Decision/status:** retain raw OHLC uniform geometric beta mixing as an alternative sufficient dependence justification for the pointwise CLT and HAC covariance-row bounds. It remains unverified for crypto OHLC. Exact flags/lookback and local-law smoothness remain open. No diagnostics, estimates, inference, bootstrap, scripts, workflows, model or Pine code changed; progress remains 80%.
