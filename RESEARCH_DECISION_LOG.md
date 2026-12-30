@@ -6241,3 +6241,50 @@ rather than assuming an \(O(1/n)\) term and a linear grid-width term in the gene
 **5. Applicability and remaining gaps.** This is the strongest direct pointwise route found so far for the 36 moments: local weighted empirical averages of the 36 bounded functions can be estimated without fitting a 256-state transition matrix, and Truquet's finite-state theorem gives a pointwise Gaussian limit under its Markov and smoothness assumptions. It still requires the actual eight OHLC-derived flags to form a finite-state first-order Markov process with the stated contraction and slowly varying transition conditions. This is a substantial, unverified modeling assumption; the deterministic construction of the flags from price history does not establish it. The exact eight flags and zero-range convention are still missing. Pointwise CLT validity does not by itself provide a continuum-wide SCB, a uniformly valid grid family, a consistent practical long-run covariance estimator, finite-sample coverage, or eligibility of short DATA-01 segments.
 
 **Decision:** promote direct kernel estimation of the 36 moments under Truquet's finite-state Markov framework to the leading *conditional pointwise-inference candidate*. Retain the finite-grid/Hölder-envelope SCB as a conditional extension only. Do not adopt the Markov model, estimator, bandwidth, HAC method, grid, segment eligibility or inference procedure. No data, models, estimates, standard errors, bootstrap, inference, scripts, workflows or Pine code were changed.
+
+
+## 2026-12-30 — Correction to Truquet finite-state smoothness; direct 36-score local HAC candidate
+
+This entry explicitly supersedes the immediately preceding note's statement that Truquet's finite-state A2 generally uses a Hölder exponent \(\kappa\in(0,1)\). That statement conflated the finite-state total-variation section with smoothness conditions used in other parts/results of the paper.
+
+**1. Verified finite-state assumptions and local approximation.** In Section 2.1, Truquet's A1 assumes a uniform multi-step Dobrushin contraction, and A2 is explicitly
+\[
+\sup_x\|\delta_x Q_u-\delta_x Q_v\|_{TV}\le L|u-v|.
+\]
+Theorem 1 then gives, for every fixed block length j,
+\[
+\|\pi^{(n)}_{k,j}-\pi_{u,j}\|_{TV}
+\le C_j\left(|u-k/n|+1/n\right).
+\]
+Proposition 1 gives uniform geometric \(\phi\)-mixing. Corollary 1 states that finite-state transition matrices with irreducibility, aperiodicity and Lipschitz time-varying entries satisfy this framework. Therefore, for the finite-state route specifically, the invariant-moment curve is Lipschitz and the finite-array marginal approximation has a linear local-time term plus \(O(1/n)\). The earlier Hölder-envelope formula is not the applicable general statement for this section; it is superseded here. The previous conditional invariant-measure Lipschitz bound \(L_{\pi}=mL/(1-r)\) remains consistent with A1/A2, subject to the convention for the Dobrushin coefficient.
+
+**2. Direct local long-run covariance target.** Let
+\[
+F_t=(f_1(Z_t),\ldots,f_{36}(Z_t))',
+\qquad g(u)=E_u[F_0],
+\]
+where the coordinates are the eight binary flags and 28 pairwise products. Under the frozen stationary Markov chain at u, define
+\[
+\Gamma_h(u)=\operatorname{Cov}_u(F_0,F_h),\qquad
+\Omega(u)=\Gamma_0(u)+\sum_{h=1}^{\infty}
+[\Gamma_h(u)+\Gamma_h(u)'].
+\]
+Truquet's Theorem 2 gives a pointwise Gaussian limit for the localized invariant-state-frequency estimator, with covariance equal to the kernel factor \(R(K)=\int K^2\) times the corresponding frozen-chain long-run covariance of state indicators. Since F is a fixed 36-dimensional linear transformation of the 256 state indicators, its asymptotic covariance is the same linear projection of that 256-state covariance. Equivalently, it is \(R(K)\Omega(u)\) for the 36-score vector. This is a population covariance identity, not yet a practical covariance-estimation theorem.
+
+**3. Parsimonious HAC construction (candidate, not selected).** A direct local HAC estimator can be formed from the observed 36-vector without fitting \(Q_u\). Let \(w_i(u)\) be normalized time-kernel weights supported on a local window of width b, and let \(\widehat g(u)=\sum_iw_i(u)F_i\). For lags h up to a truncation \(\ell\), estimate local lag covariance from weighted centered products of \(F_i-\widehat g(u)\) and \(F_{i+h}-\widehat g(u)\), using a symmetric time weight supported where both observations lie in the local window. Apply a lag window such as Bartlett:
+\[
+\widehat\Omega(u)=\widehat\Gamma_0(u)+
+\sum_{h=1}^{\ell}k(h/\ell)
+[\widehat\Gamma_h(u)+\widehat\Gamma_h(u)'].
+\]
+The asymptotic covariance of \(\widehat g(u)\) is then estimated by
+\[
+\widehat V(u)=\frac{R(K)}{nb}\widehat\Omega(u),
+\]
+up to the exact normalization induced by the chosen boundary and local-weight convention. This uses a 36×36 covariance matrix and avoids estimating 65,280 free transition parameters. It retains all cross-coordinate dependence needed for a joint 36-vector interval; if the final grid method uses Bonferroni over individually valid coordinate intervals, only the corresponding marginal long-run variances are needed.
+
+**4. Conditions that would need proof.** Uniform geometric \(\phi\)-mixing from Truquet's Proposition 1 makes summability of the frozen-chain lag covariances plausible and controls long-lag truncation. A natural *candidate* asymptotic regime is b→0, nb→∞, \(\ell\to\infty\), and \(\ell/(nb)\to0\), with additional restrictions for local-time variation, kernel boundaries, centering error and uniformity over grid points. These are not quoted as a theorem from Truquet and are not yet established sufficient conditions for this exact estimator. A proof must bound: (i) truncation bias from h>ℓ, (ii) stochastic error in the estimated lag covariance sums, (iii) variation of the frozen covariance over the local window, (iv) effects of estimating g(u), and (v) boundary/segment truncation. Exponential mixing helps with (i), but does not by itself settle (ii)–(v). A Bartlett lag window is a reasonable positive-semidefinite design candidate, but the exact weighted construction must be checked rather than assumed to preserve positive semidefiniteness.
+
+**5. Important model caveat.** This estimator does not solve the principal structural issue: the actual eight flags must form the stipulated first-order finite-state Markov process, or a justified higher-order state augmentation, with uniform contraction and Lipschitz time-varying transition probabilities. Candle-derived flags may depend on longer price histories and overlapping lookbacks; no evidence currently establishes the Markov property or contraction. Truquet notes that higher-order augmentation increases the state space rapidly. The exact eight flag definitions and zero-range convention remain prerequisites.
+
+**Decision:** correct the finite-state smoothness record to Lipschitz A2 and linear local approximation. Promote direct 36-score local HAC as a *conditional covariance-estimation candidate* because it avoids full transition-matrix estimation. Do not claim its consistency theorem is established, and do not adopt any bandwidth, lag truncation, kernel, Markov model, segment eligibility or inference procedure. No data, models, estimates, covariance values, bootstrap, inference, scripts, workflows or Pine code were changed.
