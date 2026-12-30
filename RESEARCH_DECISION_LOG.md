@@ -8593,3 +8593,16 @@ If only absolute covariance summability is known, use the conservative overlap t
 Geometric mixing does not guarantee nondegenerate long-run covariance. For coordinatewise standardization require (inf_umin_jOmega_{jj}(u)>0). For full matrix inversion/whitening require (inf_ulambda_{min}(Omega(u))>0). A martingale-coboundary decomposition with a uniformly positive-definite conditional martingale variance is one strong sufficient route, but it is not established for the project's 36 binary/product coordinates. A max-type band may tolerate singular cross-coordinate covariance if marginal variances are positive and its Gaussian approximation theorem allows it; do not impose full positive definiteness unless the eventual statistic needs it.
 
 **Decision/status:** accept the (O_p(sqrt{L/m})) pointwise stochastic variance order as a conditional derivation. Accept the displayed complete pointwise consistency rate only under the additional summable covariance-derivative, local-array approximation, and existing estimated-centering assumptions. Keep variance nondegeneracy as a separate unresolved assumption matched to the eventual inference statistic. Uniform-in-center HAC consistency and the simultaneous Gaussian approximation remain open. No estimator, kernel, bandwidth, lag cutoff, data run, model, script, workflow or Pine code selected or changed; progress remains 80%.
+
+
+## 2026-12-31 — Decision: finite-grid HAC uniformity has a conservative union-Chebyshev rate
+
+For a prespecified finite center set of size J_n, if the pointwise growing-lag HAC variance bound O(L_n/m_n) and all constants hold uniformly over centers, union Chebyshev gives the maximum stochastic error
+[
+O_pleft(sqrt{rac{J_nL_n}{m_n}}ight).
+]
+Thus (J_nL_n/m_n	o0) is a conservative sufficient condition for finite-grid stochastic consistency. Add the uniform bias and estimated-centering errors separately; this is not a complete finite-grid theorem unless those terms also vanish uniformly.
+
+Do not reuse the local-mean logarithmic rate for the HAC matrix without a separate maximal inequality. The HAC statistic aggregates O(L_n) lag products and its lag-window dependence/estimated centering require direct treatment. A sharper (O_p(sqrt{L_nlog J_n/m_n})) rate is not established. Continuum-uniform consistency still requires a stochastic modulus and boundary-safe support control.
+
+**Decision/status:** retain the finite-grid union-Chebyshev rate as the conservative conditional fallback. No center grid, estimator, kernel, bandwidth, lag cutoff, data run, model, script, workflow or Pine code selected or changed; progress remains 80%.
