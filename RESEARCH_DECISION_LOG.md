@@ -8872,3 +8872,14 @@ The printed kernel estimator uses factor \(1/(nb)\), which may leave weights unn
 The 36-coordinate finite-class extension is plausible, but Corollary 10.1.1 is displayed for a scalar process/function class and Corollary 10.1.2 is scalar. For a safe initial family construction, allocate alpha across coordinates and segment-units and apply marginal coverage, only after verifying each scalar theorem's conditions. A sharper 36-dimensional maximum requires an explicit finite-class specialization and quantile/variance conditions. Then pairwise three-moment set images preserve the temporal-mixture target.
 
 **Suitability decision:** retain smoothed mixture correlation as a separate broad descriptive/regime-level candidate. It does not answer the original instantaneous/local flag-association question and must not become a per-candle confirmation input to the Trading Edge projection engine without a separately approved target change. Keep the local pointwise Gaussian-max/HAC and finite-grid Bonferroni routes as the relevant candidates for the original target. No kernel, bandwidth, weights, alpha, estimates, intervals, bootstrap or data runs selected/performed; no model, scripts, workflows or Pine code changed; progress remains 80%.
+
+
+## 2026-12-31 — Decision: add online AR-multiplier trend bootstrap as an unranked candidate
+
+Add Nagler, Brock & Palm (2026), “Online Bootstrap Inference for the Trend of Nonstationary Time Series,” UAI 2026, PMLR 337:4684–4711. The published abstract describes uniform-in-time inference for non-stationary level estimators expressible as weighted sample averages, including moving averages and exponential smoothing. This is structurally relevant to rolling/weighted means of the bounded wick-moment coordinates and may offer efficient online updating.
+
+Do not infer theorem applicability from the abstract. Full assumptions, weight restrictions, innovation conditions, vector extension and treatment of segment restarts must be audited before considering it for the 36-coordinate score vector. The related Palm thesis makes clear that the stationary online AR-multiplier construction needs additional theory for non-stationary arrays; do not transplant it directly.
+
+**Candidate role:** possible efficient uniform bands for rolling/weighted moment trends; still a smoothed level estimand, not instantaneous moments. Correlation of smoothed moments remains a temporal-mixture correlation. This does not resolve missing wick definitions or dependence assumptions.
+
+**Decision/status:** literature lead only; no ranking change until full theorem audit. No bootstrap, simulation, data analysis, code, weights, kernel or indicator change performed; progress remains 80%.
