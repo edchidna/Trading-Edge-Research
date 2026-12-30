@@ -12075,3 +12075,20 @@ e_{s+m}\le(1-\varepsilon)^m e_s+\epsilon_n/\varepsilon.
 This single construction supplies both the disagreement contraction and joint-pair mixing required by the conditional score-row lemma, provided the common minorization and local kernel perturbation are actually valid.
 
 **Limitations:** this is a strong sufficient condition, not a claim about OHLC data. A finite-window shift-register state has deterministic shift coordinates and generally cannot reset to an arbitrary fixed full state in one step. A suitable multi-step common minorization would need to be proved for the augmented state. Continuous OHLC state, latent regimes, and unknown wick lookbacks remain unresolved. The eight exact flag definitions and edge conventions are still required before a state or kernel can be specified. No finite-state quantization, model, or implementation is selected. No data or code changed. Progress remains 80%.
+
+
+## 2026-12-31 — Multi-step minorization for a finite-memory state is possible under a strong positivity condition
+
+For clarity, the one-step shared-Doeblin requirement is not the only possible route for a shift-register state. Consider a genuinely finite-alphabet, order-m Markov output process with alphabet size M and state equal to its last m symbols. If every conditional next-symbol probability is uniformly bounded below by p_*>0, across every history, time and actual/frozen model, then every m-symbol future block z has probability at least p_*^m from every initial state. Consequently the m-step state transition kernels share the uniform minorization
+\[
+P^{(m)}(s,\{z\})\ge p_*^m,
+\qquad
+P^{(m)}(s,\cdot)\ge \varepsilon\nu(\cdot),
+\quad
+\nu=\operatorname{Unif}(\mathcal A^m),
+\quad
+\varepsilon=M^m p_*^m.
+\]
+This yields geometric pair-process mixing at block boundaries when the two m-step kernels are coupled through the common minorization. If the one-step conditional distributions of actual and frozen models differ by at most \(\delta_n\) in total variation uniformly over histories and times, telescoping the m sequential couplings bounds their m-step path-distribution discrepancy by at most \(m\delta_n\). From a matched block state, the probability of any within-block path mismatch is also at most \(m\delta_n\). Thus, for fixed m, a local kernel perturbation \(\delta_n=O(b_n)\) gives a local flag/state mismatch rate O(b_n), conditional on this finite-memory Markov model.
+
+**Limitations:** finite alphabet, exact order-m Markov sufficiency, and a strictly positive uniform lower bound for every symbol are strong assumptions. A binary flag vector is not automatically Markov of finite order: hidden candle geometry or latent regimes may affect future flags. If the required state includes continuous OHLC values, this finite-alphabet argument does not apply. The eight flag definitions and lookbacks remain unavailable, so m, the state, alphabet and positivity condition cannot be checked. This is a conditional construction only; no quantization or finite-state model is selected. No data or code changed. Progress remains 80%.
