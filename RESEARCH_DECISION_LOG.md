@@ -7781,3 +7781,24 @@ D is a martingale difference; R is predictable. The iid example has \(\mu_t=0\),
 **Decision:** do not simplify the general score to its latest-innovation martingale term. The next proof must establish a joint CLT or a direct quadratic-form CLT for D+R. Derive covariance/cumulant row bounds for R and its cross-covariance with D, using finite-memory approximation and the Shao–Wu block argument where valid. Confirm whether the combined variance has a finite nonzero limit after L^{-1/2} normalization.
 
 The iid Rademacher process is a diagnostic example only, not an assumed candle/flag model. No model, estimator, bandwidth, lag cutoff or inference method is selected. Overall progress remains 80%.
+
+
+## 2026-12-30 — Decision: retain the predictable component; Markov diagnostic rules out martingale-only reduction
+
+A stationary centered binary two-state Markov chain with \(X_t\in\{-1,1\}\) and \(E(X_t\mid\mathcal F_{t-1})=aX_{t-1}\), \(|a|<1\), gives an exact diagnostic for the lag-score decomposition. For unit weights,
+\[
+R_{t,L}=\frac a{\sqrt L}\left[
+X_{t-1}\sum_{k=1}^{L-1}X_{t-1-k}
+-\sum_{k=1}^{L-1}a^{k-1}\right].
+\]
+The chain has summable autocovariances, so the variance of its length-(L−1) partial sum is asymptotic to \((L-1)(1+a)/(1-a)\). Since \(X_{t-1}^2=1\) and the subtracted expectation is bounded, for fixed a≠0,
+\[
+\operatorname{Var}(R_{t,L})\to a^2(1+a)/(1-a)>0.
+\]
+The predictable component is therefore order one and cannot be omitted under geometric dependence alone.
+
+For the general filtration decomposition, D_t is a martingale difference and R_s is \(\mathcal F_{s-1}\)-measurable. Hence \(\operatorname{Cov}(D_t,R_s)=0\) for t≥s. This is a one-sided orthogonality statement only; the reverse time ordering may contribute to the long-run covariance. The variance of the full score D+R must include the ordered cross-covariance sum.
+
+**Decision:** retain D, R, and their ordered cross-covariances. Do not claim a martingale-only CLT. The Markov chain is a diagnostic stationary benchmark, not an assumed wick-flag model and not evidence that the general GMC(4) case is solved.
+
+**Next task:** derive the exact combined D+R covariance for the Markov benchmark, isolate which steps use its first-order transition law, and formulate the weakest general stationary quadratic-form condition controlling R and the ordered cross terms. Local weighting, DATA-01 segment boundaries, and uniform-center Gaussian approximation remain separate open gates. No estimator, bandwidth, lag cutoff, model, bootstrap or implementation is selected. Progress remains 80%.
