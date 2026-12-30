@@ -11661,3 +11661,50 @@ This handles interlaced configurations and is sharper/more defensible than the w
 **Important scope:** the result is established here as a conditional stationary lemma and a candidate uniform triangular-array lemma. The extension to the actual local nonstationary array requires uniform time-indexed mixed-cumulant summability and covariance-decay bounds, including cross-covariances between actual and frozen coordinates. Marginal GMC statements alone do not establish a common joint causal representation. Actual wick-flag GMC, common innovations, small-range/anti-concentration conditions and uniform constants remain unverified.
 
 **Decision:** use the four-time cumulant-plus-pairing expansion as the preferred route. Supersede the withdrawn O(L eta log(1/eta)) endpoint-distance rate. Retain the direct weighted covariance condition as the formal gate until the uniform triangular-array assumptions are proved. No wick formula, zero-range convention, estimator, bandwidth, lag cutoff or implementation is selected. No data or code was changed. Progress remains 80%.
+
+
+## 2026-12-30 — Uniform triangular-array lemma for coupled lag-score freezing
+
+The four-time expansion extends to a locally nonstationary triangular array without stationarity, provided its envelopes are uniform. Let \(V_{n,t}(u)=(X_{n,t},\widetilde X_{n,t}(u))\), let \(\delta_{n,t}(u)=X_{n,t}-\widetilde X_{n,t}(u)\), and suppose the bounded score coordinate has lag-product discrepancy
+\[
+\Delta Z_{n,t,h}(u)
+=X_{n,t}X_{n,t-h}
+-\widetilde X_{n,t}(u)\widetilde X_{n,t-h}(u).
+\]
+Deterministic centering differences do not affect its covariance.
+
+For all admissible n,u,t and all integer separations, impose uniform envelopes
+\[
+\begin{aligned}
+|\operatorname{Cov}(\delta_{n,s},\delta_{n,t})|
+&\le C\min\{\eta_n,\rho^{|t-s|}\},\\
+|\operatorname{Cov}(\delta_{n,s},V_{n,t}^{(j)})|
+&\le C\min\{\sqrt{\eta_n},\rho^{|t-s|}\},\\
+|\operatorname{Cov}(V_{n,s}^{(i)},V_{n,t}^{(j)})|
+&\le C\rho^{|t-s|},
+\end{aligned}
+\]
+for every finite-vector coordinate i,j, with common C and 0<rho<1. Also impose the explicit mixed-cumulant summability condition: for each of the four product terms arising from expanding two lag-product discrepancies, the sum of absolute fourth cumulants over h,k in 1,...,L and r in the admissible segment is bounded by a common constant C4, uniformly in n,u,t,L. At least one cumulant argument is a discrepancy coordinate in each term.
+
+The two discrepancy covariance envelopes have l1 norms
+\[
+\sum_d\min\{\eta_n,\rho^{|d|}\}
+=O(\eta_n[1+\log(1/\eta_n)]),\quad
+\sum_d\min\{\sqrt{\eta_n},\rho^{|d|}\}
+=O(\sqrt{\eta_n}[1+\log(1/\eta_n)]).
+\]
+Expand each product covariance into its fourth cumulant and two covariance pairings. For the pairing containing a discrepancy-discrepancy covariance and an ordinary covariance, re-index by the two time separations; for each pair of separations there are at most L lag-pairs (h,k). Division by L therefore bounds it by the product of the corresponding l1 norms, O(eta_n[1+log(1/eta_n)]). For the crossed pairing, the same counting gives the product of two discrepancy-to-ordinary l1 norms, O(eta_n[1+log(1/eta_n)]²). The mixed-cumulant sum contributes at most C4/L. Hence
+\[
+\sup_{u,t}\sum_r
+|\operatorname{Cov}(D_{n,t,L}(u),D_{n,t+r,L}(u))|
+\le C\eta_n[1+\log(1/eta_n)]^2+C_4/L,
+\]
+where \(D_{n,t,L}=L^{-1/2}\sum_{h=1}^L\Delta Z_{n,t,h}\). Segment truncation only removes terms and does not worsen the bound.
+
+Thus a sufficient local-freezing gate is
+\[
+\eta_n[1+\log(1/eta_n)]^2+L_n^{-1}\to0,
+\]
+provided the uniform covariance envelopes and mixed-cumulant summability actually hold. This is a triangular-array lemma under explicit high-level assumptions, not yet a consequence of the candle data or a proved implication of marginal GMC(4). In particular, the mixed-cumulant condition must be derived for the common-innovation actual/frozen pair, and the discrepancy covariance envelopes must be verified for thresholded wick flags.
+
+**Decision:** adopt this uniform triangular-array statement as the next proof target and sufficient conditional route. Keep the direct weighted covariance-row condition as the formal gate until the assumptions are established from the exact wick definitions and a common-innovation model. The withdrawn endpoint-distance rate remains invalid. No estimator, bandwidth, lag cutoff, wick formula, zero-range convention or implementation is selected. No data or code was changed. Progress remains 80%.
