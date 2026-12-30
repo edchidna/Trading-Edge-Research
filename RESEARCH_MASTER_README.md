@@ -12601,3 +12601,39 @@ in particular it follows for polynomial-size center grids. This is weaker than t
 - If only the uniform covariance-row envelope is retained, then for each center Chebyshev gives (P(|widehat g-armu|>x)le C/(m_nx^2)). Union over dJ_n coordinates gives the conservative bound (O_p(sqrt{dJ_n/m_n})). For fixed d this is (O_p(sqrt{J_n/m_n})); it is (O_p(m_n^{-1/2})) only for bounded J_n. No logarithmic improvement follows from covariance control alone.
 
 **Status:** the previous direct uniform Bernstein premise is not derived from the currently established project assumptions. The logarithmic finite-grid rate is now supported by two conditional sufficient routes (finite-range independence, or uniform geometric beta mixing plus the covariance-row envelope and the displayed block-growth condition). Neither route is currently verified for the project's unknown wick-flag score array. Retain the covariance-only union-Chebyshev fallback where those stronger conditions are unavailable. Continuum stochastic equicontinuity remains a separate open problem. No center grid, kernel, bandwidth, lag cutoff or estimator selected; no data, scripts, workflows, models or Pine code changed; progress remains 80%.
+
+
+## 2026-12-31 — Direct actual-chain contraction supplies local beta mixing without pair-process coupling
+
+A useful correction to the preceding blocking audit is available under its existing raw-state kernel assumptions. The separate geometric beta-mixing condition for the *joint actual/frozen pair process* is not necessary to obtain concentration of the actual score array.
+
+Let the actual raw state be a Markov process on a common standard-Borel state space, with time-inhomogeneous kernels (P_{n,s}). On the local window around center u, assume
+[
+sup_x|P_{n,s}(x,cdot)-P_u(x,cdot)|_{TV}le epsilon_n,
+qquad epsilon_n=Cb_n,
+]
+and the frozen kernel has Dobrushin coefficient
+[
+delta(P_u):=sup_{x,y}|P_u(x,cdot)-P_u(y,cdot)|_{TV}le q<1.
+]
+The same-state TV perturbation and triangle inequality imply, for every local time s,
+[
+egin{aligned}
+delta(P_{n,s})
+&=sup_{x,y}|P_{n,s}(x,cdot)-P_{n,s}(y,cdot)|_{TV}\
+&le q+2epsilon_n.
+end{aligned}
+]
+Since (b_n	o0), for all sufficiently large n there is a fixed (q_*<1) such that (sup_sdelta(P_{n,s})le q_*) throughout the local window. Dobrushin coefficients are submultiplicative under kernel composition, so every k-step inhomogeneous transition product in that window has coefficient at most (q_*^k).
+
+For a Markov process, the conditional law of the future after a k-step gap depends on the past through the current state. The diameter in total variation of those conditional future laws is bounded by the Dobrushin coefficient of the k-step transition product. Comparing each conditional law with its unconditional mixture therefore gives a local absolute-regularity bound
+[
+eta_{n,u}(k)le C_eta q_*^k
+]
+(up to the convention-dependent constant in the definition of beta). Thus the *actual raw-state chain* is uniformly geometrically beta-mixing within the local window. If each score row is a deterministic function of a fixed finite raw-state window of maximum lookback r_*, the score process inherits the same geometric rate after the finite shift (k-r_*).
+
+**Consequence for the finite-grid mean:** if the raw-state Markov representation is valid, the uniform frozen-kernel Dobrushin bound and the already-assumed same-state TV perturbation hold, and the score rows are bounded finite-window functions, then the geometric-beta block-Bernstein route in the preceding section is conditionally available. This removes the need to prove geometric beta mixing of the *joint actual/frozen pair coupling* for this particular actual-score concentration result. The pair-process condition may still be needed for other arguments that explicitly use the coupled pair.
+
+**What remains unverified:** the project has not established that raw OHLC (or an approved sufficient augmentation of it) is Markov; the exact wick-flag definitions and their maximum lookback remain unavailable; no uniform numerical/model justification for q and the TV perturbation has been supplied. A finite-state space is not required for the contraction algebra, but a standard-Borel Markov state and a very strong uniform TV contraction are substantive assumptions. This result is conditional, not a claim that the actual market score array is geometrically beta-mixing.
+
+**Status:** amend the prior conclusion narrowly: uniform geometric beta mixing of the actual local score array follows from the raw-state Markov + frozen Dobrushin + same-state TV-closeness assumptions above. It does not follow from the raw-state mismatch recursion alone, nor does it establish pair-process mixing. Combined with the separated-block result, it conditionally supports the logarithmic finite-grid leading rate under the stated block-growth condition. The covariance-only (O_p(\sqrt{J_n/m_n})) fallback remains the currently unconditional project-level rate. No grid, kernel, bandwidth, lag cutoff or estimator selected; no data, scripts, workflows, models or Pine code changed; progress remains 80%.
