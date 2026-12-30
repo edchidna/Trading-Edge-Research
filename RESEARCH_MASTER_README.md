@@ -8737,3 +8737,70 @@ A=c_L\sum_i a_i^2e_i+
 The leading term cancels exactly by the normal equation. This is structurally better than the K_i-weighted sequence, whose analogous leading term involves \(\sum_iK_i^2e_i\), not the local-mean normal equation. It does **not** yet prove the centering remainder is negligible: a uniform bound on the convolution approximation, including support edges and the growing cutoff, and a stochastic bound on the residual-weighted remainder are still required. The quadratic centering term must also be bounded.
 
 **Updated candidate ranking:** analyze the square-root localization sequence first; retain the K_i/S_2 sequence as a valid PSD alternative, not the lead candidate. The overlap error is now explicitly bounded by O(L/(nb)) under compact support, Lipschitz square-root kernel and regular interior grid. No estimator is selected. No numerical bandwidth or lag cutoff, boundary method, segment rule, data run, inference, or Pine implementation is selected or changed.
+
+
+## 2026-12-30 — Correction: square-root HAC centering expansion
+
+**Correction to the preceding square-root localization refinement.** The statement that the leading centering cross term cancels by the local-mean normal equation was incomplete and is withdrawn. The normal equation cancels the leading weighted residual *linear sum*, but the comparison between estimated-centred and true-centred HAC matrices retains a rank-one term. The PSD property and fixed-lag overlap argument remain valid under their stated assumptions; the centering claim and any implied consistency conclusion must not be used.
+
+### 1. Exact centering expansion
+
+Let a be the n-vector with entries a_i=sqrt(K_i), let B_L be the symmetric Bartlett Toeplitz matrix, let X be the n-by-p matrix whose i-th row is a_i(F_i-g(u))', and let d=\widehat g(u)-g(u). The estimated-centred weighted sequence is represented by X-a d'. Its unnormalized HAC matrix is
+\[
+(X-ad')'B_L(X-ad')
+=X'B_LX-(X'B_La)d'-d(a'B_LX)+(a'B_La)dd'.
+\]
+Write
+\[
+B_La=c_La+r_L,\qquad
+c_L=\sum_{h=-L}^{L}w_h=L+1.
+\]
+Since \(\sum_iK_i(F_i-g)=S_1d\), the exact expansion becomes
+\[
+\widehat\Omega_L(\widehat g)-\widehat\Omega_L(g)
+=-c_Ldd'
+-\frac{(X'r_L)d'+d(r_L'X)}{S_1}
++\frac{a'r_L}{S_1}dd',
+\]
+where both HAC matrices use denominator S_1. In particular, the leading term is \(-c_Ldd'\), not zero. The identity \(\sum_iK_i(F_i-\widehat g)=0\) does not remove this term; it is the familiar effect of estimating a mean before summing a growing number of lagged covariance terms.
+
+### 2. Convolution remainder rate
+
+For compactly supported globally Lipschitz a(x), regular rescaled grid spacing 1/m with m=nb, and zero extension, the absolute convolution discrepancy obeys
+\[
+\|r_L\|_\infty
+\le \operatorname{Lip}(a)\,m^{-1}
+\sum_{|h|\le L}w_h|h|
+=O(L^2/m).
+\]
+The earlier O(L/m) statement applies to the *relative* overlap ratio after dividing the lagged inner product by S_1; it is not the absolute sup-norm rate for \(B_La-c_La\). Keep these two distinct.
+
+Using bounded scores and S_1 of order m gives the crude deterministic bounds
+\[
+\frac{\|X'r_L\|}{S_1}=O(L^2/m),\qquad
+\frac{|a'r_L|}{S_1}=O(L^2/m).
+\]
+They may be improvable by stochastic cancellation and kernel-specific structure, but no such improvement is assumed here. Consequently the centering discrepancy has the conservative bound
+\[
+O_p(L\|d\|^2)
++O_p\!\left(\frac{L^2}{m}\|d\|\right)
++O_p\!\left(\frac{L^2}{m}\|d\|^2\right).
+\]
+If the local-mean error is \(\|d\|=O_p(m^{-1/2}+b)\), these terms become candidate orders
+\[
+O_p\!\left(\frac{L}{m}+Lb^2\right)
++O_p\!\left(\frac{L^2}{m}(m^{-1/2}+b)\right)
++O_p\!\left(\frac{L^2}{m}(m^{-1}+b^2)\right).
+\]
+This is a conservative bound, not an optimized rate or a certified joint bandwidth regime. In particular, \(L/m\to0\) alone does not dispose of the \(Lb^2\) term when only an O(b) local-mean bias bound is available.
+
+### 3. Consequences and revised proof obligations
+
+- Retain square-root localization as a PSD construction candidate; do not claim it solves estimated centering.
+- The overlap factor still has relative error O(L/m) under the previously stated interior assumptions.
+- The absolute convolution remainder is O(L^2/m), which controls the centering cross terms only through the conservative bound above.
+- A sharper route may use stochastic cancellation in X'r_L and a higher-order interior bias result for a symmetric kernel and smoother mean, but those are additional assumptions and must be proved before use.
+- Revisit whether to estimate the frozen mean independently, use a bias-corrected/local-linear mean, or use a HAC construction whose centering algebra is intrinsically stable. These are alternatives to research, not decisions.
+- Re-derive the joint conditions on m=nb, L and b only after choosing which centering strategy is defensible. Do not infer a bandwidth or lag sequence from the partial rates.
+
+**Corrected conclusion:** exact PSD and the interior overlap result are established algebraically under the candidate assumptions. The centering error remains open and is more restrictive than previously stated. The prior claimed normal-equation cancellation is explicitly superseded by this correction. No estimator, kernel, bandwidth, lag cutoff, boundary treatment, segment eligibility rule, data run, inference, script, workflow or Pine implementation is selected or changed.
