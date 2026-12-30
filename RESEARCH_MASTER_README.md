@@ -12280,3 +12280,63 @@ Thus L^3/m^2\to0 is a sufficient deterministic condition for this symmetric midp
 **Important distinction:** A^{fr} is a comparison device and need not be positive semidefinite. The original square-root/Bartlett estimator retains exact PSD; the approximation does not authorize replacing it in an implementation. Both sides use the same locally estimated mean, so this calculation isolates weight freezing only. Replacing that mean by a population or frozen-regime mean is a separate centering error and must be bounded independently. The segment-padding condition also matters: midpoint weights can involve a score just outside the kernel support but within L lags.
 
 No kernel, bandwidth, lag cutoff or estimator is selected. The square-root Lipschitz condition is an assumption on a possible kernel profile, not a chosen kernel. No data, scripts, workflows, models or Pine code changed. Progress remains 80%.
+
+
+## 2026-12-31 — Exact local-mean centering correction and conditional rate
+
+This is a separate proof gate from weight freezing. Let X have uncentered score rows F_i' (fixed dimension), a_i=\sqrt{K_i}, D_a=diag(a_i), S_1=\sum_i a_i^2\asymp m, and
+\[
+\widehat g=S_1^{-1}\sum_i a_i^2F_i.
+\]
+For Bartlett matrix B_L, A=D_aB_LD_a. The centered and raw covariance forms differ exactly by
+\[
+S_1^{-1}(X-\mathbf1\widehat g')'A(X-\mathbf1\widehat g')-S_1^{-1}X'AX
+=-v\widehat g'-\widehat g v'+c\widehat g\widehat g',
+\]
+where v=S_1^{-1}X'A\mathbf1 and c=S_1^{-1}\mathbf1'A\mathbf1.
+
+Write B_La=(L+1)a+r. For the zero-extended compactly supported square-root kernel profile with Lipschitz constant at grid scale 1/m, and full lag padding,
+\[
+\|r\|_\infty
+\le C m^{-1}\sum_{|h|\le L}|h|w_h
+=O(L^2/m).
+\]
+Since A\mathbf1=D_aB_La=(L+1)a^2+D_ar and X'a^2/S_1=\widehat g, substitution gives the exact identity
+\[
+-v\widehat g'-\widehat g v'+c\widehat g\widehat g'
+=-(L+1)\widehat g\widehat g'
+-\frac{X'D_ar}{S_1}\widehat g'
+-\widehat g\frac{r'D_aX}{S_1}
++\frac{a'r}{S_1}\widehat g\widehat g'.
+\]
+This explicitly identifies the leading rank-one centering term; centering is not automatically negligible.
+
+For a conditional stochastic rate, additionally assume bounded scores, fixed dimension, a uniform summable covariance envelope for the centered stochastic score, and a local mean drift bounded by O(b) across the kernel support. Then
+\[
+\widehat g=O_p(m^{-1/2}+b).
+\]
+The coefficient vector D_ar has squared norm O(L^4/m), so the summable covariance envelope gives stochastic fluctuation O_p(L^2/\sqrt m) for X'D_ar. The local drift contributes at most O(L^2b), because \sum_i|a_ir_i|=O(L^2). Thus
+\[
+X'D_ar/S_1
+=O_p(L^2/m^{3/2}+L^2b/m),\qquad
+|a'r|/S_1=O(L^2/m).
+\]
+Combining these bounds yields
+\[
+\begin{aligned}
+\|\widehat\Omega_{centered}-\widehat\Omega_{raw}\|_{op}
+=O_p(&L(m^{-1}+b^2)\\
+&+(L^2m^{-3/2}+L^2b/m)(m^{-1/2}+b)\\
+&+(L^2/m)(m^{-1}+b^2)).
+\end{aligned}
+\]
+Here constants may absorb L+1 in place of L.
+
+A transparent sufficient set of rate conditions for this displayed bound to vanish is
+\[
+L/m\to0,\quad Lb^2\to0,\quad
+L^2b/m^{3/2}\to0,
+\]
+together with m\to\infty and b\to0. The third condition is retained explicitly rather than silently assumed to follow from the first two. This is a sufficient bound under the stated covariance and drift assumptions, not a necessary rate or a completed local-HAC theorem.
+
+**Decision:** preserve the exact rank-one identity and the full conditional remainder. Do not replace the local estimated mean with a population/frozen mean using this result; that substitution is a different perturbation. Weight freezing, stochastic covariance approximation, DATA-01 boundary handling and center-grid uniformity remain separate gates. No kernel, bandwidth, lag cutoff or estimator selected; no data, scripts, workflows, models or Pine code changed. Progress remains 80%.
