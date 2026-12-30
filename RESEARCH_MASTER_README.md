@@ -9543,3 +9543,74 @@ The rate may be slow. In the illustrative p=4, kappa=1 case, a vector-level coup
 **Next proof task:** translate the unknown wick-flag definitions into explicit margin functions and identify their singular sets (especially zero-range candles); then determine which margins admit a uniform anti-concentration bound. Until the definitions are recovered, this remains a general conditional result.
 
 **References:** Dahlhaus, Richter and Wu (2019), *Towards a General Theory for Nonlinear Locally Stationary Processes*, Bernoulli 25(2), 1013–1044, DOI 10.3150/17-BEJ1011, Assumption 2.1(S1), Assumption 2.3 and Proposition 2.5 (the smooth/Hölder transformation framework this indicator argument supplements); the threshold-flip inequality above is derived directly by a union bound and Markov's inequality.
+
+
+## 2026-12-30 — Quantitative transfer rate for local cumulant sums
+
+### 1. From a binary flip probability to fixed-offset cumulant error
+
+Suppose actual and frozen binary coordinates are coupled on the same probability space and, uniformly over the local anchors and coordinate set,
+\[
+P(X_{t,n,j}\ne\widetilde X_{t,j}(u))\le\eta_n.
+\]
+For bounded binary variables, every joint moment of a fixed order q differs by at most q times the largest coordinate flip probability, by telescoping the product and using that all factors are bounded by one. A joint cumulant is a finite polynomial in joint moments. Therefore, for q=2,3,4 and every fixed tuple of relative time offsets,
+\[
+|\operatorname{cum}(X_{t_1,n,j_1},\ldots,X_{t_q,n,j_q})
+-\operatorname{cum}(\widetilde X_{t_1,j_1}(u),\ldots,
+\widetilde X_{t_q,j_q}(u))|
+\le C_q\eta_n.
+\]
+The constants depend only on q and the fixed finite coordinate set, not on the offsets.
+
+### 2. Summing over the three relative-lag dimensions
+
+Now additionally assume a common geometric cumulant envelope for both the actual array and its frozen approximations:
+\[
+|\operatorname{cum}(X_{t_1,n,j_1},\ldots,X_{t_q,n,j_q})|
++
+|\operatorname{cum}(\widetilde X_{t_1,j_1}(u),\ldots,
+\widetilde X_{t_q,j_q}(u))|
+\le C_q\rho_q^{\operatorname{range}(t_1,\ldots,t_q)/[q(q-1)]},
+\]
+uniformly in n, anchor, u, and coordinate indices, for q=2,3,4 and \(0<\rho_q<1\). For q=4, fixing one time index leaves three relative integer coordinates. The number of triples with maximum absolute coordinate s is O(s²). Thus the sum of absolute cumulant differences over all relative triples is bounded by
+\[
+C\sum_{s\ge0}(s+1)^2
+\min\{\eta_n,\rho^{s/12}\}
+=O\!\left(\eta_n[1+\log(1/\eta_n)]^3\right).
+\]
+The same argument for orders two and three gives logarithmic powers at most one and two. Pair-covariance products in the fourth-order score expansion are controlled by the corresponding order-two envelopes and their difference bounds. Hence the full lag-product covariance row-sum difference is bounded by the same order, up to constants:
+\[
+\sup_h\sum_{k,r}
+|\operatorname{Cov}(Q_{0,h}^{ab},Q_{r,k}^{cd})
+-\operatorname{Cov}(\widetilde Q_{0,h}^{ab},\widetilde Q_{r,k}^{cd})|
+=O\!\left(\eta_n[1+\log(1/\eta_n)]^3\right).
+\]
+This is a conditional quantitative transfer result. It uses a geometric envelope for the **actual nonstationary array as well as the frozen array**. A frozen-regime GMC condition alone does not bound the distant-lag tail of the observed series.
+
+### 3. Local window and growing-offset bookkeeping
+
+The local coupling error is not constant over arbitrarily distant offsets. For a local center u, anchor t and offsets with maximum absolute size at most J_n, the underlying feature approximation scale must be bounded uniformly by a term of the form
+\[
+\delta_n(J_n)
+\le C\{n^{-\alpha}+(b_n+J_n/n)^\alpha\},
+\]
+if the underlying continuous feature process satisfies the stationary-approximation regularity in the cited local-stationarity framework. Combining this with the threshold-margin inequality gives a uniform binary flip bound
+\[
+\eta_n(J_n)
+\le C\,\delta_n(J_n)^{p\kappa/(p+\kappa)}
+\]
+for a single margin, with a finite-boundary union bound and any small-range exclusion probability added explicitly. A direct sufficient truncation argument is then:
+- choose J_n→∞ with J_n/n→0 and b_n+J_n/n→0;
+- require \(J_n^3\eta_n(J_n)\to0\) for the near-offset cumulant differences;
+- require \(J_n^2\rho^{J_n/c}\to0\) for the far-offset geometric tail, with c the relevant fixed exponent constant;
+- retain the common geometric envelope for actual and frozen arrays uniformly over the segment interiors.
+
+Taking J_n of logarithmic order is a possible choice only if the derived feature/anti-concentration rates make the near-offset condition hold. It is not selected here. These requirements show exactly where local bandwidth b_n, physical sample size n, flag margin regularity, and dependence tails interact. They do not yet establish the HAC estimator's stochastic error, local bias, effective denominator, or uniform-in-u maximal bound.
+
+### 4. Research decision and next proof task
+
+**Decision:** record \(O(\eta_n\log^3(1/\eta_n))\) as a sufficient rate for transferring the all-relative-lag cumulant/covariance row sums, provided bounded binary coupling and a common geometric cumulant envelope hold for both actual and frozen arrays. Record the finite-offset version using J_n as the more directly applicable local-window condition. Do not infer that actual-array geometric dependence follows from frozen GMC(4), or that the local threshold flip rate is adequate until the actual flag margins and feature coupling are known.
+
+**Next proof task:** determine whether the candidate underlying candle process can plausibly satisfy a uniform actual-array geometric dependence envelope across DATA-01-valid segment interiors, and separately derive the feature coupling scale and anti-concentration rates for the recovered flag margins. No model or rate is selected.
+
+**References:** Dahlhaus, Richter and Wu (2019), *Towards a General Theory for Nonlinear Locally Stationary Processes*, Bernoulli 25(2), 1013–1044, DOI 10.3150/17-BEJ1011, Assumption 2.1(S1) and Assumption 2.3; Shao and Wu (2007), *Asymptotic Spectral Theory for Nonlinear Time Series*, Annals of Statistics 35(4), 1773–1801, DOI 10.1214/009053606000001479, Lemma A.1.
