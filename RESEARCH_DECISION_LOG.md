@@ -7424,3 +7424,39 @@ for every fixed L. Wu–Shao (2004), Theorem 3 and Corollary 1, therefore provid
 **No implementation decision:** no Dini condition, model, rate, lag cutoff, estimator, kernel, bandwidth, inference method, data run, script, workflow or Pine code is selected. Overall research progress remains 80%.
 
 **Reference:** Wu and Shao (2004), *Limit Theorems for Iterated Random Functions*, Journal of Applied Probability 41(2), 425–436, DOI 10.1239/jap/1082999076, Theorem 3, Corollary 1 and indicator calculation at pp. 431–432.
+
+
+## 2026-12-30 — Decision: shared-endpoint decomposition gives a conditional uniform-in-L Dini modulus
+
+**Decision recorded:** refine the previous crude O(L) Dini bound by decomposing the normalized lag aggregate
+\[
+g_L=L^{-1/2}\sum_{h=1}^Lw_hX_0X_{-h}
+\]
+under a same-marginal coupled trajectory X'. The exact decomposition is
+\[
+g_L-g'_L=L^{-1/2}\{(X_0-X'_0)\sum_hw_hX_{-h}
++X'_0\sum_hw_h(X_{-h}-X'_{-h})\}.
+\]
+If the current flag flip probability is at most eta(x), and the frozen flag process has uniformly bounded fourth moments for normalized weighted partial sums (from summable covariance and fourth cumulants), the shared-endpoint term is O(eta(x)^{1/4}) uniformly in L.
+
+If the paired difference process D_t=X_t-X'_t is centered and satisfies
+\[
+\sup_t|\operatorname{Cov}(D_t,D_{t+k})|
+\le C\min\{\eta(x),\rho_D^k\},
+\]
+then its covariance sum is O(eta(x) log(1/eta(x))), and the past-endpoint term is O(\sqrt{eta(x)log(1/eta(x))}) uniformly in L. Thus
+\[
+\Delta_{g_L/\sqrt L}(x)
+\le C[\eta(x)^{1/4}+\sqrt{\eta(x)\log(1/eta(x))}],
+\]
+which has a finite Dini integral uniformly in L whenever eta(x)=O(x^kappa), kappa>0.
+
+**Critical additional assumption:** the geometric covariance envelope for D_t is not yet proved. A common-innovation pair process with uniform geometric physical dependence may imply it because D_t changes under a remote innovation replacement only if one of the two component flags flips. This must be verified using the actual threshold margins and explicit zero/near-zero range treatment. Separate marginal GMC statements without a common joint coupling are insufficient.
+
+**Scope:** this is a stationary coupled-pair result for a normalized fixed-coordinate lag aggregate. It does not itself prove a triangular-array FCLT with L=L_N, local-time maximal inference, or the complete HAC estimator theorem. The previous O(L) bound remains the unconditional crude bound absent the paired-difference covariance condition.
+
+**Next task:** prove or refute that the common-innovation coupling of two nearby locally stationary candle-feature trajectories yields the paired threshold-difference covariance envelope. Derive the remote-innovation threshold-flip probability and list exact anti-concentration/zero-range requirements; then treat the local triangular-array extension separately.
+
+**No implementation decision:** no model, flag formula, threshold, rate, estimator, bandwidth, lag cutoff, inference method, data run, script, workflow or Pine code is selected. Overall research progress remains 80%.
+
+**Reference:** Wu and Shao (2004), *Limit Theorems for Iterated Random Functions*, Journal of Applied Probability 41(2), 425–436, DOI 10.1239/jap/1082999076, Theorem 3 and Corollary 1. The shared-endpoint decomposition is derived here.
