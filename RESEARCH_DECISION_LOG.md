@@ -5747,3 +5747,55 @@ No moments were estimated, no bandwidth selected, no model fitted, no confidence
 - Truquet, L. (2020), “A perturbation analysis of Markov chains models with time-varying parameters,” *Bernoulli* 26(4), 2876–2906. https://doi.org/10.3150/20-BEJ1210.
 - Karmakar, S., Richter, S. and Wu, W.B. (2022), “Simultaneous Inference for Time-Varying Models,” *Journal of Econometrics* 227(2), 408–428. https://doi.org/10.1016/j.jeconom.2021.03.002.
 - Zhou, Z. and Wu, W.B. (2010), “Simultaneous Inference of Linear Models with Time Varying Coefficients,” *Journal of the Royal Statistical Society: Series B* 72(4), 513–531. https://doi.org/10.1111/j.1467-9868.2010.00743.x.
+
+
+## 2026-12-30 — componentwise moment bands and a conservative correlation-image construction (proposal only)
+
+### A possible way to avoid a bespoke 36-dimensional maximum theorem
+
+A common 36-dimensional simultaneous confidence region is attractive but may be unnecessarily demanding. If a valid simultaneous-in-time confidence band can be constructed separately for each of the 36 bounded moment curves, then Bonferroni at level (alpha/36) gives joint coverage of all 36 curves over the full time domain:
+[
+P{ 	ext{all 36 bands cover their curves for every }uinmathcal U}
+geq 1-alpha.
+]
+This union-bound argument does not require independence between moment coordinates. It does require each component's own time-uniform band to be valid under the actual nonstationary serial-dependence and boundary conditions.
+
+Given the resulting joint rectangular confidence set for
+((p_1,ldots,p_8,m_{12},ldots,m_{78})), each correlation interval can be defined as the infimum and supremum of the correlation transformation over the feasible set at that time, intersected with valid Bernoulli moment constraints. This set-image construction is conservative but preserves coverage: on the event that the true moment vector lies in the joint set, its true correlation lies in the image.
+
+Important qualifications:
+- A plug-in delta-method interval is not the same as the full set image and may fail near zero/one marginals or near zero correlation.
+- The image must enforce (0<p_a<1), feasible joint probabilities, and the Bernoulli Fréchet constraints (\max(0,p_a+p_b-1)\leq m_{ab}\leq\min(p_a,p_b)).
+- Uniformly positive marginal variances are needed for a stable correlation estimand; if this cannot be defended, affected edges are non-estimable or unresolved.
+- The 36 component bands must cover the same predeclared time domain. Different pair-specific windows would complicate the common family and should not be silently mixed.
+- Bonferroni can be conservative, especially because moments share indicators and timestamps, but conservatism is preferable to invalid nominal coverage.
+- This construction handles multiplicity across the 36 moments and time only if the component bands are already simultaneous over all (u). Pointwise intervals followed by Bonferroni do not give time-uniform coverage.
+
+### Remaining theorem gap
+
+The cited categorical local-stationarity results provide local approximation and mixing tools for functions of categorical states, but they do not themselves prove a time-uniform confidence band for a local mean under the exact market-data design. The remaining task is to establish or identify a suitable scalar local-mean SCB theorem for bounded triangular arrays with:
+- deterministic equally spaced time design;
+- locally changing categorical transition law or another explicitly justified dependence representation;
+- uniform mixing/physical-dependence conditions sufficient for a Gaussian approximation;
+- smooth moment expectation curves within each regime;
+- explicit treatment of abrupt regime changes, if included;
+- hard segmentation at DATA-01 integrity boundaries;
+- the actual interior time domain and kernel boundary correction.
+
+Zhou–Wu (2010) and Karmakar–Richter–Wu (2022) supply useful simultaneous-inference machinery for locally stationary time-series models, but their regression/causal-process assumptions must be checked against the categorical transition formulation. They are not yet an established drop-in theorem. The 2026 Matsuoka–Torrent preprint studies uniform kernel-average convergence for heterogeneous dependent fixed-design arrays, but uniform consistency alone is not a Gaussian approximation or confidence-band result; it is a possible starting point for the stochastic-error part, not a completed inferential solution.
+
+### Revised preferred theoretical route
+
+The most economical route now appears to be:
+1. Establish local approximation and uniform dependence control for the 36 bounded observable moment series, without imposing a parametric 256-state transition model.
+2. Find or prove valid scalar simultaneous-in-time local-mean bands for this categorical triangular-array setting.
+3. Bonferroni across the 36 moment curves to obtain a joint all-time region.
+4. Map that region through the exact Bernoulli correlation formula to obtain conservative edge sign regions.
+5. Test the predeclared sign-cycle restriction only when all relevant edge signs are identified over the target domain.
+
+If step 2 cannot be justified, do not claim inferential sign-cycle results. Retain local-moment estimates as descriptive only or return to a separately validated stationary/PLS approach.
+
+No estimator, bandwidth, bootstrap, confidence band, p-value, simulation, or model fit was computed. No code, data, workflow or Pine change was made.
+
+**Additional reference:**
+- Matsuoka, D.H. and da Silva Torrent, H. (2026 preprint), “Uniform convergence of kernel averages under fixed design with heterogeneous dependent data.” https://arxiv.org/abs/2603.04681.
