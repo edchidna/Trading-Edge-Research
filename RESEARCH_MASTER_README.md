@@ -13231,3 +13231,75 @@ For a studentized pointwise interval, also require:
 For a **fixed finite** grid \(U=\{u_1,\ldots,u_J\}\), if the preceding CLT, bias condition and studentizer consistency hold at every center and every included target coordinate, each pointwise studentized interval is asymptotically valid. Bonferroni then gives simultaneous coverage over the finite family without a joint maximum theorem and without cross-center independence. If J grows with n, the pointwise CLT above is insufficient for the increasingly extreme Bonferroni quantile; a uniform moderate-deviation or high-dimensional approximation is still needed.
 
 **Decision/status:** accept the blocking CLT as a conditional pointwise result under boundedness, uniform geometric beta mixing of the actual score array, local covariance convergence/summability, normalized local weights and positive used marginal variances. This materially strengthens the fixed-grid route. It does not verify the actual raw-state Markov/mixing assumptions, exact wick-score construction, bias undersmoothing, segment eligibility, or HAC studentizer consistency for the data. No grid, kernel, bandwidth, lag cutoff, alpha allocation, model, data, estimates, bootstrap, inference, scripts, workflows or Pine code selected or changed; progress remains 80%.
+
+
+## 2026-12-31 — Fixed-grid route refinement: simultaneous 36-moment rectangles mapped to correlation intervals
+
+For the project's eight binary wick flags, the fixed-grid Bonferroni route can avoid direct inference on all 28 nonlinear correlations and avoid estimating/inverting the full 36×36 long-run covariance matrix for its primary coverage claim.
+
+### 1. Moment vector and componentwise intervals
+
+At each predeclared center u_j, define the 36-dimensional bounded moment vector
+\[
+g(u_j)=
+(p_1,\ldots,p_8,m_{12},m_{13},\ldots,m_{78})',
+\]
+where \(p_a=E(J_a)\) and \(m_{ab}=E(J_aJ_b)\). Each coordinate is the expectation of a bounded function of the synchronized eight-flag state.
+
+For J fixed centers, there are M=36J scalar statements (before multiplying by any additional assets/partitions/configurations in the confirmatory family). For each coordinate r and center j, form
+\[
+I_{rj}=
+\left[
+\widehat g_r(u_j)
+-z_{1-\alpha/(2M)}\sqrt{\widehat V_{rj}/m_j},
+\quad
+\widehat g_r(u_j)
++z_{1-\alpha/(2M)}\sqrt{\widehat V_{rj}/m_j}
+\right],
+\]
+where \(\widehat V_{rj}\) consistently estimates the asymptotic variance of \(\sqrt{m_j}(\widehat g_r(u_j)-g_r(u_j))\), including the local-weight kernel factor. Under the conditional pointwise CLT, target-bias condition and HAC diagonal consistency, the union bound gives simultaneous asymptotic coverage of all 36J moment coordinates. Cross-coordinate and cross-center independence is unnecessary.
+
+This uses only the 36 marginal long-run variances for Bonferroni. The off-diagonal HAC entries are not needed for this particular coverage construction, although they remain useful for joint Wald/max-bootstrap alternatives or other targets.
+
+### 2. Feasible moment region and correlation set image
+
+At each center, take the Cartesian product of the 36 intervals and intersect it with the Bernoulli moment constraints:
+\[
+\mathcal C_j=
+\left\{(p,m):
+p_a\in I_{a,j},\ m_{ab}\in I_{ab,j},\
+0\le p_a\le1,\
+\max(0,p_a+p_b-1)\le m_{ab}\le\min(p_a,p_b)
+\right\}.
+\]
+For each pair a<b, define the correlation image
+\[
+\mathcal R_{ab,j}=
+\left\{
+\frac{m_{ab}-p_ap_b}
+{\sqrt{p_a(1-p_a)p_b(1-p_b)}}:
+(p,m)\in\mathcal C_j,\ 
+0<p_a,p_b<1
+\right\}.
+\]
+Report its infimum and supremum as the correlation interval. Because the true moment vector belongs to \(\mathcal C_j\) on the simultaneous-coverage event, its true correlation belongs to this image. The same event covers every pair and every grid center. No delta-method linearization at a near-zero correlation is needed.
+
+### 3. Fail-closed cases
+
+- If \(\mathcal C_j\) is empty because the component intervals and Bernoulli feasibility constraints conflict, the construction is numerically/ inferentially incomplete; do not silently relax constraints.
+- If the feasible region permits \(p_a\) or \(p_b\) to reach 0 or 1, the correlation denominator can vanish. The corresponding edge is non-estimable/unresolved unless a separately justified marginal-variance floor excludes that boundary.
+- Do not use continuity corrections, silently drop a pair, or regularize a zero variance.
+- The set-image interval can be wide because it ignores cross-coordinate covariance and optimizes over a rectangular outer confidence set. This is the price of the simpler validity argument.
+
+### 4. Why this is the strongest current primary candidate
+
+The construction matches the actual 8-flag/36-moment estimand. It reduces the inferential studentizer requirement from a full 36×36 covariance matrix to 36 marginal long-run variances at each center. It also avoids requiring a joint Gaussian maximum theorem across all moments and centers. The only multiplicity argument is the finite-family union bound, and the nonlinear moment-to-correlation mapping is handled by set inclusion rather than a first-order delta approximation.
+
+It does **not** remove the need for:
+- a valid pointwise CLT for each bounded moment series;
+- bias negligible at the CLT scale or a justified bias correction;
+- consistent positive marginal HAC variances;
+- a predeclared fixed grid and full multiplicity family;
+- same-segment DATA-01 support and eligible local windows.
+
+**Updated provisional ranking:** use componentwise 36-moment Bonferroni rectangles plus Bernoulli-feasible correlation set images as the preferred implementation of Route 1. Keep the common-dependent-multiplier maximum as a possible less-conservative later refinement. Piecewise-local analysis remains conditional on independently justified regime changes and may be layered around either method. No grid, alpha allocation, interval, optimization, estimate, bootstrap, regime or numerical tuning value is selected or computed.
