@@ -11575,3 +11575,32 @@ L\eta[1+\log(1/\eta)]\to0.
 This sharpens the earlier log-cubed pairwise envelope by using the explicit two-endpoint geometry. It remains a triangle-inequality bound and may be conservative; it is not claimed necessary or optimal. It also does not remove the need to prove the joint actual/frozen geometric dependence envelope and a uniform local flip probability.
 
 **Decision:** use this endpoint-counting argument as the current conditional bridge from flag flips to the growing-L coupled-score row. Keep the previous generic log-cubed statement as a weaker historical sufficient route, but use the sharper logarithmic condition when its assumptions are explicitly stated. The actual wick formulas, zero-range convention, common innovation representation, and uniform dependence constants remain unverified. No data, scripts, workflows, models, estimators, or Pine code were changed. Progress remains 80%.
+
+
+## 2026-12-30 — Correction: endpoint minimum-distance counting does not control interlaced lag products
+
+The preceding endpoint-counting argument claimed that, for fixed h,k, the covariance row of two lag-product differences could be bounded by summing \(\min(\eta,\rho^d)\) over the minimum distance d between their endpoint sets, with only a bounded number of r values at each d. This is not valid in general. The four endpoints can be distinct and interlaced in time (for example, one pair lies at the two outer times and the other pair lies between them). Their causal dependence regions overlap, so geometric physical dependence does not imply covariance decay in the minimum pairwise endpoint distance. The claimed O(eta log(1/eta)) pairwise row and the resulting O(L eta log(1/eta)) score row are therefore **not established** by that argument.
+
+The exact identity remains
+\[
+\sum_r|\operatorname{Cov}(D_{0,L},D_{r,L})|
+\le {1\over L}\sum_{h,k=1}^L\sum_r
+|\operatorname{Cov}(\Delta Z_{0,h},\Delta Z_{r,k})|.
+\]
+The valid proof target is the full four-time covariance structure, not minimum endpoint distance alone. Expand each product difference using \(\delta_t=X_t-\widetilde X_t\):
+\[
+\Delta Z_{t,h}
+=\delta_t X_{t-h}+\widetilde X_t\delta_{t-h}
+\]
+(up to the matching centering term). Then expand covariance into mixed fourth cumulants and covariance pairings for the joint actual/frozen vector. A proof must control (i) mixed fourth-cumulant sums with at least one discrepancy coordinate, and (ii) both covariance-pairing sums, including interlaced configurations. The ordinary joint GMC(4) summability result controls the unweighted full-score covariance but does not by itself state the required small-in-discrepancy modulus for these mixed sums.
+
+A clean sufficient assumption can be stated directly as a triangular-array weighted covariance condition:
+\[
+\sup_{L\ge1}{1\over L}
+\sum_{h,k=1}^L\sum_r
+|\operatorname{Cov}(\Delta Z_{0,h},\Delta Z_{r,k})|
+\le \varepsilon_n,\qquad \varepsilon_n\to0,
+\]
+uniformly over admissible centres and score coordinates. This is exactly the coupled-score covariance-row condition needed for local freezing, but is a high-level condition, not yet derived from the candle-level flip probability. To derive it, establish explicit discrepancy-weighted cumulant and pairing bounds from a common-innovation representation, with uniform constants and the actual lag-index geometry. A marginal flip bound alone is insufficient.
+
+**Decision:** withdraw the O(eta log(1/eta)) and O(L eta log(1/eta)) rates as established consequences; retain them only as superseded exploratory calculations. The coupled-score row gate is open. The local-freezing result remains conditional on the direct weighted covariance condition above. No wick formulas, zero-range convention, dependence model, estimator, bandwidth, lag cutoff or implementation is selected. No data or code was changed. Progress remains 80%.
