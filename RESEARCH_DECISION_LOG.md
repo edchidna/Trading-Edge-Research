@@ -8161,3 +8161,12 @@ A recursive repository-tree audit found no Pine source file, no dedicated wick-f
 **Decision:** exact project wick flags remain unspecified in the accessible repository. Do not derive them from the analytical architecture, infer them from the pasted V1.2 source, or invent a proxy formula. Do not select a finite-state Markov model, quantization, or minimum-state compression until the governing flag definitions are recovered. After recovery, first enumerate each flag's candle inputs and memory/lookback, including tie and zero-range behavior; only then determine the exact output-generating state and assess any dependence model.
 
 The existing conditional joint-beta-mixing and common-innovation GMC routes remain conditional and unverified. This repository audit does not prove that no external specification exists; it records only what is absent from the inspected branches and files. No market data were inspected or changed. No scripts, workflows, models, estimators, or Pine code were changed. Progress remains 80%.
+
+
+## 2026-12-30 — Decision: retain candle geometry only; do not infer the eight wick flags
+
+The only recovered geometry is R=H-L, U=H-max(O,C), D=min(O,C)-L, and B=|C-O|. For R>0, U/R+D/R+B/R=1. These are candle components, not the project's eight binary wick-flag definitions.
+
+The eight output formulas, thresholds, input windows/lookbacks, strict versus inclusive comparisons, and zero-range behavior remain unavailable. The 0.60/0.40 close-location thresholds previously discussed were illustrative examples only. A separate experimental 0.5-ATR wick-warning comparison is not the governing flag specification and had rejected wick as a standalone trigger.
+
+**Decision:** preserve the algebraic geometry identity as background, but do not convert it into flags or adopt the illustrative thresholds. Do not infer the minimum sufficient state or choose a dependence model until the eight exact output mappings and edge-case rules are recovered. No data or code changed. Progress remains 80%.
