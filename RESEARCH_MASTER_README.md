@@ -13015,7 +13015,7 @@ For any block of p consecutive W terms, the covariance-row bound gives
 \]
 Indeed, expand the block variance over t,s,h,k; for each fixed t,h, the sum over s,k is bounded by the double-lag row constant. The block sum is bounded in absolute value by \(C pL_n\).
 
-Because W_t depends on a score window of radius L_n, two W blocks separated by a gap g have underlying score supports separated by at least \(g-2L_n\). Use alternating large blocks of length p_n and small gaps of length g_n. The large-block family can be Berbee-coupled to independent blocks with total coupling error at most \(C(m_n/p_n)\beta(g_n-2L_n)\). The small-gap family is treated as a second alternating block family, with coupling error at most \(C(m_n/g_n)\beta(p_n-2L_n)\). Bernstein's inequality for the two independent block families, followed by a union bound over \(d^2J_n\) entries/centers, gives the stochastic order
+Because W_t depends on a score window of radius L_n, two W blocks separated by a gap g have underlying score supports separated by at least \(g-2L_n\). Use alternating large blocks of length p_n and small gaps of length g_n. The large-block family can be Berbee-coupled to independent blocks with total coupling error at most \(C(m_n/p_n)\beta(g_n-2L_n)\). The small-gap family is treated as a second alternating block family; there are also O(m_n/p_n) such gaps, so its coupling error is at most \(C(m_n/p_n)\beta(p_n-2L_n)\). Bernstein's inequality for the two independent block families, followed by a union bound over \(d^2J_n\) entries/centers, gives the stochastic order
 \[
 O_p\left[
 \sqrt{\frac{L_n\ell_n}{m_n}}
