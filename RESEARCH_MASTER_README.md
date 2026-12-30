@@ -12201,3 +12201,36 @@ This is uniform over L≥1; when L itself diverges, the cumulant contribution ha
 **Important separation:** the Dobrushin plus same-state TV perturbation assumptions prove mismatch contraction; they do not by themselves prove geometric beta mixing of the *joint pair process*. That must still be established for the chosen maximal coupling, for example by a separate uniform block-minorization condition on its pair kernel. The Markov state must also be genuinely sufficient for raw OHLC; a finite-window flag map does not imply that OHLC itself is Markov.
 
 **Decision:** retain this as the clearest conditional proof chain: raw-state contraction → exact raw-input coupling → finite-window flag flip/mixing transfer → coupled-score row control. It does not establish that Binance OHLC satisfies the Markov, contraction, TV-locality or joint-pair mixing assumptions. The eight flag definitions are still needed to verify finite lookbacks. No finite-state quantization, data, model or code selected or changed. Progress remains 80%.
+
+
+## 2026-12-31 — Time-Lipschitz Markov kernels give the local TV perturbation rate
+
+The O(b_n) kernel perturbation in the combined route follows from a standard local-stationarity condition. Suppose the raw state is Markov with time-varying kernel P_v and
+\[
+\sup_x\|P_v(x,\cdot)-P_u(x,\cdot)\|_{TV}
+\le C_P|v-u|
+\]
+uniformly over v,u. For observations indexed by v=t/n, any coupling interval contained in a fixed-width local window \(|s/n-u|\le c b_n\) has
+\[
+\sup_x\|P_{s/n}(x,\cdot)-P_u(x,\cdot)\|_{TV}
+\le C_P c b_n.
+\]
+Thus the local kernel perturbation required by the maximal-coupling recursion is O(b_n), without needing to posit it separately.
+
+With frozen-kernel Dobrushin coefficient q<1, maximal coupling gives
+\[
+e_{s+1}\le q e_s+C b_n.
+\]
+Choose a burn-in length
+\[
+m_n=\left\lceil\frac{\log(1/b_n)}{|\log q|}\right\rceil,
+\]
+so \(q^{m_n}\le b_n\). To keep this burn-in inside a local window of width O(b_n), require
+\[
+\frac{m_n}{n b_n}\to0,
+\qquad\text{equivalently}\qquad
+\frac{n b_n}{\log(1/b_n)}\to\infty.
+\]
+Then the raw-state mismatch at the target time is O(b_n), assuming a bounded initial mismatch and uniform kernel conditions over the whole coupling interval. The finite-window flag transfer subsequently gives \(\eta_n=O(b_n)\).
+
+**Limitations:** this is conditional on a genuinely sufficient Markov state, uniform total-variation Lipschitz continuity of its transition kernel in rescaled time, and a uniform frozen-kernel Dobrushin coefficient. Wasserstein/Lp continuity alone is not enough for exact-equality coupling of discontinuous flags. Joint beta mixing of the actual/frozen pair under the selected coupling remains a separate requirement. No evidence yet verifies these conditions for Binance OHLC. No bandwidth is selected; this is a proof condition only. No data or code changed. Progress remains 80%.
