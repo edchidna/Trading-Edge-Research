@@ -12380,3 +12380,41 @@ O_p\{L(m^{-1}+b^2)
 Sufficient rates remain \(L/m\to0\), \(Lb^2\to0\), and \(L^2b/m^{3/2}\to0\), with \(m\to\infty\), \(b\to0\). The third condition remains explicit.
 
 **Interpretation and boundary:** the result compares the weighted local sample mean with the population mean frozen at the window center. The \(O(b)\) drift term is necessary because observations across the window need not have mean exactly \(\mu(u)\). If instead the comparator is the weighted local population mean \(\bar\mu_w=S_1^{-1}\sum_i a_i^2 E F_i\), then \(\widehat g-\bar\mu_w=O_p(m^{-1/2})\); that is a different, less drift-sensitive centering target and must not be conflated with the frozen-center mean. The bound is conditional, not a verified property of project scores or a complete local-HAC theorem. It does not establish uniformity over center grids, nondegenerate variance, local Gaussian approximation, or validity across DATA-01 boundaries. No mean definition, estimator, kernel, bandwidth, lag cutoff, data, script, workflow, model or Pine code is selected or changed.
+
+
+### 2026-12-31 — Separate deterministic local-population averaging bias from sample-mean error
+
+Define the weighted local population mean
+\[
+\bar\mu_w(u)=S_1^{-1}\sum_i a_i^2\mu_i,\qquad
+\mu_i=E(F_i),\qquad S_1=\sum_i a_i^2,
+\]
+and the frozen-center mean \(\mu_0=\mu(u)\). Let \(d=\bar\mu_w(u)-\mu_0\), \(Y_0=X-\mathbf1\mu_0'\), and \(q_0=Y_0'D_ar/S_1\), where \(B_La=(L+1)a+r\). The covariance forms centered at these two population means differ exactly by
+\[
+C_{\bar\mu_w}-C_{\mu_0}
+=-v_0d'-dv_0'+cd d',
+\quad v_0=S_1^{-1}Y_0'A\mathbf1,\quad
+c=S_1^{-1}\mathbf1'A\mathbf1,
+\]
+or, using the Bartlett decomposition,
+\[
+C_{\bar\mu_w}-C_{\mu_0}
+=-(L+1)dd'-q_0d'-dq_0'
++\frac{a'r}{S_1}dd'.
+\]
+The identity uses \(Y_0'a^2/S_1=d\), since the weighted population mean under the local weights is \(\bar\mu_w\).
+
+If the population mean curve is uniformly Lipschitz over the local window, then \(\|d\|=O(b)\). Under the previously stated score covariance, kernel and lag-padding assumptions, \(q_0=O_p(L^2m^{-3/2}+L^2b/m)\) and \(a'r/S_1=O(L^2/m)\). Hence
+\[
+\|C_{\bar\mu_w}-C_{\mu_0}\|_{op}
+=O_p\{Lb^2+(L^2m^{-3/2}+L^2b/m)b+(L^2/m)b^2\}.
+\]
+This is a deterministic-centering comparison with stochastic cross-term control; it is not the sample-mean estimation error.
+
+A sharper bias requires stronger conditions. If \(\mu(v)\) has a uniformly bounded second derivative, the kernel is symmetric, the window is interior and untruncated, and the **discrete weighted first moment** is zero, then Taylor expansion gives \(d=O(b^2)\). If that first moment is only \(O(1/m)\) on the rescaled grid, the justified bound is \(d=O(b^2+b/m)\), not automatically O(b^2). Under the exact-zero first-moment condition, the covariance comparison sharpens to
+\[
+O_p\{Lb^4+(L^2m^{-3/2}+L^2b/m)b^2+(L^2/m)b^4\}.
+\]
+At a DATA-01 segment boundary, with truncated/asymmetric support, or without the stated smoothness, retain only the O(b) bound.
+
+**Interpretation:** the total difference between sample-centred and frozen-center population-centred covariance can be decomposed through the weighted local population mean: sample estimation around \(\bar\mu_w\) is \(O_p(m^{-1/2})\), while the deterministic shift \(\bar\mu_w-\mu(u)\) is O(b) generally and only improves under symmetry/smoothness/quadrature conditions. Do not collapse these two errors into one rate or assume boundary windows enjoy the symmetric-kernel improvement. No kernel, bandwidth, lag cutoff, mean model or estimator is selected. No data, scripts, workflows, models or Pine code changed; progress remains 80%.
