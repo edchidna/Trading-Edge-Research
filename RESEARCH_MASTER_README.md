@@ -7976,3 +7976,47 @@ The two protocol documents do not define the eight wick flags. The analytical sp
 5. Only then check whether the resulting dependence exponent satisfies Condition 2.1 / Theorem 2.4.
 
 No flag definitions or thresholds were created, changed, or inferred. No data, scripts, workflows or Pine code were changed. This is a read-only specification audit.
+
+
+## 2026-12-30 — published theorem confirmation and segment-time estimand clarification
+
+### Published source and exact local-band details
+
+The Bonnerjee, Karmakar and Wu paper is published as:
+- *The Annals of Statistics* 52(5), 2293–2317 (2024).
+- DOI: 10.1214/24-AOS2436.
+- The published article confirms Theorem 4.1 and its local-linear simultaneous-band application.
+
+For the local-linear application:
+- The segment's observations are indexed on a regular grid after segment-specific affine rescaling to [0,1]; its design density is f(v)=1, which satisfies the theorem's C3 and positive lower/upper density conditions.
+- The theorem requires a C3 mean curve on that segment and the Condition 2.1/2.2 assumptions for its centered noise sequence.
+- The estimator uses a smooth symmetric bounded-support kernel satisfying the stated kernel regularity condition.
+- The raw local-linear estimator has leading (h_s^2mu''(v)) bias. The paper's jackknife correction (2\hat\mu_{h_s}-\hat\mu_{\sqrt{2}h_s}) removes that leading term; the SCB is based on the corresponding Gaussian smoother and estimated running variance.
+- For p=4, the paper states (ignoring logarithmic factors) the bandwidth range (n_s^{-3/4}\le h_s\le n_s^{-3/16}), which includes (h_s\asymp n_s^{-1/5}). Also (h_s\to0) and (n_sh_s\to\infty). This is an asymptotic admissible range, not a finite-sample guarantee or selected bandwidth.
+- The simultaneous band is on the segment's interior, excluding a boundary strip proportional to the kernel support radius times (h_s). It does not cover the segment endpoints.
+
+### What segment-wise rescaling does—and does not—estimate
+
+The DATA-01 route would fit each contiguous valid segment separately, using its own rescaled coordinate (v\in[0,1]). The estimated function is therefore the restriction of the moment mean to that segment, represented in a segment-specific coordinate. For presentation, the curve is mapped back to the segment's original UTC timestamps.
+
+This is not one continuous global-time curve:
+- No smoothing kernel may use observations from another segment.
+- No line is drawn or interpolated through a hard gap.
+- No extrapolation is made into shortened-candle or missing-slot timestamps.
+- Segment-specific time rescaling must not be used to compare equal values of v across segments as if they represented the same calendar time or market regime.
+- The estimand is a collection of local mean curves on disjoint observed intervals. If a single calendar-time function over the entire history is required, the current theorem/design combination does not supply it across the gaps.
+
+### Familywise coverage and eligibility
+
+There are 43 integrity segments and 36 moment coordinates. If every segment is independently eligible under the theorem, Bonferroni across 1,548 segment-coordinate bands controls the familywise error over the union of all covered segment interiors without assuming independence across segments or coordinates.
+
+This does not mean all 43 segments are automatically eligible. Each segment must independently support the asymptotic approximation, bandwidth conditions, smoothness and dependence assumptions. Short segments may fail; no numerical minimum length is selected. If a segment is excluded, it is uncovered and must be labelled as such. The family and eligible-domain rule must be fixed before looking at estimated curves or signs.
+
+The segment boundaries are integrity boundaries, not confirmed statistical change points. Smoothness inside a segment remains an assumption; abrupt market changes may occur within valid candles and are not automatically detected or protected against by the integrity segmentation.
+
+### Citation correction and status
+
+Use the final published citation (not “forthcoming”):
+Bonnerjee, S., Karmakar, S. and Wu, W.B. (2024), “Gaussian Approximation for Nonstationary Time Series with Optimal Rate and Explicit Construction,” *The Annals of Statistics*, 52(5), 2293–2317, DOI 10.1214/24-AOS2436.
+
+The theorem remains a conditional candidate, not an adopted method. The causal dependence condition and flag-specific threshold-margin proof remain unresolved because the exact eight flag formulas have not been located. No segment lengths were computed, no segment was declared eligible, and no bandwidth or confidence band was selected or calculated. No market data, scripts, workflows or Pine code were changed.
