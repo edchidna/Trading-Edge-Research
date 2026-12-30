@@ -12049,3 +12049,29 @@ Under the Markov property and this uniform condition, the pair process has a geo
 A counterexample shows why the distinction matters: let (A_t) be iid Bernoulli(1/2), let H be one independent Bernoulli(1/2) variable shared across all times, and set (F_t=A_t\oplus H). Both marginals are iid, but H is recoverable from every pair ((A_t,F_t)), so the joint pair process is not mixing. Thus even very strong marginal mixing does not establish the joint beta-mixing premise.
 
 **Decision:** retain the joint-kernel conditions as a conditional theorem route only. No actual/frozen transition kernels or coupling have been specified. The exact eight wick-flag mappings, lookbacks, tie rules and zero-range behavior remain unavailable, so the required Markov state cannot be identified. A finite-window flag may require a shift-register state; raw OHLC may require latent state; quantization would be a new approximation and is not authorized. Do not infer a finite-state model from tick discreteness or from marginal dependence results. No model, state encoding, estimator, data, script, workflow or Pine code was selected or changed. Research progress remains 80%.
+
+
+## 2026-12-31 — Explicit shared-Doeblin coupling can establish both pair conditions
+
+A constructive sufficient condition was identified for the finite-state route. Suppose the actual and frozen kernels share one common minorization, uniformly over states, times, sample size and localization centres:
+\[
+P_{n,s}(x,\cdot)\ge\varepsilon\nu(\cdot),
+\qquad
+P_u(x,\cdot)\ge\varepsilon\nu(\cdot),
+\]
+for a fixed probability measure \(\nu\) and \(\varepsilon>0\). Write each kernel as \(\varepsilon\nu+(1-\varepsilon)R\). Couple the two transitions by drawing one common \(\nu\)-state with probability \(\varepsilon\); otherwise maximally couple the residual kernels.
+
+This coupling has three consequences:
+1. Its pair transition kernel has the uniform diagonal minorization \(Q((a,f),\cdot)\ge\varepsilon\nu_\Delta(\cdot)\), where \(\nu_\Delta\) is the law of \((Z,Z)\), \(Z\sim\nu\). Hence the time-inhomogeneous pair chain is geometrically absolutely regular, with a geometric rate controlled by \(1-\varepsilon\).
+2. From a mismatched state, the next-step mismatch probability is at most \(1-\varepsilon\), because the common reset coalesces the coordinates.
+3. From a matched state \((x,x)\), if \(\sup_x\|P_{n,s}(x,\cdot)-P_u(x,\cdot)\|_{TV}\le\epsilon_n\), maximal coupling of the residuals gives next-step mismatch probability at most \(\epsilon_n\).
+
+Therefore
+\[
+e_{s+1}\le(1-\varepsilon)e_s+\epsilon_n,
+\qquad
+e_{s+m}\le(1-\varepsilon)^m e_s+\epsilon_n/\varepsilon.
+\]
+This single construction supplies both the disagreement contraction and joint-pair mixing required by the conditional score-row lemma, provided the common minorization and local kernel perturbation are actually valid.
+
+**Limitations:** this is a strong sufficient condition, not a claim about OHLC data. A finite-window shift-register state has deterministic shift coordinates and generally cannot reset to an arbitrary fixed full state in one step. A suitable multi-step common minorization would need to be proved for the augmented state. Continuous OHLC state, latent regimes, and unknown wick lookbacks remain unresolved. The eight exact flag definitions and edge conventions are still required before a state or kernel can be specified. No finite-state quantization, model, or implementation is selected. No data or code changed. Progress remains 80%.
