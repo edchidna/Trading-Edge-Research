@@ -11380,3 +11380,41 @@ Their Theorem 3.2 gives a maximal stochastic order over *frequency* for the same
 **What can be carried forward:** (i) the GMC(4) cumulant summability and stationary covariance-row results already derived; (ii) the general large-block/small-gap plus finite-memory approximation architecture; (iii) the need for a Lindeberg condition on independent truncated block sums; and (iv) a separate boundary-negligibility condition. No numerical local lag-rate is selected.
 
 **Next task:** formulate the local weighted block decomposition explicitly. For each center u, separate (a) finite-memory truncation error, (b) large-block independence after removing gaps of width at least the memory plus lag support, (c) total discarded-gap and segment-endpoint variance, (d) Lindeberg for the retained vector block sums, and (e) freezing/local-weight approximation error. Derive a simultaneous rate region only after each term is bounded uniformly over centers and the 36 coordinates. Keep the center-grid maximum as a further, separate approximation gate. No estimator, kernel, bandwidth, lag cutoff, or bootstrap is selected.
+
+
+## 2026-12-30 — Local weighted block proof decomposed into five explicit errors
+
+Write the centered local score abstractly as
+\[
+T_n(u)=m_n^{-1/2}\sum_{t\in I_n(u)}
+c_{n,t}(u)Y_{t,L_n},
+\]
+where \(I_n(u)\) is a DATA-01-safe local support of effective size \(m_n\), \(Y_{t,L_n}\) is the centered finite-vector lag-product score, and the coefficients are normalized so that \(\sum_t c_{n,t}(u)^2=O(1)\) with \(\max_t|c_{n,t}(u)|=O(m_n^{-1/2})\). This is proof notation only; it does not select or alter the existing candidate estimator.
+
+For a causal representation, replace each underlying coordinate by its conditional finite-memory approximation based on the most recent q_n innovations. Since each lag-product score uses endpoints separated by at most L_n, its truncated innovation support has width at most L_n+q_n (up to a fixed endpoint convention). Retained time blocks of length p_n can therefore be made independent by deleting gaps of width d_n at least L_n+q_n, provided the innovations are independent and the frozen process uses a common innovation sequence.
+
+The proof splits into five errors:
+
+**(A) Finite-memory truncation.** Prove uniformly in u and the 36 coordinates
+\[
+\left\|T_n(u)-T_n^{(q_n)}(u)\right\|_2=o(1).
+\]
+A per-coordinate GMC rate is not enough by itself: the bound must account for the L_n lag sum, local weights, cross-products, and the triangular-array dependence. No explicit q_n rate is asserted yet.
+
+**(B) Gap deletion.** Let G_n(u) be the deleted gap indices. If the actual local score array has a uniform absolute covariance-row bound and the normalized coefficients are O(m_n^{-1/2}), then
+\[
+\operatorname{Var}\left(m_n^{-1/2}
+\sum_{t\in G_n(u)}c_{n,t}(u)Y_{t,L_n}\right)
+\le C\frac{|G_n(u)|}{m_n}.
+\]
+For regular blocks, \(|G_n|/m_n=O(d_n/p_n)\), so d_n/p_n→0 makes the gap contribution negligible. This requires the row bound uniformly for the triangular-array score, not just the frozen stationary score.
+
+**(C) DATA-01 segment endpoints.** Every retained support must lie inside one integrity segment. If at most O(L_n+q_n) indices are lost at each local support edge, the same covariance-row argument gives endpoint variance O((L_n+q_n)/m_n), provided the actual-array row bound holds. Hence a sufficient edge condition is (L_n+q_n)/m_n→0. This does not permit bridging missing slots or invalid candles.
+
+**(D) Retained-block Gaussian approximation.** After truncation and gap deletion, block sums are independent (under disjoint innovation supports). A triangular-array Lindeberg condition or a Lyapunov condition must be proved for the full finite-dimensional vector. Bounded individual flags do not make the block sums uniformly bounded independently of p_n and L_n. The required moment bound must therefore be derived for the quadratic block sum itself; it cannot be replaced by a coordinate-wise boundedness statement.
+
+**(E) Local freezing and weight approximation.** Replace the actual local triangular-array law and coefficients by their frozen values. The error must be o(1) in L2 uniformly over centers and coordinates. It contains both the threshold-flip/cumulant transfer term and the deterministic kernel-weight variation across the support. The prior \(O(\eta\log^3(1/\eta))\) population covariance continuity bound helps with covariance freezing but is not itself an L2 coupling bound for the weighted statistic.
+
+**Order of proof:** first establish (A) and the actual-array row bound; then (B) and (C); next establish (D) for the retained independent vector blocks; then establish (E) and combine. Only after a uniform pointwise-in-u approximation exists should a center-grid/chaining argument be attempted. A covariance-row bound alone gives an L2 increment estimate, not the tail inequality or entropy control needed for a maximum over centers.
+
+**Current status:** the decomposition is explicit, but no common rate region for (q_n,d_n,p_n,L_n,m_n) is yet established. In particular, no substitution of local m_n into the global stationary Shao–Wu bandwidth condition is justified. The unknown flag formulas still block verification of the threshold and innovation assumptions. No estimator, kernel, bandwidth, lag cutoff, bootstrap or implementation is selected. Overall progress remains 80%.
