@@ -8884,3 +8884,58 @@ If this bound is established rigorously for the exact state/score construction, 
 **Important limitations.** The telescoping argument is conditional, not yet a theorem for the OHLC flags. It requires the time-varying transition product to satisfy the stated uniform contraction in the relevant order, a Lipschitz local marginal law, and a valid finite-state Markov representation. If only a one-sided contraction or weaker mixing statement is available, the two-sided geometric envelope may not follow. The finite-state Markov property itself remains unverified, and a state that captures all information needed to make the eight flags Markov may be too large or may require unbounded price-history augmentation.
 
 **Research implication:** this is a plausible route to close the finite-array/local-drift term without an extra Lb restriction, conditional on a valid Markov representation. It does not close the centering, stochastic HAC, uniform-in-u, or boundary proofs. No finite-state encoding, transition model, estimator, bandwidth, lag cutoff, segment eligibility rule, data run, inference, script, workflow or Pine implementation is selected or changed.
+
+
+## 2026-12-30 — Non-Markov local HAC route via evolutionary spectra
+
+**New literature route; the finite-state Markov construction is not necessary.** A direct nonstationary HAC framework has been identified in Alessandro Casini, *Theory of Evolutionary Spectra for Heteroskedasticity and Autocorrelation Robust Inference in Possibly Misspecified and Nonstationary Models* (working paper dated 3 May 2021). It develops segmented locally stationary (SLS) processes and a double-kernel HAC estimator. This is materially closer to our local-covariance problem than forcing the 36 binary moments into a finite-state Markov chain.
+
+### 1. Exact match to the square-root localization PSD construction
+
+Casini's equations (2.5) and the following data-taper definition form each local lagged covariance using
+\[
+K_2^*(s,h)=\sqrt{K_2(s)K_2(s-h)}.
+\]
+The paper explicitly states that this square-root endpoint taper is required for positive semidefiniteness: for a fixed local block, it assigns each observation one common data-taper weight across lags, after which the usual positive-semidefinite lag-window argument applies. This is the same algebraic structure as the current square-root localization candidate
+\[
+Z_i(u)=\sqrt{K_i(u)}\{F_i-\widehat g(u)\}.
+\]
+It independently validates the PSD design principle. It does **not** validate our estimated-centering approximation, our growing-lag rate, or the pointwise local long-run covariance estimator as a whole.
+
+### 2. Relevant assumptions and what they buy
+
+Casini's Assumption 3.1 uses a mean-zero SLS process with finitely many regimes and a time-varying spectral factor that is twice differentiable in rescaled time away from regime boundaries, with stated smoothness at/one-sided behavior around those boundaries.
+
+Assumption 3.2 requires:
+- uniformly summable local autocovariances;
+- uniformly summable second time-derivatives of local autocovariances;
+- summability of the fourth-order cumulant array over its three lag coordinates;
+- a local approximation of the fourth cumulant by a smooth time-varying limit, with O(1/T) approximation error and bounded time derivatives.
+
+The paper states that suitable alpha-mixing and moment conditions imply its cumulant summability condition. Since our 36 coordinates are bounded binary indicators/products, moment existence is automatic; the needed dependence decay, local smoothness, fourth-cumulant summability and local approximation are not automatic and must be justified for the actual flag process.
+
+This framework does not require a finite-state Markov representation. It offers a direct assumption-based route: establish the required SLS/local-covariance and cumulant conditions for the 36-dimensional score vector, or state them as explicit unverified assumptions and limit the result accordingly.
+
+### 3. Theorem scope: useful but not a plug-in theorem for our target
+
+- Lemma 3.1 gives pointwise-in-u consistency behavior for estimating a **fixed lag** local covariance under its assumptions and time-bandwidth conditions.
+- Theorem 3.1 establishes variance/bias results for Casini's **time-aggregated double-kernel HAC** target, not directly a pointwise-in-u estimate of the full \(\Omega(u)=\sum_h\Gamma_h(u)\) with a growing lag cutoff.
+- Theorem 3.2 handles generated/estimated moment vectors under additional parameter-estimation assumptions; it does not automatically solve our nonparametric local-mean centering problem.
+- Therefore, using this paper as a direct theorem for our pointwise 36-by-36 local HAC estimator would overstate its scope. The correct use is: adopt its SLS/cumulant framework as a candidate set of primitive assumptions; use its square-root taper for PSD; then prove the extra growing-lag, pointwise-in-u, estimated-centering and uniform-in-u steps specific to our construction.
+
+### 4. Important distinction about the 43 DATA-01 segments
+
+The 43 segments are data-integrity continuity segments created by gaps/invalid candles. They are not evidence of 43 statistically homogeneous regimes, nor do they identify the finite SLS regime boundaries required by Casini's framework. A statistical break can occur inside an integrity segment; a data gap can split an otherwise statistically similar process. The two segment concepts must remain separate. Any use of SLS requires its own regime-boundary treatment, and inference at/near those boundaries cannot be borrowed from interior-point results.
+
+### 5. Updated architecture ranking
+
+1. **Preferred theoretical route to investigate:** direct SLS + local covariance/cumulant assumptions for the 36-dimensional bounded score process, with square-root localization for PSD. This avoids an unverified finite-state Markov encoding.
+2. **Alternative sufficient route:** a causal physical-dependence representation with summable dependence measures, as in Wu & Xiao (2011), if such a representation can be justified for the actual nonstationary flag array. It is not automatically implied by alpha mixing.
+3. **Fallback:** if neither dependence representation/assumption set is defensible, retain descriptive local curves and do not claim nominal simultaneous-band coverage.
+
+**Status:** literature-supported candidate framework, not adopted. The finite-state Markov derivation remains a conditional alternative, not a prerequisite. No data, estimates, model fit, bandwidth, lag cutoff, regime boundary, inference, script, workflow or Pine code was changed.
+
+**References:**
+- Casini, A. (2021), *Theory of Evolutionary Spectra for Heteroskedasticity and Autocorrelation Robust Inference in Possibly Misspecified and Nonstationary Models*, working paper, 3 May 2021, especially equations (2.5), Assumptions 3.1–3.2, Lemma 3.1 and Theorems 3.1–3.2. https://www.cemmap.ac.uk/wp-content/uploads/2021/05/CASINI_HAC-1.pdf
+- Wu, W.B. and Xiao, H. (2011), *Covariance Matrix Estimation in Time Series*, especially Theorems 5–6 and 7. https://www.stat.uchicago.edu/~wbwu/papers/cov-reviewJune15-2011-2.pdf
+- A new consistency proof for HAC variance estimators, *Economics Letters* 186 (2020), 108811, DOI 10.1016/j.econlet.2019.108811. Its filtration/NED-on-mixing route allows nonstationary second moments, but has separate adaptedness and NED conditions; it is not assumed to apply automatically.
