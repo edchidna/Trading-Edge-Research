@@ -11317,3 +11317,28 @@ with constants absorbing A and the numerator Lipschitz constant. For a fixed fin
 **Important distinction:** the bound is conditional on an OHLC Lp coupling rate and a uniform frozen-ratio anti-concentration condition. It does not establish either condition for Binance candles. Nor does it infer the exact eight wick formulas. If the local approximation error is \(\delta_n(J_n)\), the same expression applies uniformly over the selected lag window only if the OHLC coupling bound and margin constants are uniform over that window and all valid segment interiors.
 
 **Next task:** (1) check whether the DATA-01 verified candle history supplies a useful empirical diagnostic for small-range frequencies and threshold-margin concentration without treating empirical frequencies as proofs of population anti-concentration; (2) derive the local covariance-continuity modulus from the joint flip probability and the finite-vector covariance expansion; (3) state the additional uniform-in-segment assumptions needed for joint vector GMC(4) of the frozen flags. Keep population assumptions, empirical diagnostics, and formal theorem conclusions clearly separated. No flag formula, zero-range convention, estimator, bandwidth, lag cutoff, model, bootstrap or implementation is selected. Overall progress remains 80%.
+
+
+## 2026-12-30 — Local covariance continuity transferred through the joint flag-flip bound
+
+Let \(X_{t,n}\) be the finite bounded flag vector in the actual locally stationary array and \(\widetilde X_t(u)\) its frozen-regime counterpart under a common-innovation coupling. Suppose the joint coordinate flip probability is uniformly bounded by \(\eta_n\) over the local window and all DATA-01-valid segment interiors. For any fixed tuple of at most four bounded binary coordinates, telescoping products gives an O(eta_n) difference between its actual and frozen joint moments.
+
+For the lag-product score covariance, write each covariance as one fourth cumulant plus two products of pair covariances. Under a common geometric cumulant/covariance envelope for both the actual array and frozen process, split the relative-lag shells at radius S. Inside the cutoff, the moment/cumulant perturbation contributes at most O(eta_n S^3), because the fourth-order relative-index shell count through radius S is O(S^3). Outside the cutoff, the two common geometric envelopes contribute O(rho^S) after summation. Balancing gives S proportional to log(1/eta_n), hence
+\[
+\boxed{
+\|\Omega_{n,L}(u)-\Omega_L(u)\|
+\le C\eta_n\{1+\log(1/\eta_n)\}^3
+}
+\]
+uniformly in the lag cutoff L, provided the local score uses the same normalized unit-lag weights and the envelopes are uniform. The pair-covariance product terms obey the same or a smaller bound. The argument is the finite-vector version of the earlier cumulant-shell transfer result; it does not follow from frozen GMC alone.
+
+This establishes a conditional continuity modulus for the *population long-run covariance of the full lag-product score*. It does not by itself establish consistency of its estimator, a Gaussian approximation, or a uniform-in-center band. For local centers u and v, if the frozen flag coupling itself has flip probability eta(|u-v|), the same expression gives the candidate modulus
+\[
+\|\Omega_L(u)-\Omega_L(v)\|
+\le C\eta(|u-v|)\{1+\log(1/\eta(|u-v|))\}^3,
+\]
+provided the coupling and geometric envelopes are uniform in u,v and L.
+
+**Required assumptions, kept separate:** (i) a common-innovation OHLC coupling; (ii) the range/anti-concentration threshold-flip bound from the preceding section; (iii) a geometric fourth-order envelope for the actual nonstationary array; (iv) a uniform geometric envelope for the frozen family; and (v) segment-safe windows. The DATA-01 integrity rules establish which rows and segments are admissible, not any of these stochastic assumptions.
+
+**Next task:** inspect the repository's read-only artifacts/specification for the exact eight wick-flag definitions and any explicit zero-range convention; if absent, record them as missing inputs rather than infer formulas. Separately define empirical diagnostics for small-range frequencies and threshold-margin concentration on the verified DATA-01 rows, making clear that finite-sample diagnostics cannot prove population anti-concentration or GMC. Then return to the growing-L Gaussian approximation and center-grid maximum. No data collection, workflow, script, model, estimator or Pine implementation is authorized. Overall progress remains 80%.
