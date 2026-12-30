@@ -11914,3 +11914,24 @@ A prior-conversation recovery adds a limited geometric fact without resolving th
 The eight operational flag formulas remain unavailable: no mapping from these components to eight binary outputs, thresholds, candle windows/lookbacks, comparison inclusivity, or zero-range behavior has been recovered. The previously mentioned 0.60/0.40 close-location thresholds were examples only, not approved rules. The separate experimental 0.5-ATR wick-warning comparison does not define these flags and had rejected wick as a standalone trigger; it must not be repurposed as their definition.
 
 **Decision:** preserve the geometry identity as known background only. Do not infer any of the eight flags from it, and do not treat illustrative thresholds or the separate wick-warning experiment as governing specifications. The minimum-state and dependence-model work remains blocked on the exact flag output map and edge-case conventions. No data or code changed. Progress remains 80%.
+
+
+## 2026-12-30 — Correction: mixed fourth-cumulant discrepancy sum has a vanishing log-cubed bound
+
+The earlier direct joint-beta-mixing derivation bounded a mixed fourth cumulant by geometric beta decay and then summed \(C\sum_s(s+1)^2\rho^s<\infty\). That establishes uniform absolute summability, but it discards the additional small-discrepancy bound and therefore does not establish that the mixed fourth-cumulant contribution vanishes as the actual/frozen coupling improves.
+
+Let \(\delta_0\) be bounded and satisfy \(P(\delta_0\ne0)\le\eta_n\). For bounded coordinates of the jointly geometrically beta-mixing pair process, the cumulant expansion gives a uniform \(O(\eta_n)\) bound because every term contains a moment involving \(\delta_0\). Splitting the four time indices at their largest adjacent gap \(s\) gives the separate mixing bound \(O(\rho^s)\). Hence
+\[
+|\operatorname{cum}(\delta_0,V_h,V_k,V_r)|
+\le C\min\{\eta_n,\rho^s\}.
+\]
+With one time point anchored, the number of lag triples in the largest-gap shell \(s\) is \(O((s+1)^2)\). Taking \(s_0\asymp\log(1/\eta_n)/|\log\rho|\), the near shells contribute \(O(\eta_n(1+s_0)^3)\) and the geometric tail contributes no more. Therefore
+\[
+\sum_{h,k,r}|\operatorname{cum}(\delta_0,V_h,V_k,V_r)|
+=O\!\left(\eta_n[1+\log(1/\eta_n)]^3\right).
+\]
+This is a term-level mixed-cumulant result conditional on uniform joint beta mixing and the uniform flip-probability bound. It improves the previous non-vanishing O(1) summability statement.
+
+**Important limitation:** the previous displayed coupled-score row bound cannot simply be amended by inserting this term without checking the exact definition, lag summation, and normalization of \(D_{n,t,L}(u)\). The repository notes do not yet provide a complete score expansion from which the multiplicity and normalization of the mixed cumulants can be verified. The previously stated row bound is therefore withdrawn as unproved. The covariance-pairing bounds remain conditional term-level results; the complete score-row approximation remains open.
+
+**Decision:** retain the log-cubed mixed-cumulant bound as a conditional lemma; withdraw the earlier final coupled-score row bound pending an explicit score definition and full expansion. No data or code changed. Progress remains 80%.
