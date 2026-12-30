@@ -7955,3 +7955,24 @@ No flag definitions were changed, no threshold or segment-length cutoff was sele
 
 **Reference:**
 - Bonnerjee, S., Karmakar, S. and Wu, W.B., “Gaussian Approximation for Non-Stationary Time Series with Optimal Rate and Explicit Construction,” *Annals of Statistics* (to appear). https://sayarkarmakar.github.io/publications/aos.pdf
+
+
+## 2026-12-30 — wick-flag formula specification gap (read-only audit)
+
+The repository's current main branch was checked for the exact eight wick-flag definitions, including:
+- research-protocols/ai-trading-edge-analytical-specification-v1.md;
+- research-protocols/candlestick-six-bar-breakout-test-v1.md;
+- the repository research notes and indexed code search.
+
+The two protocol documents do not define the eight wick flags. The analytical specification discusses broad context features but contains no exact wick-feature formula/threshold list. The research master notes identify the synchronized eight-flag family and its 36 moments, but the formulas and threshold constants are not specified in the inspected source material. No matching wick implementation was found by repository code search.
+
+**Consequence:** The threshold-coupling argument recorded above cannot yet be instantiated. We cannot determine whether each h_j is Lipschitz, whether it is a ratio with a near-zero denominator, what its threshold-margin event is, or whether the required anti-concentration condition is scientifically plausible. It would be improper to invent eight definitions or infer them from generic candlestick conventions.
+
+**Required prerequisite before any flag-specific theorem assessment:**
+1. Recover the exact approved eight flag definitions and their thresholds from the original study notes/source or obtain explicit user approval for a newly proposed specification.
+2. Record the raw OHLC inputs, candle-range/denominator handling, strict versus non-strict inequalities, and all degenerate-candle rules.
+3. For each flag, express the threshold as a measurable function of the underlying candle-feature vector and assess continuity/Lipschitz behavior.
+4. State a uniform threshold-margin/anti-concentration condition and show how the underlying price-process coupling rate transfers to the binary flag.
+5. Only then check whether the resulting dependence exponent satisfies Condition 2.1 / Theorem 2.4.
+
+No flag definitions or thresholds were created, changed, or inferred. No data, scripts, workflows or Pine code were changed. This is a read-only specification audit.
