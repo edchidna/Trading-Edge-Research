@@ -7503,3 +7503,72 @@ The next theory task is to compare the exact target and assumptions of Dette–W
 - Zhang, T. and Shao, Y. (2024), “Time-Varying Correlation for Noncentered Nonstationary Time Series: Simultaneous Inference and Visualization,” *Statistica Sinica* 34(4), 2141–2160, Theorem 2. https://doi.org/10.5705/ss.202022.0244.
 - Dette, H., Wu, W. and Zhou, Z. (2019), “Change Point Analysis of Correlation in Non-stationary Time Series,” *Statistica Sinica* 29(2), 611–643. https://www3.stat.sinica.edu.tw/sstest/j29n2/j29n25/j29n25.html.
 - Ng, W.L., Tang, X., Cheung, M.L., Gao, J., Yau, C.Y. and Dette, H. (2026 preprint), “Inference for Multiple Change-points in Piecewise Locally Stationary Time Series.” https://arxiv.org/abs/2601.07400.
+
+
+## 2026-12-30 — piecewise-local correlation-change test versus sign-cycle inference (proposal only)
+
+### Exact target of Dette–Wu–Zhou (2019)
+
+Dette, Wu and Zhou (2019), *Statistica Sinica* 29(2), 611–643, formulate a CUSUM test of a constant vector of correlations under a piecewise locally stationary (PLS) process. Their null is that every specified correlation coordinate is constant over time; the alternative is that at least one coordinate differs at some times. The statistic is the maximum over time of the Euclidean norm of a vector CUSUM. A wild bootstrap approximates its nonstandard limiting distribution.
+
+Important scope:
+- The paper's main presentation is for a scalar series and a pre-specified vector of lag autocorrelations. The authors state that cross-correlation extensions are possible without further difficulty. A 28-coordinate zero-lag cross-correlation vector from eight synchronized wick series is conceptually close, but its exact multivariate construction and proof still need to be written down.
+- Its PLS assumptions allow smooth time variation within regimes and abrupt regime changes. The errors are piecewise stochastically Lipschitz, have uniformly bounded moments of order at least eight, and have exponentially decaying physical dependence. The mean trend is smooth; the variance may have an abrupt change. A positive-definite long-run covariance matrix for the vector process is required.
+- The paper's theorem uses a vector Gaussian limit and a multiplier wild-bootstrap CUSUM. This is not Shao's dependent wild bootstrap, nor the Zhang–Shao local-correlation band procedure.
+- It tests constancy of the entire correlation vector, not the sign-cycle property. Rejection can be driven by a change in magnitude while every edge retains its sign. Non-rejection does not establish constant correlations or stable signs, particularly with limited power.
+- Its “relevant change” extension considers a specified one-break comparison and pre-specified relevance thresholds. That does not automatically solve an unknown multi-break, time-varying 28-edge sign-cycle problem.
+
+### Why constant-correlation testing is not the sign-cycle null
+
+Let (ho_{ab}(u)) be a local correlation edge. The constant-correlation null is
+[
+H_0^{const}: ho_{ab}(u)=c_{ab}quad
+	ext{for every edge }(a,b)	ext{ and every }u.
+]
+A sign-cycle property instead concerns the sign pattern
+[
+s_{ab}(u)=\operatorname{sign}\{\rho_{ab}(u)\}
+]
+and a predeclared graph restriction (\mathcal C(s(u))). The desired stability question is closer to
+[
+H_0^{cycle}: \mathcal C(s(u))=1
+quad\text{for all }u\in\mathcal U,
+]
+or a separately defined time-averaged/occupation version. These hypotheses are not equivalent.
+
+- Constant correlations imply constant signs only when the correlations are nonzero.
+- Constant signs do not imply constant correlations.
+- A change in a correlation from 0.10 to 0.70 may reject constancy while leaving its sign unchanged.
+- A change from a tiny positive value to a tiny negative value can alter a sign-cycle property while having a small absolute magnitude.
+- At (ho_{ab}(u)=0), the sign is not robustly identified; sign classification must be “unresolved” unless a predeclared nonzero margin is supported.
+
+Therefore a global correlation-stability test can be an exploratory diagnostic for broad temporal instability, but it cannot be used as a gate that certifies the sign-cycle null. A failure to reject constant correlation is not evidence of sign-cycle validity.
+
+### Candidate inferential route comparison
+
+**A. Local pairwise bands (Zhang–Shao 2024):** directly estimates each (\rho_{ab}(u)), with a simultaneous-in-time band for one pair. Bonferroni across 28 edges can in principle give familywise coverage over all edges and times. Its key obstacle is the theorem's strong (SLC_4) time-smoothness condition, which may be difficult for binary wick indicators with changing Bernoulli laws; it also does not natively accommodate abrupt jumps or our hard data-integrity boundaries.
+
+**B. PLS correlation-change CUSUM (Dette–Wu–Zhou 2019):** better accommodates smooth changes plus abrupt breaks and supplies a vector omnibus test. It may test whether the full 28-edge correlation vector is constant. It does not directly test signs/cycles and requires a PLS dependence/moment model, exponential physical-dependence decay, positive-definite long-run covariance and an exact multivariate cross-correlation extension. Treat only as a stability diagnostic, not the final sign-cycle inference.
+
+**C. Piecewise locally stationary model (Ng et al. 2026 preprint):** allows parameter curves with jumps and kinks, combining smooth local evolution and abrupt changes. The proposed method is specific to time-varying autoregressive models and likelihood/MDL segmentation. It is not a general binary cross-correlation or graph-sign procedure.
+
+**D. Direct sign-margin bands:** the most faithful target would be simultaneous bands for each local correlation edge, with signs declared only when a band is wholly above/below zero. The bands must cover the full edge × time family. This is conceptually aligned with the sign-cycle property but currently lacks a theorem whose assumptions have been shown to hold for our binary series and segmented/missing design.
+
+### Recommended research design (not approved)
+
+1. Keep the 28 pooled within-partition correlations descriptive.
+2. Define the scientific null directly as a time-uniform sign-cycle condition, including an explicit treatment of zero/near-zero edges. Do not substitute constant-correlation null.
+3. Use PLS correlation-change testing only as an exploratory stability diagnostic, not to choose segments for confirmatory inference.
+4. Continue researching a direct uniform sign-margin confidence procedure that can handle binary bounded series, smooth evolution and abrupt breaks.
+5. Preserve all eight wick flags and 28 edges as a fixed family; no edge selection or deletion based on observed results.
+6. Any method must respect DATA-01 hard segment boundaries and the six invalid shortened-candle omissions. It must not smooth across a hard boundary or silently impute a missing observation.
+7. If a defensible method cannot cover the complete intended time domain, report the uncovered regions and restrict the estimand/domain explicitly rather than extrapolating signs through them.
+
+**Current ranking:** direct sign-margin inference is the target; Zhang–Shao is a candidate method conditional on binary-process compatibility; Dette–Wu–Zhou is a candidate global stability diagnostic; Ng et al. is a framework reference for mixed smooth/abrupt changes. No procedure is selected.
+
+No change-point detection, local-correlation estimation, bandwidth selection, bootstrap, simulation, confidence interval, p-value, fit, or data/script/workflow/Pine modification was performed.
+
+**References:**
+- Dette, H., Wu, W. and Zhou, Z. (2019), “Change Point Analysis of Correlation in Non-stationary Time Series,” *Statistica Sinica* 29(2), 611–643. https://doi.org/10.5705/ss.2016.0493.
+- Zhang, T. and Shao, Y. (2024), “Time-Varying Correlation for Noncentered Nonstationary Time Series: Simultaneous Inference and Visualization,” *Statistica Sinica* 34(4), 2141–2160. https://doi.org/10.5705/ss.202022.0244.
+- Ng, W.L. et al. (2026 preprint), “Inference for Multiple Change-points in Piecewise Locally Stationary Time Series.” https://arxiv.org/abs/2601.07400.
