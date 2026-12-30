@@ -11049,3 +11049,37 @@ X_tX_{t-h}-E(X_tX_{t-h})
 into its martingale projection at the latest innovation and its predictable remainder. Sum over h **before** taking norms. Determine whether the predictable remainder is negligible under GMC(4), or whether it contributes a second non-negligible Gaussian component with its own covariance summability. If the latter, derive its joint CLT with the martingale component. This is now the most direct way to improve on the generic O(L) empirical-process metric.
 
 The iid example is a diagnostic counterexample to using V_L alone as a sharp rate, not a selected model or assumption for the project. No data, estimator, bandwidth, lag cutoff or inference method is selected.
+
+
+## 2026-12-30 — Exact one-step martingale/predictable decomposition of the lag score
+
+For a general centered bounded causal flag, write
+\[
+\mu_t=E(X_t\mid\mathcal F_{t-1}),\qquad
+\eta_t=X_t-\mu_t.
+\]
+For each lag h, the latest-innovation projection is
+\[
+\mathcal P_t(X_tX_{t-h})
+=X_{t-h}\eta_t,
+\]
+because X_{t-h} is measurable with respect to \(\mathcal F_{t-1}\). Therefore the normalized lag score has the exact decomposition
+\[
+Y_{t,L}=D_{t,L}+R_{t,L},
+\]
+where
+\[
+D_{t,L}=\eta_t\frac1{\sqrt L}\sum_{h=1}^{L}w_hX_{t-h},
+\]
+is a martingale difference, and
+\[
+R_{t,L}=\frac1{\sqrt L}\sum_{h=1}^{L}w_h
+\left\{X_{t-h}\mu_t-E(X_{t-h}\mu_t)\right\}
+\]
+is predictable (\(\mathcal F_{t-1}\)-measurable). The h=0 term, if included in the score, is handled separately as \(X_t^2-EX_t^2\); for binary flags this is identically zero before centering, so it contributes nothing.
+
+This decomposition shows why the iid Rademacher diagnostic is special: there \(\mu_t=0\), so the predictable component vanishes and the full lag score is a martingale difference. For a persistent or otherwise predictable flag, \(R_{t,L}\) need not vanish. The previous projective envelope gives only \(\|R_{t,L}\|_2=O(1)\) under the grouped fourth-moment condition, which is the same order as \(\|D_{t,L}\|_2\); it does not establish negligibility.
+
+**Implication:** for the general flag process, the martingale and predictable components may both contribute to the limiting variance. A valid route must establish a joint CLT (or a direct quadratic-form CLT for their sum), including their cross-covariance. It is not valid to retain only the latest-innovation martingale term unless a separate condition makes the predictable component negligible.
+
+**Next task:** derive covariance/cumulant row bounds for \(R_{t,L}\) and its cross-covariance with D, preferably by a finite-memory approximation and the existing Shao–Wu quadratic-form block argument. Determine whether their combined variance has a finite nonzero limit after the L^{-1/2} normalization. The iid example remains diagnostic only.
