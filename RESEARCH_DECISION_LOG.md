@@ -7708,3 +7708,21 @@ Shao–Wu (2007), Theorem 3.2, gives an O_P(√log n) frequency supremum for a s
 **Decision:** keep pointwise local CLT and uniform-in-u band as separate proof gates. The latter requires a growing-center Gaussian approximation/chaining result plus maximum anti-concentration. Next investigate a uniform q>2 moment/maximal inequality with explicit L dependence under GMC(4+delta), and compare a block multiplier/bootstrap that preserves dependence across centers. No inference method is selected; progress remains 80%.
 
 **References:** Shao and Wu (2007), Theorem 3.2 and Appendix A.3, DOI 10.1214/009053606000001479; Phandoidaen and Richter (2020), *Empirical Process Theory for Locally Stationary Processes*, arXiv:2007.05737.
+
+
+## 2026-12-30 — Decision: use Phandoidaen–Richter as the local empirical-process framework, with an explicit growing-L extension gate
+
+Phandoidaen and Richter (2022), EJS 16, 3385–3429, DOI 10.1214/22-EJS2023, is a close methodological match. It treats nonsmooth locally stationary empirical processes, localized kernel weights, functional CLTs for a fixed local center, and dependence-aware maximal inequalities/chaining. Theorem 2.8, Assumption 2.6(ii), Theorems 4.1/4.3 and Corollaries 4.2/4.5 are relevant.
+
+It is **not** a theorem for our target without extension:
+1. Their decomposition \(f(z,u)=D_{f,n}(u)\bar f(z,u)\) requires \(\bar f\) independent of n; our lag-product functional \(\bar f_{L_n}\) changes with growing L.
+2. Their local covariance limit is centered at a fixed v; the desired uniform band indexes a growing center grid as well.
+3. A crude functional-dependence tail metric for the normalized L-lag sum can have \(V_n(f)=O(L)\), so their bounded-V_n uniform maximal corollary does not apply directly.
+
+For a center grid of size \(|\mathcal U_n|\asymp1/b\), the target is a maximum rate O_p(√log(1/b)) for each fixed finite score-coordinate collection, together with a between-grid increment/chaining bound compatible with \(\|Z_m(u)-Z_m(v)\|_2≤C\min(1,|u-v|/b)\). The finite-class maximal inequality must be evaluated with the actual L-dependent envelope/dependence tail; it cannot be replaced by the bounded-V_n corollary unless V_n is proved uniformly bounded.
+
+**Next task:** derive the exact functional-dependence coefficients of the lag-product functional under geometric flag GMC, grouping shared endpoints before taking norms. Find the best order of V_n(f), then insert it into the finite-class maximal inequality for |U_n|≈1/b. If it is too large, state the weakest additional lag-product dependence condition needed.
+
+No uniform band, bootstrap, multiplier method, kernel, bandwidth or lag cutoff is selected. Overall progress remains 80%.
+
+**Reference:** Phandoidaen and Richter (2022), *Empirical Process Theory for Nonsmooth Functions under Functional Dependence*, Electronic Journal of Statistics 16, 3385–3429, DOI 10.1214/22-EJS2023.
