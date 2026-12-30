@@ -13570,3 +13570,60 @@ Accordingly, rank the dependence justifications as follows:
 A diagnostic on price-level autocorrelation is not a proof either way for a scale-free feature process. Keep dependence diagnostics aligned with the exact variables entering the flags; do not diagnose levels and infer the behavior of unprovided normalized features.
 
 **Decision/status:** raw OHLC beta-mixing transfer remains a formal data-processing lemma only, not a selected model. Do not assume price-level beta mixing. Exact flag formulas, inputs and lookback are still the prerequisite for selecting a credible dependence representation. No feature formula, data, model, diagnostic, estimate, inference, bootstrap, script, workflow or Pine code changed; progress remains 80%.
+
+
+## 2026-12-31 — New literature route: relative CLT for non-stationary triangular arrays
+
+A newly located 2026 dissertation by Nicolai Maximilian Palm, *Bootstrap methods and relative central limit theorems for non-stationary time series* (LMU Munich; submitted 1 June 2026, defended 13 October 2026), provides a materially different route from the frozen-covariance local-stationarity proof. Its Chapter 8 establishes relative CLTs for non-stationary beta-mixing triangular arrays; Chapter 9 establishes multiplier-bootstrap consistency under additional multiplier and centering conditions. The thesis is based partly on Palm & Nagler (2025), arXiv:2505.02197, and Palm & Nagler (2024), AISTATS.
+
+### A. Finite-dimensional relative CLT (Theorem 8.1.1)
+
+For a triangular array \(X_{n,1},\ldots,X_{n,k_n}\in\mathbb R^d\), fixed d, some \(\gamma>2\), and \(\alpha<(\gamma-2)/(2(\gamma-1))\), the theorem assumes:
+1. uniformly bounded normalized absolute covariance sums:
+\[
+k_n^{-1}\sum_{i,j\le k_n}
+|\operatorname{Cov}(X_{n,i}^{(r)},X_{n,j}^{(s)})|\le K
+\]
+for every coordinate pair;
+2. uniformly bounded coordinate \(\gamma\)-moments;
+3. \(k_n\beta_n(k_n^\alpha)^{(\gamma-2)/\gamma}\to0\).
+
+Then \(k_n^{-1/2}\sum_i(X_{n,i}-EX_{n,i})\) is relatively asymptotically Gaussian with its **own n-dependent covariance matrix**. It does not require that covariance matrix to converge to a fixed limit. The theorem therefore accommodates covariance drift rather than forcing a frozen covariance limit.
+
+For bounded 36-moment scores, the moment condition holds for any finite \(\gamma\). Under a polynomial uniform beta envelope \(\beta_n(k)\le Ck^{-\rho}\), the thesis's \(\gamma=4\) example gives a sufficient \(\rho>6\) (with some \(\alpha<1/3\)); geometric beta mixing is stronger. Boundedness plus summable beta coefficients gives the absolute covariance-sum condition. These are sufficient assumptions, not empirically verified properties of the wick process.
+
+### B. Applying it to local weighted moment estimates
+
+For a local window containing \(k_n\asymp m_n\) eligible observations, write normalized local weights as \(w_{n,i}\), \(\sum_iw_{n,i}=1\), \(\max_i|w_{n,i}|=O(1/m_n)\). Set \(a_{n,i}=m_nw_{n,i}\), which are uniformly bounded, and apply Theorem 8.1.1 to \(a_{n,i}(F_{n,i}-EF_{n,i})\). The 36-vector local estimator then has a relative Gaussian approximation when the theorem's triangular-array mixing and covariance-sum conditions hold.
+
+**Important estimand distinction:** this directly centers the estimator at its exact local weighted expectation
+\[
+\theta_{n,j}=\sum_iw_{n,i,j}E[F_{n,i}],
+\]
+not automatically at a frozen pointwise moment \(g(u_j)\). It therefore removes the need for a smooth frozen-covariance limit for inference on \(\theta_{n,j}\), but changes/clarifies the target as a local-window average. To interpret it as a pointwise time-varying moment, a separate local-bias/smoothness condition is still required. The eight wick flags and their definitions remain unknown.
+
+For a fixed finite set of J center-units, apply the 36-dimensional result separately at each center and use an outer Bonferroni allocation across J. No cross-center covariance convergence or independence is required. Within-center dependence is retained in the 36-dimensional Gaussian approximation. The Gaussian covariance may drift with n; calibration must track the n-dependent covariance rather than assume a fixed limit.
+
+### C. Relative multiplier bootstrap (Proposition 9.2.1 and Example 9.2.2)
+
+The thesis also proves a generic multiplier-bootstrap route for non-stationary beta-mixing arrays. Its conditions include:
+- the weighted relative CLT conditions (Theorem 8.3.1, which has stronger polynomial beta-decay and entropy requirements than the finite-dimensional theorem);
+- independent multipliers whose covariance is uniformly close to one for index separations up to a growing \(\nu_n(\epsilon)\);
+- a mixing condition \(k_n\beta_n(\nu_n(\epsilon))^{(\gamma-2)/\gamma}\to0\).
+
+Example 9.2.2 uses overlapping block multipliers built from i.i.d. exponential variables:
+\[
+V_{n,i}=m_n^{-1/2}\sum_{q=i+1}^{i+m_n}(\xi_q-1),
+\]
+whose covariance is \(1-|i-j|/m_n\) for \(|i-j|\le m_n\). For \(\gamma=5\) and polynomial beta decay exponent \(\rho>6\), the thesis notes \(m_n=O(k_n^{1/3})\) as a sufficient order in that example. This is a non-stationary triangular-array multiplier theorem, so the earlier blanket statement that no relevant non-stationary multiplier result exists is superseded.
+
+However, the practical bootstrap (Proposition 9.3.1) additionally requires an estimator of the time-varying coordinate means \(E[F_{n,i}]\) with a uniform MSE rate \(o(\nu_n(\epsilon)^{-1})\), plus relative compactness. For arbitrary drifting means, estimating each time-specific expectation from one path is not automatic. A local constant mean estimate does not satisfy this condition without further smoothness or a suitable local approximation. The bootstrap is therefore a serious candidate, but not yet a drop-in implementation.
+
+### D. Updated method ranking and unresolved gates
+
+1. **Local-window relative CLT + centerwise multiplier max with Bonferroni across centers:** promising alternative when the intended estimand can be the local weighted expectation and the practical mean-centering condition is justified. It avoids a fixed covariance limit and avoids estimating a full within-center HAC matrix if the multiplier scheme is valid.
+2. **Centerwise Gaussian max + outer Bonferroni:** preferred under the earlier local-stationary/HAC covariance-consistency assumptions; more direct but still needs reliable covariance estimation.
+3. **Scalar Bonferroni:** simplest fallback when only marginal variances can be consistently estimated.
+4. **Piecewise-local inference:** still conditional on independently justified regime changes.
+
+Do not yet replace the preferred route. Before selecting the relative-bootstrap route, establish (i) a defensible uniform beta-mixing envelope for the actual score input, (ii) the exact 36 score definitions and local-window weights, (iii) whether the estimand may be \(\theta_{n,j}\) rather than a pointwise frozen moment, and (iv) the required time-varying mean-estimator MSE rate. If the mean-centering condition cannot be met, the bootstrap calibration is not justified. No estimates, multiplier draws, confidence intervals, data diagnostics or inference runs were performed.
