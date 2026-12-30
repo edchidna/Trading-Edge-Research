@@ -7883,3 +7883,75 @@ No local moments, bandwidths, curves, standard errors, confidence bands, bootstr
 
 **Reference:**
 - Bonnerjee, S., Karmakar, S. and Wu, W.B., “Gaussian Approximation for Non-Stationary Time Series with Optimal Rate and Explicit Construction,” forthcoming in *The Annals of Statistics* (paper version checked 2026-12-30). https://sayarkarmakar.github.io/publications/aos.pdf
+
+
+## 2026-12-30 — theorem-condition correction, threshold coupling, and segment-wise SCB route (proposal only)
+
+### Exact conditions in Bonnerjee–Karmakar–Wu
+
+The full paper was rechecked around Conditions 2.1–2.3, Theorems 2.4 and 4.1, and the simultaneous-band construction.
+
+Important correction/precision:
+- The local-mean SCB application in Theorem 4.1 invokes **Theorem 2.4** for the noise process.
+- Theorem 2.4 requires Conditions 2.1 and 2.2, with the polynomial dependence exponent (A>A_0) specified in the paper's equation (2.7). It does **not** require Condition 2.3's block-variance nonsingularity condition; that condition belongs to the alternative covariance-matching route in Theorems 2.2/2.3.
+- Condition 2.1 is a uniform causal functional-dependence requirement: (delta_p(k)=sup_i|Z_i-Z_{i,{i-k}}|_p), with (Theta_{i,p}=sum_{kge i}delta_p(k)) and (sup_i(i+1)^ATheta_{i,p}<infty).
+- Condition 2.2 is truncated uniform integrability. For bounded, centered moment indicators, this condition is automatically satisfied for any finite (p>2).
+- Thus boundedness materially simplifies Condition 2.2, but it does not weaken or establish Condition 2.1.
+
+Theorem 4.1 additionally assumes a (C^3) mean curve and a (C^3) design density bounded above and away from zero. Its local-linear Gaussian approximation is on the interior domain ([omega h_n,1-omega h_n]), with (h_n	o0), (nh_n	oinfty), and (h_n^4=O(n^{1/p-1})). It uses jackknife bias correction to remove the leading (h_n^2) bias. The paper's practical band simulates the maximum of the Gaussian smoother using its estimated running variance; the paper gives a block-based running-variance estimator. For (p=4) and sufficiently strong dependence decay, the paper states (ignoring logarithmic factors) the range (n^{-3/4}le h_nle n^{-3/16}), including (n^{-1/5}). These are theorem-specific asymptotic restrictions, not a bandwidth selected for this project.
+
+### How thresholded wick flags inherit dependence — and why it is not automatic
+
+Let (X_t) denote an underlying causal candle-feature vector and let a wick flag have the generic form (J_t=1{h(X_t)>c}). Couple (X_t) with (X_t^{(k)}) by replacing the innovation at lag (k), and define (J_t^{(k)}=1{h(X_t^{(k)})>c}).
+
+If (h) is (L)-Lipschitz, then for every (eta>0),
+[
+P(J_t
+e J_t^{(k)})
+le P(|h(X_t)-c|leeta)
+ +P(L|X_t-X_t^{(k)}|>eta).
+]
+If, uniformly in (t), the threshold-margin probability satisfies (P(|h(X_t)-c|leeta)le Ceta^kappa), and the underlying coupling difference has a bounded (q)-th moment, Markov's inequality gives
+[
+P(J_t
+e J_t^{(k)})
+le Ceta^kappa+
+(Ldelta_q(k)/eta)^q.
+]
+Optimizing (eta) yields a probability bound of order (delta_q(k)^{qkappa/(q+kappa)}), up to constants. Since (J_t-J_t^{(k)}) is bounded and takes values in ({-1,0,1}), its (L^p) dependence measure is the (1/p) power of that disagreement probability.
+
+Consequences:
+- A sufficiently fast underlying causal dependence rate can survive thresholding, but generally with a slower exponent.
+- A uniform anti-concentration/margin condition near each wick threshold is essential to this transfer argument.
+- If the flag is based on a ratio (for example, wick length divided by candle range), the feature map may fail to be uniformly Lipschitz near a zero-range candle. A cross-multiplied inequality or an explicit lower-range restriction would be needed; neither may be silently assumed.
+- For a pair-product coordinate, (|J_aJ_b-J_a^{(k)}J_b^{(k)}|le |J_a-J_a^{(k)}|+|J_b-J_b^{(k)}|). Thus dependence control for all eight flags would transfer to all 36 moment coordinates, with the resulting rate/exponent tracked explicitly.
+- This is a sufficient-condition route, not a claim that the price process or wick flags meet it. The exact eight flag formulas and threshold margins must be fixed before checking whether the feature maps meet the required regularity.
+
+A single historical sample cannot identify the causal innovation representation or prove the required uniform coupling tail. Diagnostics may reveal severe persistence or near-threshold concentration, but cannot certify the theorem's assumptions.
+
+### DATA-01-compatible segment-wise application
+
+The four assets contain 43 DATA-01 integrity segments in total. Within each segment, eligible full-duration 4H observations are contiguous and equally spaced. A candidate route is therefore to treat each segment as its own regular-grid local-mean problem:
+- Fit and smooth only inside that segment; kernel support must remain wholly inside the segment.
+- Use the segment's own rescaled time coordinate and sample size. Do not re-index across gaps or join separate segments into one artificial series.
+- Apply a scalar simultaneous-in-time band to each of the 36 moment coordinates in each segment, only where the segment-specific theorem conditions and interior-domain requirements are defensible.
+- If all 43 segments and 36 coordinates form one family, a simple conservative global allocation is Bonferroni over (43\times36=1,548) scalar bands. This does not require independence across coordinates or segments.
+- The true causal process may remain dependent across segment boundaries; Bonferroni does not require independence. Each marginal theorem must still be valid for the restriction to its segment under a uniform dependence bound for the underlying process.
+- Segments that are too short for the asymptotic conditions, or whose smooth-mean/dependence assumptions cannot be defended, remain uncovered/non-estimable. No arbitrary minimum segment length is being selected here.
+- The 43 integrity segments are data-validity units, not estimated or confirmed statistical regimes. A smooth mean assumption inside a segment is still a substantive model assumption; abrupt changes can occur inside a valid segment.
+
+This avoids the paper's smooth quantile-grid assumption for arbitrary missingness by using only regular contiguous segments, but it creates a separate local-time scale for each segment. It does not support a single continuous curve across gaps, and it may leave substantial portions uncovered.
+
+### Current status and next gate
+
+The scalar SCB theorem is now more precisely specified:
+1. Condition 2.2 is automatic for bounded moment indicators.
+2. Condition 2.1 remains the decisive unresolved assumption.
+3. Thresholding requires an explicit anti-concentration/margin argument to transfer dependence from a causal candle-feature process to binary flags.
+4. Segment-wise application is a mathematically cleaner way to respect DATA-01 than the paper's smooth irregular-grid route, but every segment needs its own adequacy and smoothness assessment.
+5. If the required causal dependence and margin conditions cannot be justified, use descriptive local curves only; do not claim nominal SCB coverage.
+
+No flag definitions were changed, no threshold or segment-length cutoff was selected, and no data-derived moments, bandwidths, standard errors, confidence bands, bootstrap, simulations or p-values were computed. No data, script, workflow or Pine code was changed. Proposal only.
+
+**Reference:**
+- Bonnerjee, S., Karmakar, S. and Wu, W.B., “Gaussian Approximation for Non-Stationary Time Series with Optimal Rate and Explicit Construction,” *Annals of Statistics* (to appear). https://sayarkarmakar.github.io/publications/aos.pdf
