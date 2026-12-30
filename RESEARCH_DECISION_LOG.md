@@ -8856,3 +8856,19 @@ The estimand is materially different: a fixed-bandwidth kernel-smoothed average 
 **Updated suitability:** if a broad smoothed-regime summary is acceptable, this is a serious conservative candidate; if an instantaneous/local pointwise curve is required, retain the Gaussian-max/HAC route with its smoothness and covariance-consistency gates. The general relative-CLT multiplier route remains another candidate for local-window expectation targets but requires its time-varying mean-estimator MSE condition. Scalar Bonferroni remains the simpler fallback.
 
 **Decision/status:** no estimand change is adopted. No kernel, bandwidth, segment, multiplier or interval selected/computed. No data, estimates, bootstrap, scripts, workflows, model or Pine code changed; progress remains 80%.
+
+
+## 2026-12-31 — Decision: smoothed pairwise correlations are temporal-mixture correlations, not instantaneous associations
+
+Direct audit of Palm (2026), Sections 9.3 and 10.1 (PDF pp. 42–45), clarifies the estimand and bootstrap:
+- The estimator is a kernel-smoothed time-varying mean; the block-multiplier bootstrap uses residuals \(F_i-\widehat\mu_b(i)\).
+- Corollary 10.1.1 gives a uniform relative CLT under a C2 compactly supported kernel, uniformly bounded fifth moments and \(\sup_n\beta_n(k)\lesssim k^{-7}\).
+- Corollary 10.1.2 gives conservative coverage when the multiplier variance contribution from smoothing drift diverges at some location. If not, Proposition 9.3.2 requires bootstrap approximation condition (9.1), relative CLT and uniform positive variance. Proposition 9.3.1's sufficient MSE condition for ordinary bootstrap consistency is not automatic for arbitrary drifting means.
+
+For common nonnegative normalized weights \(a_i(s)\), smoothing all eight first and 28 pairwise-product moments yields a valid bivariate mixture distribution. The resulting pairwise correlation is the correlation under a temporal mixture (draw time by \(a_i\), then draw the flag vector conditional on that time). It is **not** an average instantaneous correlation. Its covariance includes both average within-time covariance and between-time covariance of the flag prevalences. Thus two flags with zero within-time covariance can have nonzero mixture correlation if their prevalences co-move over the window.
+
+The printed kernel estimator uses factor \(1/(nb)\), which may leave weights unnormalized near segment boundaries. Correlation use requires explicitly normalized nonnegative weights with positive denominator and all support inside one DATA-01 segment. This normalized-weight specialization must be checked against the theorem's weight conditions; do not claim it is covered verbatim. No padding, imputation or cross-segment pooling.
+
+The 36-coordinate finite-class extension is plausible, but Corollary 10.1.1 is displayed for a scalar process/function class and Corollary 10.1.2 is scalar. For a safe initial family construction, allocate alpha across coordinates and segment-units and apply marginal coverage, only after verifying each scalar theorem's conditions. A sharper 36-dimensional maximum requires an explicit finite-class specialization and quantile/variance conditions. Then pairwise three-moment set images preserve the temporal-mixture target.
+
+**Suitability decision:** retain smoothed mixture correlation as a separate broad descriptive/regime-level candidate. It does not answer the original instantaneous/local flag-association question and must not become a per-candle confirmation input to the Trading Edge projection engine without a separately approved target change. Keep the local pointwise Gaussian-max/HAC and finite-grid Bonferroni routes as the relevant candidates for the original target. No kernel, bandwidth, weights, alpha, estimates, intervals, bootstrap or data runs selected/performed; no model, scripts, workflows or Pine code changed; progress remains 80%.
