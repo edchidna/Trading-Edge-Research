@@ -7681,3 +7681,30 @@ At most two partial large blocks meet the kernel-support endpoints. Under the un
 **Next task:** derive the uniform-in-u local covariance approximation and determine whether the growing-center maximum can be controlled by a discretization/entropy bound under the available local-stationarity and flag anti-concentration assumptions. Preserve the full-support DATA-01 segment restriction.
 
 **Reference:** Shao and Wu (2007), *Asymptotic Spectral Theory for Nonlinear Time Series*, Annals of Statistics 35(4), 1773–1801, DOI 10.1214/009053606000001479, Theorem 3.1 and Appendix A.2 (especially equations A.8–A.10).
+
+
+## 2026-12-30 — Decision: local-center L2 modulus is available conditionally, but not a uniform Gaussian band
+
+For the normalized local score
+\[
+Z_m(u)=m^{-1/2}\sum_tc_{t,N}(u)\{Y_{t,L}-EY_{t,L}\},
+\]
+assume a uniformly bounded covariance row sum for Y and the kernel coefficient difference bound
+\[
+m^{-1}\sum_t|c_{t,N}(u)-c_{t,N}(v)|^2
+≤C\min\{1,(|u-v|/b)^2\}.
+\]
+Then
+\[
+\operatorname{Var}\{Z_m(u)-Z_m(v)\}
+≤C\min\{1,(|u-v|/b)^2\}.
+\]
+The natural center-time correlation length is b. On a unit-length segment interval the corresponding Gaussian metric has covering entropy of order \(\log(1/b)+\log(1/\epsilon)\), and its Gaussian entropy integral is O(√log(1/b)).
+
+**Scope:** this is only a conditional L2/covariance-metric result. It does not establish a Gaussian coupling, a maximal inequality for the dependent lag-growing score array, or anti-concentration for the maximum. A grid with small spacing has neighboring values close in L2, but controlling all between-grid increments still requires higher-moment chaining/maximal control.
+
+Shao–Wu (2007), Theorem 3.2, gives an O_P(√log n) frequency supremum for a stationary global spectral estimator. It is not a local-center supremum; the frequency trigonometric-polynomial structure differs from local data-weight variation. Phandoidaen–Richter (2020) provide locally stationary empirical-process FCLTs/maximal inequalities under functional-dependence assumptions, but their applicability to this lag-growing quadratic-product array and discontinuous threshold flags has not been established.
+
+**Decision:** keep pointwise local CLT and uniform-in-u band as separate proof gates. The latter requires a growing-center Gaussian approximation/chaining result plus maximum anti-concentration. Next investigate a uniform q>2 moment/maximal inequality with explicit L dependence under GMC(4+delta), and compare a block multiplier/bootstrap that preserves dependence across centers. No inference method is selected; progress remains 80%.
+
+**References:** Shao and Wu (2007), Theorem 3.2 and Appendix A.3, DOI 10.1214/009053606000001479; Phandoidaen and Richter (2020), *Empirical Process Theory for Locally Stationary Processes*, arXiv:2007.05737.
