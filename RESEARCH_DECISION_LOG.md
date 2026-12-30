@@ -5893,3 +5893,22 @@ Audited Bonnerjee, Karmakar and Wu, “Gaussian Approximation for Non-Stationary
 No data-derived estimates, bandwidths, standard errors, confidence bands, bootstrap, simulation or p-values were computed. No code, data, workflow or Pine files changed.
 
 Reference: Bonnerjee, S., Karmakar, S. and Wu, W.B., “Gaussian Approximation for Non-Stationary Time Series with Optimal Rate and Explicit Construction,” forthcoming in *The Annals of Statistics*. https://sayarkarmakar.github.io/publications/aos.pdf
+
+
+## 2026-12-30 — scalar SCB conditions and thresholded-flag dependence transfer (proposal only)
+
+Rechecked Bonnerjee–Karmakar–Wu Conditions 2.1–2.3, Theorems 2.4 and 4.1, and the simultaneous-band construction.
+
+**Theorem precision:** Theorem 4.1 invokes Theorem 2.4. Theorem 2.4 requires Conditions 2.1 and 2.2 with (A>A_0) as specified in equation (2.7); it does not require Condition 2.3's block-variance nonsingularity condition. Condition 2.2 is automatic for bounded centered 36-moment indicators. Condition 2.1 remains substantive: a causal iid-innovation representation and uniform polynomial decay of the functional-dependence tail. Theorem 4.1 also requires a (C^3) mean and design density bounded above and away from zero, plus its bandwidth/interior-domain conditions. Jackknife bias correction and estimated running variance are part of the practical SCB construction.
+
+**Threshold transfer:** For a generic flag (J_t=1\{h(X_t)>c\}), coupling the underlying feature vector and replacing one innovation gives
+[
+P(J_t\ne J_t^{(k)})\le P(|h(X_t)-c|\le\eta)+P(L\|X_t-X_t^{(k)}\|>\eta)
+]
+when (h) is (L)-Lipschitz. A uniform margin bound (P(|h(X_t)-c|\le\eta)\le C\eta^\kappa) and an underlying (q)-moment coupling bound (delta_q(k)) imply, after optimizing (eta), disagreement probability (O(\delta_q(k)^{q\kappa/(q+\kappa)})). The binary flag's (L^p) dependence measure is the (1/p) power of that probability. Thus thresholding can preserve sufficiently fast dependence decay but weakens its exponent and requires uniform anti-concentration near each threshold. Ratio-based wick features may not be uniformly Lipschitz near zero candle range; this needs explicit treatment. Pair-product moments inherit a bound by the sum of the two flag disagreement bounds.
+
+**DATA-01 route:** Treat each of the 43 contiguous integrity segments as its own regular-grid problem. Do not smooth across segment boundaries or re-index missing intervals into a continuous grid. A scalar all-time band per moment coordinate and segment, with Bonferroni over (43\times36=1,548) bands if all are one family, gives a conservative global familywise route without independence assumptions. Each segment still needs sufficient asymptotic length, a defensible smooth mean within that segment, and the same uniform causal dependence assumptions. Short or incompatible segments remain uncovered; no minimum length chosen. Integrity segments are not assumed to be market regimes.
+
+**Decision:** Strongest scalar-SCB candidate remains unadopted. Boundedness solves the tail condition only. The next gate is to inspect the exact fixed wick-feature formulas and determine whether their threshold maps have a defensible uniform margin/Lipschitz bound, then assess whether any causal dependence rate can be justified. No data fitting or inference performed; no code, data, workflow or Pine changes.
+
+Reference: Bonnerjee, Karmakar and Wu, “Gaussian Approximation for Non-Stationary Time Series with Optimal Rate and Explicit Construction,” *Annals of Statistics* (to appear). https://sayarkarmakar.github.io/publications/aos.pdf
