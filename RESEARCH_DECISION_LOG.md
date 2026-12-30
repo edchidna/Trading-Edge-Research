@@ -7876,3 +7876,18 @@ The other pairing vanishes, and the cumulant contribution is O(1/L).
 **Next task:** derive a joint threshold-flip coupling for the full flag vector from the underlying candle approximation, explicitly handling wick ratios near zero range. Then establish local covariance continuity on valid segment interiors. No formulas or conventions are selected, and no estimator, bandwidth, lag cutoff, bootstrap or implementation is authorized. Progress remains 80%.
 
 **Reference:** Shao and Wu (2007), *Asymptotic Spectral Theory for Nonlinear Time Series*, Annals of Statistics 35(4), 1773–1801, DOI 10.1214/009053606000001479, especially Remarks 3.1/4.2 and Appendix Lemmas A.1/A.2.
+
+
+## 2026-12-30 — Decision: generic wick-ratio coupling must expose small-range probability
+
+A threshold-flip coupling bound is now derived for a generic ratio \(Q=W/(H-L)\), where the numerator is Lipschitz and bounded between zero and candle range. On the event that both actual and frozen ranges exceed r0, the ratio difference is bounded by a constant times the OHLC perturbation divided by r0. If the frozen threshold margin satisfies a uniform anti-concentration bound \(P(|\widetilde Q-c|≤x,\text{ regular event})≤Ax^\kappa\), and the OHLC coupling error is at most δ_n in Lp, then
+\[
+P(F\ne\widetilde F)≤P(R<r_0)+P(\widetilde R<r_0)+Ax^\kappa+C(\delta_n/(r_0x))^p.
+\]
+Optimizing x yields the small-range terms plus \(O((\delta_n/r_0)^{p\kappa/(p+\kappa)})\). A finite union bound extends this to the finite flag vector; bounded products inherit the same order.
+
+**Decision:** do not suppress the small-range term or assume a ratio is well behaved at zero range. Either establish a range-away-from-zero condition with explicit probability control, or separately specify and analyze a zero-range convention and full-ratio anti-concentration. The exact project wick formulas and zero-range rule remain unspecified.
+
+**Limit:** this is a conditional analytical bound. It does not prove Binance OHLC local coupling, threshold anti-concentration, uniform constants over segment interiors, or joint GMC(4) for actual flags. Empirical candle frequencies can diagnose these assumptions but cannot prove them.
+
+**Next task:** derive local covariance continuity from the joint flip bound and finite-vector covariance formula, and separately specify what DATA-01-valid empirical diagnostics can reveal about small ranges and threshold margins. No formula, convention, model, estimator, bandwidth, lag cutoff, bootstrap or implementation is selected. Progress remains 80%.
