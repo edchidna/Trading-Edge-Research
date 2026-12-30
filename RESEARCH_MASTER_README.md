@@ -11179,3 +11179,59 @@ This term is generally nonzero (and may be negative when a<0). It confirms quant
 **Scope:** this is an exact stationary first-order Markov benchmark with unit lag weights. The calculation uses iid transition increments and the explicit conditional mean aX_{t−1}; it does not establish the corresponding limits for general GMC flags, nonconstant lag tapers, local triangular arrays, or uniform local-center inference.
 
 **Next task:** abstract the Markov calculation into sufficient stationary conditions for the full lag-product score: absolute summability of the covariance sequence of the normalized quadratic score, a nondegenerate limiting long-run variance, and control of the ordered D/R cross-covariances. Determine whether the usual scalar GMC(4) cumulant summability gives these conditions uniformly in L, or whether a direct lag-product covariance envelope is required. Then return to local coefficient freezing and center-grid maximal control. No method or implementation is selected. Overall progress remains 80%.
+
+
+## 2026-12-30 — Direct covariance expansion controls the full lag score, including D/R
+
+A direct stationary covariance calculation avoids proving separate martingale and predictable-component CLTs. Let X_t be a centered scalar stationary process, \(\gamma(r)=\operatorname{Cov}(X_0,X_r)\), and
+\[
+Y_{t,L}=L^{-1/2}\sum_{h=1}^{L}
+\{X_tX_{t-h}-E(X_tX_{t-h})\}.
+\]
+Assume
+\[
+\sum_{r\in\mathbb Z}|\gamma(r)|<\infty,
+\qquad
+\sum_{i,j,k\in\mathbb Z}
+|\operatorname{cum}(X_0,X_i,X_j,X_k)|<\infty.
+\]
+For centered X, the exact product-covariance expansion is
+\[
+\operatorname{Cov}(X_0X_{-h},X_rX_{r-k})
+=\operatorname{cum}(X_0,X_{-h},X_r,X_{r-k})
++\gamma(r)\gamma(r+h-k)
++\gamma(r-k)\gamma(r+h).
+\]
+
+Summing absolute values over r,h,k≤L and dividing by L gives a bound independent of L. The cumulant part is at most the full three-index absolute cumulant sum divided by L. The first pairing is bounded by \(\|\gamma\|_1^2\). For the second pairing, group by q=h+k; there are at most L pairs for each q, so it too is bounded by \(\|\gamma\|_1^2\). Therefore
+\[
+\boxed{\sup_L\sum_{r\in\mathbb Z}
+|\operatorname{Cov}(Y_{0,L},Y_{r,L})|<\infty.}
+\]
+This is the uniform covariance-row bound needed by the pointwise local-center L2 modulus, for the stationary scalar lag score.
+
+The same expansion gives its limiting long-run variance. The cumulant term is O(1/L). The first pairing is
+\[
+\sum_{d=-(L-1)}^{L-1}
+(1-|d|/L)\sum_r\gamma(r)\gamma(r+d)
+\longrightarrow\left(\sum_r\gamma(r)\right)^2.
+\]
+The second pairing is
+\[
+L^{-1}\sum_{h,k=1}^{L}\sum_s
+\gamma(s)\gamma(s+h+k),
+\]
+which tends to zero by dominated convergence, since the number of pairs with h+k=q divided by L is bounded and tends to zero for each fixed q, while
+\(\sum_{q,s}|\gamma(s)\gamma(s+q)|≤\|\gamma\|_1^2\). Hence
+\[
+\boxed{\lim_{L\to\infty}\sum_r
+\operatorname{Cov}(Y_{0,L},Y_{r,L})
+=\left(\sum_r\gamma(r)\right)^2.}
+\]
+A nondegenerate scalar Gaussian limit would additionally require \(\sum_r\gamma(r)>0\); absolute summability alone does not ensure this.
+
+**Why this matters:** the calculation treats D+R as one complete quadratic lag score, automatically retaining the ordered cross-covariances. It closes the stationary covariance-row-summability gate under explicit second- and fourth-order summability, without the bespoke predictable-bracket proof.
+
+**Limitations:** this is a covariance result, not a CLT. A Gaussian limit still requires a valid quadratic-form/block or martingale approximation and Lindeberg/block conditions. It is scalar, unit-lag-weight, stationary. The multivariate cross-flag score, nonconstant lag tapers, locally stationary coefficient arrays, DATA-01 segment-safe windows, and uniform-in-center Gaussian approximation remain open. GMC(4) must be checked against the stated three-index cumulant summability theorem/conditions, rather than assumed to imply it without verification.
+
+**Next task:** (1) verify precisely whether the cited GMC(4) cumulant theorem yields the required absolute three-index sum for the flag process; (2) extend the covariance expansion to the finite multivariate cross-flag score vector; (3) combine this row bound with the local square-root kernel coefficient metric; and (4) keep the Gaussian/block approximation and center-grid maximum as separate gates. No estimator, kernel, bandwidth, lag cutoff, model, bootstrap or implementation is selected. Overall progress remains 80%.
