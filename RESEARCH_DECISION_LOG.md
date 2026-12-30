@@ -6749,3 +6749,29 @@ L\to\infty,\quad L/m\to0,\quad Lb^2\to0.
 This is still not a certified consistency theorem: growing-lag finite-array approximation, uniformity in u, boundary behavior, and the actual flag-process dependence assumptions remain open.
 
 **Research implication:** square-root localization remains the leading PSD construction candidate, but the corrected centering analysis now exposes an additional bandwidth/lag compatibility condition. Do not select numerical rates or infer practical feasibility until the remaining local-array and uniformity terms are proved. No data, estimates, inference, scripts, workflows or Pine code changed.
+
+
+## 2026-12-30 — Finite-array local covariance approximation
+
+**Conditional derivation for the remaining finite-array term.** Under the proposed finite-state time-inhomogeneous Markov model, the endpoint-paired local covariance can be compared directly with the frozen transition chain at u. This gives a plausible summable-in-lag bound, but only if the transition matrices are uniformly contracting and Lipschitz in rescaled time, and if the score vector is a bounded function of the state. These properties have not been verified for the actual OHLC-derived flags.
+
+Let P_t denote the transition matrix at rescaled time t, Q_u=P_u the frozen matrix, and assume:
+- a uniform m-step Dobrushin contraction bound for all P_t and Q_u;
+- \(\sup_x\|P_t(x,\cdot)-P_s(x,\cdot)\|_{TV}\le C|t-s|\);
+- the frozen invariant distribution and local marginal distributions inherit the corresponding Lipschitz bound;
+- F_t is bounded and is a fixed function of the finite state.
+
+For endpoint pairs with both kernel weights nonzero, compact support implies that both endpoints, and every intermediate time, lie within O(b) of u. Thus \(\|P_{t_r}-Q_u\|\le Cb\) throughout the intervening block. Write the centered lag-h covariance as a bilinear expression involving the marginal distribution at the first endpoint, the centered score at each endpoint, and the transition product \(P_{t_{i+1}}\cdots P_{t_{i+h}}\).
+
+A telescoping expansion of the transition product around \(Q_u^h\) has h perturbation terms. Uniform contraction on the prefix and suffix around each perturbation yields a bound of the form
+\[
+\|\Gamma_{i,h}^{(n)}-\Gamma_h(u)\|
+\le Cb(h+1)\rho^{\lfloor (h-1)_+/m\rfloor}
+\]
+for some \(0<\rho<1\), subject to the uniform contraction and marginal-regularity conditions above. The factor h counts possible locations of the transition perturbation; geometric contraction on both sides supplies decay in the lag. Endpoint mean changes contribute terms of the same or smaller order. The right-hand envelope is summable over h, and its h-weighted version is also summable.
+
+If this bound is established rigorously for the exact state/score construction, summing over all retained lags does not produce an Lb accumulation: the total local-time/frozen-array covariance discrepancy is O(b), uniformly in the growing cutoff L. This would support the previously used O(b) population-drift component without imposing Lb→0. It would also make the finite-array approximation term summable rather than leaving an O(L times per-lag error) bound.
+
+**Important limitations.** The telescoping argument is conditional, not yet a theorem for the OHLC flags. It requires the time-varying transition product to satisfy the stated uniform contraction in the relevant order, a Lipschitz local marginal law, and a valid finite-state Markov representation. If only a one-sided contraction or weaker mixing statement is available, the two-sided geometric envelope may not follow. The finite-state Markov property itself remains unverified, and a state that captures all information needed to make the eight flags Markov may be too large or may require unbounded price-history augmentation.
+
+**Research implication:** this is a plausible route to close the finite-array/local-drift term without an extra Lb restriction, conditional on a valid Markov representation. It does not close the centering, stochastic HAC, uniform-in-u, or boundary proofs. No finite-state encoding, transition model, estimator, bandwidth, lag cutoff, segment eligibility rule, data run, inference, script, workflow or Pine implementation is selected or changed.
