@@ -7991,3 +7991,20 @@ A flag flip at a common endpoint can affect many lag products. Therefore a per-t
 The previously recorded O(√omega(eta)) local-freezing error is retained only conditional on the direct score-level covariance-row bound. It is not established from the generic wick-ratio flip lemma. Do not describe the coupled-score row gate as closed.
 
 No lag cutoff, bandwidth, kernel, wick formula, zero-range convention or estimator is selected. No data, script, workflow, model or Pine code was changed. Progress remains 80%.
+
+
+## 2026-12-30 — Conditional endpoint counting yields an L eta log(1/eta) coupled-score rate
+
+For fixed h,k, the endpoint sets of \(\Delta Z_{0,h}\) and \(\Delta Z_{r,k}\) are \(\{0,-h\}\) and \(\{r,r-k\}\). They overlap for at most four r values. Each raw product difference is bounded and is zero unless one of its endpoints flips, so overlap covariances are O(eta). For non-overlap, assume a common uniform geometric dependence envelope for the *joint actual/frozen process*, giving covariance O(rho^d), where d is the minimum distance between endpoint sets. For fixed h,k, only a bounded number of r values occur at each distance. Therefore
+\[
+\sup_{h,k}\sum_r|\operatorname{Cov}(\Delta Z_{0,h},\Delta Z_{r,k})|
+=O(\eta[1+\log(1/\eta)]).
+\]
+Using the exact lag-pair triangle bound then gives a coupled-score covariance-row bound
+\[
+O(L\eta[1+\log(1/\eta)]).
+\]
+
+**Decision:** retain \(L\eta[1+\log(1/eta)]\to0\) as the current conservative sufficient condition for the coupled-score row to vanish. This improves the earlier log-cubed pairwise bound by exploiting the two-endpoint geometry. It is conditional on a uniform per-time flip bound and a common geometric dependence envelope for the joint actual/frozen process; separate marginal dependence bounds are not enough to assert the joint envelope. The bound is not necessary or optimal.
+
+No actual wick formulas, zero-range convention, common innovation representation, or uniform dependence constants have been verified. No data, scripts, workflows, models, estimators, or Pine code were changed. Progress remains 80%.
