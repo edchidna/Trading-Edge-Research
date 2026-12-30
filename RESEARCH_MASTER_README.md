@@ -13495,3 +13495,31 @@ Therefore some defensible dependence restriction is necessary for nominal shrink
 If no such dependence premise can be defended for the actual score vector, the correct output is descriptive estimates and sensitivity analysis, explicitly not nominal confidence coverage. The data-to-signal-to-risk chain and the governing PDF's uncertainty discipline do not permit presenting a heuristic bootstrap interval as calibrated uncertainty.
 
 **Status:** accept this no-free-lunch boundary. Do not weaken the dependence gate to obtain a preferred result. The fixed-grid 36-moment Bonferroni and plug-in Gaussian max routes remain conditional; piecewise-local modelling does not solve arbitrary within-regime dependence. No data, estimates, confidence intervals, bootstrap, script, workflow, model or Pine code changed; progress remains 80%.
+
+
+## 2026-12-31 — Stronger hybrid: centerwise Gaussian max with Bonferroni only across centers
+
+The previous plug-in Gaussian max construction used a block-diagonal covariance across distinct centers within one segment. That can be valid under fixed separated centers and geometric mixing, but it imposes an unnecessary spacing and same-segment restriction. A more robust hybrid avoids estimating any cross-center covariance and does not assume independence between centers.
+
+Let the complete inferential family contain J center-units (a center-unit includes its segment/asset/configuration identity where relevant). At each center j, estimate the within-center covariance matrix \(V_j\) of the scaled 36-moment vector and its correlation matrix \(R_j\). From \(G_j^*\sim N_{36}(0,\widehat R_j)\), compute \(c_j\) as the plug-in \((1-\alpha/J)\)-quantile of
+\[
+\max_{r=1,\ldots,36}|G_{j,r}^*|.
+\]
+Then construct all 36 intervals at center j using the **same centerwise max critical value**:
+\[
+\widehat g_r(u_j)\pm
+c_j\sqrt{\widehat V_{j,rr}/m_j}.
+\]
+Under the pointwise 36-vector CLT, consistency of the within-center covariance matrix, positive marginal variances and continuity of the Gaussian max distribution, the probability that any coordinate fails at center j is at most \(\alpha/J+o(1)\). A union bound over the J center-units gives simultaneous coverage at least \(1-\alpha+o(1)\), with **no assumption at all on dependence between different centers or segments**.
+
+This method is more efficient than scalar Bonferroni over all 36J statements because it uses the within-center correlation among the 36 moments, while retaining a robust Bonferroni outer layer across centers. It requires the full within-center 36×36 HAC covariance, but does not require full positive definiteness: a positive semidefinite covariance with every used diagonal variance positive is sufficient for the Gaussian maximum. No inverse or whitening is needed.
+
+This hybrid supersedes the block-diagonal-across-centers plug-in max as the preferred Gaussian refinement. The earlier block-diagonal construction remains an optional alternative if a fixed separated grid within one segment is explicitly chosen, but it is no longer necessary. A dependent multiplier bootstrap also remains optional and has a higher conditional-validity burden.
+
+**Updated ranking:**
+1. Centerwise Gaussian max + Bonferroni across center-units: preferred efficiency refinement if within-center 36×36 HAC covariance consistency is established.
+2. Scalar Bonferroni across all 36J statements: simplest fallback; requires only 36 marginal HAC variances per center.
+3. Dependent multiplier max bootstrap: optional, only if its local-array conditional validity is proved and it offers a material advantage over the Gaussian plug-in.
+4. Piecewise-local inference: structural alternative only for independently justified regime changes; it may be combined with either of the first two calibration methods.
+
+The fixed-grid pointwise CLT, target-bias control, covariance consistency, positive marginal variances, and DATA-01 support eligibility remain mandatory. No Gaussian draws, critical values, intervals, bootstrap or estimates were computed; no grid or alpha allocation was selected.
