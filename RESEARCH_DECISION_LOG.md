@@ -7460,3 +7460,12 @@ which has a finite Dini integral uniformly in L whenever eta(x)=O(x^kappa), kapp
 **No implementation decision:** no model, flag formula, threshold, rate, estimator, bandwidth, lag cutoff, inference method, data run, script, workflow or Pine code is selected. Overall research progress remains 80%.
 
 **Reference:** Wu and Shao (2004), *Limit Theorems for Iterated Random Functions*, Journal of Applied Probability 41(2), 425–436, DOI 10.1239/jap/1082999076, Theorem 3 and Corollary 1. The shared-endpoint decomposition is derived here.
+
+
+## 2026-12-30 — Clarification: uniform-in-L Dini refinement is coupling-specific
+
+The shared-endpoint decomposition's O(eta^{1/4}+sqrt(eta log(1/eta))) bound requires a specified common-innovation paired trajectory with a centered difference process, uniform marginal flip probability and a covariance envelope valid under that coupling and the block-closeness restriction. It is not yet a bound for the full Wu–Shao stochastic-Dini modulus, whose definition takes a supremum over identically distributed close block pairs. An arbitrary admissible coupling can align coordinate flips, and conditioning on the whole-block closeness event can induce additional dependence. Separate marginal GMC does not rule this out.
+
+**Corrected decision status:** retain the sharper expression only as a conditional common-coupling candidate. Do not claim it establishes a uniform-in-L Wu–Shao Dini modulus. The direct triangle bound O(L) remains the only unconditional bound for their full supremum definition. A valid route would require a covariance envelope uniform under the close-block coupling class, or a new proof that adapts the Wu–Shao martingale argument directly to the natural common-innovation coupling and growing L.
+
+No uniform-in-L FCLT or maximal inequality is claimed. No implementation decision is made; overall progress remains 80%.
