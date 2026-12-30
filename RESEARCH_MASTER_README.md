@@ -12859,3 +12859,91 @@ This rate is not the logarithmic rate suggested by the finite-grid local-mean co
 No continuum conclusion follows. Extending from a finite grid to all centers still requires a stochastic modulus/equicontinuity bound for (umapstowidehatOmega_{L_n}(u)), uniform control of center-dependent support and normalization, and a boundary-safe grid approximation. No grid spacing or interpolation rule is selected.
 
 **Status:** accept (O_p(sqrt{J_nL_n/m_n})) as the conservative finite-grid stochastic fallback under uniform pointwise assumptions. A logarithmic finite-grid HAC rate and continuum-uniform HAC consistency remain open. No center grid, estimator, kernel, bandwidth, lag cutoff, data run, model, script, workflow or Pine code selected or changed; progress remains 80%.
+
+
+## 2026-12-31 — Decision: raw-state contraction can supply summable covariance smoothness and aggregate local-array approximation
+
+This closes a conditional proof gap in the pointwise HAC bias decomposition. It generalizes the earlier finite-state frozen-kernel argument and separately treats the actual time-inhomogeneous local array. It does **not** establish that the project's OHLC process satisfies the premises.
+
+### 1. Frozen-kernel covariance smoothness on a general state space
+
+Let \(P_u\) be a Markov kernel on a common standard-Borel state space, with invariant law \(\pi_u\). Assume uniformly over \(u\) in one regime:
+
+- for a fixed integer \(m\), \(\delta(P_u^m)\le r<1\);
+- \(\sup_x\|P_u(x,\cdot)-P_v(x,\cdot)\|_{TV}\le C_P|u-v|\);
+- the score coordinates \(f_1,\ldots,f_{36}\) are bounded measurable functions of the Markov state.
+
+Finite state is not needed for the contraction algebra. The block contraction gives \(\delta(P_u^j)\le r^{\lfloor j/m\rfloor}\). Perturbation of invariant laws gives
+\[
+\|\pi_u-\pi_v\|_{TV}\le C_\pi |u-v|,
+\]
+where \(C_\pi\) depends on \(m,r,C_P\) and the TV convention.
+
+For centered \(f_{a,u}=f_a-\pi_u f_a\), define
+\[
+\Gamma_{ab,h}(u)=\pi_u\{f_{a,u}P_u^h f_{b,u}\},\qquad h\ge0.
+\]
+Telescoping \(P_u^h-P_v^h\), and using contraction of the zero-mass measure on the left and oscillation of the function on the right, bounds each perturbation term by a product of two geometric factors. Summing the h terms gives
+\[
+|\Gamma_{ab,h}(u)-\Gamma_{ab,h}(v)|
+\le C(h+1)r^{\lfloor(h-1)_+/m\rfloor}|u-v|.
+\]
+The invariant-law and centering changes satisfy the same or a smaller geometric envelope. Since the score dimension is fixed, C can be common to all 36×36 entries. Consequently,
+\[
+\sum_{h=0}^{\infty}
+\sup_{u\ne v}
+\frac{|\Gamma_{ab,h}(u)-\Gamma_{ab,h}(v)|}{|u-v|}
+<\infty.
+\]
+Thus the long-run covariance is Lipschitz in u, and the local frozen-population drift is O(b). This is a summable Lipschitz-seminorm statement; differentiability of every \(\Gamma_h\) is not required.
+
+If the score is a finite-window function of a lower-level raw Markov process, apply the result only after a valid state augmentation has been specified and its block-contraction property established. Finite lookback alone does not prove contraction of the augmented chain.
+
+### 2. Aggregate approximation for the actual local time-varying array
+
+Let the actual chain have kernels \(K_{n,s}=P_{s/n}\). For a target u, suppose every transition used between the two endpoints of an admissible local pair lies in an expanded local neighborhood satisfying
+\[
+\sup_x\|K_{n,s}(x,\cdot)-P_u(x,\cdot)\|_{TV}\le C b_n.
+\]
+This follows from the time-Lipschitz condition when the local support has width O(b_n), including a burn-in buffer whose width divided by n is o(b_n).
+
+For sufficiently large n, each consecutive m-step inhomogeneous product of the K kernels is also a contraction: its TV distance from \(P_u^m\) is O(m b_n), so its Dobrushin coefficient is bounded by a common \(r_*<1\). Hence both the prefix and suffix products in a telescoping comparison contract geometrically.
+
+Write \(\Gamma^{act}_{n,t,h}\) for the actual nonstationary covariance of bounded state scores at t and t+h, centered by their actual marginal means. If the marginal law at the first weighted time is within O(b_n+\rho_*^{g_n}) of \(\pi_u\), the two-sided contraction argument yields
+\[
+|\Gamma^{act}_{n,t,h}-\Gamma_h(u)|
+\le C(b_n+\rho_*^{g_n})(h+1)
+\rho_*^{\lfloor(h-1)_+/m\rfloor},
+\]
+uniformly for admissible t,h whose endpoints and intervening transitions remain in the same local window and DATA-01 segment. The factor h counts the telescoping terms; the product of left and right contraction factors makes the resulting envelope summable in h. Therefore
+\[
+\sum_{h=0}^{L_n}
+\sup_{t\ {\rm admissible}}
+|\Gamma^{act}_{n,t,h}-\Gamma_h(u)|
+=O(b_n+\rho_*^{g_n}),
+\]
+uniformly in the lag cutoff \(L_n\). Convex, normalized endpoint-pair weights preserve this bound. This supplies an aggregate local-array-to-frozen-covariance approximation without an O(L_n/n) accumulation.
+
+A sufficient burn-in arrangement is \(g_n\asymp\log(1/b_n)\), \(\rho_*^{g_n}=O(b_n)\), and \(g_n/(n b_n)\to0\), with the entire buffer remaining inside the same valid segment and regime. Equivalently, the effective local sample \(n b_n\) must dominate the logarithmic burn-in. Alternatively, the required O(b_n) initialization bound may be assumed directly. If the local support touches a segment boundary and no such same-segment buffer or initialization control exists, this conclusion does not apply; the center is boundary-ineligible for this proof.
+
+**Important scope:** this is a conditional population approximation for bounded state scores. It does not prove the stochastic HAC rate, estimated-mean centering correction, finite-grid maximal inequality, Gaussian approximation, or continuum stochastic equicontinuity. It also does not authorize crossing a missing slot, shortened/invalid row, chronological split, or any other DATA-01 boundary.
+
+### 3. Consequence for the pointwise HAC bias conditions
+
+Under the stated general-state contraction, time-Lipschitz kernel, bounded-score, initialization/burn-in and same-segment conditions, the two previously separate population requirements are conditionally supplied:
+- the summable lag-covariance Lipschitz envelope;
+- the aggregate local-array-to-frozen-covariance error O(b_n), rather than the earlier conservative O(L_n/n) assumption.
+
+Accordingly, the true-mean-centered pointwise HAC bias decomposition may use
+\[
+O\left(b_n+\frac1{m_n}+\frac1{L_n}\right)
+\]
+under the existing first-moment covariance summability and interior taper-overlap assumptions. The stochastic term \(O_p(\sqrt{L_n/m_n})\) and estimated-centering correction remain separate. This does not remove the need for \(L_n/m_n\to0\), the centering conditions, or all other conditions already listed for the candidate estimator. No bandwidth, lag cutoff, kernel, segment eligibility rule or estimator is selected.
+
+### 4. Variance lower bounds remain score-specific
+
+Neither Dobrushin contraction nor time-Lipschitz kernels imply a positive long-run variance. For a frozen kernel, solve the Poisson equation for each linear score \(c'F-\pi_u(c'F)\). Its martingale approximation has long-run variance equal to the variance of the martingale innovation. A sufficient full-matrix condition is a uniform lower bound on that innovation variance over all unit vectors c and all u; coordinatewise inference needs the corresponding bound only for each coordinate direction. Equivalently, the required condition is a uniform positive lower bound on \(\lambda_{\min}\{\Omega(u)\}\) for full-matrix procedures, or on every \(\Omega_{jj}(u)\) for marginal standardization.
+
+This condition cannot be checked without the exact 36 score definitions and their state representation. Duplicate flags, deterministic products, constants, or coboundary coordinates may still make the long-run covariance singular even under rapid mixing. Keep nondegeneracy as a separate unresolved, statistic-specific proof gate.
+
+**Decision/status:** accept the general-state frozen covariance smoothness and aggregate local-array approximation as conditional derivations under the explicit assumptions above. They replace the generic O(L_n/n) aggregate-drift premise only when the two-sided block-contraction, local support, initialization/burn-in and segment conditions are verified. Keep variance nondegeneracy unresolved and score-specific. The actual raw-state Markov representation, uniform contraction, TV-Lipschitz kernels, exact wick flags/lookback and positive innovation-variance condition remain unverified. No data, scripts, workflows, models, estimates, inference, bootstrap or Pine code changed; progress remains 80%.
