@@ -7403,3 +7403,24 @@ for each individual lag-product score. Summing over h=0,…,L gives O(L) for the
 **Next task:** derive the stochastic-Dini modulus of the lag-aggregate functional \(g_L\), track its dependence on L under the threshold-margin and GMC assumptions, and determine whether it can support a triangular-array maximal inequality or only a fixed-L FCLT.
 
 **References:** Wu and Shao (2004), *Limit Theorems for Iterated Random Functions*, Journal of Applied Probability 41(2), 425–436, DOI 10.1239/jap/1082999076, Theorem 3 and Proposition 1. Wu (2005), *Nonlinear system theory: Another look at dependence*, PNAS 102, 14150–14154, DOI 10.1073/pnas.0506715102.
+
+
+## 2026-12-30 — Decision: stochastic Dini continuity supports fixed L, not yet growing L
+
+**Decision recorded:** for a fixed lag cutoff L, the aggregate lag-product functional is stochastically Dini continuous under uniform anti-concentration of its finite threshold margins. If a block perturbation of metric size x can change a binary flag only when a threshold margin lies within Cx of its boundary, with probability O(x^kappa), then each bounded product term has L2 change O(x^{kappa/2}). A triangle inequality over L+1 lag terms yields
+\[
+\Delta_{g_L}(x)\le C(L+1)x^{\kappa/2},
+\quad
+\int_0^1\Delta_{g_L}(x)\,dx/x=O(L)
+\]
+for every fixed L. Wu–Shao (2004), Theorem 3 and Corollary 1, therefore provide a stationary fixed-L FCLT route under their remaining GMC, moment and initialization assumptions.
+
+**Critical limitation:** the Dini integral grows O(L), or O(\sqrt L) after normalizing the aggregate by its natural \(\sqrt L\) scale. The fixed-functional theorem is not uniform in L and cannot be used as a triangular-array theorem for L=L_N. It is also stationary, so local-time transfer and the segment-interior maximal result remain separate.
+
+**Potential sharpening:** a uniform O(L x^kappa) bound on the sum of pairwise covariances of threshold-flip indicators could reduce the normalized aggregate Dini modulus to O(x^{kappa/2}) uniformly in L. This is an additional condition; it is not implied by the existing covariance row bound for the original lag-product scores and is not adopted.
+
+**Next task:** determine whether cross-lag covariance summability for threshold-flip indicators follows from underlying GMC plus margin anti-concentration. If not, retain uniform-in-L stochastic Dini continuity as a separate high-level assumption and locate/derive a triangular-array FCLT or maximal inequality jointly covering L_N and local time.
+
+**No implementation decision:** no Dini condition, model, rate, lag cutoff, estimator, kernel, bandwidth, inference method, data run, script, workflow or Pine code is selected. Overall research progress remains 80%.
+
+**Reference:** Wu and Shao (2004), *Limit Theorems for Iterated Random Functions*, Journal of Applied Probability 41(2), 425–436, DOI 10.1239/jap/1082999076, Theorem 3, Corollary 1 and indicator calculation at pp. 431–432.
