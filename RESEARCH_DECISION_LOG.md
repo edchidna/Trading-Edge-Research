@@ -8170,3 +8170,12 @@ The only recovered geometry is R=H-L, U=H-max(O,C), D=min(O,C)-L, and B=|C-O|. F
 The eight output formulas, thresholds, input windows/lookbacks, strict versus inclusive comparisons, and zero-range behavior remain unavailable. The 0.60/0.40 close-location thresholds previously discussed were illustrative examples only. A separate experimental 0.5-ATR wick-warning comparison is not the governing flag specification and had rejected wick as a standalone trigger.
 
 **Decision:** preserve the algebraic geometry identity as background, but do not convert it into flags or adopt the illustrative thresholds. Do not infer the minimum sufficient state or choose a dependence model until the eight exact output mappings and edge-case rules are recovered. No data or code changed. Progress remains 80%.
+
+
+## 2026-12-30 — Decision: correct mixed fourth-cumulant transfer and withdraw unverified score-row bound
+
+The prior direct joint-beta-mixing note summed the mixed fourth-cumulant envelope \(C\rho^s\) over largest-gap shells and obtained a finite O(1) bound. That was insufficient for a vanishing coupling-transfer error because it ignored the additional small-discrepancy bound.
+
+For bounded \(\delta_0\) with \(P(\delta_0\ne0)\le\eta_n\), each cumulant expansion term is O(eta_n); under uniform geometric beta mixing of the joint actual/frozen pair, the largest-gap split also gives O(rho^s). Thus the mixed cumulant is bounded by \(C\min(\eta_n,\rho^s)\). Summing O((s+1)^2) lag triples per largest-gap shell yields the conditional term-level bound \(O(\eta_n[1+\log(1/\eta_n)]^3)\).
+
+**Decision:** accept this corrected mixed-cumulant bound only under the stated joint beta-mixing and flip-probability assumptions. Withdraw the previous final coupled-score covariance-row bound as unproved: the complete definition, lag expansion, and normalization of the score \(D_{n,t,L}(u)\) are not present in the notes, so the multiplicity and scaling of mixed cumulants cannot yet be verified. Covariance-pairing estimates remain conditional term-level results, not a completed score-row theorem. No data or code changed. Progress remains 80%.
