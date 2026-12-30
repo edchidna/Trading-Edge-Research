@@ -8578,3 +8578,18 @@ Csum_{r,k}ho^{|r-k|+|r+h|}
 =CBig(sum_jho^{|j|}Big)^2,
 ]
 uniformly in h, by reindexing. This removes any hidden covariance-stationarity assumption from that step. The previous stationary notation is superseded for the nonstationary-array case; the double-lag covariance-row conclusion remains conditional on the uniform beta envelope and boundedness. No data, code, model or tuning parameters changed; progress remains 80%.
+
+
+## 2026-12-31 — Decision: pointwise HAC variance order is conditional; nondegeneracy needs its own assumption
+
+Under bounded fixed-dimensional scores, uniform geometric beta mixing, the previously derived double-lag covariance-row envelope, and local pair weights bounded by C/m, the centered growing-lag Bartlett sum has variance O(L/m): there are O(L) lag rows, O(m) time origins per row, and each lag-product covariance row is absolutely summable. Therefore the pointwise stochastic error is O_p(sqrt(L/m)) for fixed p. This does not assume independence across lags.
+
+For the bias, geometric beta mixing supplies (sum_h(1+|h|)sup_u|Gamma_h(u)|<infty), which controls Bartlett truncation/downweighting by O(1/L) and the smooth-taper overlap error by O(1/m) when L=o(m), with full interior padding. It does not supply smoothness in rescaled time. Retain the separate sufficient assumption (sum_hsup_u|partial_uGamma_h(u)|<infty), plus aggregate local-array approximation error O(L/n), for the time-variation term O(b+L/n). Under these conditions, true-mean-centered pointwise error is
+[
+O_pleft(sqrt{L/m}+b+L/n+1/m+1/Light).
+]
+If only absolute covariance summability is known, use the conservative overlap term O(L/m). The existing estimated-mean rank-one correction remains a separate proof gate, with its previously stated sufficient conditions (L/m	o0), (Lb^2	o0), and (L^2b/m^{3/2}	o0).
+
+Geometric mixing does not guarantee nondegenerate long-run covariance. For coordinatewise standardization require (inf_umin_jOmega_{jj}(u)>0). For full matrix inversion/whitening require (inf_ulambda_{min}(Omega(u))>0). A martingale-coboundary decomposition with a uniformly positive-definite conditional martingale variance is one strong sufficient route, but it is not established for the project's 36 binary/product coordinates. A max-type band may tolerate singular cross-coordinate covariance if marginal variances are positive and its Gaussian approximation theorem allows it; do not impose full positive definiteness unless the eventual statistic needs it.
+
+**Decision/status:** accept the (O_p(sqrt{L/m})) pointwise stochastic variance order as a conditional derivation. Accept the displayed complete pointwise consistency rate only under the additional summable covariance-derivative, local-array approximation, and existing estimated-centering assumptions. Keep variance nondegeneracy as a separate unresolved assumption matched to the eventual inference statistic. Uniform-in-center HAC consistency and the simultaneous Gaussian approximation remain open. No estimator, kernel, bandwidth, lag cutoff, data run, model, script, workflow or Pine code selected or changed; progress remains 80%.
