@@ -10137,3 +10137,105 @@ There is a second limitation: Wu–Shao Theorem 3 is stationary. Even a uniform-
 **Next proof task:** determine whether a summable cross-lag covariance condition for threshold-flip indicators can be derived from the underlying GMC plus margin anti-concentration. If not, retain a high-level uniform stochastic-Dini condition as an explicit additional proof obligation. Then investigate a triangular-array FCLT/maximal inequality that allows L=L_N and local time u to vary jointly, rather than applying a fixed-L theorem outside its scope.
 
 **References:** Wu and Shao (2004), *Limit Theorems for Iterated Random Functions*, Journal of Applied Probability 41(2), 425–436, DOI 10.1239/jap/1082999076, Theorem 3, Corollary 1 and the indicator calculation at pp. 431–432. The O(L) Dini bound above is a direct triangle-inequality derivation for the project lag aggregate.
+
+
+## 2026-12-30 — Sharper uniform-in-L stochastic-Dini bound using the shared-endpoint decomposition
+
+### 1. Decompose the normalized lag aggregate before applying the triangle inequality
+
+For one matrix entry, write centered bounded flags as \(X_t=F_t-EF_t\) and define
+\[
+g_L=\frac1{\sqrt L}\sum_{h=1}^Lw_hX_0X_{-h},
+\qquad |w_h|\le1.
+\]
+Let \(X'_t\) be a coupled trajectory with the same marginal law, driven by the same future innovations, and define \(D_t=X_t-X'_t\). Then
+\[
+g_L-g'_L
+=\frac1{\sqrt L}
+\left[
+D_0\sum_{h=1}^Lw_hX_{-h}
++X'_0\sum_{h=1}^Lw_hD_{-h}
+\right].
+\]
+This separates the common current-endpoint flip from the collection of past-endpoint flips. It avoids the crude triangle inequality that counted L terms independently.
+
+### 2. First term: the shared current endpoint
+
+Assume the flag-flip probability is uniformly bounded by
+\[
+P(D_0\ne0)\le\eta(x)
+\]
+for a block perturbation of size x. Since D_0 is bounded,
+\[
+\|D_0\|_4\le C\eta(x)^{1/4}.
+\]
+If the frozen flag process has summable covariance and fourth-order cumulants (as supplied conditionally by GMC(4)), then for bounded weights
+\[
+\sup_L\left\|L^{-1/2}\sum_{h=1}^Lw_hX_{-h}\right\|_4\le C.
+\]
+This follows by expanding the fourth moment into pair-covariance products and the fourth cumulant sum. Hölder's inequality therefore gives
+\[
+\left\|L^{-1/2}D_0\sum_{h=1}^Lw_hX_{-h}\right\|_2
+\le C\eta(x)^{1/4},
+\]
+uniformly in L.
+
+### 3. Second term: summable dependence of the paired flip-difference process
+
+The second term is bounded by
+\[
+\left\|L^{-1/2}\sum_{h=1}^Lw_hD_{-h}\right\|_2
+\]
+because \(|X'_0|\le1\). The two trajectories have the same marginal distribution, so \(E D_t=0\). Suppose, in addition, their paired difference process satisfies the uniform covariance envelope
+\[
+\sup_t|\operatorname{Cov}(D_t,D_{t+k})|
+\le \min\{C\eta(x),C\rho_D^k\},
+\qquad k\ge0,
+\]
+for some \(0<\rho_D<1\), uniformly over the coupling and local regimes. The first bound follows from boundedness and the marginal flip probability; the second is the additional geometric-dependence requirement for the pair process. Then
+\[
+\sum_{k\in\mathbb Z}
+\sup_t|\operatorname{Cov}(D_t,D_{t+k})|
+=O\!\left(\eta(x)[1+\log(1/\eta(x))]\right),
+\]
+and hence
+\[
+\sup_L\left\|L^{-1/2}\sum_{h=1}^Lw_hD_{-h}\right\|_2
+=O\!\left(\sqrt{\eta(x)[1+\log(1/\eta(x))]}\right).
+\]
+
+Combining the two terms yields the candidate uniform-in-L stochastic-Dini modulus
+\[
+\boxed{
+\Delta_{g_L/\sqrt L}(x)
+\le C\left[
+\eta(x)^{1/4}
++\sqrt{\eta(x)[1+\log(1/\eta(x))]}
+\right].
+}
+\]
+If \(\eta(x)\le Cx^\kappa\) for any kappa>0, then
+\[
+\sup_L\int_0^1\Delta_{g_L/\sqrt L}(x)\frac{dx}{x}<\infty,
+\]
+because both \(x^{\kappa/4}\) and \(x^{\kappa/2}\sqrt{\log(1/x)}\) are integrable against dx/x near zero. This removes the O(\sqrt L) divergence from the previous crude triangle bound, conditional on the paired-difference covariance envelope.
+
+### 4. What must be proved to obtain the paired-difference envelope
+
+A possible route is to construct the pair process \((V_t,V'_t)\) under a common iid innovation sequence and show it has uniform geometric physical dependence. Since \(D_t\) is a bounded threshold transformation of this pair, replacing a remote innovation changes D_t only if one of the two underlying flag values flips. Uniform GMC for both components plus the same margin anti-concentration argument may then give geometric physical dependence for D_t and hence the required covariance envelope.
+
+This implication still needs a careful proof for the actual flag margins, particularly ratio features and zero/near-zero candle range. It also requires the coupling to preserve equal marginal laws and a uniform bound \(P(D_t\ne0)\le\eta(x)\) throughout the block. It is not enough that the two component processes separately have marginal GMC if their joint coupling does not admit a common causal innovation representation.
+
+### 5. Scope and remaining theorem gap
+
+The bound is for a normalized fixed-coordinate lag aggregate under a stationary coupled pair. It supplies a uniform-in-L stochastic-Dini condition for that functional if the paired-difference envelope holds. Wu–Shao Theorem 3 remains a stationary fixed-functional FCLT; a triangular-array extension with L=L_N, local time u, and a supremum over segment interiors is still required. The local HAC estimator also contains estimated centering, local weights, taper bias and denominator effects already treated separately.
+
+No estimator, kernel, lag cutoff, bandwidth or flag definition is selected. The result does not yet prove the uniform-in-u HAC maximal inequality.
+
+### 6. Research decision and next task
+
+**Decision:** replace the earlier O(L) crude Dini bound with the sharper conditional decomposition above. The shared-endpoint term is controlled by a normalized past-flag fourth moment; the past-endpoint term is controlled by a summable covariance envelope for the paired flip-difference process. Under those conditions the normalized lag aggregate has a uniform-in-L Dini integral.
+
+**Next proof task:** prove or refute that a common-innovation coupling of two nearby locally stationary candle-feature trajectories yields the required uniform geometric covariance envelope for their threshold-flag difference process D_t. Work through the threshold-flip probability after a remote innovation replacement, and state all required anti-concentration and zero-range assumptions. Then assess the triangular-array extension separately.
+
+**References:** Wu and Shao (2004), *Limit Theorems for Iterated Random Functions*, Journal of Applied Probability 41(2), 425–436, DOI 10.1239/jap/1082999076, Theorem 3 and Corollary 1. The shared-endpoint decomposition and uniform-in-L bound here are conditional derivations.
