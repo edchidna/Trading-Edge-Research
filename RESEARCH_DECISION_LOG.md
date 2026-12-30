@@ -8529,3 +8529,22 @@ provided the coupling-error probability is driven sufficiently low. The leading 
 3. **Covariance-only fallback.** With only the uniform covariance-row envelope, each center has variance O(1/m). Chebyshev plus a union bound gives (O_p(\sqrt{J_n/m_n})) for fixed d, not (O_p(\sqrt{\log J_n/m_n})). For bounded J_n it reduces to (O_p(m_n^{-1/2})).
 
 **Decision/status:** do not promote the logarithmic rate to an unconditional project result. The existing stationary GMC(4)/cumulant derivation supplies a covariance-row bound under its own assumptions, not a uniform exponential beta-mixing bound for the nonstationary triangular array. The finite-state Doeblin route remains conditional on a justified finite-state sufficient raw OHLC state, actual flag definitions, and uniform contraction. The raw-state mismatch recursion does not establish geometric beta mixing of the coupled pair process. Independent innovations and fixed finite-window wick-flag definitions are also unverified. Therefore retain the covariance-only union-Chebyshev rate as the currently defensible growing-grid fallback; retain the two logarithmic routes as conditional lemmas only. No grid, kernel, bandwidth, lag cutoff or estimator selected; no data, scripts, workflows, models or Pine code changed; progress remains 80%.
+
+
+## 2026-12-31 — Correction: raw-state Dobrushin assumptions also imply actual local beta mixing
+
+The preceding decision correctly noted that the maximal actual/frozen pair coupling's geometric beta mixing was unproved, but it was too restrictive for the separate task of concentrating the *actual* local score mean.
+
+If the actual raw state is Markov with local kernels (P_{n,s}), and the existing conditional assumptions hold uniformly on the local window,
+[
+sup_x|P_{n,s}(x,\cdot)-P_u(x,\cdot)|_{TV}\le Cb_n,
+qquad
+delta(P_u)\le q<1,
+]
+then
+[
+delta(P_{n,s})\le q+2Cb_n.
+]
+For (b_n\to0), this is at most some fixed (q_*<1) for all sufficiently large n. Submultiplicativity of the Dobrushin coefficient gives a k-step inhomogeneous transition contraction at most (q_*^k). The Markov property then bounds the local absolute-regularity coefficient of the actual raw-state chain by (C_\beta q_*^k). A bounded score vector that is a deterministic function of a fixed finite raw-state window inherits this geometric beta-mixing rate after a finite lookback shift.
+
+**Decision/status:** accept this as a separate conditional route to uniform geometric beta mixing of the actual local score process. It makes the joint actual/frozen pair-process beta-mixing assumption unnecessary for the finite-grid concentration of the actual score mean; it does not prove that pair-process mixing for arguments that need the coupled pair. The route still requires a valid Markov sufficient raw state, uniform same-state TV closeness to the frozen kernel, frozen Dobrushin contraction, and fixed finite-window score definitions. Those project-specific premises remain unverified. Consequently the separated-block logarithmic finite-grid rate is conditionally supported under this raw-state route, but the project-level fallback remains (O_p(\sqrt{J_n/m_n})) under the covariance-row bound alone. No state representation, grid, kernel, bandwidth, lag cutoff or estimator selected; no data, scripts, workflows, models or Pine code changed; progress remains 80%.
