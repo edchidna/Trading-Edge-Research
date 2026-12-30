@@ -7827,3 +7827,32 @@ The martingale and predictable component variances converge respectively to \((1
 **Decision:** preserve the complete D+R score and ordered cross terms. The exact Markov result is a benchmark and a check for future derivations, not a general GMC(4) theorem.
 
 **Next task:** identify sufficient general stationary conditions for uniform-in-L covariance summability and a nondegenerate long-run variance of the lag-product score. Test whether scalar GMC(4) cumulant summability suffices or whether a direct lag-product covariance envelope is necessary. Then resume the local coefficient-freezing and center-grid maximal proof gates. No estimator, bandwidth, lag cutoff, model, bootstrap or implementation is selected. Progress remains 80%.
+
+
+## 2026-12-30 — Decision: control D+R through the full stationary quadratic-score covariance
+
+For a centered stationary scalar process with absolutely summable autocovariance and absolutely summable fourth-order cumulants over three relative indices, the normalized unit-weight lag-product score
+\[
+Y_{t,L}=L^{-1/2}\sum_{h=1}^{L}
+\{X_tX_{t-h}-E(X_tX_{t-h})\}
+\]
+has a covariance row sum uniformly bounded in L. The exact identity is a fourth cumulant plus two autocovariance pairings:
+\[
+\operatorname{Cov}(X_0X_{-h},X_rX_{r-k})
+=\operatorname{cum}(X_0,X_{-h},X_r,X_{r-k})
++\gamma(r)\gamma(r+h-k)+\gamma(r-k)\gamma(r+h).
+\]
+After summing over r,h,k and dividing by L, the cumulant contribution is O(1/L), and both pairings are bounded by \(\|\gamma\|_1^2\). This establishes \(\sup_L\sum_r|\operatorname{Cov}(Y_{0,L},Y_{r,L})|<\infty\).
+
+The same expansion gives the limiting long-run variance
+\[
+\lim_{L\to\infty}\sum_r\operatorname{Cov}(Y_{0,L},Y_{r,L})
+=\left(\sum_r\gamma(r)\right)^2.
+\]
+The second pairing vanishes by dominated convergence; the first converges to the squared long-run variance of X. Positive nondegeneracy requires \(\sum_r\gamma(r)>0\).
+
+**Decision:** prioritize the direct full-score covariance route over separate D/R covariance calculations for the stationary scalar unit-weight case. It automatically retains their ordered cross-covariances and supplies the uniform row bound required by the conditional local-center L2 modulus.
+
+**Limits:** covariance summability is not a CLT; the quadratic-form/block Gaussian approximation remains necessary. Multivariate cross-flag coordinates, nonconstant lag tapers, local triangular arrays, segment boundaries and uniform-center maxima remain open. GMC(4) is not deemed sufficient until its exact cumulant-summability implication is checked.
+
+**Next task:** verify the GMC(4)-to-three-index-cumulant-summability step from the primary theorem; extend the expansion to the finite multivariate cross-flag score; then insert the result into the local coefficient metric. No estimator, bandwidth, lag cutoff, model, bootstrap or implementation is selected. Progress remains 80%.
