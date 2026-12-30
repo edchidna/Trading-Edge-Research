@@ -5912,3 +5912,14 @@ when (h) is (L)-Lipschitz. A uniform margin bound (P(|h(X_t)-c|\le\eta)\le C\eta
 **Decision:** Strongest scalar-SCB candidate remains unadopted. Boundedness solves the tail condition only. The next gate is to inspect the exact fixed wick-feature formulas and determine whether their threshold maps have a defensible uniform margin/Lipschitz bound, then assess whether any causal dependence rate can be justified. No data fitting or inference performed; no code, data, workflow or Pine changes.
 
 Reference: Bonnerjee, Karmakar and Wu, “Gaussian Approximation for Non-Stationary Time Series with Optimal Rate and Explicit Construction,” *Annals of Statistics* (to appear). https://sayarkarmakar.github.io/publications/aos.pdf
+
+
+## 2026-12-30 — exact eight wick-flag formulas not located
+
+Read-only audit of the current repository's analytical specification, six-bar candlestick protocol, research notes and indexed code search did not locate the exact eight wick-flag formulas or thresholds. The notes establish the synchronized eight-flag family and 36-moment estimand, but not the feature transformations, inequality conventions, denominator/zero-range handling or threshold constants.
+
+This blocks a flag-specific dependence-transfer proof. In particular, without exact formulas it is impossible to assess Lipschitz behavior, ratio singularities or uniform anti-concentration near the thresholds. Do not fill this gap with generic candlestick definitions or guessed formulas.
+
+**Prerequisite:** recover the approved definitions from the original study/source or obtain explicit approval for a new specification; document all OHLC inputs, inequalities, thresholds and degenerate-candle handling; then derive each flag's threshold-margin condition and dependence-rate transfer before assessing Theorem 2.4.
+
+No flag definition was proposed or implemented. No data, script, workflow or Pine change was made.
