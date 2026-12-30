@@ -10254,3 +10254,102 @@ C\{\eta(x)^{1/4}+\sqrt{\eta(x)\log(1/\eta(x))}\}
 is a valid *conditional common-coupling candidate*, not a proved bound for the supremum Dini modulus in Wu–Shao (2004). To use it, either (i) prove the needed paired-flip covariance bound uniformly under the relevant close-block event/coupling class, or (ii) rework the Wu–Shao martingale approximation directly for its natural common-innovation coupling and establish a coupling-specific triangular-array theorem. The second route may be more realistic, but it is a new proof and cannot be attributed to their theorem as stated.
 
 The simpler unconditional O(L) Dini bound remains the only direct bound established here for the full supremum definition. No uniform-in-L FCLT or maximal inequality is claimed.
+
+
+## 2026-12-30 — Direct common-innovation martingale approximation for the growing-lag score
+
+### 1. Work with the full lag aggregate, not a Dini modulus over arbitrary block couplings
+
+For a frozen local regime, let X_t be a centered bounded flag coordinate and define
+\[
+Y_{t,L}=L^{-1/2}\sum_{h=0}^{L}w_h
+\{X_tX_{t-h}-E(X_tX_{t-h})\},\qquad |w_h|\le1.
+\]
+For a local window with deterministic bounded weights c_{m,t}(u), consider
+\[
+T_{m,L}(u)=\sum_{t=1}^{m}c_{m,t}(u)Y_{t,L}.
+\]
+The natural scale is \(\sqrt m\) when the long-run variance is bounded away from zero and infinity. This is a direct common-filtration construction and does not require the full Wu–Shao supremum stochastic-Dini modulus over arbitrary close block couplings.
+
+### 2. Projective-coefficient envelope and approximation remainder
+
+Let \(\mathcal P_s Z=E(Z\mid\mathcal F_s)-E(Z\mid\mathcal F_{s-1})\), and write
+\[
+\theta_{j,4}(L)=\sup_t\|\mathcal P_0Y_{t,L}\|_4,
+\quad j=t.
+\]
+The target coefficient envelope is
+\[
+\theta_{j,4}(L)
+\le C\rho^j+C L^{-1/2}\mathbf1_{1\le j\le L}
++C\rho^{j-L}\mathbf1_{j>L},
+\qquad 0<\rho<1.
+\]
+The terms have a structural interpretation: the current endpoint contributes a normalized weighted past-flag sum; pairs straddling the innovation time contribute at most one boundary pair per lag; and remote effects decay geometrically. Establishing the envelope requires a uniform fourth-moment bound O(\sqrt L) for weighted partial sums of the bounded frozen flags, plus geometric projective dependence. It is a proof obligation, not yet verified for the actual wick flags.
+
+Summing the envelope gives
+\[
+\Theta_{j,4}(L):=\sum_{k\ge j}\theta_{k,4}(L)
+\le C\rho^j+C\frac{(L-j+1)_+}{\sqrt L}
++C\rho^{(j-L)_+}.
+\]
+Wu's martingale approximation inequality (Theorem 1(ii), q=4) then gives, for a stationary frozen score sum of m terms,
+\[
+\|T_{m,L}-M_{m,L}\|_4^2
+\le C\sum_{j=1}^{m}\Theta_{j,4}(L)^2
+=O(L^2),
+\quad
+\|T_{m,L}-M_{m,L}\|_4=O(L).
+\]
+Thus a sufficient condition for the martingale approximation error to be negligible relative to the natural \(\sqrt m\) scale is
+\[
+\boxed{L=o(\sqrt m).}
+\]
+This is conservative and sufficient, not known to be necessary. It is stronger than L=o(m).
+
+### 3. Martingale increments and predictable bracket: separate conditions
+
+For \(D_s=\sum_t c_{m,t}(u)\mathcal P_sY_{t,L}\), a useful sufficient route is to establish uniformly in m,L,u:
+- \(\|D_s\|_4\le C\), by grouping the shared-endpoint terms before applying the fourth-moment bound, rather than summing their norms term by term;
+- the predictable variance sequence \(V_s=E(D_s^2\mid\mathcal F_{s-1})\) has covariance row sum \(\sum_k|\operatorname{Cov}(V_s,V_{s+k})|=O(L)\), from an effective memory of L plus a geometric tail;
+- the normalized expected bracket converges to the relevant local long-run variance.
+
+If these conditions hold, then
+\[
+\operatorname{Var}\left(\sum_sV_s\right)=O(mL),
+\qquad
+m^{-1}\sum_sV_s-E\left[m^{-1}\sum_sV_s\right]
+=O_p(\sqrt{L/m}).
+\]
+The martingale Lindeberg condition follows from the uniform fourth-moment bound:
+\[
+m^{-2}\sum_sE|D_s|^4=O(m^{-1})\to0.
+\]
+Hence, if L/m→0, the martingale CLT applies to the frozen local score. Together with the stronger approximation requirement L=o(√m), this gives a conditional pointwise CLT route. The bracket row-sum and increment bounds remain assumptions to prove; GMC(4) alone has not been shown to imply them.
+
+### 4. A compatible rate region survives
+
+The previous square-root Bartlett bias/stochastic conditions included L^3/m→∞, L/m→0 and local bias negligible relative to the stochastic scale. The new martingale approximation condition is L/√m→0. With polynomial rates b=N^{-alpha}, L=N^lambda, m=Nb=N^{1-alpha}, the two lag conditions become
+\[
+\frac{1-\alpha}{3}<\lambda<\frac{1-\alpha}{2}.
+\]
+This interval is nonempty for every 0<alpha<1. In the earlier illustrative anti-concentration case r=4/5, alpha=0.4 and lambda=0.25 satisfy this stricter interval and the previously listed local-bias/centering exponent inequalities. This remains an existence witness only, not a selected bandwidth or lag cutoff.
+
+### 5. What this does and does not solve
+
+This route avoids requiring a uniform-in-L Wu–Shao stochastic-Dini bound over arbitrary couplings. It instead requires a direct projective-coefficient envelope for the lag aggregate under its natural common innovation filtration. It still does not establish:
+- the projective envelope for the exact eight wick flags (their formulas are not yet recovered);
+- uniform fourth-moment bounds for all weighted flag sums and the local score martingale increments;
+- predictable-bracket covariance row summability;
+- transfer from frozen local regimes to the actual triangular array at the required rate;
+- a uniform-in-u martingale functional CLT/maximal inequality over DATA-01 segment interiors.
+
+No local window may cross a DATA-01-invalid row or missing slot. All centers remain restricted to segment interiors with complete lag extension.
+
+### 6. Research decision and next task
+
+**Decision:** pursue direct common-filtration martingale approximation as the primary route for growing L. Record L=o(√m) as the current conservative sufficient approximation condition. Retain the predictable-bracket row-sum O(L), increment L4 bound, and frozen-to-actual transfer as explicit unproved conditions. Do not rely on the coupling-specific sharper Dini candidate for this route.
+
+**Next task:** prove the projective-coefficient envelope by an exact decomposition of \(\mathcal P_0(X_tX_{t-h})\) into current-endpoint, lagged-endpoint and remote terms. Track the shared past partial sum before taking norms, and identify whether geometric GMC(4) suffices or GMC(8)/a separate fourth-moment condition is needed for the bracket.
+
+**References:** Wu (2007), *Strong Invariance Principles for Dependent Random Variables*, Annals of Probability 35(6), 2294–2320, DOI 10.1214/009117907000000060, Theorem 1(ii), equations (2)–(3). Its theorem is stationary and fixed-functional; the growing-L projective envelope above is a separate derivation.
