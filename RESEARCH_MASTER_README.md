@@ -11797,3 +11797,50 @@ where \(\tau_n\) is a declared ratio-resolution/tick effect. This leaves a non-v
 A more faithful alternative is to avoid transferring dependence through a discontinuous flag threshold. Prove the required covariance and cumulant bounds directly for the observed bounded flag process, allowing its discrete distribution and any zero-range atom. This may be possible from a Markov or finite-memory model for discretized candle geometry, but that model would need explicit validation and cannot be inferred from the OHLC data alone.
 
 **Decision:** do not assume continuous OHLC densities, no-threshold-atom, or no-zero-range mass. Treat the anti-concentration and small-range conditions as unverified and potentially false for tick-discrete candles. Before using the threshold-transfer route, inspect exact wick thresholds and valid zero-range frequencies under the approved read-only data protocol; do not define zero-range behavior during that audit. Direct flag-level dependence is the alternative proof route. No data were inspected or changed in this step. No implementation selected. Progress remains 80%.
+
+
+## 2026-12-30 — Direct beta-mixing route avoids continuous wick anti-concentration
+
+The continuous threshold-transfer route is potentially unsuitable for fixed-tick OHLC data. A separate sufficient route is to assume and establish **uniform absolute regularity of the joint actual/frozen flag vector directly**, without deriving it through a continuous candle-density model.
+
+Let \(V_{n,t}(u)=(X_{n,t},\widetilde X_{n,t}(u))\) be the finite-dimensional bounded flag vector and define the uniform beta coefficient
+\[
+\beta_*(k)=\sup_{n,u,t}\beta\big(
+\sigma(V_{n,s}:s\le t),
+\sigma(V_{n,s}:s\ge t+k)
+\big).
+\]
+Assume \(\beta_*(k)\le C\rho^k\), uniformly over admissible centres and segment interiors. Let each bounded discrepancy coordinate \(\delta_{n,t}=X_{n,t}-\widetilde X_{n,t}\) satisfy \(P(\delta_{n,t}\ne0)\le\eta_n\) uniformly.
+
+For bounded variables, absolute regularity gives covariance decay O(beta_*(k)). Independently, boundedness and the flip event give
+\[
+|\operatorname{Cov}(\delta_s,V_t^{(j)})|
++|\operatorname{Cov}(\delta_s,\delta_t)|
+\le C\eta_n
+\]
+at every separation, because \(E|\delta_s|\le C\eta_n\). Combining the two bounds,
+\[
+|\operatorname{Cov}(\delta_s,V_t^{(j)})|,
+|\operatorname{Cov}(\delta_s,\delta_t)|
+\le C\min\{\eta_n,\rho^{|t-s|}\}.
+\]
+This is stronger than the previous O(sqrt(eta_n)) cross-covariance envelope, which used only Cauchy–Schwarz and was unnecessarily loose for bounded binary discrepancies.
+
+The discrepancy covariance l1 norm is O(eta_n[1+log(1/eta_n)]); ordinary covariance l1 norms are O(1). In the four-time covariance expansion, the aligned covariance pairing is therefore O(eta_n[1+log(1/eta_n)]), and the crossed pairing is O(eta_n²[1+log(1/eta_n)]²). For the fourth cumulant, sort the four time points and split at their largest adjacent gap s. Uniform beta mixing bounds the cumulant by C beta_*(s); because one time point is anchored and the other three are determined by the three gaps, the number of lag triples with largest gap s is O(s²). Thus the sum over h,k,r of absolute mixed fourth cumulants is bounded by
+\(C\sum_s(s+1)^2\rho^s<\infty\), uniformly in n,u,t,L.
+
+Consequently the coupled score row obeys the conditional bound
+\[
+\sup_{u,t}\sum_r
+|\operatorname{Cov}(D_{n,t,L}(u),D_{n,t+r,L}(u))|
+=O\left(
+\eta_n[1+\log(1/\eta_n)]
++\eta_n^2[1+\log(1/\eta_n)]^2
++L^{-1}
+\right),
+\]
+which simplifies to \(O(\eta_n[1+\log(1/\eta_n)]+L^{-1})\) as eta_n→0. This handles interlaced endpoints, is compatible with discrete flags and zero-range atoms, and avoids the need for continuous anti-concentration **if** the joint uniform beta-mixing and flip-probability assumptions are established.
+
+**Critical limitation:** separate beta-mixing of X and of the frozen process does not imply beta-mixing of their joint pair under the intended coupling. The joint pair must be modelled/coupled and its beta coefficient bounded directly. A finite-state Markov model with a uniform Doeblin/minorization condition is one possible sufficient construction, but the observed OHLC-derived state may be too large or may fail uniform minorization; no such model is selected. This route also does not derive eta_n: local actual/frozen flip probability still needs a direct coupling bound, exact threshold analysis, or a verified model. No tick-grid smoothing, wick formula or zero-range convention is assumed.
+
+**Decision:** prioritize this direct joint-beta-mixing route over continuous-density threshold transfer if a valid uniform joint coupling model can be justified. Retain the GMC route as an alternative. Both remain conditional; no data were inspected or changed, and no implementation was selected. Progress remains 80%.
