@@ -8560,3 +8560,21 @@ sup_hmax_{a,b,c,d}sum_{r,k}
 This derivation is valid for a uniformly beta-mixing nonstationary local array; stationarity is not needed if boundedness and the beta envelope are uniform.
 
 **Decision/status:** accept this as a conditional alternative to the GMC(4)-based double-lag covariance-row bound. Under a valid raw-state Markov representation, frozen Dobrushin contraction, same-state TV closeness, and bounded fixed-window score maps, the direct actual-chain contraction result supplies the required geometric beta envelope, which in turn supplies the covariance-row bound. This avoids requiring geometric beta mixing of the actual/frozen pair process for the actual-score covariance calculation. It does not establish the project's raw-state Markov representation, actual wick definitions/lookback, local Gaussian approximation, variance nondegeneracy, HAC consistency, or SCB. DATA-01 segmentation must be respected for every lag. No model, score definition, grid, kernel, bandwidth, lag cutoff or estimator selected; no data, scripts, workflows, models or Pine code changed; progress remains 80%.
+
+
+## 2026-12-31 — Correction: express pair-product summability without stationarity
+
+The preceding double-lag covariance-row note used (gamma(r)) shorthand for pair covariances. For a nonstationary local array, covariance depends on both time indices, not only their difference. The required uniform beta-mixing bound instead gives
+[
+|operatorname{Cov}(Y_{s,a},Y_{t,b})|
+le Cho^{|t-s|}.
+]
+The two pair-product sums are then bounded respectively by
+[
+Csum_{r,k}ho^{|r|+|r-k-h|}
+=CBig(sum_jho^{|j|}Big)^2
+quad	ext{and}quad
+Csum_{r,k}ho^{|r-k|+|r+h|}
+=CBig(sum_jho^{|j|}Big)^2,
+]
+uniformly in h, by reindexing. This removes any hidden covariance-stationarity assumption from that step. The previous stationary notation is superseded for the nonstationary-array case; the double-lag covariance-row conclusion remains conditional on the uniform beta envelope and boundedness. No data, code, model or tuning parameters changed; progress remains 80%.
