@@ -8606,3 +8606,25 @@ Thus (J_nL_n/m_n	o0) is a conservative sufficient condition for finite-grid stoc
 Do not reuse the local-mean logarithmic rate for the HAC matrix without a separate maximal inequality. The HAC statistic aggregates O(L_n) lag products and its lag-window dependence/estimated centering require direct treatment. A sharper (O_p(sqrt{L_nlog J_n/m_n})) rate is not established. Continuum-uniform consistency still requires a stochastic modulus and boundary-safe support control.
 
 **Decision/status:** retain the finite-grid union-Chebyshev rate as the conservative conditional fallback. No center grid, estimator, kernel, bandwidth, lag cutoff, data run, model, script, workflow or Pine code selected or changed; progress remains 80%.
+
+
+## 2026-12-31 — Decision: raw-state contraction conditionally closes the population HAC smoothness and aggregate-drift gates
+
+**Accepted conditional result.** The frozen-kernel covariance smoothness argument extends from finite-state chains to a common standard-Borel state space. It is enough that a fixed m-step Dobrushin coefficient is uniformly below one, the frozen kernels are uniformly Lipschitz in rescaled time in total variation, and the 36 score coordinates are bounded measurable functions of the Markov state (or of a valid contracting state augmentation). Invariant laws are then Lipschitz, and two-sided contraction in the lag-kernel telescoping identity gives
+\[
+|\Gamma_{ab,h}(u)-\Gamma_{ab,h}(v)|
+\le C(h+1)\rho^{\lfloor(h-1)_+/m\rfloor}|u-v|.
+\]
+The Lipschitz seminorms are summable over h. This supplies O(b) frozen-population drift without requiring differentiability of each lag covariance.
+
+**New aggregate local-array result.** For actual kernels \(K_{n,s}=P_{s/n}\) that remain within O(b_n) in TV of \(P_u\) throughout the local support and its burn-in buffer, each m-step inhomogeneous product is eventually uniformly contractive. If the marginal law at the first weighted time is O(b_n+\rho_*^{g_n}) from \(\pi_u\), two-sided contraction bounds the actual-vs-frozen lag covariance error by
+\[
+C(b_n+\rho_*^{g_n})(h+1)\rho_*^{\lfloor(h-1)_+/m\rfloor}.
+\]
+Summing this envelope over h≤L_n gives O(b_n+\rho_*^{g_n}) uniformly in L_n. Thus, with \(g_n\asymp\log(1/b_n)\), \(\rho_*^{g_n}=O(b_n)\), \(g_n/(n b_n)\to0\), and the full buffer inside the same valid DATA-01 segment, the aggregate local-array approximation is O(b_n), not the earlier conservative O(L_n/n). A direct O(b_n) initialization assumption can replace the burn-in construction.
+
+**Effect on prior decision.** Under these stronger and explicit raw-state premises, the pointwise true-mean HAC population bias may use O(b_n+1/m_n+1/L_n), retaining the existing first-moment covariance/taper assumptions. The stochastic O_p(sqrt(L_n/m_n)) term and estimated-mean correction remain separate. This result does not prove Gaussian approximation, finite-grid HAC maximality, continuum uniformity, or boundary eligibility. It supersedes the O(L_n/n) aggregate-drift premise only where its two-sided contraction and same-segment initialization conditions are verified.
+
+**Variance lower bound remains unresolved.** Mixing and contraction do not imply positive long-run variance. Full-matrix inference requires a uniform positive lower bound on the Poisson-martingale innovation variance over unit score combinations (equivalently, on \(\lambda_{\min}\{\Omega(u)\}\)); marginal standardization requires positive lower bounds for each used diagonal entry. The actual 36 score definitions and state representation are unavailable, so neither condition is verified. A max-type method may need only marginal nondegeneracy, depending on its theorem.
+
+**Decision/status:** accept the two population smoothness/approximation results as conditional lemmas; retain score-specific variance nondegeneracy as a separate proof gate. Raw-state Markov sufficiency, block contraction, TV-Lipschitz kernels, wick definitions/lookback, burn-in/segment eligibility and positive innovation-variance conditions remain unverified for the project. No data, scripts, workflows, models, estimates, bootstrap, inference or Pine code changed; progress remains 80%.
