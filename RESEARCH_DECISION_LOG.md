@@ -7609,3 +7609,20 @@ This yields bracket variance O(mL) and fluctuation O_p(√(L/m)). Any projective
 **Next task:** investigate (i) whether the corrected pair-response cumulant envelope follows from GMC(8) plus a uniform causal response representation; (ii) whether the O(L) bracket row bound follows from response-process coupling; and (iii) whether a self-normalized, multiplier or block-bootstrap route avoids these unresolved martingale conditions. No inference method or implementation is selected. Progress remains 80%.
 
 **Reference:** Shao and Wu (2007), *Asymptotic Spectral Theory for Nonlinear Time Series*, Annals of Statistics 35(4), 1773–1801, especially the fourth-cumulant summability result for a single GMC(4) causal process. See also Shao and Wu (2004) for the GMC-to-cumulant implication. This literature result does not directly cover the conditional pair-response array.
+
+
+## 2026-12-30 — Decision: prioritize a stationary quadratic-form/block proof over bespoke pair-response bracket conditions
+
+Shao and Wu (2007), Theorem 3.1 and Appendix Lemma A.2, provide a close stationary precedent for the project's lag-product score. Their lag-window spectral estimator is a global time sum of centered products \(X_uX_{u+k}\) with a growing symmetric lag window. Under stationary causal GMC(4), finite \(L^{4+\delta}\) moments and their bandwidth condition, they prove a Gaussian limit; Lemma A.2 gives variance order \(s_nB_n\) when \(B_n=o(s_n)\). Their proof uses ordinary second-/fourth-order cumulant summability of the scalar process and a block approximation, not a conditional pair-response cumulant array.
+
+For bounded binary flags, all finite moments are automatic. If the joint flag vector can be shown to be stationary causal GMC(4), this theorem provides a stationary scalar quadratic-form benchmark. Cross-coordinate products may be reduced to scalar squares by polarization and then treated through Cramér–Wold, subject to checking the kernel class and nondegenerate covariance.
+
+**Limitations:** the theorem does not directly cover local deterministic time weights, a nonstationary triangular array, segment-safe boundary truncation, estimated local centering, or a supremum over local centers. Its Theorem 3.2 is a supremum over frequency, not time. A separate weighted/block extension is required.
+
+**Route decision:** prioritize deriving that weighted-block extension from the Shao–Wu proof. Retain the corrected four-index pair-response cumulant and direct O(L) predictable-bracket conditions as alternate sufficient conditions, but do not require them if the quadratic-form route closes.
+
+**Next task:** bound coefficient-freezing error, GMC finite-memory truncation error, lag-window boundary loss, independent-block Lindeberg, and uniformity over local centers/segment interiors. Test compatibility with the existing rate region. The actual eight wick formulas and anti-concentration/zero-range conditions remain necessary to establish flag GMC(4).
+
+No estimator, kernel, bandwidth, lag cutoff, model, data run, script, workflow or Pine code is selected. Overall progress remains 80%.
+
+**Reference:** Shao and Wu (2007), *Asymptotic Spectral Theory for Nonlinear Time Series*, Annals of Statistics 35(4), 1773–1801, DOI 10.1214/009053606000001479, Theorem 3.1, Theorem 3.2 and Appendix Lemma A.2.
