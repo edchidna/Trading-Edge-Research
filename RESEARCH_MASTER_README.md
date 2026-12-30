@@ -9824,3 +9824,121 @@ Do not treat these bounds as a completed HAC theorem. The uniform geometric enve
 **Next proof task:** derive a complete stochastic-error bound for the actual locally weighted lag-window estimator, including pair-specific support/denominators or the square-root Bartlett PSD alternative, using the moment/cumulant moduli above. Determine whether the bias inequalities can be satisfied simultaneously with the stochastic and segment-support conditions, without selecting numerical bandwidths.
 
 **References:** Yang and Zhou (2022), *Spectral Inference under Complex Temporal Dynamics*, JASA 117(537), 133–155, DOI 10.1080/01621459.2020.1764365, Definitions 2.1–2.3. Zhao (2015), *Inference for Local Autocorrelations in Locally Stationary Models*, JBES 33(2), 296–306, DOI 10.1080/07350015.2014.948177, Assumption 1 and Theorem 1. The moment/cumulant modulus bounds in this section are derived from boundedness, coupling, geometric envelopes and the threshold-flip inequality.
+
+
+## 2026-12-30 — Conditional stochastic bound and compatible rates for square-root Bartlett local HAC
+
+### 1. Candidate estimator and positive-semidefinite construction
+
+Let \(K_i=K((i/N-u)/b)\ge0\), \(a_i=\sqrt{K_i}\), and \(S_1=\sum_iK_i\asymp m\), where \(m=Nb\) is the effective local sample size. Define
+\[
+\widehat g(u)=S_1^{-1}\sum_iK_iF_i,
+\qquad Z_i=a_i(F_i-\widehat g(u)).
+\]
+For Bartlett weights \(w_h=(1-|h|/(L+1))_+\), define
+\[
+\widehat\Omega_L(u)
+=S_1^{-1}\sum_{i,j}w_{i-j}Z_iZ_j'.
+\]
+The Bartlett Toeplitz matrix \(B_L=(w_{i-j})\) is positive semidefinite, so the matrix estimate is positive semidefinite for every sample, provided the common weights and denominator are used. This avoids the possible indefiniteness of pair-specific normalized lag matrices. It is a candidate construction, not an estimator selection.
+
+### 2. Stochastic error from the lag-product covariance row bound
+
+Write the centered lag-product score as
+\[
+Q_{i,h}^{ab}
+=(F_{i,a}-g_a)(F_{i-h,b}-g_b)
+-E[(F_{i,a}-g_a)(F_{i-h,b}-g_b)].
+\]
+Assume the previously derived uniform cross-coordinate row bound
+\[
+\sup_{h\le L}\sum_{k\le L}\sum_r
+|\operatorname{Cov}(Q_{0,h}^{ab},Q_{r,k}^{cd})|
+\le C
+\]
+holds uniformly over the local window and valid segment interiors. If the local weights are bounded, \(S_1\asymp m\), and the square-root kernel has compact support and bounded Lipschitz constant, then
+\[
+\operatorname{Var}\{\widehat\Omega_L(u)_{ab}
+- E\widehat\Omega_L(u)_{ab}\}
+\le C\frac{L}{m}.
+\]
+Reason: the double time sum contributes O(m) after the covariance row sum is used, the outer lag index contributes O(L), and the common normalization contributes O(m^{-2}). Since the matrix dimension is fixed at 36, the entrywise maximum is also O_p(\sqrt{L/m}) up to a fixed-dimensional constant. This is a pointwise/local stochastic bound; a uniform-in-u maximal inequality still requires a grid/chaining or other argument.
+
+### 3. Separate bias and support terms
+
+Under the uniform geometric covariance envelope, the Bartlett taper bias is O(1/L) if
+\[
+\sup_u\sum_h |h|\,|\Gamma(u,h)|<\infty.
+\]
+Under the previously derived moment-function modulus, the local-time smoothing bias is
+\[
+O\!\left(\eta(b)[1+\log(1/\eta(b))]\right).
+\]
+If \(\eta(b)=O(b^r)\), this is O(b^r log(1/b)). Symmetry of K does not improve this order without a stronger differentiability expansion.
+
+For a square-root kernel with compact support and Lipschitz \(a=\sqrt K\), the overlap ratio
+\[
+S_h/S_1=\frac{\sum_i a_i a_{i+h}}{S_1}
+\]
+satisfies \(S_h/S_1=1+O(|h|/m)\) uniformly for \(|h|\le L=o(m)\). With the geometric first-lag-moment bound, the resulting overlap bias is O(1/m). This argument requires the local support to contain both endpoints of every included lag pair.
+
+### 4. Estimated-mean centering is not removed by the normal equation
+
+Let d=\widehat g-g(u). The Bartlett quadratic form's centering correction contains a leading term of order \(Ldd'\); the weighted normal equation does not cancel it. If
+\[
+d=O_p(m^{-1/2}+b^r),
+\]
+then the leading centering error is
+\[
+O_p\{L(m^{-1}+b^{2r})\},
+\]
+with the previously derived square-root-kernel remainder terms of orders
+\[
+O_p\left(\frac{L^2}{m^{3/2}}(m^{-1/2}+b^r)\right)
++
+O_p\left(\frac{L^2}{m}(m^{-1}+b^{2r})\right).
+\]
+Thus, sufficient conditions for centering to be negligible relative to \(\sqrt{L/m}\) include
+\[
+L/m\to0,
+\qquad
+b^{2r}\sqrt{Lm}\to0,
+\]
+plus the corresponding higher-order remainder conditions. If the mean has a different local bias rate, replace b^r accordingly.
+
+### 5. Combined conditional error and a nonempty rate region
+
+The resulting pointwise/local error decomposition is
+\[
+\widehat\Omega_L(u)-\Omega(u)
+=O_p\!\left(\sqrt{\frac{L}{Nb}}\right)
++O(b^r\log(1/b))
++O(1/L)+O(1/(Nb))
++\text{centering/support remainders},
+\]
+provided all the uniform dependence, local moment, kernel, and segment-support assumptions above hold. This is not yet a theorem for the project data or a uniform confidence band.
+
+For illustration, take \(b=N^{-\alpha}\), \(L=N^\lambda\), and r=4/5 (the earlier p=4, kappa=1 anti-concentration example only). The conditions
+\[
+L\to\infty,\quad L/(Nb)\to0,\quad
+L^3/(Nb)\to\infty,\quad
+b^r\log(1/b)=o(\sqrt{L/(Nb)}),\quad
+b^{2r}\sqrt{LNb}\to0
+\]
+have a nonempty solution region; for example \(\alpha=0.4,\lambda=0.3\) satisfies these exponent inequalities. These numbers are an existence demonstration only, not selected bandwidths or settings. More generally, for any r>0 one can choose \(\alpha\in(1/(3r+1),1)\) and then choose \(\lambda\) in a nonempty interval satisfying the displayed inequalities. This shows the local-bias, taper-bias, stochastic, and centering requirements are not inherently contradictory under the assumed power-law modulus.
+
+### 6. Segment-safe support and remaining uniformity gap
+
+Every local window plus its maximum lag extension must lie inside one DATA-01-valid segment. A missing/invalid candle is a hard boundary; no pair, lag, or recursion crosses it. Therefore this estimator is only defined on segment-interior centers with sufficient valid support. A simultaneous result over all centers would have to specify this restricted domain and handle the multiple segment edges. The 43 observed valid segments are finite-sample integrity facts, not an asymptotic regime assumption.
+
+The remaining proof obligations are: establish the score-array covariance row bound uniformly over local anchors; verify the exact square-root-kernel overlap and centering remainder bounds for the chosen kernel; prove a uniform-in-u maximal inequality over segment interiors; handle estimated means and covariance targets; and show the local feature/threshold assumptions hold. The rate example does not resolve any of these empirical/model obligations.
+
+### 7. Research decision and next task
+
+**Decision:** retain square-root Bartlett as the leading PSD-preserving HAC candidate. Under the explicit row-sum, geometric covariance, moment-smoothness and support assumptions, its pointwise stochastic error is O_p(\sqrt{L/(Nb)}), with separate local bias, taper bias, overlap and centering terms. A nonempty asymptotic rate region exists under any positive Hölder exponent r, so the current bias/stochastic requirements are compatible in principle.
+
+Do not select a kernel, bandwidth, lag cutoff, or estimator. The uniform-in-time result and DATA-01 segment-interior domain remain open. The local spectral-at-zero route remains an alternative, not selected.
+
+**Next proof task:** establish a uniform-in-u maximal bound for the square-root Bartlett matrix estimator over the segment-interior domain, including the entropy/grid cost, 36-dimensional entrywise maximum, and possible segment-count contribution. Determine whether the pointwise rate survives the required supremum without changing the estimator.
+
+**References:** Shao and Wu (2007), *Asymptotic Spectral Theory for Nonlinear Time Series*, Annals of Statistics 35(4), 1773–1801, DOI 10.1214/009053606000001479, Lemmas A.1–A.2. Yang and Zhou (2022), *Spectral Inference under Complex Temporal Dynamics*, JASA 117(537), 133–155, DOI 10.1080/01621459.2020.1764365, Definitions 2.1–2.3 and Theorems 4.1–5.1. The estimator-specific variance, overlap and centering calculations here are conditional derivations.
