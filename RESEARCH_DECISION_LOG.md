@@ -8772,3 +8772,17 @@ For fixed p,q, correlation is increasing in m. Therefore the lower/upper endpoin
 Fail closed per pair: empty feasible set means that edge/center is unresolved; a feasible set allowing p or q at 0 or 1 means correlation is non-estimable unless a separately justified positive variance floor applies. Do not denominator-floor or continuity-correct. The same simultaneous event covers all pairs because it covers all 36 input moments.
 
 **Decision/status:** accept pairwise three-moment set images as the preferred correlation mapping; the earlier full 36-dimensional feasible intersection is unnecessary for pairwise targets. No intervals or optimizations computed, no alpha/grid/floor selected, no data/model/script/workflow/Pine changes; progress remains 80%.
+
+
+## 2026-12-31 — Decision: governing PDF re-audit and bootstrap literature boundary
+
+Reopened the seven-page Library file study case.pdf. It reinforces the approved data→signal→risk→order chain, simple baselines, chronological separation/embargo, forward walk testing, uncertainty discipline, and staged backtest→paper→small-real-money process. It does not specify the eight wick flags, thresholds, lookback, ratio formula or zero-range convention. Do not infer these from standard candlestick conventions; the flag-definition gate remains open.
+
+Literature comparison:
+- Karmakar, Richter & Wu (2022), DOI 10.1016/j.jeconom.2021.03.002: relevant local-linear M-estimation/SCB/bootstrap framework for time-varying regression and ARCH/GARCH, but its causal model and smoothness/functional-dependence conditions are not established for OHLC threshold flags.
+- Friedrich, Smeekes & Urbain (2020), DOI 10.1016/j.jeconom.2019.05.006: local-constant nonparametric trend AWB with serially dependent linear-process errors, time-varying unconditional scale and structured missingness assumptions. Main smooth-trend setup excludes abrupt breaks and does not directly cover the locally nonstationary binary flag array.
+- Shao (2010), DOI 10.1198/jasa.2009.tm08744: DWB distribution approximation is established for stationary weakly dependent time series under a smooth-function model; it is not a ready-made nonstationary local-array theorem.
+
+For the weighted-mean 36-moment estimator, the influence representation is exact and linear. A nonlinear fitted-model Bahadur expansion is not needed. The dependent multiplier bootstrap still needs a conditional validity proof for this local triangular array and its covariance estimator. The plug-in Gaussian max remains a simpler efficiency refinement, while Bonferroni remains the robust primary candidate.
+
+**Decision/status:** no route or formula changed. Flag definitions remain missing. No data, estimates, intervals, bootstrap, script, workflow, model or Pine code changed; progress remains 80%.
