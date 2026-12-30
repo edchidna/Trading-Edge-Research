@@ -13051,3 +13051,97 @@ for fixed d. The result is for true-mean centering; the estimated-mean correctio
 **Limitations:** the lag-aware blocking is essential because each W_t uses a score window of width 2L_n. A block gap of order log(mJ) alone is insufficient unless it also exceeds 2L_n. The growth condition is sufficient and conservative, not optimized. It does not establish a continuum supremum; a stochastic modulus and grid approximation are still required. It also does not establish the beta envelope or covariance-row bound for the actual market scores—the raw-state Markov/contraction route remains conditional on a valid state and score construction.
 
 **Decision/status:** accept this as a conditional finite-grid HAC maximal-rate lemma under the explicit geometric-beta, double-lag-row, coefficient and growth assumptions. It sharpens the earlier \(O_p(\sqrt{J_nL_n/m_n})\) union-Chebyshev fallback when the growth condition holds. Do not promote it to an unconditional project guarantee or claim a continuum SCB. No grid, lag cutoff, bandwidth, estimator, data, scripts, workflows, models, estimates, inference, bootstrap or Pine code selected or changed; progress remains 80%.
+
+
+## 2026-12-31 — Three-way comparison: fixed-grid Bonferroni, dependent max bootstrap, and piecewise-local inference
+
+The user authorized investigating all three routes in parallel and comparing suitability. This is a research comparison, not authorization to run inference, choose numerical tuning values, or alter data/code. The three routes are not fully mutually exclusive: piecewise-local analysis changes the inferential domain/model, while fixed-grid Bonferroni and a dependent max bootstrap are alternative calibration methods that can be applied within a regime.
+
+### Common target and validity requirements
+
+The immediate object is inference for the predeclared local target coordinates (for example, the 36 bounded moment curves, or a lower-dimensional transformed target) over a finite set of evaluation centers. The local HAC matrix is a studentizer for the relevant local score/mean process; estimating that matrix consistently is necessary but is not itself a confidence-band theorem.
+
+Let \(U_n=\{u_1,\ldots,u_{J_n}\}\) be the evaluation set, and let \(q\) be the number of scalar target coordinates actually included in the inferential family. Do not confuse q with the 36×36 HAC matrix dimension: if the target is 36 moment means, q=36; if a different transformed target is tested, q is that target's dimension. The number of simultaneous scalar statements is \(M_n=qJ_n\), multiplied further by assets, partitions, horizons or configurations only if those are included in the same confirmatory family.
+
+All routes require:
+- a well-defined target and predeclared family of coordinates, assets, partitions and centers;
+- valid pointwise local estimator asymptotics at every included center;
+- consistent and nondegenerate studentization, with the variance condition matched to the statistic;
+- identical DATA-01-safe support rules, no lag/window across invalid rows or missing slots, and no crossing chronological partitions;
+- explicit treatment of local bias, edge padding and any center ineligible for a full same-segment window.
+
+The finite-grid HAC maximal-consistency lemma already recorded is useful for variance-estimator consistency, but it does **not** by itself establish a Gaussian limit or confidence coverage for the target estimator.
+
+### Route 1 — Fixed finite grid with Bonferroni simultaneous intervals
+
+Predeclare a finite set \(U=\{u_1,\ldots,u_J\}\), with J fixed for the asymptotic argument. At each center and target coordinate, construct a valid two-sided pointwise interval at error level \(\alpha/M\), where \(M=qJ\) (or the complete larger family count). The union bound gives
+\[
+P\{\text{all M intervals cover}\}
+\ge 1-\sum_{r=1}^{M}P\{\text{interval r fails}\}
+\ge 1-\alpha+o(1),
+\]
+provided each pointwise coverage error is at most \(\alpha/M+o(1)\). No independence across centers or coordinates is needed.
+
+**What is gained:** no continuum stochastic modulus, grid interpolation, Gaussian anti-concentration for a continuum supremum, or joint covariance inversion is needed. For fixed J and fixed q, a finite-dimensional pointwise CLT plus consistent marginal studentizers is sufficient. If the full 36-vector pointwise CLT is available, it can also support a joint finite-dimensional route, but Bonferroni does not require exploiting cross-coordinate covariance.
+
+**What is not gained:** Bonferroni does not repair invalid pointwise intervals. The existing pointwise HAC consistency derivation is only one ingredient; the pointwise CLT, bias control and studentizer validity still need to be established for the actual local score array. Also, if J_n grows, fixed-dimensional pointwise CLTs do not automatically justify the increasingly extreme quantile \(\alpha/(qJ_n)\). A growing grid requires a uniform moderate-deviation or high-dimensional Gaussian approximation at those tail levels. The lag-aware \(O_p(\sqrt{L_n\log J_n/m_n})\) HAC consistency result is not that distributional theorem.
+
+**Interpretation:** this gives simultaneous coverage only at the declared centers, not between them. Grid locations must be fixed without looking at the target outcomes or selected signs. It is a finite collection of local snapshots, not a continuous confidence band.
+
+**Assessment:** lowest additional theorem burden of the three, conditional on a defensible pointwise CLT and studentizer. It is the strongest primary candidate when a discrete monitoring/evaluation grid answers the scientific question.
+
+### Route 2 — Dependence-aware bootstrap of the maximum statistic
+
+For the same fixed grid, stack all target-coordinate influence contributions across centers into one synchronized time-indexed vector. A candidate dependent-multiplier construction is
+\[
+Z^*_{r,j}=m_j^{-1/2}\sum_t \xi_t\widehat\psi_{t,r,j},
+\]
+where \(r=1,\ldots,q\), \(j=1,\ldots,J\), \(\widehat\psi_{t,r,j}\) is the estimated influence contribution for that coordinate and center, and the **same** multiplier \(\xi_t\) is applied to every coordinate and center at timestamp t. The multiplier sequence has a serial covariance kernel tied to actual elapsed time. Its maximum absolute studentized statistic supplies the bootstrap critical value.
+
+A common multiplier sequence is essential: separate resampling/multipliers for each coordinate or center would destroy the cross-coordinate and overlapping-window dependence that determines the maximum. Multipliers must also respect DATA-01 segmentation; no dependence may be introduced across a hard boundary, and no resampling may turn compressed valid rows into equally spaced calendar observations.
+
+**What is gained:** if conditional bootstrap validity is proved, the max critical value can exploit the joint dependence and may be appreciably less conservative than Bonferroni. For fixed qJ, the target is a finite-dimensional joint distribution, so a high-dimensional growing-dimension theorem may be avoidable.
+
+**What is required:** first derive a valid influence expansion for the actual local estimator, including estimated centering, local weights and the lag-growing HAC studentizer. Then establish a conditional multiplier CLT for the stacked finite-grid influence vector, consistency of its covariance/studentization, and continuity/nondegeneracy of the max statistic. If J grows, high-dimensional Gaussian approximation and anti-concentration return as additional proof obligations. A raw moving-block bootstrap would need a separate design that preserves local nonstationarity and common timestamps; naively resampling one stationary sequence across all centers is not valid.
+
+The previously researched Shao dependent-wild-bootstrap results for stationary smooth functions and irregular-lattice variance estimation are useful background, but they are **not** a ready-made theorem for this local, lag-growing HAC influence array. Likewise, the earlier stationary bootstrap used for pattern-event inference cannot simply be reused here. Its block-length selector is not automatically a valid multiplier bandwidth.
+
+**Assessment:** promising second-stage calibration for a fixed grid, but more demanding than Bonferroni because it needs a complete influence representation and conditional bootstrap validity. Do not run it until those are proved and its multiplier covariance/bandwidth/segment treatment are frozen.
+
+### Route 3 — Piecewise-local inference
+
+Partition the inferential time domain into \(K\) statistical regimes \(R_1,\ldots,R_K\). Within each regime, assume the local target and dependence structure satisfy the chosen smoothness/stationarity conditions; allow a jump at regime boundaries. Use only centers whose full local window, lag support and required burn-in remain inside one regime and one DATA-01 integrity segment.
+
+Two distinct estimands must not be conflated:
+1. **Piecewise locally varying target:** estimate a smooth local curve inside each regime. This relaxes global smoothness but retains local estimation and pointwise inference requirements.
+2. **Regime-constant target:** pool within a regime and estimate one regime-specific parameter. This is more efficient and avoids local smoothing, but adds the stronger assumption that the target is constant within the regime.
+
+**Known/predeclared boundaries:** if boundaries are fixed independently of the inference sample, apply the selected within-regime method and include all regime/center/coordinate statements in the multiplicity family.
+
+**Unknown/data-selected boundaries:** estimating breaks on the same observations and then acting as if boundaries were fixed invalidates ordinary intervals. Safer candidates are (a) identify and freeze boundaries using an independent earlier training period, then infer in later data, or (b) derive a break-selection-aware simultaneous procedure. Neither is currently selected. A break detector's output is not automatically a valid regime partition.
+
+**DATA-01 distinction:** the 43 integrity segments are data-validity partitions, not market regimes. They must not be interpreted as detected structural breaks or joined by smoothing. A statistical regime may occur inside a valid integrity segment; conversely, one statistical regime may span multiple valid segments only if the estimator explicitly preserves each segment's within-segment lags and a justified cross-segment dependence treatment. The conservative current rule remains: do not form local windows or lag pairs across DATA-01 boundaries.
+
+**What is gained:** abrupt changes need not be forced into one globally smooth curve. This can make the model more credible if the market process genuinely has structural changes.
+
+**What is lost:** regime discovery, boundary uncertainty, smaller within-regime sample sizes, edge exclusions, and multiplicity across regimes. If the regime count is large or regimes are short, local HAC consistency and pointwise CLTs may be weaker, not stronger.
+
+**Assessment:** a structural model alternative only if independent evidence supports abrupt changes. It is not a free inference shortcut and should not be used merely to avoid proving global smoothness.
+
+### Comparative decision
+
+| Criterion | Fixed-grid Bonferroni | Dependent max bootstrap | Piecewise-local |
+|---|---|---|---|
+| Main role | Multiplicity control on fixed centers | Joint critical value on fixed centers | Changes time-domain model |
+| Extra theorem burden | Lowest, after pointwise CLT | Higher: influence expansion + conditional bootstrap | Break model/selection + within-regime inference |
+| Dependence across coordinates/centers | Union bound; no independence needed | Preserved by common multipliers | Must be handled within each regime |
+| Continuum coverage | No | No, unless separately extended | No, unless separately extended within regimes |
+| Abrupt breaks | Grid must avoid/represent them; no smooth interpolation | Bootstrap must respect them | Explicitly allows them |
+| Principal risk | Conservative and only at selected centers | Invalid bootstrap if influence/conditional limit is wrong | False/unstable regime boundaries and loss of sample size |
+
+**Provisional suitability ranking for this project:**
+1. **Primary: fixed finite grid + Bonferroni**, provided a pointwise CLT and consistent nondegenerate HAC studentizer are established. It is transparent, avoids the unresolved continuum modulus, and does not require the bootstrap assumptions.
+2. **Secondary refinement: dependent multiplier max bootstrap on the same fixed grid**, but only after deriving the local estimator's influence expansion and proving conditional validity. It may reduce conservatism; it is not currently ready to execute.
+3. **Conditional structural alternative: piecewise-local inference**, only if a regime analysis independently demonstrates credible abrupt changes and boundaries can be fixed without using the same inference outcomes. It can be combined with Route 1 or Route 2 inside regimes; it is not a replacement for their calibration theory.
+
+This ranking is not an implementation decision. Before any inferential run, the pointwise target CLT, local bias, HAC studentizer, variance nondegeneracy and finite family definition must be closed. The fixed grid itself, alpha allocation, regime boundaries, bootstrap kernel/bandwidth and any numerical choices remain unselected. No data, model, estimate, bootstrap, inference, script, workflow or Pine code changed; research progress remains 80%.
