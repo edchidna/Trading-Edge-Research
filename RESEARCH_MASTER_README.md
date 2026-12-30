@@ -12234,3 +12234,49 @@ so \(q^{m_n}\le b_n\). To keep this burn-in inside a local window of width O(b_n
 Then the raw-state mismatch at the target time is O(b_n), assuming a bounded initial mismatch and uniform kernel conditions over the whole coupling interval. The finite-window flag transfer subsequently gives \(\eta_n=O(b_n)\).
 
 **Limitations:** this is conditional on a genuinely sufficient Markov state, uniform total-variation Lipschitz continuity of its transition kernel in rescaled time, and a uniform frozen-kernel Dobrushin coefficient. Wasserstein/Lp continuity alone is not enough for exact-equality coupling of discontinuous flags. Joint beta mixing of the actual/frozen pair under the selected coupling remains a separate requirement. No evidence yet verifies these conditions for Binance OHLC. No bandwidth is selected; this is a proof condition only. No data or code changed. Progress remains 80%.
+
+
+## 2026-12-31 — Local-weight freezing: symmetric midpoint approximation has a second-order deterministic error
+
+This proof gate is separate from the actual/frozen wick-flag coupling. Let the local effective sample size be m=nb, let a_i=\sqrt{K((i/N-u)/b)} be extended by zero outside the compact kernel support, and assume:
+
+- a is uniformly Lipschitz on the rescaled grid, so |a_i-a_j|\le C|i-j|/m;
+- S_1=\sum_i a_i^2\asymp m uniformly over the center set;
+- the score dimension is fixed and the centered score rows x_i=F_i-\widehat g(u) are uniformly bounded;
+- the center has a full-support and lag-padding margin inside one DATA-01-valid segment, so every score used for |i-j|\le L is observed in that same segment.
+
+Let B_L be the Bartlett Toeplitz matrix with entries w_{i-j}=1-|i-j|/(L+1) for |i-j|\le L and zero otherwise. The square-root weighted estimator is
+\[
+\widehat\Omega_L^{PSD}
+=S_1^{-1}X' D_a B_L D_a X,
+\]
+where X has rows x_i and D_a=diag(a_i). Since B_L is positive semidefinite, this estimator is positive semidefinite.
+
+A symmetric frozen-weight comparison replaces the coefficient a_i a_j by the midpoint average (a_i^2+a_j^2)/2:
+\[
+A_{ij}=w_{i-j}a_i a_j,\qquad
+A^{fr}_{ij}=w_{i-j}\frac{a_i^2+a_j^2}{2}.
+\]
+The exact entrywise difference is
+\[
+A_{ij}-A^{fr}_{ij}
+=-\frac12w_{i-j}(a_i-a_j)^2.
+\]
+For |i-j|\le L, its absolute value is at most C(i-j)^2/m^2. The absolute row sum is therefore
+\[
+\max_i\sum_j|A_{ij}-A^{fr}_{ij}|
+\le \frac{C}{m^2}\sum_{h=-L}^{L}h^2
+=O(L^3/m^2).
+\]
+The difference matrix is symmetric, so its operator norm is bounded by the maximum absolute row sum. Bounded score rows give ||X||_F^2=O(m), while S_1\asymp m. Consequently,
+\[
+\left\|S_1^{-1}X'(A-A^{fr})X\right\|_{op}
+\le S_1^{-1}||X||_F^2||A-A^{fr}||_{op}
+=O(L^3/m^2).
+\]
+
+Thus L^3/m^2\to0 is a sufficient deterministic condition for this symmetric midpoint weight-freezing approximation to be negligible. It is not claimed necessary or optimal. A one-sided freeze a_i a_j\mapsto a_i^2 has only a first-order Lipschitz difference and gives the more conservative O(L^2/m) bound; symmetrizing the frozen coefficient is what produces the squared-difference identity and the sharper rate.
+
+**Important distinction:** A^{fr} is a comparison device and need not be positive semidefinite. The original square-root/Bartlett estimator retains exact PSD; the approximation does not authorize replacing it in an implementation. Both sides use the same locally estimated mean, so this calculation isolates weight freezing only. Replacing that mean by a population or frozen-regime mean is a separate centering error and must be bounded independently. The segment-padding condition also matters: midpoint weights can involve a score just outside the kernel support but within L lags.
+
+No kernel, bandwidth, lag cutoff or estimator is selected. The square-root Lipschitz condition is an assumption on a possible kernel profile, not a chosen kernel. No data, scripts, workflows, models or Pine code changed. Progress remains 80%.
