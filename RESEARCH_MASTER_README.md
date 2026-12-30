@@ -10553,3 +10553,60 @@ The previous O(√L) future–future increment bound was a triangle-inequality l
 The next proof task is to test whether the pair-response covariance and cumulant envelopes follow from a causal GMC(8) process plus a suitable fourth-order cumulant summability condition, or whether they must remain explicit high-level assumptions. Separately, derive the predictable-variance projective envelope. Until both are proved, the martingale CLT is conditional, not established.
 
 No wick formula, model, estimator, kernel, bandwidth, lag cutoff, data run, script, workflow or Pine code is selected.
+
+
+## 2026-12-30 — Corrections to pair-response and predictable-bracket moment arguments
+
+### 1. Correct fourth-moment expansion for the future–future pair-response sum
+
+The preceding pair-response condition mistakenly used a **third-order** cumulant sum. That is insufficient for bounding the fourth moment of a centered sum. For
+\[
+S_{r,L}=\sum_{h=1}^L a_hR_{r,h},\qquad E(R_{r,h})=0,
+\]
+the exact expansion is
+\[
+E(S_{r,L}^4)
+=3\{\operatorname{Var}(S_{r,L})\}^2
++\sum_{h_1,h_2,h_3,h_4\le L}
+a_{h_1}a_{h_2}a_{h_3}a_{h_4}
+\operatorname{cum}(R_{r,h_1},R_{r,h_2},R_{r,h_3},R_{r,h_4}).
+\]
+Thus the sufficient fourth-order condition must be
+\[
+\sum_{h_1,h_2,h_3,h_4\le L}
+|\operatorname{cum}(R_{r,h_1},R_{r,h_2},R_{r,h_3},R_{r,h_4})|
+\le CL\rho^{4r},
+\]
+alongside the covariance bound
+\[
+\sum_{h,k\le L}|\operatorname{Cov}(R_{r,h},R_{r,k})|
+\le CL\rho^{2r}.
+\]
+These give \(\|S_{r,L}\|_4^4\le C(L^2+L)\rho^{4r}\), hence \(\|S_{r,L}\|_4\le C\sqrt L\rho^r\). The normalized future–future increment is then O(1) after summing r geometrically. This is now the correct conditional sufficient condition. The earlier third-cumulant formulation is superseded.
+
+### 2. What GMC(4) literature does and does not establish
+
+For a single stationary causal process U_t, Shao–Wu's cumulant-summability result states that GMC(4) implies absolute summability of the fourth-order joint cumulants of U_t. Their theorem is about the ordinary process coordinates. It does not automatically establish the displayed covariance/fourth-cumulant envelopes for the two-index conditional response array \(R_{r,h}=\mathcal P_0(X_rX_{r+h})\), whose coordinates are projections of future-pair products and whose constants must decay geometrically in r. Applying the raw-process result to R requires an additional argument showing that, for each r, the sequence h↦R_{r,h} is a causal stationary process with the required uniform cumulant summability and the required \(\rho^{r}\) scaling. That representation and scaling have not been proved. GMC(8) of X alone is therefore not claimed to imply the pair-response condition.
+
+### 3. Correct predictable-bracket covariance implication
+
+The earlier statement that
+\[
+\|\mathcal P_{s-k}V_s\|_2
+\le C\mathbf1_{k\le L}+C\rho^{k-L}
+\]
+by itself implies a covariance row sum O(L) was too strong. A crude projection-covariance inequality sums products of projective coefficients and can yield O(L²), not O(L). A dependence horizon of order L plus bounded \(\|V_s\|_2\) alone also does not give O(L) without a sharper covariance structure.
+
+The clean sufficient condition for the desired bracket rate is therefore stated directly:
+\[
+\sup_{m,L}\sum_{h\in\mathbb Z}
+|\operatorname{Cov}(V_s,V_{s+h})|\le CL,
+\qquad V_s=E(D_s^2\mid\mathcal F_{s-1}).
+\]
+This gives \(\operatorname{Var}(\sum_{s=1}^mV_s)=O(mL)\) and bracket fluctuation O_p(√(L/m)). A projective condition may replace it only after deriving a valid inequality that actually yields this O(L) row sum (for example, a square-summable/overlap bound with the correct L dependence). The previous flat O(1)-for-L-lags projection envelope is not sufficient on its own.
+
+### 4. Consequence and revised next task
+
+The L2 martingale approximation result is unaffected. The L4 increment route remains conditional on the corrected four-index pair-response cumulant envelope. The predictable bracket remains conditional on a direct O(L) covariance-row bound or a rigorously derived projective substitute. Thus the frozen-regime martingale CLT is still open.
+
+Next: (i) determine whether the corrected pair-response fourth-cumulant envelope can be derived from GMC(8) plus a uniform causal representation of the response sequence; (ii) derive the O(L) predictable-bracket covariance row bound from a response-process coupling, or identify a stronger high-level condition; (iii) if not, compare a self-normalized/multiplier or block-bootstrap route that avoids the unavailable bracket concentration proof. No method is selected.
