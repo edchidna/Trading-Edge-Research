@@ -8121,3 +8121,23 @@ O(\eta_n[1+\log(1/\eta_n)]
 \]
 
 **Decision:** prioritize this route over continuous anti-concentration if a defensible joint beta-mixing model can be established. A finite-state Markov chain with uniform Doeblin minorization is one possible sufficient model, not a selected model. This route is compatible with discrete ticks and zero-range atoms, but it does not derive the local flip rate eta_n. The common-innovation GMC route remains an alternative. Both assumptions are unverified; no data or code changed and no implementation selected. Progress remains 80%.
+
+
+## 2026-12-30 — Finite-state Markov coupling as a conditional route for eta_n
+
+A finite-state Markov representation can, conditionally, derive the local flag-flip rate without continuous anti-concentration. Let actual and frozen states A_s,F_s share a finite state space. Assume the frozen kernel P_u has uniform Dobrushin coefficient q<1 and the actual local kernel satisfies
+\[
+\sup_x\|P_{n,s}(x,\cdot)-P_u(x,\cdot)\|_{TV}\le Cb_n
+\]
+throughout a local window. A maximal one-step coupling gives
+\[
+e_{s+1}=P(A_{s+1}\ne F_{s+1})
+\le q e_s+Cb_n.
+\]
+After m_n local steps,
+\[
+e_t\le q^{m_n}e_{t-m_n}+Cb_n/(1-q).
+\]
+Thus if m_n→∞, eta_n=O(q^{m_n}+b_n); choosing a localization window with m_n proportional to n b_n and n b_n→∞ gives eta_n=O(b_n), assuming the kernel approximation is uniform throughout that window and the initial mismatch is bounded.
+
+**Decision:** retain this as a sufficient model-based route, not as an established property of the OHLC flags. The exact flag state must be Markov; raw OHLC is not naturally finite-state, and quantization could change the indicator. Uniform Dobrushin contraction may fail under persistence/regime changes. A separate uniform mixing condition for the joint coupled pair is still required for the beta-mixing score lemma; marginal Doeblin conditions alone are insufficient. No state quantization or model is selected, no data/code changed. Progress remains 80%.
