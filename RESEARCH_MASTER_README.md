@@ -10478,3 +10478,78 @@ The L2 projective approximation envelope remains conditionally established under
 The martingale CLT route is **not closed**: the future–future block currently gives only a crude O(√L) L4 increment bound, and its predictable-bracket consequence conflicts with the taper-bias rate. Do not claim a bracket CLT or uniform HAC theorem.
 
 **Next task:** derive or refute a conditional pair-response covariance/cumulant envelope that makes the future–future double sum O(√L) in L4. If no such bound follows from GMC(8), state the weakest additional high-level condition and determine whether it is testable from the candle model or requires a different inference route.
+
+
+## 2026-12-30 — Pair-response cumulant condition that closes the future–future increment bound
+
+### 1. Define the conditional pair-response array
+
+For the frozen stationary flag process, define
+\[
+R_{r,h}=\mathcal P_0(X_rX_{r+h}),\qquad r\ge1,\ h\ge1.
+\]
+Each R is centered and \(\mathcal F_0\)-measurable. The future–future part of the local martingale increment can be regrouped exactly by the earlier endpoint r:
+\[
+D_s^{FF}=L^{-1/2}\sum_{r\ge1}\sum_{h=1}^{L}
+c_{m,s+r+h}(u)w_hR_{r,h},
+\]
+with terms outside the local window omitted. The weights are deterministic and uniformly bounded.
+
+### 2. Sufficient fourth-order pair-response envelope
+
+A sufficient additional condition is that, uniformly in r, L and bounded deterministic weights,
+\[
+\sum_{h,k\le L}
+|\operatorname{Cov}(R_{r,h},R_{r,k})|
+\le C L\rho^{2r},
+\]
+and
+\[
+\sum_{h_1,h_2,h_3\le L}
+|\operatorname{cum}(R_{r,h_1},R_{r,h_2},R_{r,h_3})|
+\le C L\rho^{4r},
+\qquad 0<\rho<1.
+\]
+The fourth-moment expansion for a centered sum then gives
+\[
+\left\|\sum_{h=1}^{L}c_{m,s+r+h}(u)w_hR_{r,h}\right\|_4
+\le C\sqrt L\rho^r.
+\]
+Summing r geometrically and applying the outer L^{-1/2} normalization yields
+\[
+\|D_s^{FF}\|_4=O(1).
+\]
+Together with the already grouped h>k and h=k terms, this gives the desired uniform local martingale-increment bound \(\|D_s\|_4\le C\), conditional on the pair-response envelope.
+
+This condition is deliberately stated at the conditional pair-response level. It is not yet derived from ordinary GMC(8), and it is not an assumption about the raw flag covariance alone. It controls how a remote innovation's effect on a *future pair* varies across the second endpoint.
+
+### 3. Predictable bracket condition
+
+A separate sufficient condition for the predictable variance sequence
+\[
+V_s=E(D_s^2\mid\mathcal F_{s-1})
+\]
+is a projective-dependence envelope
+\[
+\|\mathcal P_{s-k}V_s\|_2
+\le C\mathbf1_{1\le k\le L}
++C\rho^{k-L}\mathbf1_{k>L}.
+\]
+It implies a covariance row sum O(L), hence
+\[
+\operatorname{Var}\left(\sum_{s=1}^{m}V_s\right)=O(mL),
+\qquad
+m^{-1}\sum_sV_s-E[m^{-1}\sum_sV_s]
+=O_p(\sqrt{L/m}).
+\]
+If the expected normalized bracket converges to the local long-run variance and L/m→0, the bracket converges in probability. With the uniform increment L4 bound, martingale Lindeberg follows from \(m^{-2}\sum_sE|D_s|^4=O(m^{-1})\).
+
+The predictable-variance envelope is also a separate condition; it has not yet been derived from the pair-response cumulant envelope or GMC(8).
+
+### 4. Interpretation and next task
+
+The previous O(√L) future–future increment bound was a triangle-inequality loss. The pair-response cumulant condition is a precise sufficient cancellation condition that reduces this block to O(1) after normalization. It provides a possible path to the frozen-regime martingale CLT without the contradictory crude bracket rate.
+
+The next proof task is to test whether the pair-response covariance and cumulant envelopes follow from a causal GMC(8) process plus a suitable fourth-order cumulant summability condition, or whether they must remain explicit high-level assumptions. Separately, derive the predictable-variance projective envelope. Until both are proved, the martingale CLT is conditional, not established.
+
+No wick formula, model, estimator, kernel, bandwidth, lag cutoff, data run, script, workflow or Pine code is selected.
