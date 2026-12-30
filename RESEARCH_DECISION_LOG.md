@@ -7974,3 +7974,20 @@ where eta is the maximum joint flag-vector flip probability over the local windo
 For a centre grid of size J_n, a separate sufficient route to a maximum limit requires a vector Gaussian approximation in maximum norm with error o_p(1/√log(J_n∨2)), uniform covariance approximation, nondegenerate coordinate variances, and Gaussian anti-concentration. A continuum result additionally requires a grid modulus. If the standardized kernel-indexed process has a proved derivative/increment scale O(1/b_n), a candidate mesh condition is (Δ_n/b_n)√log(J_n∨2)→0. This is conditional on the derivative bound and does not apply automatically at segment boundaries or with discontinuous kernels.
 
 **Decision:** do not infer a uniform-centre simultaneous band from fixed-centre CLTs or from Shao–Wu's stationary frequency maximum. Keep local freezing, vector maximum approximation, and grid interpolation as separate gates. No bandwidth, lag cutoff, kernel, grid, estimator, bootstrap, wick formula, zero-range convention, or implementation is selected. Progress remains 80%.
+
+
+## 2026-12-30 — Correction: marginal flip probability does not yet control the growing-L coupled-score row sum
+
+For the coupled lag-score difference \(D_{t,L}=L^{-1/2}\sum_{h=1}^L\Delta Z_{t,h}\), the exact triangle inequality gives
+\[
+\sum_r|\operatorname{Cov}(D_{0,L},D_{r,L})|
+\le L^{-1}\sum_{h,k=1}^L\sum_r
+|\operatorname{Cov}(\Delta Z_{0,h},\Delta Z_{r,k})|.
+\]
+A flag flip at a common endpoint can affect many lag products. Therefore a per-time joint flip probability eta, even with geometric dependence of the underlying processes, cannot simply be inserted into the earlier \(\omega(\eta)=\eta[1+\log(1/\eta)]^3\) score-row claim without controlling the h,k accumulation.
+
+**Decision:** make the displayed averaged lag-pair covariance sum the direct proof obligation. As a conservative sufficient bridge, if every lag-pair covariance row is bounded by C omega(eta), the score row is bounded by C L omega(eta), requiring \(L\omega(\eta)\to0\). This is not necessary or optimal; it is the cost of a triangle bound before exploiting any lag-pair cancellation. The pairwise envelope must itself be proved, including explicit counting of overlapping endpoint configurations and a near/far dependence split for non-overlapping configurations.
+
+The previously recorded O(√omega(eta)) local-freezing error is retained only conditional on the direct score-level covariance-row bound. It is not established from the generic wick-ratio flip lemma. Do not describe the coupled-score row gate as closed.
+
+No lag cutoff, bandwidth, kernel, wick formula, zero-range convention or estimator is selected. No data, script, workflow, model or Pine code was changed. Progress remains 80%.
