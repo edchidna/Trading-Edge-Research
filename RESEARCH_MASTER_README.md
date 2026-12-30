@@ -11271,3 +11271,49 @@ while the second pairing vanishes by the same h+k dominated-convergence argument
 **Next task:** derive a joint threshold-flip coupling bound for the complete finite flag vector from the underlying candle approximation, including the range-away-from-zero or explicit ratio-margin condition. Then use it to verify uniform local covariance continuity across DATA-01-valid segment interiors. Keep the pointwise Gaussian approximation and uniform-center maximum as separate gates. No formula, flag convention, estimator, kernel, bandwidth, lag cutoff, bootstrap or implementation is selected. Overall progress remains 80%.
 
 **Reference:** Shao and Wu (2007), *Asymptotic Spectral Theory for Nonlinear Time Series*, Annals of Statistics 35(4), 1773–1801, DOI 10.1214/009053606000001479, especially (3.1), Remark 3.1, Remark 4.2, Lemma A.1 and Lemma A.2.
+
+
+## 2026-12-30 — Joint threshold-flip bound for generic wick ratios with an explicit small-range term
+
+The next coupling step can be stated without inventing any of the eight wick-flag formulas. Consider a generic wick ratio
+\[
+Q(C)=W(O,H,L,C)/(H-L),
+\]
+where C=(O,H,L,C) denotes the OHLC vector, W is nonnegative, is Lipschitz in the OHLC coordinates, and satisfies \(0\le W\le R:=H-L\). This covers ordinary upper/lower wick-length ratios when their exact numerator definitions are later confirmed; it is not a declaration that any particular project flag uses this formula.
+
+Let \(\widetilde C\) be a frozen-regime coupled OHLC vector, with range \(\widetilde R\) and ratio \(\widetilde Q\). Suppose
+\[
+\|C-\widetilde C\|_{L^p}\le\delta_n,
+\]
+and restrict the regular event to \(R\ge r_0\) and \(\widetilde R\ge r_0\). Because both numerator and range are Lipschitz and \(W,\widetilde W\le R,\widetilde R\), the ratio perturbation satisfies
+\[
+|Q-\widetilde Q|\le C_W\|C-\widetilde C\|/r_0
+\]
+on that event (for a fixed finite-dimensional OHLC norm and a constant depending only on the numerator's Lipschitz constant). This follows by adding and subtracting \(\widetilde W/R\) and using \(\widetilde W/\widetilde R\le1\).
+
+For a threshold flag F=1{Q>c}, \(\widetilde F=1\{\widetilde Q>c\}\), a flip on the regular event implies either \(|\widetilde Q-c|\le x\) or \(|Q-\widetilde Q|>x\). If the frozen threshold margin obeys
+\[
+P(|\widetilde Q-c|\le x,\ R\ge r_0,\widetilde R\ge r_0)\le A x^\kappa,
+\]
+then Markov's inequality gives
+\[
+P(F\ne\widetilde F)
+\le P(R<r_0)+P(\widetilde R<r_0)
++A x^\kappa
++C\left(\frac{\delta_n}{r_0x}\right)^p.
+\]
+Optimizing x yields
+\[
+\boxed{
+P(F\ne\widetilde F)
+\le P(R<r_0)+P(\widetilde R<r_0)
++C\left(\frac{\delta_n}{r_0}\right)^{p\kappa/(p+\kappa)}
+}
+\]
+with constants absorbing A and the numerator Lipschitz constant. For a fixed finite collection of flags, a union bound gives the joint-vector flip probability at most the sum of these coordinate bounds. Derived finite products of bounded flags inherit a constant multiple of the joint flip probability by telescoping.
+
+**Alternative:** if the complete ratio-margin condition is available without excluding small ranges, it can replace the two small-range terms. This requires an explicitly defined ratio value on zero-range candles and a valid margin bound under that convention. No such convention is chosen here.
+
+**Important distinction:** the bound is conditional on an OHLC Lp coupling rate and a uniform frozen-ratio anti-concentration condition. It does not establish either condition for Binance candles. Nor does it infer the exact eight wick formulas. If the local approximation error is \(\delta_n(J_n)\), the same expression applies uniformly over the selected lag window only if the OHLC coupling bound and margin constants are uniform over that window and all valid segment interiors.
+
+**Next task:** (1) check whether the DATA-01 verified candle history supplies a useful empirical diagnostic for small-range frequencies and threshold-margin concentration without treating empirical frequencies as proofs of population anti-concentration; (2) derive the local covariance-continuity modulus from the joint flip probability and the finite-vector covariance expansion; (3) state the additional uniform-in-segment assumptions needed for joint vector GMC(4) of the frozen flags. Keep population assumptions, empirical diagnostics, and formal theorem conclusions clearly separated. No flag formula, zero-range convention, estimator, bandwidth, lag cutoff, model, bootstrap or implementation is selected. Overall progress remains 80%.
