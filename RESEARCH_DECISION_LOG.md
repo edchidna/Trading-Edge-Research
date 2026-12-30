@@ -8372,3 +8372,23 @@ O_p\{L(m^{-1}+b^2)
 Sufficient rates are \(L/m\to0\), \(Lb^2\to0\), and \(L^2b/m^{3/2}\to0\), with \(m\to\infty,b\to0\). Keep the third condition explicit.
 
 **Decision:** accept this as a separate conditional bound for substituting the frozen-center population mean \(\mu(u)\) for the weighted local sample mean. The \(O(b)\) term captures within-window population-mean drift and must not be omitted. A weighted local population-mean comparator \(S_1^{-1}\sum_i a_i^2E F_i\) is a different target, for which the sample-mean error is only \(O_p(m^{-1/2})\) under the stated stochastic assumptions; do not call that frozen-center substitution. This does not establish the project's score assumptions, a uniform local-HAC theorem, center-grid control, variance nondegeneracy, Gaussian approximation, or boundary validity. No estimator or tuning parameter selected; no data, code, workflow, model or Pine changes. Progress remains 80%.
+
+
+## 2026-12-31 — Decision: distinguish local population averaging bias from sample-mean error
+
+Let \(\bar\mu_w=S_1^{-1}\sum_i a_i^2 E(F_i)\) and \(\mu_0=\mu(u)\), with \(d=\bar\mu_w-\mu_0\). The exact covariance-form difference is
+\[
+C_{\bar\mu_w}-C_{\mu_0}
+=-(L+1)dd'-q_0d'-dq_0'
++\frac{a'r}{S_1}dd',
+\quad q_0=(X-\mathbf1\mu_0')'D_ar/S_1.
+\]
+This follows from \(B_La=(L+1)a+r\) and the identity \((X-\mathbf1\mu_0')'a^2/S_1=d\).
+
+With a Lipschitz population mean curve, \(d=O(b)\). Under the established conditional assumptions, \(q_0=O_p(L^2m^{-3/2}+L^2b/m)\) and \(a'r/S_1=O(L^2/m)\), giving
+\[
+O_p\{Lb^2+(L^2m^{-3/2}+L^2b/m)b+(L^2/m)b^2\}.
+\]
+This is separate from the sample estimation error around \(\bar\mu_w\), which is \(O_p(m^{-1/2})\) under the stated covariance envelope.
+
+**Decision:** retain O(b) as the general local-population-mean shift. An O(b^2) improvement is conditional on a twice differentiable mean curve, symmetric untruncated interior kernel support, and zero discrete weighted first moment. If the rescaled discrete first moment is merely O(1/m), record O(b^2+b/m), not O(b^2). Do not apply the symmetric improvement at DATA-01 segment boundaries or asymmetric/truncated windows. Under exact zero first moment, the covariance comparison sharpens to \(O_p\{Lb^4+(L^2m^{-3/2}+L^2b/m)b^2+(L^2/m)b^4\}\). This is a conditional decomposition, not evidence that project assumptions hold. No kernel, bandwidth, lag cutoff or estimator selected; no data/code/workflow/model/Pine changes. Progress remains 80%.
