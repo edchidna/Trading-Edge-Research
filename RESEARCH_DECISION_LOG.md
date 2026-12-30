@@ -8261,3 +8261,16 @@ A more general conditional route was derived. If each flag is a deterministic ca
 If actual and frozen OHLC vectors are exactly equal at every candle in a flag's input window, their deterministic flag outputs agree even when the flag is discontinuous. With a uniform per-candle raw mismatch probability at most \(\epsilon_n\), the union bound gives \(\eta_n\le(r_*+1)\epsilon_n\). This bypasses continuous threshold anti-concentration and tick-grid density assumptions.
 
 **Decision:** prefer this finite-window raw-input transfer route over requiring the flag vector itself to be finite-state Markov, if the recovered definitions confirm fixed finite lookbacks. It still requires geometric beta mixing of the joint actual/frozen raw OHLC pair and a small exact-equality mismatch rate; separate marginal mixing or merely small numerical candle differences are insufficient. Recursive/infinite-memory flags are outside this result. The eight exact definitions remain unavailable, so r_* and applicability cannot be checked. No model, data or code changed; progress remains 80%.
+
+
+## 2026-12-31 — Correction: Dobrushin contraction plus same-state TV closeness does imply mismatch contraction
+
+Correction to the earlier minimum-state audit: with a common state space, uniform same-state kernel perturbation in total variation, and maximal coupling at every actual/frozen pair state, frozen-kernel Dobrushin contraction **does** imply the mismatch recursion. Specifically, if
+\[
+\sup_x\|P_{n,s}(x,\cdot)-P_u(x,\cdot)\|_{TV}\le\epsilon_n,
+\quad
+\sup_{x,x'}\|P_u(x,\cdot)-P_u(x',\cdot)\|_{TV}\le q<1,
+\]
+then maximal coupling of P_{n,s}(a,·) and P_u(f,·), plus the triangle inequality, bounds the next mismatch by ε_n when a=f and by q+ε_n otherwise. Hence \(e_{s+1}\le q e_s+\epsilon_n\) and \(e_{s+m}\le q^m e_s+\epsilon_n/(1-q)\).
+
+**Boundary:** this fixes the disagreement-contraction argument only. It does not by itself prove geometric beta mixing of the joint pair process under the selected maximal coupling; that condition remains separate and unverified. The earlier contrary statement is superseded. No data or code changed; progress remains 80%.
