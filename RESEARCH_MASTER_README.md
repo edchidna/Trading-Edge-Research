@@ -13460,3 +13460,25 @@ over the feasible \((p,q)\) rectangle where \(m_-\le m_+\). Thus each endpoint i
 This pairwise construction is at least as targeted as the earlier full-vector set image and avoids rejecting an edge because unrelated moment intervals fail a global eight-variate compatibility test. It preserves simultaneous coverage across all edges because all 36 input moment intervals are covered on the same Bonferroni/Gaussian-max event.
 
 **Status:** accept the pairwise 3-moment feasible-set image as the preferred correlation mapping. The earlier full 36-dimensional feasible intersection is unnecessary for pairwise correlation targets. No numerical intervals or optimizations were computed; no grid, alpha, variance floor or numerical rule selected.
+
+
+## 2026-12-31 — Governing study-case PDF re-audit: no wick-flag specification recovered
+
+The actual Library file study case.pdf was reopened page-by-page (all seven pages), rather than relying only on the earlier summary. It confirms the governing research principles:
+- preserve the data → signal → risk → order chain and keep risk separate from signal generation;
+- compare against simple baselines (coin flip, buy-and-hold where appropriate, and the simplest viable rule);
+- use chronological train/test separation, a gap/embargo, and forward walk testing;
+- distinguish measured evidence from confidence, avoid treating repeated runs as independent evidence, and keep uncertainty explicit;
+- progress through data, backtest, paper and small-real-money stages, with real fills/fees/slippage distinguished from simulations.
+
+The PDF does **not** define the eight wick flags, their thresholds, lookback, ratio formula, or zero-range behavior. It therefore cannot close the missing flag-definition gate. No standard candlestick formula has been substituted. The exact definitions must come from an explicitly approved research artifact or user clarification; until then, the wick-score inference remains a conditional mathematical framework rather than a verified model of the project's intended features.
+
+### Literature check for the max-calibration alternatives
+
+- Karmakar, Richter & Wu (2022), “Simultaneous Inference for Time-Varying Models,” Journal of Econometrics 227(2), 408–428, DOI 10.1016/j.jeconom.2021.03.002. This is a relevant nonstationary local-linear M-estimation/SCB framework with a bootstrap-based practical approximation. Its causal time-varying regression/ARCH/GARCH model and smoothness/functional-dependence conditions are not automatically satisfied by deterministic OHLC-threshold flags. It is a comparator, not a drop-in theorem.
+- Friedrich, Smeekes & Urbain (2020), “Autoregressive Wild Bootstrap Inference for Nonparametric Trends,” Journal of Econometrics 214(1), 81–109, DOI 10.1016/j.jeconom.2019.05.006. It gives pointwise and simultaneous bands for a smooth deterministic trend with serially dependent linear-process errors, time-varying unconditional scale, and a structured missingness process with exogeneity/smoothness conditions. It rules out abrupt trend breaks in its main setup and does not establish validity for a locally nonstationary binary flag vector with arbitrary threshold dependence. Its missing-data handling is useful background but does not authorize crossing DATA-01 boundaries.
+- Shao (2010), “The Dependent Wild Bootstrap,” JASA 105(489), 218–233, DOI 10.1198/jasa.2009.tm08744. The core distribution-approximation theorem is for stationary weakly dependent time series under a smooth-function model. Its irregular-time extensions do not by themselves establish a bootstrap for our nonstationary local triangular array.
+
+These sources support keeping a bootstrap as a candidate but do not displace the simpler finite-grid Gaussian plug-in max or Bonferroni methods. For the exact weighted-mean moment estimator, the influence representation is already linear; the remaining bootstrap burden is the conditional validity of the dependent multiplier process and the relevant covariance estimation, not a nonlinear model Bahadur expansion.
+
+**Status:** governing PDF re-audit completed; flag specification remains absent. Literature comparison supports the current ranking: Bonferroni as robust primary; plug-in Gaussian max as an efficiency refinement on a fixed well-separated grid within one valid segment; dependent multiplier bootstrap as optional after a local-array validity proof; piecewise-local only with independently justified regimes. No formula, data, estimate, interval, bootstrap, script, workflow, model or Pine code changed; progress remains 80%.
