@@ -8008,3 +8008,25 @@ O(L\eta[1+\log(1/\eta)]).
 **Decision:** retain \(L\eta[1+\log(1/eta)]\to0\) as the current conservative sufficient condition for the coupled-score row to vanish. This improves the earlier log-cubed pairwise bound by exploiting the two-endpoint geometry. It is conditional on a uniform per-time flip bound and a common geometric dependence envelope for the joint actual/frozen process; separate marginal dependence bounds are not enough to assert the joint envelope. The bound is not necessary or optimal.
 
 No actual wick formulas, zero-range convention, common innovation representation, or uniform dependence constants have been verified. No data, scripts, workflows, models, estimators, or Pine code were changed. Progress remains 80%.
+
+
+## 2026-12-30 — Correction: withdraw endpoint-minimum-distance rate for interlaced lag products
+
+The previous endpoint-counting argument treated covariance as decaying with the minimum distance between the two endpoint sets. This fails for interlaced four-time configurations: all endpoints can be distinct while the causal dependence regions of the two lag products overlap. Geometric physical dependence alone does not give the claimed decay in minimum endpoint distance. Accordingly, the claimed pairwise O(eta log(1/eta)) and score-row O(L eta log(1/eta)) rates are withdrawn as established results.
+
+The exact score-row requirement remains
+\[
+L^{-1}\sum_{h,k=1}^L\sum_r
+|\operatorname{Cov}(\Delta Z_{0,h},\Delta Z_{r,k})|=o(1).
+\]
+Expand \(\Delta Z_{t,h}=\delta_tX_{t-h}+\widetilde X_t\delta_{t-h}\), where \(\delta_t=X_t-\widetilde X_t\), and then expand covariance into mixed fourth cumulants and both covariance pairings of the joint actual/frozen vector. Interlaced configurations must be retained in these sums. Ordinary joint GMC(4) summability for the unweighted vector does not by itself supply a small-discrepancy modulus for these mixed terms.
+
+**Decision:** use the direct uniform weighted covariance condition as the high-level sufficient local-freezing gate:
+\[
+\sup_{L\ge1}L^{-1}\sum_{h,k=1}^L\sum_r
+|\operatorname{Cov}(\Delta Z_{0,h},\Delta Z_{r,k})|
+\le\varepsilon_n\to0.
+\]
+Do not claim it follows from marginal flip probability alone. Derive it only after proving discrepancy-weighted mixed-cumulant and pairing bounds under the actual lag-index geometry. The prior logarithmic rates are superseded exploratory calculations, not valid conclusions.
+
+No model, wick formula, zero-range convention, estimator, bandwidth, lag cutoff or implementation is selected. No data or code was changed. Progress remains 80%.
