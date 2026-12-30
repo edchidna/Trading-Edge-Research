@@ -8995,3 +8995,48 @@ The spectral route may be algebraically cleaner and avoids the specific Bartlett
 **Status:** competing theoretical candidate only; not adopted. No estimator, local window, frequency bandwidth, lag cutoff, centering method, regime boundary, data run, inference, script, workflow or Pine code was selected or changed.
 
 **Reference:** Häfner, F. and Kirch, C. (2016), *Moving Fourier Analysis for Locally Stationary Processes with the Bootstrap in View*, especially Definitions 2.1–2.2, Assumption A.3 and Theorem 2.6. https://www.geometry.ovgu.de/imst1_media/Publikationen/Preprints/preprint_kirchhaefner16.pdf
+
+
+## 2026-12-30 — Local spectral estimator: zero-frequency normalization and scope correction
+
+**Normalization.** For the frozen local stationary approximation of a real, p-dimensional, mean-zero process, define
+\[
+\Gamma_h(u)=\operatorname{Cov}(F_t(u),F_{t-h}(u)),\qquad
+f(u,\lambda)=\frac{1}{2\pi}\sum_{h\in\mathbb Z}\Gamma_h(u)e^{-ih\lambda}.
+\]
+When the covariance sequence is absolutely summable,
+\[
+\Omega(u):=\sum_{h\in\mathbb Z}\Gamma_h(u)=2\pi f(u,0).
+\]
+The convention agrees with Häfner–Kirch Definition 2.4, where the variance of a moving Fourier coefficient is asymptotically \(2\pi f(u,\lambda)\). Thus a consistent estimate of the spectral density itself must be multiplied by \(2\pi\) to estimate the long-run covariance. This factor must not be lost when comparing HAC and spectral estimators.
+
+For a p-vector, the natural extension of a local Fourier coefficient is
+\[
+D_k(\lambda)=\frac{1}{\sqrt{2M+1}}\sum_{r=0}^{2M}X_{k-M+r}e^{-ir\lambda},
+\qquad I_k(\lambda)=D_k(\lambda)D_k(\lambda)^*.
+\]
+Here * denotes conjugate transpose. For every realization, \(I_k(\lambda)\) is Hermitian PSD. A frequency smoother
+\[
+\widehat f_k(\lambda_0)=\sum_j q_j(\lambda_0)I_k(\lambda_j),\qquad q_j\ge0,
+\]
+is therefore also Hermitian PSD; its real symmetric zero-frequency target is \(2\pi\widehat f_k(0)\). This matrix PSD argument is algebraic and does not require independent coordinates. However, Häfner–Kirch prove the scalar theorem; the required 36-dimensional matrix consistency result is an extension to be proved, not a theorem cited directly from their paper.
+
+### Important frequency-zero qualification
+
+Häfner–Kirch's moving Fourier construction indexes its nonzero Fourier frequencies \(\lambda_1,\ldots,\lambda_M\) and explicitly sets the zero-frequency moving coefficient to zero. Consequently, Theorem 2.6 is not a direct estimator theorem at the exact zero ordinate. A possible route is to estimate at the first positive Fourier frequency \(\lambda_1=2\pi/(2M+1)\), which tends to zero, and use continuity/Lipschitz regularity of \(f(u,\lambda)\) near zero. Their frequency bandwidth condition \(h\to0\) and \(hM^{1/4}\to\infty\) ensures a growing number of ordinates in the smoothing neighborhood; omitting the single zero ordinate should be asymptotically negligible under the corresponding normalization. This last zero-frequency transfer must be stated and proved for the multivariate construction; it is not the literal conclusion of Theorem 2.6.
+
+### Assumption mismatch remains decisive
+
+Häfner–Kirch Definition 2.4 assumes a two-sided locally stationary linear representation driven by iid innovations with finite fourth moment, coefficient decay \(O(1/[|j|\log^{1+\kappa}|j|])\), and smooth time-varying coefficients. Theorem 2.6 additionally uses absolute summability of local covariances, the nonnegative symmetric compactly supported Lipschitz frequency kernel, \(h\to0\), \(hM^{1/4}\to\infty\), and the weighted coefficient summability \(\sup_u\sum_j|a(u,j)|\sqrt{|j|}<\infty\). The theorem assumes the local spectrum is bounded away from zero and Lipschitz in frequency. For a 36-dimensional score vector this would need a suitable matrix analogue; positive definiteness bounded away from zero may fail if score coordinates are redundant or linearly dependent.
+
+Bounded binary coordinates guarantee finite moments, but do not establish an iid-innovation linear representation, coefficient decay, smooth time-varying coefficients, or a spectrum bounded away from zero. A finite-state thresholded OHLC feature vector may be a nonlinear function of a price process and need not inherit the required representation. Casini's local covariance/cumulant assumptions may be less restrictive for the HAC route, but they do not automatically imply Häfner–Kirch's linear representation. No valid implication between these two assumption sets has been established.
+
+### Centering and boundary caveats
+
+The cited locally stationary process is mean zero. Our score coordinates can have time-varying nonzero means. Subtracting a local mean before the Fourier transform changes the low-frequency ordinates; its estimation error can leak directly into the estimate near zero. The exact PSD property survives if the same centered vector is used inside every Fourier outer product, but consistency requires a separate local-centering rate and bias analysis. Local linear detrending is only a candidate, not an approved choice.
+
+Theorem 2.6's consistency is local in time around each fixed u and is not a uniform simultaneous-band theorem over all u and all 36 coordinates. Its frequency smoothing does not resolve statistical regime boundaries. The MLFT construction's thinning is particularly designed to avoid duplicated information across neighboring time-frequency ordinates for global theory; for a single fixed u, the ordinary local periodogram may suffice, but its own variance and dependence proof is still required.
+
+**Updated assessment:** the spectral candidate has a clean PSD algebra and now a clear normalization, but its exact-zero-frequency, vector, nonzero-mean, and actual-score-process assumptions are unresolved. It remains a competitor, not a selected estimator. Do not claim the 2016 theorem proves a pointwise 36D local LRV estimator for our flags.
+
+**Reference:** Häfner, F. and Kirch, C. (2016), *Moving Fourier Analysis for Locally Stationary Processes with the Bootstrap in View*, Definition 2.4, Assumptions A.1–A.3, Theorems 2.1–2.6, especially Theorem 2.6. https://math.ovgu.de/imst1_media/Publikationen/Preprints/preprint_kirchhaefner16.pdf
