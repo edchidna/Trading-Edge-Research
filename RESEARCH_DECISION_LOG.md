@@ -5799,3 +5799,74 @@ No estimator, bandwidth, bootstrap, confidence band, p-value, simulation, or mod
 
 **Additional reference:**
 - Matsuoka, D.H. and da Silva Torrent, H. (2026 preprint), “Uniform convergence of kernel averages under fixed design with heterogeneous dependent data.” https://arxiv.org/abs/2603.04681.
+
+
+## 2026-12-30 — exact scalar local-mean SCB theorem audit (proposal only)
+
+### Truquet (2019): useful local categorical CLT, but not a simultaneous band
+
+The full paper “Local stationarity and time-inhomogeneous Markov chains” was checked, including its finite-state and general-state results.
+
+What it does establish:
+- For finite-state time-inhomogeneous Markov chains, uniform contraction of some fixed iterate of the transition kernel and Lipschitz variation of the kernel imply local approximation in total variation and exponentially decaying uniform mixing.
+- For bounded functions of a fixed-length block of states, its Proposition 4 gives a pointwise CLT for the global partial sum and a pointwise CLT for a kernel-localized weighted sum at a fixed time (u).
+- The paper gives a local likelihood estimator for the transition matrix/invariant distribution and discusses binary time-varying logistic autoregressions.
+- Its local MLE theorem gives pointwise asymptotic normality for the parameter curve. It explicitly checks its assumptions for a binary time-varying autoregressive model.
+
+What it does **not** establish:
+- Proposition 4 is pointwise in (u), not a weak approximation for the supremum over a continuum of (u).
+- The local MLE theorem is also pointwise. The paper's adapted bootstrap result for transition-matrix elements gives pointwise Gaussian convergence, not a time-uniform band for the 36 moment curves.
+- Its finite-state route requires a credible Markov state and uniform contraction/Doeblin conditions. The eight-flag 256-state process cannot be assumed first-order Markov merely because it has finitely many possible values.
+- The 256-state transition-matrix approach remains parameter-heavy; the paper itself notes that higher-order finite-state transition counts grow exponentially with order.
+- Its binary autoregressive example is a specified time-varying conditional logistic model with a finite lag structure. That is a model assumption, not a generic theorem for arbitrary binary observations.
+
+Therefore Truquet provides a strong categorical local-approximation and pointwise-CLT foundation, but it does not close the simultaneous-in-time inference gap.
+
+### Karmakar–Richter–Wu (2022): binary logistic example is real, but not a generic dependent binary mean theorem
+
+The full paper “Simultaneous Inference for Time-Varying Models” was checked, including Assumption 2.1, Theorems 3.2–3.4 and Proposition 5.3.
+
+Positive result:
+- Proposition 5.3 explicitly treats a time-varying logistic regression with a Binomial response generated using fresh iid Uniform innovations, and verifies Assumption 2.1 under conditions on the covariate process.
+- The paper's Gaussian approximation theorem supports vector-valued influence processes, and Theorem 3.4 constructs simultaneous bands over the interior time domain (T_n=[b_n,1-b_n]).
+- Theorem 3.3 requires, componentwise, bounded (2+\varsigma) moments, Lipschitz continuity in (L^{2+\varsigma}) across rescaled time for the stationary influence process, and polynomially decaying functional-dependence tails.
+- Theoretical bandwidth conditions include (n b_n^7\log n\to0) and a further lower-rate condition involving the dependence exponent. The theoretical band has slow logarithmic convergence; the authors propose a bootstrap for practical calibration and a separate argument for the time boundaries.
+
+Critical limitation for this project:
+- The logistic example is a correctly specified conditional model with a locally stationary covariate process and independent fresh uniforms generating the binary response conditional on the covariates. It does not automatically cover an arbitrary serially dependent eight-dimensional binary vector with contemporaneous cross-dependence.
+- The paper's general stationary-approximation condition requires either an (O(n^{-1})) (L^q) approximation of the response process and (L^q)-Lipschitz stationary approximations, or a special recursive-response condition. For a generic threshold-coupled Bernoulli response with smoothly varying success probability, the natural (L^q) change can be of fourth-root/probability order, not linear in time.
+- Proposition 5.3 avoids this generic difficulty by imposing a particular logistic conditional data-generating mechanism and exogenous/causal covariate structure. We have no evidence that the eight wick flags satisfy that model.
+- Applying it to each of the 36 moment indicators separately would not make the theorem automatically valid: their responses are overlapping functions of the same eight flags, their contemporaneous dependence is strong by construction, and their conditional data-generating law is not established as the paper's logistic model.
+- A vector influence process could in principle preserve cross-component dependence, but only after a valid joint estimating equation and stationary approximation have been derived for this specific binary vector. That has not been done.
+
+### Consequence for the 36-moment strategy
+
+The moment-vector strategy remains attractive because it targets only the eight marginal means and 28 pairwise joint means. The literature audit now distinguishes three separate mathematical layers:
+
+1. **Local expectation approximation:** Truquet's categorical framework can justify local approximation of bounded functions of categorical states under a time-varying Markov/contracting-kernel model, or a suitable categorical causal model.
+2. **Pointwise local asymptotics:** Truquet's Proposition 4 supplies a pointwise kernel-weighted CLT under its Markov-chain assumptions.
+3. **Uniform-in-time inference:** neither that pointwise CLT nor a collection of pointwise intervals yields simultaneous coverage over all time. Karmakar–Richter–Wu supplies a uniform SCB only under its stronger model/functional-dependence assumptions, which have not been shown to fit our eight-flag process.
+
+The remaining research target is a maximal/Gaussian approximation for the vector of localized sums
+[
+left{rac{1}{sqrt{nb}}sum_t K\!\left(\frac{u-t/n}{b}\right)
+(W_{t,j}-\mathbb E W_{t,j}): u\in\mathcal U,\ j=1,\ldots,36\right},
+]
+under bounded categorical observations, uniform dependence control, smooth expectation curves, and the actual deterministic missing/segmented design. It must deliver a supremum approximation over both (u) and the 36 coordinates, not merely finite-dimensional convergence at fixed (u).
+
+A high-level mixing CLT or pointwise CLT is insufficient. A valid proof must control the continuum/grid approximation, stochastic equicontinuity, bias uniformly, long-run variance estimation, and the impact of the six fixed omissions and all hard integrity boundaries. Abrupt breaks require a separate piecewise model or an explicitly restricted inference domain.
+
+### Current method status
+
+- **36-moment local estimator:** still the preferred descriptive estimator architecture; no estimator has been implemented or calculated.
+- **Truquet categorical framework:** suitable local approximation and pointwise inference foundation under a justified categorical Markov model; not an SCB theorem.
+- **Karmakar–Richter–Wu:** valid SCB framework for specified time-varying M-estimation models, including a particular logistic example; not a generic binary-vector SCB.
+- **Direct sign-margin inference:** remains the scientific target, but no valid simultaneous-in-time procedure has been established.
+- **Fallback:** if no suitable uniform theorem is found or proved, report local moment/correlation curves descriptively only. Do not manufacture nominal confidence bands from pointwise standard errors.
+
+No data-derived local moments, bandwidths, curves, estimates, bootstrap, simulation, p-values, or confidence intervals were computed. No data, script, workflow or Pine code was changed.
+
+**References:**
+- Truquet, L. (2019), “Local stationarity and time-inhomogeneous Markov chains,” *Annals of Statistics* 47(4), 2023–2050. https://doi.org/10.1214/18-AOS1739.
+- Karmakar, S., Richter, S. and Wu, W.B. (2022), “Simultaneous Inference for Time-Varying Models,” *Journal of Econometrics* 227(2), 408–428. https://doi.org/10.1016/j.jeconom.2021.03.002.
+- Zhou, Z. and Wu, W.B. (2010), “Simultaneous Inference of Linear Models with Time Varying Coefficients,” *Journal of the Royal Statistical Society: Series B* 72(4), 513–531. https://doi.org/10.1111/j.1467-9868.2010.00743.x.
