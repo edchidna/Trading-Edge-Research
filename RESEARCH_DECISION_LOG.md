@@ -7919,3 +7919,14 @@ These empirical summaries cannot prove population anti-concentration, uniform sm
 **Decision:** preserve the missing specification as an explicit blocker. Do not infer formulas from standard candlestick conventions.
 
 **Next task:** recover the exact user-approved wick specification if available; otherwise keep flag-specific dependence unverified. Continue the theoretical growing-L Gaussian/block approximation from the conditional full-score covariance-row bound, with empirical range diagnostics and population assumptions kept separate. Progress remains 80%.
+
+
+## 2026-12-30 — Correction: do not transfer Shao–Wu's stationary bandwidth restriction to local L
+
+Shao and Wu (2007), Theorem 3.1, is a CLT for the global stationary scalar smoothed-periodogram/lag-window statistic under a causal GMC condition, a \(4+\delta\) moment, and the printed restriction \(B_n=o\{n/(\log n)^{2+8/\delta}\}\). Their Appendix Lemma A.2 gives a variance equivalence for the associated stationary quadratic block score when \(B_n=o(s_n)\). The proof uses finite-memory truncation, independent large blocks separated by gaps, boundary control, and Lindeberg. These results are relevant proof architecture, not a theorem for our locally weighted multivariate wick-score array.
+
+Their Theorem 3.2 controls a frequency supremum for the global stationary spectral estimator; it is not a local-time-center maximal theorem or simultaneous band for our target.
+
+**Correction:** the previously floated \(L=o(m/(\log m)^3)\) must remain an unsupported exploratory rate and is not attributed to Shao–Wu. Replacing their global n with effective local sample size m=Nb is not justified without deriving all local block, weight-freezing, and segment-boundary errors.
+
+**Decision:** carry forward the blocking architecture only. Require separate bounds for finite-memory truncation, gap deletion, segment-endpoint deletion, retained-block Lindeberg, local coefficient/weight freezing, and the final center-grid maximum. Do not select a lag-rate until those bounds are derived. No estimator, bandwidth, lag cutoff or implementation is selected.
