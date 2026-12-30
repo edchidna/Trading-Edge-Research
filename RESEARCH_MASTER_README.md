@@ -10353,3 +10353,77 @@ No local window may cross a DATA-01-invalid row or missing slot. All centers rem
 **Next task:** prove the projective-coefficient envelope by an exact decomposition of \(\mathcal P_0(X_tX_{t-h})\) into current-endpoint, lagged-endpoint and remote terms. Track the shared past partial sum before taking norms, and identify whether geometric GMC(4) suffices or GMC(8)/a separate fourth-moment condition is needed for the bracket.
 
 **References:** Wu (2007), *Strong Invariance Principles for Dependent Random Variables*, Annals of Probability 35(6), 2294–2320, DOI 10.1214/009117907000000060, Theorem 1(ii), equations (2)–(3). Its theorem is stationary and fixed-functional; the growing-L projective envelope above is a separate derivation.
+
+
+## 2026-12-30 — Exact projective decomposition: GMC(4) can support the L2 approximation envelope
+
+### 1. Projection identity and three cases
+
+Let X_t be a centered bounded causal flag coordinate, \(\mathcal F_s=\sigma(\epsilon_r:r\le s)\), and
+\[
+Q_{t,h}=X_tX_{t-h}-E(X_tX_{t-h}),\qquad
+Y_{t,L}=L^{-1/2}\sum_{h=0}^{L}w_hQ_{t,h}.
+\]
+For j>0, evaluate \(\mathcal P_0Q_{j,h}\) according to the location of the lagged endpoint:
+- **Past endpoint before zero (h>j):** \(X_{j-h}\) is \(\mathcal F_{-1}\)-measurable, so
+  \[
+  \mathcal P_0Q_{j,h}=X_{j-h}\mathcal P_0X_j.
+  \]
+  Group these terms over h before taking norms:
+  \[
+  L^{-1/2}(\mathcal P_0X_j)
+  \sum_{h=j+1}^{L}w_hX_{j-h}.
+  \]
+  Geometric GMC(4) gives \(\|\mathcal P_0X_j\|_4\le C\rho^j\), while summable covariance and fourth-cumulant envelopes give the uniform weighted partial-sum bound
+  \(\|\sum_{h=j+1}^{L}w_hX_{j-h}\|_4\le C\sqrt L\).
+  Hölder therefore bounds this grouped term in L2 by \(C\rho^j\). This grouping is essential; a termwise triangle bound would lose the square-root cancellation.
+- **Endpoint exactly zero (h=j):** use
+  \[
+  \mathcal P_0(X_jX_0)
+  =X_0E(X_j\mid\mathcal F_0)
+  -E[X_0E(X_j\mid\mathcal F_0)\mid\mathcal F_{-1}].
+  \]
+  Since \(\|E(X_j\mid\mathcal F_0)\|_2\le
+  \sum_{r\ge j}\|\mathcal P_0X_r\|_2=O(\rho^j)\), this boundary term is O(\rho^j) in L2.
+- **Both endpoints in the future (h<j):** replace innovation \(\epsilon_0\) by an independent copy. Boundedness and the product difference inequality yield
+  \[
+  \|\mathcal P_0Q_{j,h}\|_2
+  \le C\{\delta_4(j)+\delta_4(j-h)\},
+  \]
+  where \(\delta_4(r)\le C\rho^r\) is the flag's physical-dependence coefficient. Summing h<j gives O(1) before the factor L^{-1/2} when j≤L, and O(\rho^{j-L}) when j>L.
+
+At j=0, the projection is the current endpoint times a normalized weighted past sum; the same fourth-moment bound gives O(1) in L2.
+
+### 2. Resulting L2 projective envelope
+
+Combining the three cases gives the more precise sufficient envelope
+\[
+\boxed{
+\theta_{j,2}(L)=\sup_t\|\mathcal P_0Y_{t,L}\|_2
+\le C\rho^j+
+\frac{C}{\sqrt L}\mathbf1_{1\le j\le L}
++\frac{C}{\sqrt L}\rho^{(j-L)_+}\mathbf1_{j>L}.
+}
+\]
+Constants are uniform in L, bounded weights, and the frozen local regime, provided the stated GMC(4), covariance and fourth-cumulant conditions hold. Its tail sum obeys
+\[
+\Theta_{j,2}(L)
+\le C\rho^j+
+C\frac{(L-j+1)_+}{\sqrt L}
++C\frac{\rho^{(j-L)_+}}{\sqrt L},
+\quad
+\sum_{j\ge1}\Theta_{j,2}(L)^2=O(L^2).
+\]
+Wu (2007), Theorem 1(ii) at q=2, therefore gives
+\[
+\|T_{m,L}-M_{m,L}\|_2=O(L).
+\]
+Thus L=o(√m) remains a sufficient approximation condition. Importantly, this L2 approximation needs fourth moments of the flag partial sums and GMC(4), not GMC(8).
+
+### 3. What still needs stronger moments
+
+The L2 projective envelope does **not** prove the predictable-bracket concentration or martingale Lindeberg conditions. Those concern products of martingale increments and conditional variances. A direct route is to establish an L4 bound for the grouped increments and a dependence row bound for \(V_s=E(D_s^2\mid\mathcal F_{s-1})\). GMC(8), or a separate direct L4/projection condition on the lag-aggregate martingale increments, is a plausible sufficient strengthening. The exact requirement is not yet minimized.
+
+### 4. Updated next task
+
+The projective approximation envelope is now derived conditionally from an exact endpoint decomposition. Next, derive the grouped L4 bound for the local martingale increments and the covariance row sum of their predictable-variance sequence. Track whether GMC(8) is sufficient and whether the bound is O(L) or larger. Only after this should the martingale CLT be treated as established for a frozen local regime. The local triangular-array transfer and uniform-in-u result remain separate.
