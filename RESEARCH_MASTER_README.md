@@ -10239,3 +10239,18 @@ No estimator, kernel, lag cutoff, bandwidth or flag definition is selected. The 
 **Next proof task:** prove or refute that a common-innovation coupling of two nearby locally stationary candle-feature trajectories yields the required uniform geometric covariance envelope for their threshold-flag difference process D_t. Work through the threshold-flip probability after a remote innovation replacement, and state all required anti-concentration and zero-range assumptions. Then assess the triangular-array extension separately.
 
 **References:** Wu and Shao (2004), *Limit Theorems for Iterated Random Functions*, Journal of Applied Probability 41(2), 425–436, DOI 10.1239/jap/1082999076, Theorem 3 and Corollary 1. The shared-endpoint decomposition and uniform-in-L bound here are conditional derivations.
+
+
+## 2026-12-30 — Clarification: the sharper Dini bound is coupling-specific, not yet Wu–Shao's full modulus
+
+The shared-endpoint calculation in the preceding section is valid under a **specified common-innovation coupling** for which the paired difference sequence D_t is centered, has flip probability at most eta(x) uniformly over the relevant block, and satisfies the stated covariance envelope under that same coupling. It yields a coupling-specific modulus bound for the normalized lag aggregate.
+
+It must not be identified without qualification with the full Wu–Shao stochastic-Dini modulus. Their definition takes a supremum over identically distributed pairs Y,Y_1 satisfying the block-distance restriction. An arbitrary admissible coupling can align many coordinate flips across the block; the marginal GMC of each component does not by itself prevent that alignment. The event that the entire block pair is within distance x can also induce dependence among the flip indicators. Therefore a covariance envelope for an unconstrained or unconditional paired process does not automatically bound the second moment after multiplication by the full-block closeness indicator.
+
+**Corrected status:** the uniform-in-L expression
+\[
+C\{\eta(x)^{1/4}+\sqrt{\eta(x)\log(1/\eta(x))}\}
+\]
+is a valid *conditional common-coupling candidate*, not a proved bound for the supremum Dini modulus in Wu–Shao (2004). To use it, either (i) prove the needed paired-flip covariance bound uniformly under the relevant close-block event/coupling class, or (ii) rework the Wu–Shao martingale approximation directly for its natural common-innovation coupling and establish a coupling-specific triangular-array theorem. The second route may be more realistic, but it is a new proof and cannot be attributed to their theorem as stated.
+
+The simpler unconditional O(L) Dini bound remains the only direct bound established here for the full supremum definition. No uniform-in-L FCLT or maximal inequality is claimed.
