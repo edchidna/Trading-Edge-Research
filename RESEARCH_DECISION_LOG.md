@@ -5923,3 +5923,18 @@ This blocks a flag-specific dependence-transfer proof. In particular, without ex
 **Prerequisite:** recover the approved definitions from the original study/source or obtain explicit approval for a new specification; document all OHLC inputs, inequalities, thresholds and degenerate-candle handling; then derive each flag's threshold-margin condition and dependence-rate transfer before assessing Theorem 2.4.
 
 No flag definition was proposed or implemented. No data, script, workflow or Pine change was made.
+
+
+## 2026-12-30 — published SCB theorem and segment-specific time coordinate
+
+Corrected the Bonnerjee–Karmakar–Wu reference to its published form: *Annals of Statistics* 52(5), 2293–2317 (2024), DOI 10.1214/24-AOS2436.
+
+For each DATA-01 contiguous segment, a regular-grid design can be rescaled to [0,1] with design density f=1. The local-linear SCB theorem still requires a C3 segment mean and the causal dependence/tail conditions. The paper's jackknife correction is (2\hat\mu_h-\hat\mu_{\sqrt2h}). For p=4, its stated asymptotic bandwidth range (ignoring logarithmic factors) is (n_s^{-3/4}\le h_s\le n_s^{-3/16}), including (n_s^{-1/5}), with (h_s\to0) and (n_sh_s\to\infty). The band covers only the segment interior, not its endpoints.
+
+**Estimand clarification:** Each segment's rescaled coordinate is local to that segment. Mapping estimates back to UTC yields separate curves on disjoint intervals, not a single continuous global-time curve. No smoothing, connecting, interpolation or extrapolation across DATA-01 gaps. Equal rescaled coordinates in different segments do not imply equal calendar time or a common market regime.
+
+If all 43 segments and 36 coordinates qualify, Bonferroni over 1,548 scalar bands controls familywise error over their covered interiors without cross-segment or cross-coordinate independence. Eligibility cannot be assumed: every segment needs sufficient asymptotic size, smoothness and dependence conditions; no minimum length selected. The 43 segments are data-integrity units, not detected market regimes.
+
+No segment lengths or estimates were computed, no eligibility decisions or bandwidths selected, and no confidence bands calculated. No market data, scripts, workflows or Pine code changed. The theorem remains conditional and unadopted; exact flag formulas and the causal dependence proof remain missing.
+
+Reference: Bonnerjee, Karmakar and Wu (2024), *Annals of Statistics* 52(5), 2293–2317, DOI 10.1214/24-AOS2436.
