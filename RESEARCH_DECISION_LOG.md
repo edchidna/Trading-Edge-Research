@@ -6830,3 +6830,59 @@ The 43 segments are data-integrity continuity segments created by gaps/invalid c
 - Casini, A. (2021), *Theory of Evolutionary Spectra for Heteroskedasticity and Autocorrelation Robust Inference in Possibly Misspecified and Nonstationary Models*, working paper, 3 May 2021, especially equations (2.5), Assumptions 3.1–3.2, Lemma 3.1 and Theorems 3.1–3.2. https://www.cemmap.ac.uk/wp-content/uploads/2021/05/CASINI_HAC-1.pdf
 - Wu, W.B. and Xiao, H. (2011), *Covariance Matrix Estimation in Time Series*, especially Theorems 5–6 and 7. https://www.stat.uchicago.edu/~wbwu/papers/cov-reviewJune15-2011-2.pdf
 - A new consistency proof for HAC variance estimators, *Economics Letters* 186 (2020), 108811, DOI 10.1016/j.econlet.2019.108811. Its filtration/NED-on-mixing route allows nonstationary second moments, but has separate adaptedness and NED conditions; it is not assumed to apply automatically.
+
+
+## 2026-12-30 — Pointwise local spectral-density-at-zero alternative
+
+**A second PSD construction is now literature-supported, but it has a different assumption burden.** Häfner and Kirch (2016), *Moving Fourier Analysis for Locally Stationary Processes with the Bootstrap in View*, construct moving local Fourier coefficients and smooth their moving local periodograms. Their Theorem 2.6 proves consistency of the smoothed local spectral estimator under a locally stationary linear-process representation and explicit coefficient, moment and bandwidth assumptions. This gives a direct frequency-domain alternative to summing growing-lag local covariances.
+
+### 1. Candidate multivariate construction
+
+For a p-dimensional centered score vector (F_t\), form a local Fourier vector (D_k(\lambda)\) from a tapered window of length (m\) around time k. Its raw matrix periodogram is proportional to
+\[
+I_k(\lambda)=D_k(\lambda)D_k(\lambda)^*.
+\]
+A local frequency-smoothed estimate can be written schematically as
+\[
+\widehat f_k(0)=\sum_j q_{k,j}(0)I_k(\lambda_j),\qquad q_{k,j}(0)\ge0,\quad \sum_jq_{k,j}(0)=1.
+\]
+Every summand is Hermitian positive semidefinite and the weights are nonnegative, so \(\widehat f_k(0)\) is PSD exactly in finite samples. Under the convention \(\Omega(u)=2\pi f(u,0)\), this estimates the local long-run covariance directly. The precise normalization must be aligned with the chosen Fourier/periodogram convention before any implementation.
+
+This construction avoids the local HAC rank-one centering expansion and the Bartlett lag-cutoff truncation as separate algebraic steps. It does **not** eliminate the need to estimate/remove the local mean, control low-frequency leakage, establish local stationarity, or prove the relevant covariance/spectral approximation. A nonnegative frequency kernel is essential to retain PSD; higher-order kernels with negative weights would lose that guarantee.
+
+### 2. What the cited theorem actually supports
+
+Häfner and Kirch define moving local Fourier coefficients using overlapping windows, then thin the time-frequency observations to avoid duplicated information. Their smoothed moving periodogram is a nonnegative-kernel frequency smoother. Assumption A.3 requires a nonnegative, symmetric, compactly supported, uniformly Lipschitz frequency kernel, with bandwidth \(h\to0\) and \(hm^{1/4}\to\infty\). Theorem 2.6 establishes consistency uniformly over a local time neighborhood around each fixed rescaled time u.
+
+The theorem's process class is a locally stationary linear process with an iid innovation representation and coefficient-decay restrictions; an additional weighted summability condition \(\sup_u\sum_j|a(u,j)|\sqrt{|j|}<\infty\) is used. This is a stronger and different primitive representation from merely assuming Casini-style local covariance and fourth-cumulant summability. The paper's theorem therefore does not automatically cover thresholded OHLC flags, even though the resulting 36-dimensional vector is bounded. It also does not itself establish our desired global-in-u simultaneous confidence bands for all 36 coordinates.
+
+### 3. Comparison with square-root localized Bartlett HAC
+
+| Issue | Square-root localized Bartlett HAC | Smoothed local spectrum at zero |
+|---|---|---|
+| Exact PSD | Yes, via common observation taper and Bartlett Toeplitz matrix | Yes, via nonnegative weighted Fourier outer products |
+| Main tuning dimensions | Time bandwidth b and lag cutoff L | Local window m and frequency bandwidth h |
+| Truncation | Explicit lag-window bias, typically requiring lag-tail control | Frequency smoothing bias near zero; no separate finite lag sum in the estimator |
+| Centering | Estimated local mean enters every lag product; derived rank-one discrepancy remains | Local demeaning/trend removal still required; low-frequency leakage can be severe |
+| Theory route | Casini SLS/cumulant assumptions are closer to weakly dependent nonlinear scores, but growing-lag pointwise proof remains open | Häfner–Kirch gives a direct local spectral consistency theorem, but under a locally stationary linear iid-innovation representation |
+| Uniform inference | Additional grid/process approximation still needed | Additional grid/process approximation still needed; paper's local consistency is not a 36D SCB theorem |
+
+The spectral route may be algebraically cleaner and avoids the specific Bartlett-centering correction derived for the HAC candidate. Its main disadvantage is that its strongest available theorem is tied to a linear-process innovation representation that has not been justified for our derived flags. Casini's SLS route is more flexible at the covariance/cumulant level, but does not directly prove pointwise growing-lag local HAC consistency. Neither route currently dominates on assumptions for the actual score process.
+
+### 4. Important low-frequency and vector issues
+
+- The target is the matrix spectrum at exactly zero frequency, not a broad low-frequency average. The frequency bandwidth must shrink while the number of local Fourier ordinates inside the smoothing neighborhood grows.
+- The local mean of each score coordinate must be removed or otherwise modelled. In binary indicators, slow variation in event probability can create a large near-zero-frequency component; naive periodogram smoothing could mistake this for serial long-run covariance.
+- For p=36, use the full complex Hermitian cross-periodogram matrix, not 36 unrelated scalar spectra. PSD follows for the matrix estimate; any conversion to a real symmetric covariance must respect conjugate symmetry and the real-valued process convention.
+- At a regime boundary, a two-sided local window mixes regimes. The cited interior/local consistency logic cannot be used across unknown breaks. The 43 DATA-01 integrity segments are not statistical regime labels.
+- The paper's moving-periodogram construction addresses dependence duplication across nearby local Fourier transforms for its global frequency-domain arguments. A simpler overlapping-window local estimator may still be adequate for pointwise consistency, but its covariance and uniform-in-u analysis must be derived rather than borrowed.
+
+### 5. Updated research ranking
+
+1. **Keep both PSD candidates open.** Square-root localized Bartlett HAC remains the leading covariance-domain candidate under Casini-style SLS/cumulant assumptions. Smoothed local spectral density at zero is a serious alternative if a suitable linear/physical-dependence representation and low-frequency centering conditions can be justified.
+2. **Do not select based on PSD alone.** Both are exactly PSD by construction, but neither has a complete pointwise 36-dimensional consistency and simultaneous-inference proof for the actual OHLC-derived flags.
+3. **Next proof task:** formulate the spectral candidate for a centered real 36-vector, verify its normalization at zero, and identify the weakest dependence/representation conditions under which its local spectral estimate is consistent. Compare those conditions directly with Casini's cumulant conditions before choosing an architecture.
+
+**Status:** competing theoretical candidate only; not adopted. No estimator, local window, frequency bandwidth, lag cutoff, centering method, regime boundary, data run, inference, script, workflow or Pine code was selected or changed.
+
+**Reference:** Häfner, F. and Kirch, C. (2016), *Moving Fourier Analysis for Locally Stationary Processes with the Bootstrap in View*, especially Definitions 2.1–2.2, Assumption A.3 and Theorem 2.6. https://www.geometry.ovgu.de/imst1_media/Publikationen/Preprints/preprint_kirchhaefner16.pdf
