@@ -6113,3 +6113,75 @@ Proposition 4 gives pointwise Gaussian limits for localized weighted sums of bou
 **Model risk:** the joint eight-flag state has 256 values; an unrestricted first-order transition matrix has 65,536 entries / 65,280 free row-stochastic parameters. This large parameter count is not necessary to calculate moments, but the full finite-state Markov assumption is the straightforward way to model their joint temporal dependence. Separate 2-state flag or 4-state pair models are not automatically Markov and may not form a coherent joint process. No Markov assumption is adopted. The exact eight flags and zero-range rule are still missing, and the DATA-01 segments remain distinct; short segments are not certified for asymptotics.
 
 **Decision:** rank Truquet (2019) as the leading alternative dependence framework for further investigation, because total-variation local stationarity handles finite-state binary observations without the SLC threshold-flip obstacle. Retain the finite-grid/Lipschitz-envelope idea as a conditional proposal, not a selected SCB. Lin, Song & van der Sluijs (2025) simultaneous bootstrap extension remains simulation-supported only; the authors defer its formal simultaneous-band proof. No data, model, grid, constants, estimates, standard errors, bandwidths, bootstrap, inference, segment eligibility, scripts, workflows or Pine code were changed.
+
+
+## 2026-12-30 — Finite-grid coverage lemma and a conditional Lipschitz bound from Truquet's contraction assumptions
+
+This entry formalizes the finite-grid idea without treating it as an established SCB method.
+
+**1. Target and assumptions.** Let (Z_{n,t}\in\{0,1\}^8) be the joint flag state and let (f_r:\{0,1\}^8\to\{0,1\}) be one of the 8 coordinate maps or 28 pair-product maps. For a frozen-time Markov kernel (Q_u), let \(\pi_u\) be its invariant distribution and define
+\[
+g_r(u)=\sum_z f_r(z)\pi_u(z).
+\]
+Assume the finite-state frozen kernels satisfy Truquet's uniform (m\)-step Dobrushin contraction
+\[
+\sup_u\delta(Q_u^m)\le\rho<1
+\]
+and the one-step total-variation Lipschitz condition
+\[
+\sup_x\|Q_u(x,\cdot)-Q_v(x,\cdot)\|_{TV}\le K|u-v|.
+\]
+Here total variation uses the event-supremum convention. By telescoping the (m) transition steps,
+\[
+\sup_x\|Q_u^m(x,\cdot)-Q_v^m(x,\cdot)\|_{TV}\le mK|u-v|.
+\]
+Invariance and contraction then give
+\[
+\begin{aligned}
+\|\pi_u-\pi_v\|_{TV}
+&\le \|\pi_u Q_u^m-\pi_v Q_u^m\|_{TV}
+   +\|\pi_v Q_u^m-\pi_v Q_v^m\|_{TV}\\
+&\le \rho\|\pi_u-\pi_v\|_{TV}+mK|u-v|,
+\end{aligned}
+\]
+hence
+\[
+\|\pi_u-\pi_v\|_{TV}\le \frac{mK}{1-\rho}|u-v|.
+\]
+Since each (f_r\) is bounded in [0,1], this implies the common conditional bound
+\[
+|g_r(u)-g_r(v)|\le L|u-v|,\qquad L=\frac{mK}{1-\rho},
+\]
+for all 36 coordinates. This is a useful improvement over treating (L_r) as an unrelated arbitrary constant: under the *assumed* finite-state Markov model, A1/A2 imply a shared explicit bound. It is not numerically available unless defensible values/bounds for (m,\rho,K) are supplied, and estimating them from the same finite sample does not automatically produce a valid upper confidence bound.
+
+**2. Include the triangular-array local approximation.** Let \(\mu_{n,t,r}=E[f_r(Z_{n,t})]\) be the finite-sample time-varying mean, distinct from the frozen stationary curve (g_r(t/n)). If the local-stationarity result supplies a uniform one-time marginal bound
+\[
+\|\mathcal L(Z_{n,t})-\pi_{t/n}\|_{TV}\le C_{loc}/n
+\]
+for all relevant t in a segment, then
+\[
+|\mu_{n,t,r}-g_r(t/n)|\le C_{loc}/n.
+\]
+For a predeclared grid with maximum gap \(\delta\), assign each t/n to a nearest grid point u_j (distance at most \(\delta/2\)). Combining the two bounds gives
+\[
+|\mu_{n,t,r}-g_r(u_j)|\le C_{loc}/n+L\delta/2.
+\]
+The local approximation constant (C_{loc}) must be taken from a precise theorem bound applicable to the chosen array; an asymptotic big-O statement without a known uniform constant is not by itself a finite-sample numerical margin.
+
+**3. Conditional continuum coverage argument.** Suppose, for every eligible segment s, coordinate r, and predeclared grid point j, an interval \(I_{s,r,j}=[A_{s,r,j},B_{s,r,j}]\) has pointwise coverage at least (1-\alpha_0) for the frozen target (g_{s,r}(u_j)), uniformly over the model class. Let there be S eligible segments, R=36 coordinates, and M grid points per segment. Choose \(\alpha_0=\alpha/(SRM)\). The union bound gives probability at least (1-\alpha) that all grid intervals cover all their grid targets; no independence across coordinates, grid points or segments is required. On that event, for every t assigned to j,
+\[
+\mu_{n,t,r}\in
+[A_{s,r,j}-w_{s,j},\ B_{s,r,j}+w_{s,j}],
+\quad
+w_{s,j}=C_{loc,s}/n_s+L_s\delta_s/2.
+\]
+This is a simultaneous envelope over all observed t in all included segments. It is a continuum envelope for the frozen curve (g_{s,r}(u)) as well if the local-array term is omitted and the target is only (g). The result is conditional on valid grid intervals, known/valid upper bounds for (C_{loc,s}) and (L_s), and the stated model assumptions. If intervals are only asymptotically valid, the coverage statement is asymptotic and needs uniformity over the grid/segments; it must not be described as exact finite-sample coverage.
+
+**4. What this does and does not resolve.**
+- Truquet's A1/A2 can supply a theoretical Lipschitz constant for invariant expectations of bounded functions on the joint 256-state space, with the bound above. It does not establish that the eight deterministic OHLC flags form this time-inhomogeneous Markov chain, nor that the actual transition kernels satisfy A1/A2.
+- Proposition 4's pointwise Gaussian limit for localized weighted sums is a possible ingredient, not yet a ready-made confidence interval for each (g_r(u_j)). A concrete estimator, bias control/undersmoothing or bias correction, long-run variance estimator, and uniform-in-j pointwise validity still need a theorem-level mapping. The pointwise local-MLE and transition-entry results do not automatically estimate all 36 moment curves.
+- The 36 functions can be evaluated from the 256-state invariant law without fitting all 65,280 free transition parameters only if a lower-dimensional transition model or another valid estimator of the required stationary expectations is justified. No such reduction is established. Directly estimating 36 means does not remove temporal dependence from their standard errors; cross-coordinate covariance is unnecessary for Bonferroni, but each coordinate's own long-run variance remains necessary.
+- Grid spacing trades interval width against multiplicity: smaller \(\delta\) reduces (L\delta/2) but increases M and the Bonferroni critical value. No grid, (m,\rho,K,C_{loc}), variance estimator, pointwise interval method or segment eligibility rule is selected.
+- The exact eight flag definitions and zero-range convention remain unresolved. The 43 integrity segments remain separate; no short segment is certified for asymptotics.
+
+**Decision:** the Lipschitz-envelope step is now a formal conditional lemma, and Truquet A1/A2 imply a common bound (L=mK/(1-\rho)) for all bounded binary moments. This strengthens the mathematical proposal but does not close the inference gate. The finite-grid SCB remains unselected and non-operational until the Markov model, local approximation constants, valid pointwise intervals/variance estimator, and segment conditions are justified. No data, model, grid, constants, estimates, standard errors, bootstrap, inference, segment eligibility, scripts, workflows or Pine code were changed.
