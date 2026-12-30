@@ -8397,3 +8397,68 @@ up to the exact normalization induced by the chosen boundary and local-weight co
 **5. Important model caveat.** This estimator does not solve the principal structural issue: the actual eight flags must form the stipulated first-order finite-state Markov process, or a justified higher-order state augmentation, with uniform contraction and Lipschitz time-varying transition probabilities. Candle-derived flags may depend on longer price histories and overlapping lookbacks; no evidence currently establishes the Markov property or contraction. Truquet notes that higher-order augmentation increases the state space rapidly. The exact eight flag definitions and zero-range convention remain prerequisites.
 
 **Decision:** correct the finite-state smoothness record to Lipschitz A2 and linear local approximation. Promote direct 36-score local HAC as a *conditional covariance-estimation candidate* because it avoids full transition-matrix estimation. Do not claim its consistency theorem is established, and do not adopt any bandwidth, lag truncation, kernel, Markov model, segment eligibility or inference procedure. No data, models, estimates, covariance values, bootstrap, inference, scripts, workflows or Pine code were changed.
+
+
+## 2026-12-30 — Local 36-score HAC: endpoint weighting and proof obligations
+
+This continuation makes the proposed local HAC construction more precise. It is a proof plan, not a theorem claimed from Truquet (2019), Zhou and Wu (2010), or another source.
+
+**1. Exact local estimator candidate.** For one integrity segment of length n, let
+\[
+F_i=(f_1(Z_i),\ldots,f_{36}(Z_i))',\qquad t_i=i/n,
+\]
+and let K be a bounded, compactly supported kernel. At an interior target u, define normalized local weights
+\[
+q_i(u)=\frac{K((t_i-u)/b)}
+{\sum_{r}K((t_r-u)/b)},\qquad
+\widehat g(u)=\sum_iq_i(u)F_i.
+\]
+For each lag h, retain only pairs for which both endpoints are in the same segment and in the local window. One explicit symmetric pair weight is
+\[
+a_{i,h}(u)=
+\frac{K((t_i-u)/b)K((t_{i+h}-u)/b)}
+{\sum_r K((t_r-u)/b)K((t_{r+h}-u)/b)}.
+\]
+Then define
+\[
+\widehat\Gamma_h(u)=
+\sum_i a_{i,h}(u)
+(F_i-\widehat g(u))(F_{i+h}-\widehat g(u))',
+\]
+and
+\[
+\widehat\Omega_\ell(u)=\widehat\Gamma_0(u)+
+\sum_{h=1}^{\ell}k(h/\ell)
+[\widehat\Gamma_h(u)+\widehat\Gamma_h(u)'].
+\]
+The pair weight is deliberately based on both endpoints. It avoids treating a pair as local merely because its first observation is local. The exact lag-zero normalization and boundary correction must be aligned with the variance normalization; the expression above is a covariance-curve estimator candidate, not yet a finished implementation specification. For a symmetric kernel and an interior point, the target variance factor is \(R(K)=\int K^2\), so the local-mean covariance target is
+\[
+\operatorname{Var}(\widehat g(u))\sim
+\frac{R(K)}{nb}\Omega(u).
+\]
+At boundaries, use a separately derived one-sided normalization or restrict inference to an interior domain; do not silently reuse the interior factor.
+
+**2. Candidate joint bandwidth/lag regime.** Write \(N=nb\) for the effective local sample size. The basic necessary design direction is
+\[
+b\to0,\quad N\to\infty,\quad
+\ell\to\infty,\quad \ell/N\to0.
+\]
+The last condition makes the lag span small relative to the number of observations in the local window. For a conservative proof route using only a crude Lipschitz bound on each local lag covariance, one would additionally seek
+\[
+\ell b\to0,\qquad \ell^2/n\to0.
+\]
+These latter restrictions control the accumulated local-time approximation error when summing up to \ell lags; they may be stronger than necessary if one proves that the lag-specific Lipschitz constants are themselves summable under contraction. They are proposed proof conditions, not published necessary conditions and not yet established sufficient conditions for this estimator.
+
+With bounded 36-dimensional scores and uniform geometric \phi-mixing, the expected proof decomposition is: (a) lag-tail error, controlled by geometric decay; (b) stochastic error of the truncated covariance sum, expected to shrink when the lag window grows slowly relative to N; (c) local-time drift of the covariance curve across the window and across paired endpoints; (d) error from replacing the frozen mean by \widehat g(u); and (e) edge/segment truncation. A valid proof must quantify all five terms for the exact pair-weighted estimator. It must not infer consistency merely from summability of the population autocovariances.
+
+**3. What geometric mixing does and does not supply.** Truquet's finite-state A1–A2 imply uniform geometric \phi-mixing for the stipulated time-inhomogeneous Markov array. For bounded coordinates this supplies summable dependence bounds and makes the population long-run covariance well-defined. It does not, by itself, prove the stochastic rate of this locally weighted, estimated-centered, truncated HAC sum, nor does it prove uniformity over a growing time grid. In particular, the 36 coordinates are fixed-dimensional, so no growing-coordinate argument is needed; but a grid-wide result still requires a maximal inequality and explicit control of grid cardinality and boundary windows.
+
+A stronger route may be available if the frozen-chain lag covariance functions \Gamma_h(u) have Lipschitz constants whose sum over h is finite. Under a uniform contraction and Lipschitz transition kernels this is plausible because perturbing a lag-h transition product produces a sum of h terms, while contraction damps dependence geometrically. This perturbation bound must be written and verified before replacing the conservative \ell b restriction with a sharper condition. No such bound has yet been proved here.
+
+**4. Pointwise versus grid-uniform and segment-wise claims.** A pointwise statement fixes one interior u in one segment. A simultaneous statement over grid \mathcal G_s additionally needs a uniform stochastic bound, uniform covariance eigenvalue/variance control for the coordinates used, and a grid approximation or modulus-of-continuity argument. If a union-bound route is used, the stochastic rate must dominate the relevant \log|\mathcal G_s| factor; this cannot be assumed from the pointwise CLT. A continuum-wide SCB needs still more than a finite grid.
+
+The DATA-01 history contains 43 integrity segments. Each segment must be treated with its own length n_s and local effective size N_s=n_sb_s; no window or lag may cross a missing-slot or invalid-row boundary. The asymptotic conditions require segment lengths to grow in the relevant asymptotic sequence. A count of 43 segments says nothing about whether any particular segment is long enough. No segment lengths, minimum eligible length, bandwidths, lag cutoffs, or eligibility rule are selected here. Short segments may be non-estimable rather than rescued by pooling across integrity boundaries.
+
+**5. Literature boundary.** Zhou and Wu (2010) provide a useful comparator for simultaneous inference with time-varying long-run covariance, but their causal locally stationary representation and stochastic-Lipschitz conditions are additional structure, not consequences of finite-state \phi-mixing alone. Their procedure therefore does not close our direct-HAC proof gap or establish validity for deterministic OHLC-derived flags. Truquet's Theorem 2 remains the closest pointwise finite-state result; it supplies the population covariance expression and a Gaussian limit, not the proposed HAC estimator's consistency theorem.
+
+**Decision:** retain the endpoint-paired local HAC as the leading *unselected* covariance-estimation candidate. Carry forward the basic \(b,N,\ell\) regime and the conservative accumulated-drift restrictions as proof targets only. The next theoretical gate is to prove a summable-in-lag Lipschitz bound for \Gamma_h(u), then establish the stochastic HAC error under the triangular-array mixing conditions and separately formulate a grid-uniform result. Do not select numerical bandwidths/lags, declare any of the 43 segments eligible, compute covariance estimates, run bootstrap/inference, or alter scripts, workflows, data, or Pine code.
