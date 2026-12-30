@@ -7251,3 +7251,80 @@ This remains a proposal, not a user-approved estimand decision. Before any infer
 **References:**
 - Giraitis, L. and Marotta, F. (2023), “Estimation on Unevenly Spaced Time Series,” *Journal of Time Series Analysis* 44(5–6), 556–577. DOI https://doi.org/10.1111/jtsa.12704. Theorem 1, Corollary 2, Theorem 7 and the finite-missing-block simulation.
 - Shao, X. (2010), “The Dependent Wild Bootstrap,” *Journal of the American Statistical Association* 105(489), 218–235. DOI https://doi.org/10.1198/jasa.2009.tm08744. Theorem 3.1 remains a separate smooth-function DWB route with its own assumptions.
+
+
+## 2026-12-30 — exact finite-deletion coupling for the 28-correlation DWB statistic (proof sketch only)
+
+### Fixed-dimensional statistic and influence representation
+
+Let (J_t=(J_{1t},\ldots,J_{8t})\in\{0,1\}^8) be the eight synchronized wick-presence indicators (upper/lower for BTC, ETH, BNB and SOL). Form the 36-dimensional bounded moment vector
+[
+X_t=(J_{1t},\ldots,J_{8t},J_{1t}J_{2t},\ldots,J_{7t}J_{8t})\in[0,1]^{36},
+]
+with one coordinate for each of the 28 unordered pairs. Let (mu=E[X_t]). The 28 Pearson/phi correlations are a smooth map (G(\mu)\in\mathbb R^{28}) wherever all eight Bernoulli variances (p_i(1-p_i)) are strictly positive.
+
+If the eight population variances are bounded below by a fixed (v_0>0), then (G) has bounded first derivatives on a sufficiently small compact neighborhood of (mu). The 28-dimensional influence vector
+[
+\psi_t=DG(\mu)(X_t-\mu)
+]
+is therefore bounded. This is the key regularity condition that makes a direct finite-deletion coupling possible. It is not enough that the indicators are binary: the lower variance bound is essential because derivatives of correlation become large as a marginal variance approaches zero.
+
+### Point-estimator coupling
+
+Let (M) be the fixed set of (q=6) omitted timestamps and (E_T=\{1,\ldots,T\}\setminus M). Since every coordinate of (X_t) is bounded, the eligible and full-grid moment means differ by (O(q/T)). Smoothness of (G) then gives
+[
+\sqrt T\{G(\bar X_{E_T})-G(\bar X_T)\}=O(q/\sqrt T)=o(1).
+]
+Thus the eligible-only correlation estimator is first-order equivalent to the full-grid estimator under the latent-process interpretation. No value at a deleted timestamp is needed in the eligible estimator.
+
+### Coupling the dependent wild-bootstrap numerator
+
+Use the same multiplier realization (W_1,\ldots,W_T) on the full grid and the eligible grid. Compare the linearized numerators
+[
+B_T^*=T^{-1/2}\sum_{t=1}^T W_t\hat\psi_{T,t},
+\qquad
+B_{E_T}^*=(T-q)^{-1/2}\sum_{t\in E_T}W_t\hat\psi_{E_T,t}.
+]
+Under bounded influence scores, fixed (q), multiplier moments sufficient for the DWB theorem, and consistent smooth-function linearization:
+
+- the deleted full-grid terms contribute (O_p(q/\sqrt T));
+- the normalization difference contributes (O_p(q/T)) times the normalized multiplier sum;
+- replacing full-grid estimated scores with eligible-grid estimated scores changes each common-time score by (O_p(q/T)), giving an aggregate (O_p(q/\sqrt T)) under the usual (O_p(\sqrt T)) absolute multiplier-sum bound.
+
+Consequently the two 28-dimensional bootstrap numerators are conditionally close in probability at the first-order scale, provided the stated bounds hold. This is a coupling argument, not yet a theorem citation or a completed proof under Shao's exact multiplier construction.
+
+### Conditional covariance and studentization
+
+For a compact-support kernel with bandwidth \(\ell\), an omitted time index has at most (O(\ell)) nonzero covariance partners. With bounded scores, deleting (q) rows and columns from the normalized multiplier covariance sum changes it by (O(q\ell/T)). The score-estimation and centering changes require a parallel bound; under the same boundedness and smoothness conditions their aggregate order is also (O_p(q\ell/T)), up to the exact centering convention.
+
+This suggests a studentized coupling if, in addition:
+
+1. \(\ell\to\infty\) and \(\ell/T\to0\), with the stronger bandwidth rate required by the chosen DWB theorem;
+2. every coordinate long-run variance is finite and bounded away from zero;
+3. the full/eligible studentizers are consistent and their ratio converges to one coordinatewise;
+4. the conditional joint bootstrap law converges for the complete 28-vector;
+5. the max-absolute-studentized limit has a continuous distribution (positive coordinate variances suffice for continuity of the maximum's marginal boundary, even if the joint Gaussian covariance is singular).
+
+The final point does not remove Shao Theorem 3.1's nonsingular long-run covariance assumption on its underlying moment vector. A theorem permitting a singular moment covariance, or a justified reduced-rank representation, would still be needed if that assumption fails.
+
+### Finite-sample scale check — not a performance result
+
+At the current training grid size (T=5,752), (q=6), the generic factors are:
+- (q/T\approx0.00104);
+- (q/\sqrt T\approx0.0791);
+- at the previously discussed sensitivity bandwidth \(\ell=83\), (q\ell/T\approx0.0866).
+
+These are order factors, not error bounds with known constants. They show why asymptotic negligibility alone cannot certify that the six deletions have negligible finite-sample effect. The derivative constants may also be amplified by the high wick-presence rates and relatively small Bernoulli variances. No empirical coupling diagnostic or bootstrap comparison was run.
+
+### Proof gaps that remain
+
+- Establish that the latent full-duration wick-indicator process is stationary/weakly dependent over the population being targeted; the historical crypto sample may contain regimes.
+- Establish mixing/cumulant and long-run covariance assumptions for the 36-dimensional bounded moment process, not merely its boundedness.
+- Verify the population Bernoulli variances are bounded away from zero and all 28 coordinate long-run variances are positive.
+- Derive the exact estimated influence function and studentizer used by the intended DWB implementation, including centering and denominator conventions.
+- Prove conditional Cramér–Wold/joint convergence for the 28-vector and the max statistic under the exact theorem assumptions.
+- Show finite-sample stability at (T=5,752); asymptotic (o(1)) statements do not do this.
+
+**Assessment:** the fixed-finite-deletion route is now more concrete. The Giraitis–Marotta low-cluster result supports the mask geometry for a mean of a stationary linear process, while the direct bounded-score argument sketches why deleting six terms should also be first-order negligible for a smooth fixed-dimensional correlation map and a compact-support DWB construction. Neither source directly supplies the full joint 28-statistic theorem. Regular-grid DWB remains only a candidate, and the latent full-grid estimand remains unapproved.
+
+**Decision:** theory and documentation only. No bootstrap, simulation, empirical coupling check, confidence interval, p-value, fit, data/script/workflow/Pine change or inference was run. Research progress remains 80%; PRs #2, #3 and #4 remain open/unmerged.
