@@ -9350,3 +9350,78 @@ For bounded coordinates, all finite moments exist, so the moment-existence part 
 **Next proof task:** derive a transparent sufficient condition on the original vector's coordinate-wise physical-dependence coefficients that implies the required uniform double-lag covariance bound, or show that an additional weighted/summability condition is indispensable. This derivation must keep the 36-dimensional vector fixed, distinguish the 8 marginal flags from the 28 products, and remain conditional until the flag formulas and data-generating representation are recovered.
 
 **Reference:** Wu (2009), *An asymptotic theory for sample covariances of Bernoulli shifts*, Stochastic Processes and their Applications 119(2), 453–467, DOI 10.1016/j.spa.2008.02.008; Section 2.1 Theorem 1 and proof, Section 2.2 Theorem 2, Remark 4.
+
+
+## 2026-12-30 — A geometric fourth-moment condition sufficient for cross-lag score covariance summability
+
+### 1. Literature result that closes the stationary dependence reduction
+
+Shao and Wu (2007), *Asymptotic Spectral Theory for Nonlinear Time Series*, Annals of Statistics 35(4), 1773–1801, DOI 10.1214/009053606000001479, provide a direct result stronger than the fixed-lag product argument previously available.
+
+Their geometric-moment-contraction condition is, for a causal stationary Bernoulli shift and an independent replacement of the innovation at time 0,
+\[
+E|X'_n-X_n|^q\le C\rho^n,\qquad 0<\rho<1.
+\]
+Their Lemma A.1 states that under GMC of order q, for ordered nonnegative time offsets,
+\[
+|\operatorname{cum}(X_0,X_{m_1},\ldots,X_{m_{q-1}})|
+\le C\rho^{m_{q-1}/[q(q-1)]}.
+\]
+For q=4, the exponent is 1/12. The number of integer triples whose maximum absolute coordinate is s is O(s^2), so the fourth-order joint cumulants are absolutely summable over all three relative time indices. The same lemma at orders two and three gives the corresponding lower-order cumulant summability. The paper's Lemma A.2 uses this fourth-order cumulant summability to control the variance of a growing-bandwidth lag-window spectral estimator. We use the cumulant result as a dependence bound, not as a claim that its spectral estimator theorem directly proves our local nonstationary HAC result.
+
+### 2. Transfer from eight marginal flags to the proposed 36 coordinates
+
+Conditionally assume the eight marginal binary flags form a fixed-dimensional causal Bernoulli-shift vector with a common innovation sequence and a uniform coordinate-wise bound
+\[
+\max_{1\le j\le8}
+E|F'_{t,j}-F_{t,j}|^4
+\le C\rho^s
+\]
+when the innovation s periods in the past is replaced, with C and rho independent of t and of the frozen local regime under consideration.
+
+If each of the other 28 proposed coordinates is a same-candle product of two marginal binary flags, then
+\[
+|xy-x'y'|\le |x-x'|+|y-y'|,
+\qquad x,y,x',y'\in\{0,1\},
+\]
+transfers the same geometric fourth-moment rate to each product coordinate, up to a fixed multiplicative constant. Thus the full 36-coordinate vector inherits a uniform GMC(4)-type bound. This uses fixed dimension only; it does not assume that the 36 coordinates are independent. If the recovered definitions show that any of the 28 coordinates is not a same-candle product of two of the eight flags, that coordinate requires its own coupling proof.
+
+### 3. Why this implies the required double-lag covariance row bound in a frozen regime
+
+For centered coordinates Z, define the lag-product score
+\[
+Q_{t,h}^{ab}
+=Z_{t,a}Z_{t-h,b}
+-E(Z_{t,a}Z_{t-h,b}).
+\]
+The covariance between two such scores expands into a fourth-order joint cumulant plus the two cross-pair covariance products. If the original coordinates are not centered before forming the binary products, the expansion also contains terms involving means times third-order cumulants; these are covered by the order-three cumulant bound. All means are bounded because the coordinates are binary.
+
+For any fixed coordinate tuple, the fourth-order term has time arguments (0,-h,r,r-k). The map from (h,k,r) to these three relative offsets is one-to-one. Consequently, absolute summability of the fourth-order cumulant over its three relative indices implies
+\[
+\sum_{h,k,r\in\mathbb Z}
+|\operatorname{cum}(Z_{0,a},Z_{-h,b},Z_{r,c},Z_{r-k,d})|<\infty.
+\]
+The order-two and order-three cumulant sums similarly control the pair-product and nonzero-mean terms. In particular, the pair-covariance products have finite double sums, bounded by products of the absolute-summable covariance sequence. Therefore, for every fixed tuple (a,b,c,d),
+\[
+\sup_{h\in\mathbb Z}
+\sum_{k\in\mathbb Z}\sum_{r\in\mathbb Z}
+|\operatorname{Cov}(Q_{0,h}^{ab},Q_{r,k}^{cd})|
+\le C_{a b c d}<\infty.
+\]
+There are finitely many coordinate tuples in dimension 36, so their maximum is finite. This supplies the stationary, all-cross-coordinate version of the lag-product covariance row bound required by the earlier HAC variance argument. It is stronger and more directly useful than merely knowing that each fixed-lag score has summable physical dependence.
+
+### 4. Scope limits: local nonstationarity and DATA-01 segments remain separate
+
+This is a sufficient condition for a frozen stationary causal regime. To use it in the proposed local estimator, the GMC constants and geometric rate must hold uniformly over the family of frozen local regimes, and the actual triangular array must admit a local approximation whose error is controlled at the score-array covariance level over the growing lag range. The stationary theorem does not itself supply that nonstationary approximation, the local-window boundary correction, or a maximal bound uniform in local time.
+
+No dependence may be carried across DATA-01 integrity boundaries. Windows intersecting a boundary remain excluded or require an independently justified segment-specific construction. The eight flag definitions and their thresholding rules are still unavailable, so the causal innovation representation and the assumed geometric contraction cannot currently be checked against the actual features.
+
+### 5. Research decision and next proof task
+
+**Decision:** add uniform coordinate-wise GMC(4) for the eight marginal flags as a concrete sufficient *candidate assumption* for the frozen-regime cross-lag covariance bound. Under the stated same-candle product construction, it transfers to the 28 derived product coordinates and yields the all-cross-coordinate double-lag row bound in each frozen regime. This establishes that an extra weighted triple-summability assumption is not indispensable if such a strong geometric contraction condition can be justified.
+
+Do not weaken this to plain \(\sum_s\delta_4(s)<\infty\) on the basis of this result: the cited proof uses geometric decay to make the three-index cumulant shell sum finite. No polynomial-rate replacement has been established here. Do not claim that frozen-regime GMC(4) alone proves the local triangular-array HAC rate; uniform local approximation and boundary conditions remain open. No flag formula, contraction rate, model, bandwidth, estimator, or inference method is selected.
+
+**Next proof task:** formulate the precise uniform local-approximation error needed to transfer the frozen-regime cumulant row bound to the observed nonstationary, segmented series, without allowing lag pairs to bridge integrity boundaries.
+
+**Reference:** Shao and Wu (2007), *Asymptotic Spectral Theory for Nonlinear Time Series*, Annals of Statistics 35(4), 1773–1801, DOI 10.1214/009053606000001479; GMC definition (3.1), Lemma A.1, Lemma A.2, and Theorem 3.1 discussion of fourth-order cumulant summability.
