@@ -13159,7 +13159,12 @@ For one fixed interior center u and one valid DATA-01 segment, let \(X_{n,t}\in\
 \max_t|w_{n,t}(u)|\le C/m_n,\qquad
 m_n\sum_t w_{n,t}(u)^2\longrightarrow \kappa_u\in(0,\infty),
 \]
-and have support on O(m_n) consecutive valid observations. The local statistic is
+and have support on O(m_n) consecutive valid observations. Also require the fixed-lag overlap condition
+\[
+m_n\sum_t w_{n,t}(u)w_{n,t+h}(u)\longrightarrow\kappa_u
+\quad\text{for each fixed integer }h,
+\]
+and a uniform summable bound on the corresponding weighted lag-covariance contributions (for example, \(C\rho^{|h|}\)). These conditions hold for standard regular normalized kernel weights on an interior window, but do not follow from the three weight bounds alone. The local statistic is
 \[
 S_n(u)=\sqrt{m_n}\sum_t w_{n,t}(u)X_{n,t}.
 \]
@@ -13177,7 +13182,7 @@ Expanding the covariance gives
 =m_n\sum_{t,s}w_{n,t}(u)w_{n,s}(u)
 \operatorname{Cov}(X_{n,t},X_{n,s}).
 \]
-Reindex by h=s−t. For each fixed h, the local weight overlap has the same limit as \(m_n\sum_t w_{n,t}^2\), while the actual lag-h covariance converges in the weighted average to \(\Gamma_h(u)\). The summable covariance envelope permits dominated convergence over h. Therefore
+Reindex by h=s−t. For each fixed h, the explicit overlap condition and the weighted local covariance approximation give the limit \(\kappa_u\Gamma_h(u)\). The uniform summable weighted-lag bound permits dominated convergence over h. Therefore
 \[
 \operatorname{Var}\{S_n(u)\}\longrightarrow
 \kappa_u\Omega(u),\qquad
