@@ -7532,3 +7532,19 @@ Its tail-sum squares total O(L²). Wu (2007), Theorem 1(ii) with q=2, gives a fr
 No exact wick formula, model, estimator, kernel, bandwidth, lag cutoff, data run, script, workflow or Pine code is selected. Overall research progress remains 80%.
 
 **Reference:** Wu (2007), *Strong Invariance Principles for Dependent Random Variables*, Annals of Probability 35(6), 2294–2320, DOI 10.1214/009117907000000060, Theorem 1(ii). The endpoint decomposition and L2 envelope are derived here.
+
+
+## 2026-12-30 — Decision: future–future projection terms block the predictable-bracket proof
+
+For the local martingale increment \(D_s(u)=\sum_t c_{m,t}(u)L^{-1/2}\sum_{h\le L}w_h\mathcal P_sQ_{t,h}\), split by k=t-s:
+- h>k: group the lagged past endpoints before taking norms; GMC(8) and weighted partial-sum L8=O(√L) give a summed L4 contribution O(1).
+- h=k: the pair straddles s; geometric predictive dependence gives a summed O(1) contribution.
+- h<k: both endpoints are future. The direct product-coupling bound is \(\|\mathcal P_sQ_{s+k,h}\|_4\le C\{\delta_8(k)+\delta_8(k-h)\}\). A triangle sum over h and k≤L gives only O(√L) after normalization.
+
+The crude future–future bound implies at best \(\|D_s\|_4=O(\sqrt L)\), hence \(\|V_s\|_2=O(L)\) for \(V_s=E(D_s^2\mid\mathcal F_{s-1})\). With only an effective dependence span O(L), the crude covariance row bound for V_s is O(L³). The corresponding bracket condition L³/m→0 conflicts with the lag-taper requirement L³/m→∞. This demonstrates that the crude triangle proof is inadequate; it does **not** prove the desired bracket result impossible.
+
+**Required refinement:** regroup future–future terms by earlier endpoint r=k-h and prove an L4 bound O(√L) for the entire double sum before the outer L^{-1/2} normalization. This likely needs summable covariance/cumulant control of a conditional pair-response process; GMC(8) alone has not been shown to imply it.
+
+**Status:** the GMC(4)-based L2 projective approximation envelope and O(L) remainder remain conditionally valid, with sufficient L=o(√m). The martingale CLT, predictable-bracket concentration and uniform HAC result remain open.
+
+**Next task:** derive or refute the conditional pair-response covariance/cumulant envelope needed for the future–future block. If it does not follow from GMC(8), state the weakest additional high-level condition and assess whether it is model-verifiable or requires another inference route. No estimator, lag cutoff, bandwidth, data run, script, workflow or Pine code is selected. Overall research progress remains 80%.
