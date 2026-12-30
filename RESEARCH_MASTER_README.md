@@ -11778,3 +11778,22 @@ This only addresses the discrepancy component of local freezing; weight freezing
 **Scope and caveats:** the bound assumes a normalized input norm in which W and R have the stated Lipschitz property. If the actual wick ratio, threshold, denominator or zero-range handling differs, the proof must be redone for that exact definition. Small-range and anti-concentration constants must be uniform in n,t,u and across all flag thresholds. A candle-level local approximation rate must also be established, not presumed. No project wick formula or zero-range convention is selected.
 
 **Decision:** retain this as the conditional route for (i) transferring common-innovation dependence to binary flags and (ii) deriving the local flip rate eta_n. The required small-range, threshold-margin, normalized-input and local-approximation conditions remain unverified. No estimator or implementation selected; no data or code changed. Progress remains 80%.
+
+
+## 2026-12-30 — Anti-concentration audit: discrete ticks and zero-range mass are material obstacles
+
+The threshold-transfer lemma is mathematically conditional, and its two distributional assumptions need separate scrutiny for exchange OHLC data.
+
+For a ratio threshold F=1{Q>c}, the margin condition \(P(|Q-c|\le x, R\ge r)\le Ax^\kappa\) implies, as x decreases to zero, that there is no atom at Q=c on positive-range candles. OHLC prices lie on a finite tick grid for each instrument and interval. Therefore Q is also discrete at finite resolution; an exact threshold atom, or a sequence of near-threshold atoms whose mass does not vanish uniformly, can invalidate the required bound. A smooth-density heuristic is not sufficient. A continuous latent-price model does not automatically remove observed tick-grid atoms.
+
+Likewise, \(P(R<r)\le Br^\nu\) as r→0 implies no atom at R=0. If zero-range candles have positive probability, the bound fails for every nu>0 unless the flag is defined separately on R=0 and the discrepancy analysis conditions on or explicitly models that stratum. A zero-range convention cannot be silently chosen. The DATA-01 finding of one zero-duration record is a different integrity issue and says nothing about the frequency of valid zero-range candles.
+
+A defensible tick-aware replacement is an explicit uniform anti-concentration envelope at the actual threshold resolution:
+\[
+\sup_{n,t,u}P(|Q_{n,t}(u)-c|\le x,\ R\ge r_*)\le A(x+\tau_n)^\kappa,
+\]
+where \(\tau_n\) is a declared ratio-resolution/tick effect. This leaves a non-vanishing floor A tau_n^kappa; it does not yield a vanishing flip rate unless tau_n→0 or the exact threshold-neighbourhood mass itself is shown to vanish. For fixed exchange tick size and a fixed candle interval, tau_n need not tend to zero. Therefore this replacement is diagnostic, not a route to asymptotic flag GMC without additional scaling or a direct discrete-margin argument.
+
+A more faithful alternative is to avoid transferring dependence through a discontinuous flag threshold. Prove the required covariance and cumulant bounds directly for the observed bounded flag process, allowing its discrete distribution and any zero-range atom. This may be possible from a Markov or finite-memory model for discretized candle geometry, but that model would need explicit validation and cannot be inferred from the OHLC data alone.
+
+**Decision:** do not assume continuous OHLC densities, no-threshold-atom, or no-zero-range mass. Treat the anti-concentration and small-range conditions as unverified and potentially false for tick-discrete candles. Before using the threshold-transfer route, inspect exact wick thresholds and valid zero-range frequencies under the approved read-only data protocol; do not define zero-range behavior during that audit. Direct flag-level dependence is the alternative proof route. No data were inspected or changed in this step. No implementation selected. Progress remains 80%.
