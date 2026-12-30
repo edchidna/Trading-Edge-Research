@@ -7753,3 +7753,31 @@ The Phandoidaen–Richter dependence seminorm therefore has generic order \(V_L(
 This is conditional on GMC(4) for the flag process and a uniform fourth-moment weighted partial-sum bound. Exact wick formulas and threshold/zero-range conditions remain necessary to verify that premise. No uniform band or inference method is selected; progress remains 80%.
 
 **Reference:** Phandoidaen and Richter (2022), *Empirical Process Theory for Nonsmooth Functions under Functional Dependence*, EJS 16, 3385–3429, DOI 10.1214/22-EJS2023, Assumptions 2.2–2.7, Theorems 2.8, 4.1 and 4.3.
+
+
+## 2026-12-30 — Decision: the iid example isolates martingale cancellation; general flags retain a predictable component
+
+For iid Rademacher flags, \(Y_{t,L}=X_tL^{-1/2}\sum_{h=1}^LX_{t-h}\) is a martingale difference with variance one and zero nonzero-lag covariance. Its predictable variance \(S_{t,L}^2/L\) has covariance
+\[
+\operatorname{Cov}(V_{t,L},V_{t+k,L})
+=2(L-k)(L-k-1)/L^2,\quad 1≤k<L,
+\]
+and zero thereafter, so its covariance row sum is O(L) and the bracket variance is O(mL). The Lindeberg condition holds if L=o(m). This shows the generic O(L) functional-dependence seminorm can coexist with much sharper score covariance and bracket structure.
+
+**Constant correction:** for an iid Rademacher replacement at one lag, the exact L2 coefficient is \(\sqrt{2/L}\), not 2/√L; the order O(L^{-1/2}) used in the result is unchanged.
+
+For a general centered bounded causal flag, write \(\mu_t=E(X_t|\mathcal F_{t-1})\) and \(\eta_t=X_t-\mu_t\). The latest-innovation decomposition is
+\[
+Y_{t,L}=D_{t,L}+R_{t,L},
+\quad
+D_{t,L}=\eta_tL^{-1/2}\sum_{h=1}^Lw_hX_{t-h},
+\]
+\[
+R_{t,L}=L^{-1/2}\sum_{h=1}^Lw_h
+\{X_{t-h}\mu_t-E(X_{t-h}\mu_t)\}.
+\]
+D is a martingale difference; R is predictable. The iid example has \(\mu_t=0\), but a persistent flag generally does not. The available grouped bound gives only \(\|R_{t,L}\|_2=O(1)\), not negligibility. Both components may contribute to the asymptotic variance, including their cross-covariance.
+
+**Decision:** do not simplify the general score to its latest-innovation martingale term. The next proof must establish a joint CLT or a direct quadratic-form CLT for D+R. Derive covariance/cumulant row bounds for R and its cross-covariance with D, using finite-memory approximation and the Shao–Wu block argument where valid. Confirm whether the combined variance has a finite nonzero limit after L^{-1/2} normalization.
+
+The iid Rademacher process is a diagnostic example only, not an assumed candle/flag model. No model, estimator, bandwidth, lag cutoff or inference method is selected. Overall progress remains 80%.
