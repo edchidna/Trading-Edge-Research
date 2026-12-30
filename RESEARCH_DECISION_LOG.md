@@ -8439,3 +8439,27 @@ then for any deterministic uniform bias bound \(\sup_u\|d_n(u)\|=O(r_n)\),
 Use \(r_n=b_n\) for the general boundary-safe statement, \(r_n=b_n^2\) only under uniform exact first-moment cancellation, or \(r_n=b_n^2+b_n/m_n\) under the stated discrete-moment bound.
 
 **Decision/status:** accept the uniform deterministic mean-bias inequalities as conditional lemmas. They clarify that the interior second-order improvement is a property of the *actual normalized discrete weights and center set*, not merely of a symmetric kernel label. The covariance consequence is conditional on uniform-in-center control of \(q_n(u)\); pointwise stochastic bounds do not imply that supremum bound. No center grid, kernel, bandwidth, lag cutoff or estimator is selected. This does not close the center-grid Gaussian maximum, stochastic uniform centering, nondegenerate covariance, or DATA-01 boundary proof. No data, scripts, workflows, models or Pine code changed; progress remains 80%.
+
+
+## 2026-12-31 — Decision: retain deterministic uniform population-centering fallback
+
+The uniform covariance consequence above need not rely on a stochastic supremum bound for \(q_n(u)\) if the score rows are uniformly bounded. Recall
+\[
+q_n(u)=\frac{Y_0(u)'D_ar}{S_1},\qquad \|r\|_\infty=O(L_n^2/m_n),\qquad S_1\asymp m_n.
+\]
+If the square-root weights are uniformly bounded, have support on O(m_n) observations, and \(\sup_{u,i}\|F_i-\mu(u)\|\le C_F\), then directly
+\[
+\sup_{u\in\mathcal U_n}\|q_n(u)\|
+\le \frac{C_F}{S_1}\sum_i|a_i r_i|
+=O(L_n^2/m_n).
+\]
+This is deterministic and uniform over any admissible center set satisfying the common support, weight and lag-padding constants. It does not require a union bound, concentration inequality, or covariance envelope. It is generally weaker than the earlier pointwise stochastic order \(O_p(L_n^2m_n^{-3/2}+L_n^2b_n/m_n)\), so it is a robustness fallback rather than a replacement for that sharper result.
+
+Combining it with \(\sup_u|\gamma_n(u)|=O(L_n^2/m_n)\) and \(\sup_u\|d_n(u)\|=O(r_n)\) gives the fully uniform deterministic comparison
+\[
+\sup_u\|C_{\bar\mu_w(u)}-C_{\mu(u)}\|_{op}
+=O\{L_nr_n^2+(L_n^2/m_n)r_n+(L_n^2/m_n)r_n^2\}.
+\]
+For the general boundary-safe bias \(r_n=b_n\), this is \(O(L_nb_n^2+L_n^2b_n/m_n+L_n^2b_n^2/m_n)\); a sufficient vanishing condition is \(L_nb_n^2\to0\) and \(L_n^2b_n/m_n\to0\) (with \(b_n\to0\)). For an interior second-order bias, substitute \(r_n=b_n^2\) or \(b_n^2+b_n/m_n\) only when the corresponding discrete-moment assumptions hold uniformly.
+
+**Boundary of this refinement:** it controls the deterministic difference between the weighted local population mean and the frozen-center population mean. It does not bound the stochastic sample-mean error uniformly over centers, and it does not prove a uniform Gaussian approximation or center-grid maximum. The earlier sharper stochastic \(q_n(u)\) bound remains conditional on its covariance assumptions; the deterministic fallback is retained separately. No kernel, bandwidth, lag cutoff or estimator selected; no data, scripts, workflows, models or Pine code changed. Progress remains 80%.
