@@ -7856,3 +7856,23 @@ The second pairing vanishes by dominated convergence; the first converges to the
 **Limits:** covariance summability is not a CLT; the quadratic-form/block Gaussian approximation remains necessary. Multivariate cross-flag coordinates, nonconstant lag tapers, local triangular arrays, segment boundaries and uniform-center maxima remain open. GMC(4) is not deemed sufficient until its exact cumulant-summability implication is checked.
 
 **Next task:** verify the GMC(4)-to-three-index-cumulant-summability step from the primary theorem; extend the expansion to the finite multivariate cross-flag score; then insert the result into the local coefficient metric. No estimator, bandwidth, lag cutoff, model, bootstrap or implementation is selected. Progress remains 80%.
+
+
+## 2026-12-30 — Decision: GMC(4) closes stationary fourth-cumulant summability conditionally; extend covariance bound to joint flag vectors
+
+Shao and Wu (2007), Lemma A.1/A.2 and Remarks 3.1/4.2, verify that a stationary causal GMC(4) process has absolutely summable fourth-order cumulants over its three relative time indices. For bounded binary flags, the required moment conditions are automatic. GMC(4) also implies GMC(2), so autocovariances are absolutely summable. Therefore the preceding direct covariance-row and long-run-variance calculation is justified whenever the *entire stationary flag vector* has a joint causal GMC(4) representation.
+
+For a finite vector X_t, define lag-product coordinates \(Y_{t,L}^{ab}=L^{-1/2}\sum_{h=1}^{L}\{X_t^aX_{t-h}^b-E(\cdot)\}\). The mixed product covariance expands into a mixed fourth cumulant and two products of cross-autocovariances. Under joint fourth-cumulant summability and absolute summability of all cross-autocovariance sequences, the same summation argument gives a uniform covariance-row bound. For unit lag weights, the limiting covariance between coordinates (a,b) and (c,d) is
+\[
+\left(\sum_r\gamma_{ac}(r)\right)
+\left(\sum_r\gamma_{bd}(r)\right).
+\]
+The other pairing vanishes, and the cumulant contribution is O(1/L).
+
+**Decision:** use the full finite-vector quadratic-score covariance expansion as the stationary covariance framework. Do not separately require a predictable-component bracket proof for this stationary covariance gate. Require joint vector GMC(4), not marginal GMC assertions.
+
+**Unresolved:** actual wick-flag joint GMC(4) from common candle innovations; threshold-flip/anti-concentration and zero-range handling; growing-L Gaussian/block approximation; nonconstant lag tapers; local nonstationary covariance continuity; DATA-01-safe support; and uniform-center Gaussian maximum. This result is covariance control, not a CLT or simultaneous band.
+
+**Next task:** derive a joint threshold-flip coupling for the full flag vector from the underlying candle approximation, explicitly handling wick ratios near zero range. Then establish local covariance continuity on valid segment interiors. No formulas or conventions are selected, and no estimator, bandwidth, lag cutoff, bootstrap or implementation is authorized. Progress remains 80%.
+
+**Reference:** Shao and Wu (2007), *Asymptotic Spectral Theory for Nonlinear Time Series*, Annals of Statistics 35(4), 1773–1801, DOI 10.1214/009053606000001479, especially Remarks 3.1/4.2 and Appendix Lemmas A.1/A.2.
