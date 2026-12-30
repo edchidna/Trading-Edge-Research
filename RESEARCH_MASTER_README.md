@@ -13684,3 +13684,72 @@ The method also requires each segment used as a row to be long enough for the as
 - **Best route for a nonstationary local-window average:** relative CLT + multiplier bootstrap from Sections 8–9, if its practical centering condition can be justified; otherwise use the conservative smoothed-target result or descriptive estimates.
 
 **No target change is adopted.** The broad smoothed target is a candidate for comparison only. No bandwidth, kernel, segment, multiplier, confidence band or numerical interval is selected or computed. The governing PDF's requirement to keep the meaning of the measured quantity explicit is preserved.
+
+
+## 2026-12-31 — Smoothed-target suitability audit: correlation is a temporal-mixture correlation, not an average instantaneous correlation
+
+The Palm (2026) Chapter 10 application has now been checked directly in the full dissertation, including Sections 9.3 and 10.1 (PDF pp. 42–45).
+
+### 1. What is actually estimated
+
+For each coordinate \(r\), the estimator is
+\[
+\widehat\mu_{b,r}(s)=\frac{1}{nb}\sum_{i=1}^n
+K\!\left(\frac{i-sn}{nb}\right)F_{i,r},
+\quad
+\mu_{b,r}(s)=E[\widehat\mu_{b,r}(s)].
+\]
+The target is the kernel-smoothed time-varying mean. The bootstrap uses block multipliers and residuals \(F_{i,r}-\widehat\mu_{b,r}(i)\). The pointwise mean \(E[F_{i,r}]\) is not consistently estimable in general from one arbitrary non-stationary path.
+
+The dissertation's Corollary 10.1.1 gives a uniform relative CLT for the smoothed mean curve when K is a twice continuously differentiable probability density supported on [-1,1], fifth moments are uniformly bounded, and \(\sup_n\beta_n(k)\lesssim k^{-7}\). Corollary 10.1.2 gives conservative coverage if the multiplier variance contribution from smoothing drift diverges at some location. If that extra condition is unavailable, the general Proposition 9.3.2 offers a different route only when its bootstrap approximation condition (9.1), relative CLT, and uniform positive variance conditions hold. Proposition 9.3.1 identifies a sufficient mean-estimator MSE rate for ordinary bootstrap consistency; this is not automatic for arbitrary drifting means.
+
+### 2. The exact pairwise correlation estimand
+
+Suppose the same nonnegative kernel weights \(a_i(s)\) are used for all eight flags and sum exactly to one. Let
+\[
+p_{a,b}(s)=\sum_i a_i(s)E[J_{i,a}],\quad
+p_{b,b}(s)=\sum_i a_i(s)E[J_{i,b}],\quad
+m_{ab,b}(s)=\sum_i a_i(s)E[J_{i,a}J_{i,b}].
+\]
+The corresponding correlation
+\[
+\rho^{\rm mix}_{ab}(s)=
+\frac{m_{ab,b}(s)-p_{a,b}(s)p_{b,b}(s)}
+{\sqrt{p_{a,b}(s)(1-p_{a,b}(s))p_{b,b}(s)(1-p_{b,b}(s))}}
+\]
+is a valid correlation under the **temporal mixture distribution**: first draw a time index according to the kernel weights, then draw the flag vector from that time's distribution.
+
+It is not the kernel-weighted average of instantaneous correlations, nor the average instantaneous covariance normalized by average instantaneous variances. The mixture covariance decomposes as
+\[
+\operatorname{Cov}_{\rm mix}(J_a,J_b)
+=\sum_i a_i\operatorname{Cov}_i(J_a,J_b)
++\operatorname{Cov}_{a}\{p_a(i),p_b(i)\}.
+\]
+Thus it includes between-time co-movement of flag prevalences. Two flags whose conditional within-time covariance is zero can nevertheless have nonzero mixture correlation if their probabilities rise and fall together over the smoothing window. This is not a defect if the desired question is "which flags co-occur over this temporal regime?" It is a different and potentially misleading target if the intended question is "how strongly are the flags associated at a typical instant?"
+
+### 3. Probability normalization and support
+
+The published estimator writes the kernel sum with factor \(1/(nb)\). Near the sample boundaries, a compactly supported kernel may place mass outside the observed interval, so the weights need not sum to one. Directly using those unnormalized smoothed first and pairwise moments would not guarantee valid Bernoulli probabilities or Frechet constraints.
+
+For a correlation construction, define explicitly normalized nonnegative weights
+\[
+a_i(s)=\frac{K((i-sn)/(nb))}
+{\sum_{j\in\mathcal I_s}K((j-sn)/(nb))}
+\]
+on eligible observations \(\mathcal I_s\), with denominator positive and all indices inside one DATA-01 segment. Alternatively restrict s to an interior domain where full kernel support remains within the segment, then still normalize the finite-sample weights exactly. The normalized-weight version needs its own check against the theorem's weight-class conditions; it is not claimed to be covered verbatim by the printed corollary. Kernel support must never cross a DATA-01 integrity break. No padding, imputation, or segment pooling.
+
+With common nonnegative weights summing to one, the smoothed \((p_a,p_b,m_{ab})\) automatically obey the bivariate Bernoulli Frechet constraints, because they are convex mixtures of valid per-time moment triples. Pairwise mixture correlation is therefore well-defined whenever both smoothed marginal variances are positive.
+
+### 4. Eight-flag vector and simultaneous inference
+
+For the 36 coordinates (eight first moments and 28 pairwise product moments), the class of functions is finite. A finite-dimensional vector extension of the relative CLT is straightforward in principle, and a finite maximum over all 36 coordinates can be included in the process index. However, the published Corollary 10.1.1 is stated for a scalar process/function class and the bootstrap theorem must be invoked with the correct finite function class and multiplier conditions; do not claim a ready-made 36-vector result without writing out that specialization.
+
+The conservative Corollary 10.1.2 is scalar in its displayed statement. For 36 coordinates, a safe immediate construction is to allocate alpha across coordinates and segment-units and use a union bound, provided each coordinate's marginal conservative coverage theorem applies. A sharper joint maximum requires a verified finite-class specialization and quantile continuity/variance conditions. The pairwise three-moment set-image transformation can then be applied to the simultaneous moment intervals, preserving the temporal-mixture interpretation.
+
+### 5. Relevance to Trading Edge
+
+This smoothed mixture correlation may describe broad co-occurrence across a regime-sized window, but it should not be substituted for local pattern confirmation or used as a per-candle signal-strength measure. The extra between-time prevalence covariance can be substantial precisely when flag frequencies drift. For an indicator whose projections are anchored to a completed 4H candle, instantaneous or genuinely local association is likely the more relevant estimand; a broad mixture measure is better treated as a separate descriptive regime diagnostic.
+
+**Suitability result:** the smoothed-target method is mathematically coherent for a broad temporal-mixture correlation, but it does not solve the original local/instantaneous association problem. Keep it as a separate descriptive/regime-level candidate, not the leading inference route for the projection engine. Do not change the target without approval.
+
+No kernel, bandwidth, weights, alpha, bootstrap, intervals, estimates or data runs were selected/performed. No model, scripts, workflows or Pine code changed.
