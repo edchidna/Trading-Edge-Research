@@ -13627,3 +13627,60 @@ However, the practical bootstrap (Proposition 9.3.1) additionally requires an es
 4. **Piecewise-local inference:** still conditional on independently justified regime changes.
 
 Do not yet replace the preferred route. Before selecting the relative-bootstrap route, establish (i) a defensible uniform beta-mixing envelope for the actual score input, (ii) the exact 36 score definitions and local-window weights, (iii) whether the estimand may be \(\theta_{n,j}\) rather than a pointwise frozen moment, and (iv) the required time-varying mean-estimator MSE rate. If the mean-centering condition cannot be met, the bootstrap calibration is not justified. No estimates, multiplier draws, confidence intervals, data diagnostics or inference runs were performed.
+
+
+## 2026-12-31 — Relative-process bootstrap refinement: conservative bands for smoothed moments without estimating arbitrary pointwise means
+
+The same Palm (2026) dissertation contains a practical result that addresses the time-varying mean-estimation obstacle more directly than Proposition 9.3.1.
+
+### A. The fundamental distinction
+
+For a completely arbitrary non-stationary process, the individual means \(\mu(i)=E[X_i]\) cannot generally be estimated consistently from one observed path. The thesis gives an observational-equivalence argument: a stochastic zero-mean process cannot in general be distinguished from a deterministic sequence equal to its own time-varying mean. Therefore the ordinary plug-in multiplier bootstrap for the centered process cannot be assumed consistent merely because residuals have been formed.
+
+The thesis instead targets the **smoothed mean**
+\[
+\mu_b(i)=\frac{1}{nb}\sum_{j=1}^n K\!\left(\frac{j-i}{nb}\right)\mu(j),
+\qquad
+\widehat\mu_b(i)=\frac{1}{nb}\sum_{j=1}^n K\!\left(\frac{j-i}{nb}\right)X_j.
+\]
+This target is estimable for fixed b without assuming the pointwise mean curve is smooth: \(E[\widehat\mu_b(i)]=\mu_b(i)\) exactly. The bandwidth now defines the temporal scale of the estimand; it need not shrink to zero. A fixed b is a fixed fraction of the segment's time span, so it is a broad smoothed regime summary rather than a sharply local pointwise estimate.
+
+### B. Uniform relative CLT and conservative bootstrap result
+
+Palm (2026), Corollary 10.1.1, gives a uniform relative CLT for the kernel-smoothed mean curve when:
+- K is a twice continuously differentiable probability density supported on [-1,1];
+- the fifth absolute moments are uniformly bounded;
+- the triangular-array beta coefficients satisfy \(\sup_n\beta_n(k)\lesssim k^{-7}\).
+
+For bounded binary/moment scores, the moment condition is automatic. The polynomial mixing requirement is strong and remains unverified. A geometric beta envelope would imply it, but we must not assume one.
+
+The corresponding block-multiplier bootstrap uses the smoothed residual curve. Corollary 10.1.2 establishes asymptotic coverage at least \(1-\alpha\) for the smoothed mean if, in addition, the bootstrap variance contribution from the difference between smoothed and pointwise means diverges at at least one location:
+\[
+\overline\sigma_n^2(s)=
+\operatorname{Var}\!\left[
+\frac{1}{\sqrt n}\sum_i
+V_{n,i}K\!\left(\frac{i-sn}{nb}\right)
+\{\mu_b(i)-\mu(i)\}
+\right]\longrightarrow\infty.
+\]
+This is deliberately conservative: it uses the unresolved smoothing drift to inflate the bootstrap critical value rather than pretending to estimate the arbitrary pointwise mean. The result is not a guarantee of useful width; coverage may be very conservative. The condition is a theorem premise, not something established by observing a noisy finite sample.
+
+### C. Potential application to the 36 wick moments
+
+For each of the 36 bounded moment scores, the smoothed target can be defined coordinatewise. A finite vector extension follows by the multivariate relative-CLT argument; a simultaneous maximum over the finite 36 coordinates can be calibrated by the corresponding multiplier process, provided the joint weighted-process conditions and positive-variance/continuity requirements needed for quantile inference hold. For a finite family of DATA-01 segment/asset/partition units, an outer Bonferroni allocation can protect the family without asserting cross-segment independence.
+
+This route changes the estimand materially:
+- it estimates a kernel-smoothed average of time-varying moment expectations over a fixed fraction b of a segment;
+- its correlation target is the correlation formed from those smoothed first and pairwise moments;
+- it is **not** the pointwise instantaneous correlation curve and must not be described as such.
+
+The method also requires each segment used as a row to be long enough for the asymptotic sequence and the full kernel support to remain within that DATA-01 segment. Short segments are ineligible; they cannot be pooled across integrity breaks. If the analysis uses a fixed number of centres rather than a whole curve, the same smoothed-target interpretation applies.
+
+### D. Suitability relative to the other routes
+
+- **Best option if a broad smoothed-regime estimand is acceptable:** this conservative relative-process block-multiplier route. It avoids pointwise mean estimation and fixed covariance limits, but has strong mixing assumptions and may yield very wide bands.
+- **Best option if a genuinely local pointwise curve is required:** retain the centerwise Gaussian max/HAC route, conditional on local-law smoothness, pointwise bias control and HAC consistency.
+- **Best simple fallback:** fixed-grid scalar Bonferroni when marginal variance estimators are defensible.
+- **Best route for a nonstationary local-window average:** relative CLT + multiplier bootstrap from Sections 8–9, if its practical centering condition can be justified; otherwise use the conservative smoothed-target result or descriptive estimates.
+
+**No target change is adopted.** The broad smoothed target is a candidate for comparison only. No bandwidth, kernel, segment, multiplier, confidence band or numerical interval is selected or computed. The governing PDF's requirement to keep the meaning of the measured quantity explicit is preserved.
