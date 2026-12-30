@@ -10995,3 +10995,57 @@ A sharper result would need more than ordinary GMC of each flag coordinate. Poss
 These are alternative proof conditions, not assumptions currently accepted for the project. The exact eight wick flag definitions, their threshold-margin anti-concentration, and zero-range convention are still needed to verify the underlying flag GMC premise.
 
 **Conclusion:** the common-innovation decomposition yields an explicit L2 physical-dependence envelope, but the generic empirical-process metric grows O(L). This is the current bottleneck for using a general nonsmooth empirical-process theorem to control the maximum over local centers. The next step is to determine whether the O(L) metric is a genuine worst-case feature or a bound artifact by constructing a simple finite-dependence example and checking the lag-score covariance/maximum directly.
+
+
+## 2026-12-30 — Finite-dependence diagnostic: O(L) functional metric can coexist with an O(1) score variance
+
+### 1. Exact iid Rademacher example
+
+Let \(X_t\) be iid Rademacher variables (bounded, centered, and GMC with zero dependence after lag zero), and define
+\[
+S_{t,L}=\sum_{h=1}^{L}X_{t-h},\qquad
+Y_{t,L}=X_tS_{t,L}/\sqrt L.
+\]
+This is a special case of the normalized lag-product score with unit weights. Its functional-dependence coefficients are exact in order:
+\[
+\delta_{Y,2}(0;L)=O(1),\quad
+\delta_{Y,2}(j;L)=2/\sqrt L\ (1≤j≤L),\quad
+\delta_{Y,2}(j;L)=0\ (j>L).
+\]
+Consequently the generic tail metric \(V_L(Y)\) is Θ(L), matching the preceding upper bound. So the O(L) order is not merely a poor estimate of this particular dependence seminorm.
+
+Yet the score has much stronger structure:
+- \(Y_{t,L}\) is a martingale difference because X_t is independent of the past and mean zero;
+- \(E(Y_{t,L}^2)=1\);
+- \(\operatorname{Cov}(Y_{t,L},Y_{s,L})=0\) for every s≠t, since the later-time Rademacher factor has conditional mean zero.
+
+Its predictable variance is
+\[
+V_{t,L}=E(Y_{t,L}^2\mid\mathcal F_{t-1})=S_{t,L}^2/L.
+\]
+For 1≤k<L, the two length-L sums S_{t,L} and S_{t+k,L} share r=L-k Rademacher terms, giving the exact covariance
+\[
+\operatorname{Cov}(V_{t,L},V_{t+k,L})
+=\frac{2(L-k)(L-k-1)}{L^2},
+\]
+and it is zero for k≥L. Therefore the predictable-variance covariance row sum is O(L), and for m≫L,
+\[
+\operatorname{Var}\left(\sum_{t=1}^{m}V_{t,L}\right)=O(mL).
+\]
+For bounded deterministic local weights c_t, the same order holds when |c_t|≤C. The martingale Lindeberg condition is automatic if L=o(m), because \(|c_tY_{t,L}|≤C\sqrt L=o(\sqrt m)\).
+
+### 2. What the diagnostic establishes
+
+This example proves that a generic functional-dependence seminorm of order L does **not** imply that the lag score's covariance or predictable-bracket behavior is also order L in every relevant place. The seminorm sums absolute effects over all lagged coordinates and discards the martingale-difference cancellation. A direct quadratic-score/martingale argument can be substantially sharper.
+
+It does **not** prove the same cancellation for the project's threshold flags. For a general stationary binary flag, \(E(X_t\mid\mathcal F_{t-1})\) need not be zero, so the score need not be a martingale difference. The remaining challenge is to control its predictable component and the bracket of its martingale component without losing the lag-window cancellation.
+
+### 3. Revised next task
+
+For a general centered bounded causal flag, decompose
+\[
+X_tX_{t-h}-E(X_tX_{t-h})
+\]
+into its martingale projection at the latest innovation and its predictable remainder. Sum over h **before** taking norms. Determine whether the predictable remainder is negligible under GMC(4), or whether it contributes a second non-negligible Gaussian component with its own covariance summability. If the latter, derive its joint CLT with the martingale component. This is now the most direct way to improve on the generic O(L) empirical-process metric.
+
+The iid example is a diagnostic counterexample to using V_L alone as a sharp rate, not a selected model or assumption for the project. No data, estimator, bandwidth, lag cutoff or inference method is selected.
