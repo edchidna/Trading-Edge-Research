@@ -7956,3 +7956,21 @@ This is a conservative sufficient condition, not a necessary or optimal rate and
 Under uniform flag-vector GMC(4), the finite-memory L4 coupling can be O(ρ^{q/4}); the lag-score L2 truncation is then O(√Lρ^{q/4}), and the normalized local weighted statistic has the conservative triangle bound O(√(mL)ρ^{q/4}). A logarithmic q can suppress this term if the geometric constants are uniform. Actual flag GMC and the common innovation representation remain unverified.
 
 **Decision:** keep this as a conditional proof route. It provides an explicit, conservative block feasibility inequality but does not close the local CLT. Require the actual-array row bound, local freezing, nondegenerate variance, and uniform-center maximum separately. No bandwidth, lag cutoff, estimator or implementation is selected. Progress remains 80%.
+
+
+## 2026-12-30 — Decision: keep local freezing and centre-grid maximum as separate conditional proof gates
+
+For normalized local weights \(a_{n,t}(u)\) with bounded squared norm, decompose the difference between the actual local score and its frozen-at-u counterpart into a weight perturbation and a coupled-process perturbation. Under a uniform covariance-row/operator bound C for the actual score, the weight term has variance bounded by C times the squared \(\ell^2\) weight error. Therefore uniform \(\ell^2\) weight freezing o(1) is sufficient.
+
+The process term requires more than the previously established population covariance-continuity lemma. A sufficient additional condition is a uniform covariance-row bound for the *coupled score difference* \(D_{n,t,L}(u)=Y_{n,t,L}-\widetilde Y_{n,t,L}(u)\), of order
+\[
+\omega(\eta_n(b_n)),\qquad
+\omega(x)=x[1+\log(1/x)]^3,
+\]
+where eta is the maximum joint flag-vector flip probability over the local window. With bounded squared norm of normalized weights, this yields an L2 error O(\sqrt{\omega(\eta_n(b_n))}). This row bound must be derived from the common-innovation coupling and joint dependence envelope; it does not follow from a marginal flip probability or from a difference of population covariance matrices alone.
+
+**Decision:** require both uniform weight freezing and the coupled-difference covariance-row bound before claiming local statistic freezing. Keep DATA-01 support wholly inside a single valid integrity segment; centres whose lag/memory support crosses a missing slot, shortened row, or partition boundary are excluded.
+
+For a centre grid of size J_n, a separate sufficient route to a maximum limit requires a vector Gaussian approximation in maximum norm with error o_p(1/√log(J_n∨2)), uniform covariance approximation, nondegenerate coordinate variances, and Gaussian anti-concentration. A continuum result additionally requires a grid modulus. If the standardized kernel-indexed process has a proved derivative/increment scale O(1/b_n), a candidate mesh condition is (Δ_n/b_n)√log(J_n∨2)→0. This is conditional on the derivative bound and does not apply automatically at segment boundaries or with discontinuous kernels.
+
+**Decision:** do not infer a uniform-centre simultaneous band from fixed-centre CLTs or from Shao–Wu's stationary frequency maximum. Keep local freezing, vector maximum approximation, and grid interpolation as separate gates. No bandwidth, lag cutoff, kernel, grid, estimator, bootstrap, wick formula, zero-range convention, or implementation is selected. Progress remains 80%.
