@@ -7254,3 +7254,30 @@ for the fourth-order three-relative-index cumulant sum and the associated lag-pr
 **Limits:** this establishes a sufficient dependence-transfer bound, not the full local HAC stochastic rate, local bias, denominator/support behavior, or a uniform-in-u maximal theorem. No implementation decision is made. Overall research progress remains 80%.
 
 **References:** Dahlhaus, Richter and Wu (2019), *Towards a General Theory for Nonlinear Locally Stationary Processes*, Bernoulli 25(2), 1013–1044, DOI 10.3150/17-BEJ1011, Assumptions 2.1(S1) and 2.3; Shao and Wu (2007), *Asymptotic Spectral Theory for Nonlinear Time Series*, Annals of Statistics 35(4), 1773–1801, DOI 10.1214/009053606000001479, Lemma A.1.
+
+
+## 2026-12-30 — Decision: use a common-innovation locally stationary GMC route as the constructive dependence candidate
+
+**Decision recorded:** a published nonstationary GMC framework is available. Yang and Zhou (2022), Definitions 2.1–2.3, model the observed triangular array as \(X_i^{(N)}=G(i/N,\mathcal F_i)\), with a common iid innovation sequence, stochastic-Lipschitz time variation, and a physical-dependence coefficient uniform over rescaled time. Geometric decay of that coefficient is their locally stationary GMC condition. Under this representation, a uniform physical-dependence bound controls the observed time-varying process directly; it is not necessary to posit an unrelated actual-array envelope separately.
+
+**Conditional flag inheritance:** if the continuous candle-feature vector has uniform GMC(p), and every recovered flag margin has uniform anti-concentration exponent kappa, then the threshold-flip inequality yields a geometric flag physical-dependence rate:
+\[
+P(F_i(u)\ne F_i^{*(k)}(u))
+=O\!\left(\rho^{k p\kappa/(p+\kappa)}\right),
+\quad
+\delta_{4,F}(k)
+=O\!\left(\rho^{k p\kappa/[4(p+\kappa)]}\right).
+\]
+Finite threshold unions and same-candle binary products preserve geometric decay, subject to the margin and zero-range conditions. This is a conditional derivation, not a verified property of project candles.
+
+**Critical SLC distinction:** the same thresholding argument generally transfers linear time regularity of continuous margins only to fractional Hölder regularity of binary flags. In the p=4, kappa=1 illustration the L4 flag difference is order \(|u-s|^{1/5}\), not linear. Yang–Zhou's simultaneous spectral confidence-region theorem requires SLC(2) in addition to GMC(2), so it cannot be applied directly to threshold flags on the basis of GMC inheritance alone. Stronger margin conditions or a separate threshold-process theorem would be needed.
+
+**Model plausibility:** Yang and Zhou give time-varying threshold-AR examples under uniform contraction. Zhao (2015) gives a time-varying GARCH(1,1) example with continuous coefficients and a uniform contraction-type restriction. These establish that persistent volatility and geometric contraction can coexist in suitable models; they do not establish that BTC/ETH/BNB candle features satisfy those assumptions. Crypto-volatility studies reporting persistence are motivation for diagnostics, not proof of either GMC or its failure.
+
+**Integrity restriction:** no recursion, coupling, local window, or dependence estimate may bridge a DATA-01 missing/invalid-candle boundary. Any segment-specific initialization or piecewise-regime model requires separate justification.
+
+**No implementation decision:** no GARCH fit, empirical diagnostic, data run, model, parameter, flag formula, threshold, moment order, bandwidth, inference method, script, workflow, or Pine code is selected or changed. Overall research progress remains 80%.
+
+**Next task:** compare a direct local spectral-at-zero estimator with the growing-lag product-score HAC route, paying particular attention to the binary flag SLC failure. Also derive explicit sufficient moment/contraction conditions for time-varying GARCH-type recursions without fitting them to project data.
+
+**References:** Yang and Zhou (2022), *Spectral Inference under Complex Temporal Dynamics*, JASA 117(537), 133–155, DOI 10.1080/01621459.2020.1764365, Definitions 2.1–2.3, Examples 2.1–2.3, Theorems 4.1, 4.2 and 5.1. Zhao (2015), *Inference for Local Autocorrelations in Locally Stationary Models*, JBES 33(2), 296–306, DOI 10.1080/07350015.2014.948177, Assumption 1, Theorem 1 and time-varying GARCH example. Wu (2005), *Nonlinear system theory: Another look at dependence*, PNAS 102, 14150–14154, DOI 10.1073/pnas.0506715102.
