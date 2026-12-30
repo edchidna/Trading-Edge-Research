@@ -9425,3 +9425,59 @@ Do not weaken this to plain \(\sum_s\delta_4(s)<\infty\) on the basis of this re
 **Next proof task:** formulate the precise uniform local-approximation error needed to transfer the frozen-regime cumulant row bound to the observed nonstationary, segmented series, without allowing lag pairs to bridge integrity boundaries.
 
 **Reference:** Shao and Wu (2007), *Asymptotic Spectral Theory for Nonlinear Time Series*, Annals of Statistics 35(4), 1773–1801, DOI 10.1214/009053606000001479; GMC definition (3.1), Lemma A.1, Lemma A.2, and Theorem 3.1 discussion of fourth-order cumulant summability.
+
+
+## 2026-12-30 — Local approximation needed to transfer frozen-regime cumulant summability
+
+### 1. Relevant locally stationary framework
+
+Dahlhaus, Richter and Wu (2019), *Towards a General Theory for Nonlinear Locally Stationary Processes*, Bernoulli 25(2), 1013–1044, DOI 10.3150/17-BEJ1011, give a framework based on a triangular array \(X_{t,n}\) and frozen stationary approximations \(\widetilde X_t(u)\). Their Assumption 2.1(S1) requires, for some q and \(\alpha>0\), a uniform approximation
+\[
+\|X_{t,n}-\widetilde X_t(t/n)\|_q\le Cn^{-\alpha},
+\qquad
+\|\widetilde X_t(u)-\widetilde X_t(v)\|_q
+\le C|u-v|^\alpha.
+\]
+Their Assumption 2.3 separately controls functional dependence for the frozen approximation and/or the actual triangular array. They explicitly distinguish these because using only the frozen approximation introduces an approximation error. Their Proposition 2.5 establishes inheritance under suitable regular transformations and also discusses Hölder transformations. This provides the right framework, but does not by itself establish our required growing-lag covariance result.
+
+### 2. Binary flags make the local approximation requirement interpretable
+
+For binary variables F and \(\widetilde F\),
+\[
+\|F-\widetilde F\|_4^4
+=P(F\ne\widetilde F).
+\]
+Thus an S1-type L4 approximation for a marginal flag is exactly a bound on its coupling flip probability, raised to the fourth power. For a local window of rescaled half-width \(b_n/2\), and any fixed finite set of offsets \(|s|\le M\), the triangle inequality gives the candidate block bound
+\[
+\sup_{u}\sup_{t:|t/n-u|\le b_n/2}
+\max_{|s|\le M,j\le8}
+\|F_{t+s,n,j}-\widetilde F_{t+s,j}(u)\|_4
+\le C\{n^{-\alpha}+(b_n+M/n)^\alpha\}.
+\]
+The 28 same-candle binary products inherit this bound by the binary product inequality. This establishes finite-block closeness only if the stated L4 stationary approximation is actually justified for the eight threshold flags. Threshold indicators are discontinuous transformations; smoothness of the underlying price/candle process does not automatically imply the needed flip-probability rate. A density/anti-concentration or direct coupling argument at each flag boundary may be necessary. No value of alpha is selected.
+
+### 3. A precise sufficient condition for transferring the cumulant row bound
+
+The following is a transparent sufficient route, not yet a verified property of the project data.
+
+**(A) Uniform local block approximation.** For every fixed M, the coupled L4 block error above tends to zero uniformly over local centers u and anchors t in the interior of the local window.
+
+**(B) A common summable cumulant envelope.** For q=2,3,4, require constants \(C_q<\infty\) and \(0<\rho_q<1\), uniform in n, t, local center u and coordinate indices, such that the absolute q-th joint cumulants of the actual triangular array and its frozen approximations are bounded by
+\[
+C_q\rho_q^{\operatorname{range}(t_1,\ldots,t_q)/[q(q-1)]}.
+\]
+For q=2 the range is the single absolute time gap. This is a direct high-level envelope. A uniform GMC(4) condition on the nonstationary array is a possible primitive route, but extending the stationary Shao–Wu cumulant lemma to the time-varying array must be proved rather than assumed.
+
+**(C) Segment-safe local support.** Only tuples whose observations all lie in the same DATA-01-valid segment are included. The local anchor must be far enough inside that segment for every fixed finite offset block used in the approximation. No local approximation, lag pair, or cumulant tuple bridges a missing/invalid slot or a shortened-candle boundary.
+
+Under (A)–(C), boundedness makes each fixed-offset cumulant difference tend to zero uniformly. The common geometric envelope is summable over the two- and three-dimensional relative-lag lattices. A uniform dominated-convergence argument therefore yields convergence to zero of the total absolute cumulant-sum difference for each fixed coordinate tuple. In particular, because (h,k,r) maps one-to-one to the three relative offsets (−h,r,r−k), it yields the required uniform double-lag covariance row bound for the actual local score array, up to the separately handled pair-covariance and nonzero-mean terms. The fixed 36-dimensional coordinate set again requires only a finite maximum.
+
+This is deliberately stronger than the minimum row-bound condition: it provides a clear sufficient bridge from a local stationary approximation to the score-array covariance requirement. It still does not establish the HAC estimator's complete stochastic rate, local bias, denominator/support error, or a uniform-in-u maximal result.
+
+### 4. Research decision and next step
+
+**Decision:** use the Dahlhaus–Richter–Wu stationary-approximation framework as the candidate local-stationarity structure. Record (A) fixed-block L4 approximation, (B) a uniform summable cumulant envelope for orders 2–4, and (C) segment-safe support as explicit sufficient proof obligations. Do not claim that their general LLN/CLT results or transformation proposition already prove our local growing-lag HAC result. In particular, the discontinuous wick thresholds need direct anti-concentration/coupling justification, and the triangular-array cumulant envelope needs proof.
+
+**Next proof task:** determine whether a direct threshold-flip bound can be derived from a locally smooth underlying candle/price process with explicit anti-concentration assumptions, and identify what rate it supplies for the fixed-block approximation. Keep the result conditional; do not invent flag thresholds or assume candle distributions.
+
+**References:** Dahlhaus, Richter and Wu (2019), *Towards a General Theory for Nonlinear Locally Stationary Processes*, Bernoulli 25(2), 1013–1044, DOI 10.3150/17-BEJ1011; Assumptions 2.1(S1), 2.3(M1–M2), Proposition 2.5. Shao and Wu (2007), *Asymptotic Spectral Theory for Nonlinear Time Series*, Annals of Statistics 35(4), 1773–1801, DOI 10.1214/009053606000001479; Lemma A.1.
