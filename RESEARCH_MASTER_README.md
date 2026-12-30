@@ -9481,3 +9481,65 @@ This is deliberately stronger than the minimum row-bound condition: it provides 
 **Next proof task:** determine whether a direct threshold-flip bound can be derived from a locally smooth underlying candle/price process with explicit anti-concentration assumptions, and identify what rate it supplies for the fixed-block approximation. Keep the result conditional; do not invent flag thresholds or assume candle distributions.
 
 **References:** Dahlhaus, Richter and Wu (2019), *Towards a General Theory for Nonlinear Locally Stationary Processes*, Bernoulli 25(2), 1013–1044, DOI 10.3150/17-BEJ1011; Assumptions 2.1(S1), 2.3(M1–M2), Proposition 2.5. Shao and Wu (2007), *Asymptotic Spectral Theory for Nonlinear Time Series*, Annals of Statistics 35(4), 1773–1801, DOI 10.1214/009053606000001479; Lemma A.1.
+
+
+## 2026-12-30 — Conditional threshold-flip bound from anti-concentration and feature coupling
+
+### 1. A generic discontinuous-indicator inequality
+
+A wick flag need not be a continuous transformation to inherit a local approximation bound. Let the flag be
+\[
+F=\mathbf 1\{g(V)>c\},\qquad
+\widetilde F=\mathbf 1\{g(\widetilde V)>c\},
+\]
+where V is the actual underlying candle-feature vector and \(\widetilde V\) is its frozen-regime coupled approximation. For any x>0, a flip implies either the frozen threshold margin is within x of zero or the coupled feature perturbation exceeds x:
+\[
+P(F\ne\widetilde F)
+\le P(|g(\widetilde V)-c|\le x)
+ +P(|g(V)-g(\widetilde V)|>x).
+\]
+Assume uniformly over local time, regimes, and the finite set of flag boundaries:
+\[
+P(|g(\widetilde V)-c|\le x)\le A x^\kappa,
+\qquad
+E|g(V)-g(\widetilde V)|^p\le C\delta_n^p,
+\]
+for constants A,C, \(p>0\), \(\kappa>0\), and a coupling scale \(\delta_n\to0\). Markov's inequality gives
+\[
+P(F\ne\widetilde F)
+\le A x^\kappa+C\delta_n^p x^{-p}.
+\]
+Choosing x proportional to \(\delta_n^{p/(p+\kappa)}\) yields
+\[
+P(F\ne\widetilde F)
+=O\!\left(\delta_n^{p\kappa/(p+\kappa)}\right),
+\qquad
+\|F-\widetilde F\|_4
+=O\!\left(\delta_n^{p\kappa/[4(p+\kappa)]}\right),
+\]
+because the fourth power of the L4 norm of a binary difference is exactly its flip probability. This is an elementary sufficient bound; it is not a theorem about the unknown project flag definitions.
+
+For example, if the underlying margin perturbation has an L4 coupling bound (p=4) and the frozen margin has a uniformly bounded density near its threshold (kappa=1), the flip probability is at most order \(\delta_n^{4/5}\), and the binary L4 error is order \(\delta_n^{1/5}\). Here \(\delta_n\) denotes the L4 scale of the *margin* perturbation. If only the underlying vector has an L4 coupling bound and g is Lipschitz on its support, this same example applies with \(\delta_n\) the vector coupling scale. No density or exponent is assumed for the actual candles.
+
+### 2. Multiple comparisons and wick geometry
+
+A flag defined by a finite conjunction or disjunction of threshold comparisons can be treated with a union bound over its boundary margins. The finite number of comparisons and the eight marginal flags only change the constant, provided each margin has the same uniform anti-concentration and perturbation controls. The 28 same-candle binary products then inherit the resulting binary L4 approximation rate from
+\[
+|xy-x'y'|\le |x-x'|+|y-y'|.
+\]
+
+If a flag uses a ratio such as upper wick divided by candle range, its margin is not uniformly Lipschitz near zero range. One defensible route is to restrict the ratio argument to \(R=H-L\ge r_0>0\), establish a Lipschitz bound there, and separately control the excluded event \(P(R<r_0)\) uniformly. A second route is to formulate anti-concentration directly for the complete ratio margin while explicitly defining its zero-range convention. Neither route can be selected until the actual eight formulas and zero-range treatment are recovered. Any small-range probability term must be included in the final flip bound; it cannot be silently discarded.
+
+### 3. What this means for the local-stationarity condition
+
+If the underlying candle-feature vector admits a uniform frozen-regime coupling scale \(\delta_n\), and every actual flag boundary satisfies the uniform anti-concentration condition above, then the eight binary flags satisfy a fixed-block L4 approximation bound at the derived rate. A finite block of offsets follows by a finite union/Minkowski bound. The 28 binary products inherit the same order. This supplies the discontinuous-transformation step missing from the prior local-stationarity argument.
+
+The rate may be slow. In the illustrative p=4, kappa=1 case, a vector-level coupling rate \(\delta_n=O(n^{-\alpha})\) gives a flag L4 rate \(O(n^{-\alpha/5})\), not \(O(n^{-\alpha})\). The local-window displacement contributes its own term through the frozen-margin anti-concentration and feature smoothness; it must be added before deciding whether the error is negligible relative to the HAC stochastic and bias scales. This bound alone does not establish the uniform triangular-array cumulant envelope or the full HAC estimator rate.
+
+### 4. Research decision and next step
+
+**Decision:** record the anti-concentration/coupling inequality as a conditional sufficient route for the eight discontinuous binary flags. The project must eventually establish, for every actual flag boundary, (i) a uniform small-margin probability bound, (ii) a uniform coupling moment bound for the corresponding margin, and (iii) a valid treatment of small/zero candle range wherever a ratio is used. Do not assume a density, choose \(p\) or \(\kappa\), infer a rate for actual candles, or invent wick thresholds.
+
+**Next proof task:** translate the unknown wick-flag definitions into explicit margin functions and identify their singular sets (especially zero-range candles); then determine which margins admit a uniform anti-concentration bound. Until the definitions are recovered, this remains a general conditional result.
+
+**References:** Dahlhaus, Richter and Wu (2019), *Towards a General Theory for Nonlinear Locally Stationary Processes*, Bernoulli 25(2), 1013–1044, DOI 10.3150/17-BEJ1011, Assumption 2.1(S1), Assumption 2.3 and Proposition 2.5 (the smooth/Hölder transformation framework this indicator argument supplements); the threshold-flip inequality above is derived directly by a union bound and Markov's inequality.
