@@ -13424,3 +13424,39 @@ For a fixed, well-separated grid inside one valid segment:
 - **Piecewise-local inference** remains a separate structural choice for credible abrupt regimes and can be combined with either calibration method.
 
 No Gaussian draws, critical values, intervals, set optimizations, bootstrap, data diagnostics or estimates were run. No grid, segment family, alpha allocation or numerical tuning value was selected.
+
+
+## 2026-12-31 — Sharpening the moment-to-correlation map: independent pairwise feasible sets
+
+The earlier full 36-dimensional Bernoulli-feasible region is a valid outer construction, but it imposes unnecessary global feasibility across all eight flags when the reported targets are pairwise correlations. Each pairwise correlation depends only on the triple \((p_a,p_b,m_{ab})\). Simultaneous coverage of all 36 moment coordinates already guarantees simultaneous coverage of every such triple.
+
+For each pair \(a<b\), define the pair-specific feasible set
+\[
+\mathcal C_{ab,j}=
+\left\{(p,q,m):
+p\in I_{a,j},\ q\in I_{b,j},\ m\in I_{ab,j},\
+0\le p,q\le1,\
+\max(0,p+q-1)\le m\le\min(p,q)
+\right\}.
+\]
+Then define the pairwise correlation interval as the image bounds
+\[
+L_{ab,j}=\inf_{(p,q,m)\in\mathcal C_{ab,j}}
+\frac{m-pq}{\sqrt{p(1-p)q(1-q)}},\qquad
+U_{ab,j}=\sup_{(p,q,m)\in\mathcal C_{ab,j}}
+\frac{m-pq}{\sqrt{p(1-p)q(1-q)}}.
+\]
+Because the true bivariate Bernoulli distribution necessarily satisfies the Frechet bounds, the true correlation lies in this interval whenever its three simultaneous moment intervals cover. This argument does not require the 36 estimated intervals to intersect one globally feasible eight-variate moment vector.
+
+The optimization reduces further. For fixed \(p,q\), the correlation is strictly increasing in m, so the lower and upper extrema use
+\[
+m_-(p,q)=\max\{m_L,0,p+q-1\},\qquad
+m_+(p,q)=\min\{m_U,p,q\},
+\]
+over the feasible \((p,q)\) rectangle where \(m_-\le m_+\). Thus each endpoint is a two-dimensional constrained global optimization, not a 3-dimensional optimization. Use a numerically certified global bound/optimizer if this is ever implemented; an unverified local optimizer is not enough to claim the set endpoints.
+
+**Fail-closed policy is pair-specific:** if \(\mathcal C_{ab,j}\) is empty, mark that edge at that center unresolved and investigate interval/calculation validity; do not invalidate unrelated edges automatically. If the feasible set allows p or q to reach 0 or 1, the denominator may vanish; mark the correlation non-estimable unless a separately justified positive Bernoulli-variance floor excludes that boundary. Do not add continuity corrections or denominator floors.
+
+This pairwise construction is at least as targeted as the earlier full-vector set image and avoids rejecting an edge because unrelated moment intervals fail a global eight-variate compatibility test. It preserves simultaneous coverage across all edges because all 36 input moment intervals are covered on the same Bonferroni/Gaussian-max event.
+
+**Status:** accept the pairwise 3-moment feasible-set image as the preferred correlation mapping. The earlier full 36-dimensional feasible intersection is unnecessary for pairwise correlation targets. No numerical intervals or optimizations were computed; no grid, alpha, variance floor or numerical rule selected.
