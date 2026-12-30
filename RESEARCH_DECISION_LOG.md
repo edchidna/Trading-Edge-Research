@@ -8292,3 +8292,16 @@ O\!\left(b_n[1+\log(1/b_n)]
 \]
 
 **Decision:** this is the clearest conditional chain from a raw-state model to the score-row gate. The Dobrushin/TV assumptions establish mismatch contraction only; joint-pair beta mixing remains separate and must be proved for the chosen coupling. OHLC being a sufficient Markov state and the flags having finite fixed lookbacks are unverified. No formulas, model, data or code changed; progress remains 80%.
+
+
+## 2026-12-31 — Derive the local kernel perturbation from time-Lipschitz Markov stationarity
+
+If the raw sufficient state is Markov with time-varying kernel P_v satisfying uniform total-variation Lipschitz continuity,
+\[
+\sup_x\|P_v(x,\cdot)-P_u(x,\cdot)\|_{TV}\le C_P|v-u|,
+\]
+then on a local window \(|s/n-u|\le c b_n\), the actual/frozen transition discrepancy is O(b_n). Combined with frozen-kernel Dobrushin coefficient q<1 and maximal coupling, \(e_{s+1}\le q e_s+C b_n\).
+
+A burn-in \(m_n=\lceil\log(1/b_n)/|\log q|\rceil\) makes q^{m_n}≤b_n. Keeping that burn-in inside the local window requires \(m_n/(n b_n)\to0\), equivalently \(n b_n/\log(1/b_n)\to\infty\). This yields O(b_n) raw-state mismatch and, for fixed finite-window deterministic flags, O(b_n) flag mismatch.
+
+**Decision:** record the time-Lipschitz route as a conditional way to derive the kernel perturbation assumption. It requires a sufficient Markov raw state, uniform TV-Lipschitz kernels and uniform Dobrushin contraction; weaker Wasserstein/Lp smoothness does not provide exact equality for thresholded flags. Joint pair beta mixing remains separate and unverified. No bandwidth or model selected; no data/code changed. Progress remains 80%.
