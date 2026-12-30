@@ -12834,3 +12834,28 @@ For a max-type simultaneous band, full matrix positive definiteness may not be n
 ### 5. Current conclusion
 
 The pointwise stochastic variance order (O_p(sqrt{L/m})) is now conditionally derived from the geometric beta-mixing double-lag row bound. Together with the already-recorded bias and estimated-centering identities, this gives a complete conditional pointwise consistency route for the square-root-localized Bartlett candidate. It is not an unconditional project guarantee: the raw-state Markov representation, kernel contraction/closeness, exact wick flags and finite lookback, summable covariance-derivative condition, and relevant variance lower bound remain unverified. Uniform-in-center HAC consistency and a 36-coordinate simultaneous Gaussian approximation remain open. No estimator, kernel, bandwidth, lag cutoff, data run, model, script, workflow or Pine code was selected or changed; progress remains 80%.
+
+
+## 2026-12-31 — Conservative finite-grid extension of pointwise HAC consistency
+
+The pointwise variance calculation extends to a prespecified finite center set (mathcal U_n) of size (J_n), provided the geometric beta-mixing envelope, double-lag covariance-row constant, taper bounds, local covariance smoothness and DATA-01 padding conditions hold uniformly over all centers.
+
+For each center, the pointwise stochastic variance is (O(L_n/m_n)). A union bound over J_n centers gives
+[
+P!left(max_{uinmathcal U_n}
+|widehatOmega_{L_n}(u)-EwidehatOmega_{L_n}(u)|_{op}>xight)
+le rac{C J_nL_n}{m_nx^2},
+]
+for fixed p. Therefore
+[
+max_{uinmathcal U_n}
+|widehatOmega_{L_n}(u)-EwidehatOmega_{L_n}(u)|_{op}
+=O_p!left(sqrt{rac{J_nL_n}{m_n}}ight).
+]
+This is a deliberately conservative Chebyshev/union-bound result. It vanishes if (J_nL_n/m_n	o0). Combining with uniform bias bounds gives a finite-grid consistency statement only when the covariance-derivative and local-array approximation errors, overlap/truncation terms, and estimated-mean centering errors also vanish uniformly.
+
+This rate is not the logarithmic rate suggested by the finite-grid local-mean concentration lemma. The HAC estimator aggregates O(L_n) lag products, and the existing mean-process Bernstein argument does not automatically provide a maximal inequality for that growing-lag matrix process. A sharper (O_p(sqrt{L_nlog J_n/m_n})) result would require a direct concentration/maximal theorem for the HAC matrix estimator, with its lag-window dependence and estimated centering handled explicitly.
+
+No continuum conclusion follows. Extending from a finite grid to all centers still requires a stochastic modulus/equicontinuity bound for (umapstowidehatOmega_{L_n}(u)), uniform control of center-dependent support and normalization, and a boundary-safe grid approximation. No grid spacing or interpolation rule is selected.
+
+**Status:** accept (O_p(sqrt{J_nL_n/m_n})) as the conservative finite-grid stochastic fallback under uniform pointwise assumptions. A logarithmic finite-grid HAC rate and continuum-uniform HAC consistency remain open. No center grid, estimator, kernel, bandwidth, lag cutoff, data run, model, script, workflow or Pine code selected or changed; progress remains 80%.
