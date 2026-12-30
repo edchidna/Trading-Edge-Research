@@ -7647,3 +7647,37 @@ For local deterministic weights c_{m,t}(u), assume a uniform Lipschitz condition
 **Next task:** derive explicit local kernel normalization and support-boundary bounds, then establish uniform truncation and center-grid Gaussian approximation. Keep all segment windows DATA-01-safe. No implementation or research progress increase; overall progress remains 80%.
 
 **Reference:** Shao and Wu (2007), *Asymptotic Spectral Theory for Nonlinear Time Series*, Annals of Statistics 35(4), 1773–1801, DOI 10.1214/009053606000001479, Appendix A.2.
+
+
+## 2026-12-30 — Decision: fix lag-score normalization and use full-support segment-safe local kernels
+
+A normalization mismatch in the prior local-block notes is corrected. The normalized score \(Y_{t,L}=A_{t,L}/\sqrt L\), where A is the unnormalized lag-product sum, has block variance O(p), not O(pL). Equivalently A has block variance O(pL). Both conventions yield the same relative block/boundary rates, but absolute variances and standardization must not be mixed.
+
+For N grid points, rescaled bandwidth b and m=Nb, take a compactly supported Lipschitz K on [-1,1] with K≥0 and \(\mu_K=\int K>0\). At a center with full support inside one DATA-01-valid segment,
+\[
+S_N(u)=\sum_tK((t/N-u)/b)=m\mu_K+O(1)
+\]
+uniformly, by the bounded-variation Riemann-sum bound. Set \(c_{t,N}(u)=mK((t/N-u)/b)/S_N(u)\). Then c is uniformly bounded, its average is one, and \(|c_t-c_{t'}|≤C|t-t'|/m\).
+
+For \(\widehat\theta_L(u)=S_N(u)^{-1}\sum_tK((t/N-u)/b)A_{t,L}\), the standardized centered score is
+\[
+\sqrt{m/L}\{\widehat\theta_L-E\widehat\theta_L\}
+=m^{-1/2}\sum_tc_{t,N}(u)\{Y_{t,L}-EY_{t,L}\}.
+\]
+The candidate local variance factor is R(K)=\(\int K^2/(\int K)^2\) times the frozen-regime long-run variance of Y, conditional on a local CLT/covariance approximation.
+
+A center is admissible only if its entire kernel support plus lag extension remains in the same valid segment:
+\[
+[Nu-m-L,Nu+m+L]\subseteq[a_s,b_s].
+\]
+Thus a segment shorter than approximately 2m+2L has no admissible center. The minimum usable segment interior and center count must be specified; no pair/window/block may cross an invalid candle or missing slot.
+
+At most two partial large blocks meet the kernel-support endpoints. Under the uniform block-variance bound, their combined variance is O(p), relative O(p/m). Separating gaps contribute relative O(q/p) if their weighted block variance is O(q) and the truncated gaps are independent. The exact Shao–Wu separation condition is 2L+ell=o(q), where ell is the GMC truncation length.
+
+**Rate:** with \(\psi_m=m/(\log m)^3\), p≈\(\psi_m^{2/3}L^{1/3}\), q≈\(\psi_m^{1/3}L^{2/3}\), ell≈log m, the stationary block requirements and these boundary ratios are compatible under L→∞ and L=o(m/log³m).
+
+**Limits:** all block-variance, truncation, local covariance continuity and uniform-center approximation requirements remain open. Shao–Wu Theorem 3.2 is a frequency supremum for a stationary global estimator, not the needed local-time-center supremum. No kernel, bandwidth, lag cutoff or inference method is selected. Overall progress remains 80%.
+
+**Next task:** derive the uniform-in-u local covariance approximation and determine whether the growing-center maximum can be controlled by a discretization/entropy bound under the available local-stationarity and flag anti-concentration assumptions. Preserve the full-support DATA-01 segment restriction.
+
+**Reference:** Shao and Wu (2007), *Asymptotic Spectral Theory for Nonlinear Time Series*, Annals of Statistics 35(4), 1773–1801, DOI 10.1214/009053606000001479, Theorem 3.1 and Appendix A.2 (especially equations A.8–A.10).
