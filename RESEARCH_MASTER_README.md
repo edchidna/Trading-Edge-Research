@@ -10013,3 +10013,84 @@ Record a candidate sufficient route: a uniform martingale approximation with pre
 **Next proof task:** bound the martingale projection coefficients and predictable quadratic variation of the full lag-aggregated score under uniform GMC and bounded binary flags, tracking their dependence on L. Determine whether the required O(mL) variation and O(L) increment bounds follow, or whether a stronger dependence condition is needed. Keep the segment-interior domain explicit.
 
 **References:** Wu and Shao (2004), *Limit Theorems for Iterated Random Functions*, Journal of Applied Probability 41(2), 425–436, DOI 10.1239/jap/1082999076, Proposition 1 and Theorem 3. Yang and Zhou (2022), *Spectral Inference under Complex Temporal Dynamics*, JASA 117(537), 133–155, DOI 10.1080/01621459.2020.1764365, Theorem 5.1 as a comparison for time-uniform spectral concentration under its stronger regularity conditions. The grid and estimator-Lipschitz calculations here are conditional derivations.
+
+
+## 2026-12-30 — Martingale projections of lag-product scores: L2 growth is O(L), but Freedman control is not automatic
+
+### 1. Projection bound for one lag-product score
+
+Assume the binary flag vector is a causal Bernoulli shift with uniform physical-dependence coefficients
+\[
+\delta_2(j)=\max_a\|F_{t,a}-F_{t,a}^{*(t-j)}\|_2
+\le C\rho^j,\qquad 0<\rho<1.
+\]
+For
+\[
+Q_{t,h}^{ab}=F_{t,a}F_{t-h,b}
+-E(F_{t,a}F_{t-h,b}),
+\]
+let \(P_sX=E(X\mid\mathcal F_s)-E(X\mid\mathcal F_{s-1})\). Replacing innovation \(\epsilon_s\) by an independent copy and using the binary product inequality gives
+\[
+\|P_sQ_{t,h}^{ab}\|_2
+\le C\{\delta_2(t-s)+
+\mathbf1_{s\le t-h}\delta_2(t-h-s)\},
+\qquad s\le t,
+\]
+with the second term absent when s lies after t-h. Summing over s gives
+\[
+\sum_{s\le t}\|P_sQ_{t,h}^{ab}\|_2
+\le C\sum_{j\ge0}\delta_2(j)
++C\sum_{j\ge0}\delta_2(j)
+\le C',
+\]
+uniformly in h. This is a useful uniform projection bound for each individual lag score.
+
+### 2. Aggregate score growth
+
+For the Bartlett aggregate
+\[
+Y_{t,L}^{ab}=\sum_{h=0}^{L}w_hQ_{t,h}^{ab},
+\]
+the triangle inequality gives
+\[
+\sum_{s\le t}\|P_sY_{t,L}^{ab}\|_2=O(L).
+\]
+For a local weighted sum over m observations, the earlier cross-lag covariance row bound gives
+\[
+\operatorname{Var}\left(\sum_{t\in\text{window}}Y_{t,L}^{ab}\right)
+=O(mL).
+\]
+Equivalently, for the martingale projections of this complete sum, orthogonality gives total squared L2 norm O(mL). This matches the pointwise HAC variance scale.
+
+### 3. Why this still does not prove the uniform maximal inequality
+
+Freedman's inequality requires control of the martingale increments and predictable quadratic variation, not only their unconditional L2 norms. The physical-dependence L2 bound above does not give a deterministic bound \(|D_s|\le CL\), nor a high-probability bound on
+\[
+V_m=\sum_s E(D_s^2\mid\mathcal F_{s-1})
+\]
+at order mL. A bounded binary score does not by itself make its conditional projection sum uniformly bounded over all conditioning states. Thus it would be incorrect to infer the Bernstein inequality from GMC(2) plus the covariance row bound alone.
+
+A sufficient stronger route would establish, uniformly in local center and L:
+- a martingale approximation of the complete lag aggregate with increments bounded by CL (or a suitable conditional sub-exponential bound);
+- predictable quadratic variation \(V_m=O_p(mL)\) with tail control strong enough to survive the growing grid union bound;
+- a remainder negligible relative to \(\sqrt{mL\log M_N}\).
+
+Alternatively, a high-moment route needs bounds for orders growing with the grid entropy, with constants controlled as L grows. GMC(4) and the fixed fourth-order cumulant envelope are not sufficient by themselves to supply arbitrary-order concentration.
+
+### 4. A possible route through stochastic Dini continuity
+
+Wu and Shao (2004), Theorem 3, obtain a functional CLT for additive functionals of a stationary iterated-random-function process when the functional is stochastically Dini continuous:
+\[
+\int_0^1\Delta_g(x)\,\frac{dx}{x}<\infty.
+\]
+They explicitly note that threshold indicators can satisfy stochastic Dini continuity under suitable distributional regularity even though they are not Dini-continuous as ordinary functions. This is conceptually relevant to wick flags and supports the use of distribution-aware threshold conditions. However, their theorem is a stationary partial-sum FCLT for a fixed functional; it does not directly provide the growing-L local triangular-array Bernstein bound required here. The functional for the lag aggregate also changes with L, so its Dini constants must be tracked.
+
+### 5. Research decision and next task
+
+**Decision:** record the uniform-in-h L2 projection sum O(1) for an individual lag-product score and O(L) for the full lag aggregate. This is consistent with the O(mL) unconditional variance. Do not claim it yields Freedman concentration: conditional increment and predictable-variation control are separate requirements.
+
+The stochastic Dini result offers a plausible route for thresholded functionals, but its fixed-functional stationary FCLT does not close the growing-L, locally nonstationary maximal problem.
+
+**Next proof task:** determine whether the lag-aggregate functional \(g_L\) has a stochastic-Dini modulus uniform enough in L, using the recovered flag-margin anti-concentration and the geometric contraction rate. Track the Dini integral's dependence on L and test whether it can support a triangular-array maximal inequality or only a fixed-L FCLT.
+
+**References:** Wu and Shao (2004), *Limit Theorems for Iterated Random Functions*, Journal of Applied Probability 41(2), 425–436, DOI 10.1239/jap/1082999076, Theorem 3 and Proposition 1. Wu (2005), *Nonlinear system theory: Another look at dependence*, PNAS 102, 14150–14154, DOI 10.1073/pnas.0506715102.
