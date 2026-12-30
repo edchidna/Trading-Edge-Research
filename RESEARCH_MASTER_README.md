@@ -11739,3 +11739,42 @@ For a stationary causal process, Shao and Wu (2007), *Asymptotic spectral theory
 If established, this uniform joint-GMC route supplies the C4 bound in the previous triangular-array lemma. It does not establish the discrepancy covariance envelopes from wick flips unless the joint vector itself has the stated GMC(4) property. Thresholding may prevent candle-level contraction from transferring automatically to binary flags.
 
 **Decision:** pursue common-innovation joint GMC(4) as the route to discharge mixed-cumulant summability. Keep the uniform mixed-cumulant condition explicit until the time-varying coupling proof is completed. No wick formula, zero-range convention, estimator, bandwidth, lag cutoff or implementation is selected. No data or code was changed. Progress remains 80%.
+
+
+## 2026-12-30 — Threshold-transfer lemma for binary wick flags
+
+A common-innovation GMC proof for binary flags cannot simply pass through a discontinuous threshold map. A sufficient anti-concentration route can be stated without selecting the project's exact wick formula.
+
+Let a candle-geometry input be C, with a scalar ratio Q(C)=W(C)/R(C), where R(C)>0 and W,R are Lipschitz in the chosen normalized input norm, and |W(C)|≤R(C). A flag is F(C)=1{Q(C)>c}. For a coupled input C* with the same marginal law, suppose:
+- \(P(R(C)<r)\le Br^\nu\) uniformly;
+- \(P(|Q(C)-c|\le x, R(C)\ge r)\le Ax^\kappa\) uniformly;
+- \(\|C-C^*\|_p\le d\), uniformly, for some p>0.
+
+On the event R(C),R(C*)≥r, the ratio perturbation is bounded by \(|Q(C)-Q(C^*)|\le C_0\|C-C^*\|/r\). Therefore
+\[
+P(F(C)\ne F(C^*))
+\le 2Br^\nu+Ax^\kappa+
+C_1\left({d\over rx}\right)^p.
+\]
+Choosing \(r=x=d^{1/4}\) gives
+\[
+P(F(C)\ne F(C^*))
+\le C_2 d^\zeta,\qquad
+\zeta=\min\{\nu/4,\kappa/4,p/2\}>0.
+\]
+For a finite vector of flags, a union bound preserves a positive exponent. Since bounded binary differences satisfy \(\|F-F^*\|_4=P(F\ne F^*)^{1/4}\), geometric OHLC physical-dependence decay \(d_k=O(\rho^k)\) transfers to geometric flag GMC(4), with a possibly slower rate \(O(\rho^{\zeta k/4})\).
+
+The same inequality can control local freezing: if the normalized candle input difference between actual and frozen values is uniformly \(O(b_n)\) over the local window, and the small-range and threshold-margin conditions hold uniformly for those inputs, then
+\[
+\eta_n=\sup_tP(F_{n,t}\ne\widetilde F_{n,t}(u))
+=O(b_n^\zeta).
+\]
+Substitution into the coupled-score lemma gives the sufficient rate
+\[
+b_n^\zeta[1+\log(1/b_n)]^2+L_n^{-1}\to0.
+\]
+This only addresses the discrepancy component of local freezing; weight freezing, centre-grid approximation, and the remaining SCB conditions are separate.
+
+**Scope and caveats:** the bound assumes a normalized input norm in which W and R have the stated Lipschitz property. If the actual wick ratio, threshold, denominator or zero-range handling differs, the proof must be redone for that exact definition. Small-range and anti-concentration constants must be uniform in n,t,u and across all flag thresholds. A candle-level local approximation rate must also be established, not presumed. No project wick formula or zero-range convention is selected.
+
+**Decision:** retain this as the conditional route for (i) transferring common-innovation dependence to binary flags and (ii) deriving the local flip rate eta_n. The required small-range, threshold-margin, normalized-input and local-approximation conditions remain unverified. No estimator or implementation selected; no data or code changed. Progress remains 80%.
