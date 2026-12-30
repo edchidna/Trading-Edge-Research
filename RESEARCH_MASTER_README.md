@@ -10874,3 +10874,53 @@ The stationary/local-pointwise route is now separated from the uniform-band rout
 Next, determine whether the lag-product score array admits a uniform q>2 moment/maximal inequality under GMC(4+delta), with constants explicit in L, and whether those constants are compatible with the block rate L=o(m/log³m). If not, investigate a block multiplier/bootstrap calibration that directly resamples the maximum while preserving center dependence. Neither route is selected.
 
 **References:** Shao and Wu (2007), Theorem 3.2 and Appendix A.3; Phandoidaen and Richter (2020), *Empirical Process Theory for Locally Stationary Processes*, arXiv:2007.05737.
+
+
+## 2026-12-30 — Locally stationary empirical-process theory: close match, but growing lag class is outside the theorem as stated
+
+### 1. What Phandoidaen–Richter (2022) genuinely contributes
+
+Phandoidaen and Richter's *Empirical Process Theory for Nonsmooth Functions under Functional Dependence* (Electronic Journal of Statistics 16, 3385–3429, DOI 10.1214/22-EJS2023) is a closer local-kernel reference than the stationary frequency theorem. It explicitly treats localized empirical processes with kernel factor
+\[
+D_{f,n}(t/N)=b^{-1/2}K((t/N-v)/b),
+\]
+and proves a functional CLT over a function class for a **fixed local center v**. Its Theorem 2.8 combines finite-dimensional convergence and asymptotic tightness; Assumption 2.6(ii) gives the local-kernel covariance limit. Section 4 supplies finite-class maximal inequalities (Theorem 4.1/Corollary 4.2) and infinite-class chaining/equicontinuity (Theorem 4.3/Corollary 4.5).
+
+This directly supports the general strategy of treating a local kernel score as an empirical process and using a dependence-adapted entropy bound. It also explicitly accommodates nonsmooth function classes, provided the conditional-expectation classes satisfy the paper's regularity and moment assumptions.
+
+### 2. Three mismatches prevent direct citation as our theorem
+
+**(a) Growing lag functional.** Their representation writes \(f(z,u)=D_{f,n}(u)\bar f(z,u)\), with \(\bar f\) independent of n. Our normalized lag-product functional
+\[
+\bar f_L(z)=L^{-1/2}\sum_{|h|\le L}w_{h,L}
+\{z_0z_h-E(z_0z_h)\}
+\]
+changes with L=L_n. It is therefore a triangular function class, not the fixed \(\bar f\) class in their theorem. A triangular-class extension with uniform constants must be proved.
+
+**(b) Growing center index.** Their local case in Assumption 2.6(ii) localizes all functions around one fixed center v and identifies the limiting covariance using the frozen process at that v. It does not automatically give a supremum over a growing collection of centers v. To obtain our uniform band, v itself must be included in a function class with a verified joint entropy and covariance limit, or a separate Gaussian approximation for the center grid must be established.
+
+**(c) Dependence metric can grow with L.** A crude functional-dependence bound for the lag functional has per-coordinate sensitivity of order L^{-1/2} across the L lag coordinates. Its tail-sum dependence metric \(V_n(f)=\|f\|_{2,n}+\sum_k\min\{\|f\|_{2,n},D_n\Delta_L(k)\}\) can be O(L), even if the underlying flags have geometric GMC. Consequently, the paper's uniform bounded-V_n corollary cannot simply be invoked. A sharper grouped/covariance bound or a new theorem with explicit L-dependent entropy/dependence constants is needed.
+
+### 3. A concrete high-level extension target
+
+For a finite center grid \(\mathcal U_n\) with \(|\mathcal U_n|\asymp1/b\), and a fixed finite collection of score coordinates, seek a triangular-class maximal bound of the form
+\[
+\max_{u\in\mathcal U_n}|Z_m(u)|
+=O_p(\sqrt{\log(1/b)})
+\]
+and an increment bound compatible with the covariance metric
+\[
+\|Z_m(u)-Z_m(v)\|_2
+\le C\min\{1,|u-v|/b\}.
+\]
+A sufficient route would be a version of their finite-class maximal inequality with the actual L-dependent envelope, dependence tail, and class cardinality inserted explicitly, plus a chaining step for centers between grid points. The theorem's assumptions require, among other things, a submultiplicative dependence-tail bound and regular conditional-expectation classes; these must be checked for the quadratic lag score, not inferred from boundedness alone.
+
+The crude metric diameter O(L) would make the entropy integral scale like L√log(1/b), so it is not compatible with a uniform O_p(√log(1/b)) conclusion. The immediate technical task is to improve this L-dependence by grouping the lag terms before taking functional-dependence norms, or to accept a weaker explicit L-dependent maximum rate and test whether it still permits simultaneous bands.
+
+### 4. Status and next task
+
+**Finding:** a strong general empirical-process framework exists for locally stationary, nonsmooth, kernel-localized statistics. It closes the conceptual gap between pointwise local CLTs and functional tightness for fixed classes, but does not close our growing-L, growing-center problem as stated.
+
+**Next task:** calculate the exact functional-dependence coefficients of \(\bar f_L\) under geometric flag GMC, retaining the shared-endpoint grouping. Determine the best possible order of \(V_n(\bar f_L)\); then insert it into Phandoidaen–Richter's finite-class maximal inequality for \(|\mathcal U_n|\asymp1/b\). If the resulting rate is too large, formulate the weakest additional lag-product dependence condition needed. No maximal method is selected.
+
+**References:** Phandoidaen and Richter (2022), *Empirical Process Theory for Nonsmooth Functions under Functional Dependence*, EJS 16, 3385–3429, DOI 10.1214/22-EJS2023; Theorem 2.8, Assumption 2.6(ii), Theorems 4.1 and 4.3, Corollaries 4.2 and 4.5.
