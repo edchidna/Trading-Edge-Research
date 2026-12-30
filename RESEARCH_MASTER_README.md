@@ -11461,3 +11461,53 @@ Thus a logarithmic q_n can make this term vanish under uniform geometric constan
 **What this closes conditionally:** finite-memory truncation and retained-block Lindeberg can be handled with explicit conservative inequalities; combined with d_n≥L_n+q_n, d_n/p_n→0, and the actual-array covariance-row bound, the gap and block-independence steps are compatible when L_n(L_n+q_n)^2=o(m_n).
 
 **What remains open:** uniform actual-array row bound; uniform local freezing and kernel-weight approximation; nondegenerate block variance; multivariate Cramér–Wold covariance; and center-grid/chaining maximum. The last cannot be inferred from pointwise Lindeberg. This is not a selected bandwidth or lag cutoff. Overall progress remains 80%.
+
+
+## 2026-12-30 — Conditional local-freezing and centre-grid maximum obligations
+
+Write the normalized local score in equivalent weight notation as
+\[
+T_n(u)=\sum_{t\in I_n(u)}a_{n,t}(u)Y_{n,t,L_n},
+\qquad \sum_t a_{n,t}(u)^2=O(1),\quad \max_t|a_{n,t}(u)|=O(m_n^{-1/2}).
+\]
+This is only a proof notation; it does not select a kernel or estimator. Let \(\widetilde Y_{n,t,L}(u)\) denote the score built from the process frozen at centre u, coupled to the actual process through the same innovations, and let \(\widetilde a_{n,t}(u)\) be the corresponding frozen/local-constant weights.
+
+Decompose
+\[
+T_n(u)-\widetilde T_n(u)
+=\sum_t(a_{n,t}-\widetilde a_{n,t})Y_{n,t,L}
++\sum_t\widetilde a_{n,t}(Y_{n,t,L}-\widetilde Y_{n,t,L}).
+\]
+If the actual score has a uniform covariance-operator bound (equivalently, an absolute covariance-row sum bound) C, the weight term has variance at most
+\[
+C\sum_t|a_{n,t}-\widetilde a_{n,t}|^2.
+\]
+Thus uniform \(\ell^2\)-weight freezing error o(1) is sufficient for this term.
+
+For the process term, the earlier flag-flip probability and covariance-continuity result is not enough: covariance difference between two processes does not automatically bound the covariance of their coupled difference. A sufficient additional condition is a uniform covariance-row bound for the coupled score difference,
+\[
+\sup_t\sum_s\left|\operatorname{Cov}\{D_{n,t,L}(u),D_{n,s,L}(u)\}\right|
+\le C\,\omega(\eta_n(b_n)),
+\quad D_{n,t,L}=Y_{n,t,L}-\widetilde Y_{n,t,L},
+\]
+where \(\eta_n(b_n)\) is the maximum joint flag-vector flip probability over the local window and one may target
+\[
+\omega(x)=x[1+\log(1/x)]^3.
+\]
+Then the process term is O(\sqrt{\omega(\eta_n(b_n))}) in L2, uniformly in u, provided the normalized weights have bounded squared norm. This condition must be proved from a common-innovation coupling and joint dependence envelope; it is not implied merely by the marginal flip bound or by population covariance continuity. The generic wick-ratio bound supplies a candidate \(\eta_n(b_n)\), but its small-range, anti-concentration, and uniformity assumptions remain unverified.
+
+Consequently a sufficient local-freezing target is
+\[
+\sup_u\|a_n(u)-\widetilde a_n(u)\|_2=o(1),
+\qquad
+\eta_n(b_n)[1+\log(1/\eta_n(b_n))]^3=o(1),
+\]
+together with the coupled-difference covariance-row bound and the already-required actual-array row bound. DATA-01 segment boundaries must be handled by restricting each centre's entire lag and memory support to one valid segment; centres whose support crosses a gap, shortened row, or partition boundary are excluded rather than bridged.
+
+**Centre-grid maximum is a separate theorem.** Let \(\mathcal U_n\) be a grid of J_n admissible centres and let \(G_n(u)\) be the proposed standardized Gaussian limit on that grid. A sufficient route requires (i) a vector/block Gaussian approximation in maximum norm with error r_n=o_p(1/\sqrt{\log(J_n\vee2)}), so Gaussian anti-concentration can transfer the distribution of the maximum; (ii) a matching covariance approximation uniformly over all grid coordinates; and (iii) a grid-to-continuum modulus bound. For a differentiable kernel-indexed process whose standardized increment/derivative scale is uniformly O(1/b_n), a candidate sufficient mesh condition is
+\[
+(\Delta_n/b_n)\sqrt{\log(J_n\vee2)}\to0,
+\]
+where \(\Delta_n\) is the maximum centre-grid spacing. This mesh rate is conditional on proving the derivative/increment bound; it is not automatic for a discontinuous kernel, at segment edges, or for a process with unbounded standardized derivative. The Gaussian maximum also needs nondegenerate coordinate variances and an anti-concentration condition; strong approximation at each fixed centre is insufficient.
+
+The grid size, bandwidth, lag cutoff, and mesh are not selected. The local block feasibility condition \(L_n(L_n+q_n)^2=o(m_n)\) remains only one conditional gate. The proof still needs the coupled-difference row bound, uniform weight freezing, nondegenerate covariance, a vector maximum-norm Gaussian approximation, and a verified grid modulus. No wick formulas or zero-range convention have been supplied; no data, scripts, workflows, models, estimators, Pine code, or implementation were changed. Overall progress remains 80%.
