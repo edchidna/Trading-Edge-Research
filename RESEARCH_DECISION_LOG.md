@@ -8628,3 +8628,20 @@ Summing this envelope over h≤L_n gives O(b_n+\rho_*^{g_n}) uniformly in L_n. T
 **Variance lower bound remains unresolved.** Mixing and contraction do not imply positive long-run variance. Full-matrix inference requires a uniform positive lower bound on the Poisson-martingale innovation variance over unit score combinations (equivalently, on \(\lambda_{\min}\{\Omega(u)\}\)); marginal standardization requires positive lower bounds for each used diagonal entry. The actual 36 score definitions and state representation are unavailable, so neither condition is verified. A max-type method may need only marginal nondegeneracy, depending on its theorem.
 
 **Decision/status:** accept the two population smoothness/approximation results as conditional lemmas; retain score-specific variance nondegeneracy as a separate proof gate. Raw-state Markov sufficiency, block contraction, TV-Lipschitz kernels, wick definitions/lookback, burn-in/segment eligibility and positive innovation-variance conditions remain unverified for the project. No data, scripts, workflows, models, estimates, bootstrap, inference or Pine code changed; progress remains 80%.
+
+
+## 2026-12-31 — Refinement: Poisson non-coboundary criterion for score variance
+
+Under uniform geometric contraction, bounded centered frozen-state scores have a bounded Poisson solution \(g_u=\sum_{k\ge0}P_u^k(f-\pi_uf)\). The martingale difference \(D_t=g_u(S_t)-P_ug_u(S_{t-1})\) yields the decomposition
+\[
+f(S_{t-1})-\pi_uf=D_t+g_u(S_{t-1})-g_u(S_t),
+\]
+so the long-run covariance equals the martingale innovation covariance
+\[
+\Omega(u)=E_{\pi_u}\!\left[\operatorname{Var}_{P_u(S,\cdot)}\{g_u(S')\}\right].
+\]
+Thus a coordinate has positive long-run variance exactly when its Poisson solution has nonzero conditional innovation variance on a set of positive invariant probability. Full positive definiteness requires that no nonzero linear combination of score coordinates be a coboundary (zero Poisson-martingale innovation). This is the relevant innovation test; raw one-step score variance alone is not the criterion.
+
+The accepted summable covariance-Lipschitz envelope makes \(\Omega(u)\) continuous. On a compact inference domain, verifying pointwise positive definiteness at every u is therefore sufficient to obtain a uniform positive eigenvalue floor; the same applies to coordinatewise diagonal floors. Compactness does not prove pointwise positivity.
+
+**Decision/status:** accept the Poisson non-coboundary characterization and compact-domain implication as conditional refinements. The project's 36 score definitions and valid raw-state transition model remain unavailable, so no pointwise non-coboundary or variance-floor condition is verified. No data, scripts, workflows, models, estimates, inference, bootstrap or Pine code changed; progress remains 80%.
