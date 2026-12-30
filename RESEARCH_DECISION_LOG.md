@@ -7025,3 +7025,24 @@ For each of the eight flags, the project must recover or explicitly approve: (a)
 **Decision:** record a hard definition gap. Retain the conditional rate derivation as a reusable theorem-level calculation, but do not assign rates to the eight unknown flags or claim the Phandoidaen–Richter conditions are met. Next retrieve the original source of the eight definitions if it exists outside the current repository tree; otherwise present a clearly labelled proposed feature specification for explicit approval before any implementation or empirical testing.
 
 **Status:** no flag formula, threshold, representation, margin assumption, dependence exponent, estimator, bandwidth, centering method, data run, inference, script, workflow or Pine code was selected or changed. Research progress remains 80%.
+
+
+## 2026-12-30 — Historical conversation recovery: wick geometry is known, flag rules are not
+
+A targeted search of prior Trading Edge conversations found no approved eight-flag specification. It recovered only the generic OHLC decomposition:
+\[
+R_t=H_t-L_t,\quad
+U_t=H_t-\max(O_t,C_t),\quad
+D_t=\min(O_t,C_t)-L_t,\quad
+B_t=|C_t-O_t|.
+\]
+For positive-range candles, the corresponding normalized components are
+\[
+u_t=U_t/R_t,\quad d_t=D_t/R_t,\quad b_t=B_t/R_t,
+\qquad u_t+d_t+b_t=1.
+\]
+These are geometric identities, not the eight binary presence flags. The zero-range case remains unspecified and must not be silently handled with a tick-size floor or another denominator substitution.
+
+The same prior discussion mentioned illustrative code-level examples such as a range denominator floored at the minimum tick, close location \((C_t-L_t)/R_t\), and example close-location thresholds 0.60/0.40. Those examples were explicitly generic and unapproved; they do not define any of the eight flags and must not be promoted into the research specification. The historical architecture description of eight marginal wick probabilities plus 28 pairwise joint probabilities likewise supplies no exact event definitions.
+
+**Updated conclusion:** repository and conversation recovery agree: exact flag names, presence criteria, thresholds, candle indexing, zero-range policy, and reset rules remain unavailable. The geometric decomposition may be retained as a list of known identities only; it is not authorization to construct flags from them. The conditional dependence-rate derivation in the preceding section remains purely conditional. No new formula or handling rule is approved.
