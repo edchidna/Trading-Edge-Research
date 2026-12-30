@@ -10717,3 +10717,107 @@ This coefficient-freezing calculation is conditional on the required weighted bl
 5. DATA-01 segment boundaries create multiple local domains. The minimum usable interior width and number of complete blocks per segment must be explicit; no window crosses a hard boundary.
 
 **Rate conclusion:** the stationary Shao–Wu block construction is compatible with L=o(m/log^3 m) for bounded flags. The earlier martingale sufficient condition L=o(√m) is more restrictive but not needed if this quadratic-form route is proved. No rate is selected for implementation. The project's local-time and uniform-in-u proof remains open.
+
+
+## 2026-12-30 — Local kernel normalization and segment-safe boundary accounting
+
+### 1. Fix the score normalization before using block variances
+
+Use the unnormalized lag-product score
+\[
+A_{t,L}=\sum_{|h|\le L}w_{h,L}
+\{X_tX_{t+h}-E(X_tX_{t+h})\},
+\]
+and its normalized version \(Y_{t,L}=A_{t,L}/\sqrt L\). Under the stationary short-memory/cumulant conditions in the Shao–Wu quadratic-form argument, the intended variance orders are
+\[
+\operatorname{Var}\left(\sum_{t\in B}A_{t,L}\right)=O(|B|L),
+\qquad
+\operatorname{Var}\left(\sum_{t\in B}Y_{t,L}\right)=O(|B|).
+\]
+Earlier notes defined Y=A/√L but then assigned it block variance O(pL). That was a normalization mismatch. All subsequent local-weight calculations use Y and O(p), or equivalently A and O(pL); the relative rates are identical.
+
+### 2. Exact local kernel normalization
+
+Let N be the full segment time-grid length, b the rescaled-time bandwidth, m=Nb the effective local sample size, and u a center. Take a compactly supported Lipschitz kernel K on [-1,1], with K≥0 and
+\[
+\mu_K=\int_{-1}^{1}K(x)\,dx>0.
+\]
+For a center whose entire kernel support lies inside one DATA-01-valid segment, define
+\[
+K_{t,N}(u)=K\left(\frac{t/N-u}{b}\right),\qquad
+S_N(u)=\sum_{t\in\mathbb Z}K_{t,N}(u).
+\]
+The grid spacing in the kernel argument is 1/m. Since a compactly supported Lipschitz K has bounded variation, the uniform Riemann-sum bound is
+\[
+S_N(u)=m\mu_K+O(1),\qquad
+\sup_u\left|\frac{S_N(u)}{m}-\mu_K\right|=O(m^{-1}).
+\]
+Hence S_N(u) is bounded above and below by positive constants times m for all sufficiently large m, uniformly over full-support centers. Define bounded normalized coefficients
+\[
+c_{t,N}(u)=\frac{mK_{t,N}(u)}{S_N(u)}.
+\]
+Then \(\sup_{t,u}|c_{t,N}(u)|≤C\), \(m^{-1}\sum_t c_{t,N}(u)=1\), and
+\[
+|c_{t,N}(u)-c_{t',N}(u)|
+≤C|t-t'|/m.
+\]
+The local average is
+\[
+\widehat\theta_L(u)=S_N(u)^{-1}\sum_tK_{t,N}(u)A_{t,L}
+=\frac{\sqrt L}{m}\sum_tc_{t,N}(u)Y_{t,L}.
+\]
+Thus its natural standardized centered form is
+\[
+\sqrt{m/L}\{\widehat\theta_L(u)-E\widehat\theta_L(u)\}
+=\frac1{\sqrt m}\sum_tc_{t,N}(u)
+\{Y_{t,L}-EY_{t,L}\}.
+\]
+The effective variance factor from local smoothing is the usual
+\(R(K)=\int K^2/\mu_K^2\), multiplied by the frozen-regime long-run variance of Y, if the local CLT and covariance approximation hold. This is a target formula, not yet established for the nonstationary flag array.
+
+### 3. DATA-01 segment support and lag-endpoint safety
+
+For a valid segment with candle-index interval [a_s,b_s], a local center u is admissible only if the **entire kernel support plus the lag extension** lies inside that same segment:
+\[
+[Nu-m-L,\ Nu+m+L]\subseteq[a_s,b_s]
+\]
+(up to the appropriate integer ceiling/floor convention). This ensures every pair \((X_t,X_{t+h})\), |h|≤L, uses valid candles from one segment. No local window, lag pair, or block may cross a shortened/invalid candle or a missing slot.
+
+The segment has no admissible center unless its length exceeds approximately 2m+2L. The number of grid centers is approximately
+\[
+(b_s-a_s+1)-2m-2L+O(1).
+\]
+For an asymptotic uniform theorem over a segment collection, the minimum usable interior width and the number of admissible centers must be specified; it is not enough that the total dataset is long.
+
+### 4. Local support-boundary and block-gap errors
+
+The kernel support contains O(m) time indices. Under the normalized Y score, a complete large block of length p has variance O(p). At most two partial large blocks intersect the two support endpoints; if the same uniform block-variance bound holds for partial blocks, their combined variance is O(p), hence relative to the full local score variance O(m) their variance ratio is O(p/m). With the unnormalized A score the same ratio is O(pL)/(mL)=O(p/m).
+
+The separating gaps occupy a fraction O(q/p) of the support. If the variance bound O(q) holds uniformly for each weighted gap block and the GMC-truncated gap blocks are independent, their aggregate variance is O(mq/p), a relative O(q/p). The lag extension L and finite-memory truncation length ell require the gap to exceed the dependence range; Shao–Wu's exact condition is 2L+ell=o(q), not merely L+ell=o(q).
+
+These are conditional variance bounds. They do not follow solely from the Riemann-sum normalization: the vector/cross-product block variance bound and its uniformity over u and segment must still be proved.
+
+### 5. Corrected block-rate translation
+
+For the Shao–Wu construction,
+\[
+\psi_m=m/(\log m)^{2+\delta/8},\quad
+p\asymp\psi_m^{2/3}L^{1/3},\quad
+q\asymp\psi_m^{1/3}L^{2/3},\quad
+\ell\asymp\log m.
+\]
+With bounded flags choose fixed delta=8, so psi=m/(log m)^3. The requirements p,q→∞, q=o(p), 2L+ell=o(q), and p=o(m) are satisfied if
+\[
+L\to\infty,\qquad L=o\{m/(\log m)^3\}.
+\]
+The kernel normalization and boundary calculations add p/m→0 and q/p→0, already implied by these conditions. This is still only a candidate local-weight extension; it does not prove uniform-in-u Gaussian approximation.
+
+### 6. Remaining proof obligations
+
+1. Prove the O(p) variance bound for every fixed linear combination of the flag-vector lag-product coordinates, uniformly over local blocks and segment interiors. The stationary scalar Shao–Wu result plus polarization is a benchmark, not yet the local-array proof.
+2. Prove finite-memory truncation error uniformly over u and the admissible segment set after kernel weighting.
+3. Establish the covariance/long-run-variance approximation uniformly in u, including continuity in rescaled time and nondegeneracy.
+4. Establish a growing-center Gaussian approximation/maximal inequality. Theorem 3.2 of Shao–Wu controls a frequency supremum for a stationary global spectral estimator; it is not a time-center supremum for this locally weighted triangular array.
+5. Specify the minimum segment length/interior and how inference behaves when a segment has no admissible centers.
+
+**Status:** local normalization and boundary scaling are now explicit and internally consistent. The local CLT and uniform band remain unproved. No kernel, bandwidth, lag cutoff, model, data run, script, workflow or Pine code is selected.
