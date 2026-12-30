@@ -13303,3 +13303,41 @@ It does **not** remove the need for:
 - same-segment DATA-01 support and eligible local windows.
 
 **Updated provisional ranking:** use componentwise 36-moment Bonferroni rectangles plus Bernoulli-feasible correlation set images as the preferred implementation of Route 1. Keep the common-dependent-multiplier maximum as a possible less-conservative later refinement. Piecewise-local analysis remains conditional on independently justified regime changes and may be layered around either method. No grid, alpha allocation, interval, optimization, estimate, bootstrap, regime or numerical tuning value is selected or computed.
+
+
+## 2026-12-31 — Feasibility of undersmoothing and HAC lag growth under a Hölder-\(\kappa\) moment curve
+
+The fixed-grid moment-interval route needs both target bias to be negligible at the local-mean CLT scale and the local HAC diagonal estimator to be consistent. Under the same conditional Hölder assumptions, these rate requirements are not inherently contradictory.
+
+Let \(b_n=n^{-a}\), \(m_n=nb_n=n^{1-a}\), and suppose the local moment curve has Hölder bias \(O(b_n^\kappa)\), \(0<\kappa\le1\). For the pointwise local-mean CLT centered at the target, require
+\[
+\sqrt{m_n}\,b_n^\kappa\to0
+\quad\Longleftrightarrow\quad
+a>\frac{1}{1+2\kappa}.
+\]
+If the local-estimator theorem also requires \(n b_n^{1+\epsilon}\to\infty\), then
+\[
+a<\frac{1}{1+\epsilon}.
+\]
+The interval for a exists whenever \(\epsilon<2\kappa\). Thus the pointwise CLT's sample-size and undersmoothing requirements can coexist for a sufficiently small theorem exponent \(\epsilon\). This is an asymptotic feasibility result, not a selected bandwidth or proof that the actual flags satisfy the model.
+
+For the growing-lag Bartlett studentizer, take \(L_n=m_n^\lambda\). Under the Hölder-\(\kappa\) extension of the previously derived local covariance drift and estimated-mean correction, sufficient conditions include
+\[
+L_n\to\infty,\quad L_n/m_n\to0,\quad
+L_n b_n^{2\kappa}\to0,\quad
+L_n^2b_n^\kappa/m_n^{3/2}\to0.
+\]
+A nonempty range is obtained by choosing
+\[
+0<\lambda<
+\min\left\{
+1,\,
+\frac{2a\kappa}{1-a},\,
+\frac{a\kappa+\frac32(1-a)}{2(1-a)}
+\right\}.
+\]
+Then \(L_n\to\infty\), the pointwise HAC stochastic error \(\sqrt{L_n/m_n}\) vanishes, the \(1/L_n\) truncation bias vanishes, and the stated centering terms vanish. This only demonstrates compatibility of the sufficient asymptotic inequalities. It does not verify the Hölder-\(\kappa\) centering extension for the actual wick process, the raw-state mixing premises, or any finite-sample adequacy.
+
+**Scope:** fixed J and fixed target dimension are assumed. A growing center grid adds the finite-grid HAC maximal-rate condition and, for confidence coverage, a separate growing-tail approximation. DATA-01 segment lengths must themselves support the asymptotic sequence; one cannot substitute the total 62,360 valid candles for a short individual segment.
+
+**Decision/status:** accept the nonempty undersmoothing/lag-growth region as a conditional feasibility lemma. Do not select a, lambda, b_n, L_n, kernel or segment. The preferred 36-moment Bonferroni set-image route remains conditional on the actual score, pointwise CLT, target bias, HAC and variance premises. No data, estimates, inference, bootstrap, scripts, workflows, model or Pine code changed; progress remains 80%.
