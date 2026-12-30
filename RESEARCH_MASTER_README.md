@@ -12110,3 +12110,35 @@ The saved 577-line Trading Edge `Pasted text.txt` copy of the legacy V1.2 Pine s
 Prior-conversation retrieval also returned only the generic geometry identity \(R=H-L\), \(U=H-\max(O,C)\), \(D=\min(O,C)-L\), \(B=|C-O|\), and the explicit warning that illustrative 0.60/0.40 thresholds and a tick-size floor were examples, not approved flag rules.
 
 **Decision:** the currently accessible governing PDF, saved V1.2 source copies, five repository branches and retrieved prior conversation excerpts do not supply the eight exact wick flags. The research blocker is now specifically a missing user-authored flag specification or source attachment, not a missing derivation from the generic study-case principles. Do not substitute V1.2 close position, candle geometry, or illustrative thresholds. No data, scripts, workflows, models or Pine code changed. Progress remains 80%.
+
+
+## 2026-12-31 — Finite-window OHLC coupling can transfer mixing and flag agreement without threshold anti-concentration
+
+A more general conditional route avoids requiring the eight flags to form a finite-state Markov chain. Let the joint raw pair be
+\[
+W_{n,t}(u)=(C_{n,t},\widetilde C_{n,t}(u)),
+\]
+where C is the OHLC input vector. Suppose each flag is a deterministic causal finite-window map
+\[
+F_{j,n,t}=\phi_j(C_{n,t-r_j:t}),
+\qquad
+\widetilde F_{j,n,t}(u)=\phi_j(\widetilde C_{n,t-r_j:t}(u)),
+\]
+with fixed maximum lookback r_* = max_j r_j < infinity.
+
+**Mixing transfer.** The paired flag vector is a measurable finite-window transformation of W. Its past sigma-field is contained in the raw pair's past sigma-field, and its future sigma-field beginning k steps ahead is contained in the raw pair's future sigma-field beginning k-r_* steps ahead. Therefore, for k>r_*,
+\[
+\beta_F(k)\le\beta_W(k-r_*).
+\]
+Uniform geometric beta mixing of the joint raw actual/frozen OHLC pair thus implies uniform geometric beta mixing of the paired flag vector, with a finite lag shift. This does not follow from separate marginal mixing of actual and frozen OHLC.
+
+**Flip transfer.** If the actual and frozen OHLC inputs are exactly equal at every candle in a flag's finite input window, deterministic evaluation gives exactly equal flag outputs. Hence
+\[
+P(F_{j,n,t}\ne\widetilde F_{j,n,t})
+\le P\left(\bigcup_{s=t-r_j}^{t}
+\{C_{n,s}\ne\widetilde C_{n,s}(u)\}\right)
+\le (r_j+1)\epsilon_n
+\]
+whenever \(\sup_{n,u,s}P(C_{n,s}\ne\widetilde C_{n,s}(u))\le\epsilon_n\). Uniformly over a finite flag family, \(\eta_n\le(r_*+1)\epsilon_n\). No continuity of \(\phi_j\), threshold anti-concentration, or continuous OHLC density is needed.
+
+**Proof boundary:** this route requires a joint geometrically beta-mixing raw pair process and a coupling with a small *exact equality-mismatch probability* for raw OHLC inputs. A small numerical difference between candles is not enough for discontinuous threshold flags. It applies to deterministic fixed finite-window flags; recursive/infinite-memory flags require an explicit finite-dimensional state or a separate argument. The missing eight definitions prevent verification of r_*, whether each flag is finite-window, and the required raw coupling. The result is a conditional transfer lemma, not an established property of the project. No model, quantization, data or code changed. Progress remains 80%.
