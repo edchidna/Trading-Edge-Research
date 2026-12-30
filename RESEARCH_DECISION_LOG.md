@@ -8141,3 +8141,14 @@ e_t\le q^{m_n}e_{t-m_n}+Cb_n/(1-q).
 Thus if m_n→∞, eta_n=O(q^{m_n}+b_n); choosing a localization window with m_n proportional to n b_n and n b_n→∞ gives eta_n=O(b_n), assuming the kernel approximation is uniform throughout that window and the initial mismatch is bounded.
 
 **Decision:** retain this as a sufficient model-based route, not as an established property of the OHLC flags. The exact flag state must be Markov; raw OHLC is not naturally finite-state, and quantization could change the indicator. Uniform Dobrushin contraction may fail under persistence/regime changes. A separate uniform mixing condition for the joint coupled pair is still required for the beta-mixing score lemma; marginal Doeblin conditions alone are insufficient. No state quantization or model is selected, no data/code changed. Progress remains 80%.
+
+
+## 2026-12-30 — Minimum-state audit: do not select finite-state Markov model
+
+The available pasted V1.2 Pine source was searched for wick definitions and contains no upper/lower wick ratio flag. It contains a candle-range floor at mintick and a close-position calculation, neither of which defines the research wick flags. Exact output map, thresholds, zero-range behavior and lookback depth therefore remain unavailable; they must not be inferred from V1.2.
+
+General state requirement: a flag that depends on the most recent m candles requires the m-candle shift register, or a sufficient compression preserving both current flag outputs and the conditional law of future outputs. Rolling extrema need their expiry information (age/queue), not just the current extreme. A current-candle-only flag requires the OHLC vector as output-generating state, but that vector is Markov only if the sampled OHLC process is Markov; latent regime/volatility state may be necessary. Tick discreteness does not imply a small or uniformly contractive finite state space.
+
+**Correction:** the earlier coupling recursion e_(t+1) <= q e_t + C b_n requires q to contract disagreement under the actual chosen pair coupling and state metric. The frozen kernel's Dobrushin coefficient alone does not prove this recursion. The joint pair's beta mixing also needs a direct proof; a blanket Doeblin minorization on the pair space may be unsuitable for a maximal coupling with restricted support. No finite-state Markov route is selected.
+
+**Decision:** recover exact governing wick-flag definitions before specifying a minimum state or model. Keep direct joint-beta-mixing conditional; do not invent wick formulas or zero-range behavior. No data or code changed. Progress remains 80%.
