@@ -7930,3 +7930,14 @@ Their Theorem 3.2 controls a frequency supremum for the global stationary spectr
 **Correction:** the previously floated \(L=o(m/(\log m)^3)\) must remain an unsupported exploratory rate and is not attributed to Shao–Wu. Replacing their global n with effective local sample size m=Nb is not justified without deriving all local block, weight-freezing, and segment-boundary errors.
 
 **Decision:** carry forward the blocking architecture only. Require separate bounds for finite-memory truncation, gap deletion, segment-endpoint deletion, retained-block Lindeberg, local coefficient/weight freezing, and the final center-grid maximum. Do not select a lag-rate until those bounds are derived. No estimator, bandwidth, lag cutoff or implementation is selected.
+
+
+## 2026-12-30 — Decision: require five separate local-block error bounds before selecting a rate region
+
+For the abstract local weighted score \(T_n(u)=m_n^{-1/2}\sum_{t\in I_n(u)}c_{n,t}(u)Y_{t,L_n}\), finite-memory truncation to q_n innovations makes each lag-product score depend on an innovation interval of width at most L_n+q_n. Blocks separated by gaps d_n≥L_n+q_n are independent under the common-iid-innovation representation.
+
+The local proof is split into: (A) finite-memory truncation in L2 uniformly over centers/coordinates; (B) gap deletion, with variance O(|G_n|/m_n) under a uniform actual-array covariance-row bound, hence O(d_n/p_n) for regular blocks; (C) DATA-01 endpoint deletion, with variance O((L_n+q_n)/m_n) under the same row bound and segment-safe support; (D) a vector block Lindeberg/Lyapunov condition derived for the quadratic block sum itself; and (E) local law and kernel-weight freezing, uniformly in center.
+
+**Decision:** do not infer a common rate region until all five terms are bounded. The stationary Shao–Wu global rate cannot simply be transferred by replacing n with local effective size m_n. The covariance-row bound supports gap and endpoint variance estimates but does not prove memory truncation, block Lindeberg, local freezing, or center-grid maximal control.
+
+**Next task:** derive a usable higher-moment bound for the retained quadratic block sums under joint GMC(4) or a clearly stated stronger condition, and determine whether it can coexist with d_n≥L_n+q_n and d_n/p_n→0. Keep uniform-center maximum separate. No estimator, bandwidth, lag cutoff, bootstrap or implementation is selected. Progress remains 80%.
