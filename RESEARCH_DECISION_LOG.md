@@ -8099,3 +8099,25 @@ The threshold-transfer lemma requires uniform small-range and threshold-margin c
 A tick-aware margin envelope with resolution floor tau_n does not produce a vanishing flip rate unless tau_n tends to zero or the threshold-neighbourhood mass itself is controlled. Fixed exchange tick size does not provide that asymptotic automatically.
 
 **Decision:** do not assume a continuous OHLC density, no atom at the wick threshold, or no zero-range mass. Keep threshold-transfer conditions unverified. The next audit, if using this route, must inspect the exact wick definitions and valid zero-range/threshold-neighbourhood frequencies under the already approved read-only protocol, without choosing a zero-range convention. Prefer a direct flag-level dependence proof if the threshold assumptions fail. No data were inspected or changed in this step; no implementation selected. Progress remains 80%.
+
+
+## 2026-12-30 — Prefer direct joint beta-mixing for discrete wick flags
+
+A continuous-density threshold-transfer argument may fail for fixed-tick OHLC ratios and zero-range atoms. A sufficient alternative is uniform absolute regularity of the **joint actual/frozen bounded flag vector**:
+\[
+\beta_*(k)=\sup_{n,u,t}\beta(
+\sigma(V_{n,s}:s\le t),\sigma(V_{n,s}:s\ge t+k))
+\le C\rho^k.
+\]
+This must be proved for the joint pair under its intended coupling; separate mixing of the two marginals is insufficient.
+
+If bounded discrepancy coordinates satisfy \(P(\delta_{n,t}\ne0)\le\eta_n\), then boundedness gives both discrepancy-discrepancy and discrepancy-to-ordinary covariance envelopes \(C\min(\eta_n,\rho^{|k|})\). This improves the earlier Cauchy–Schwarz-only cross envelope O(sqrt(eta_n)) to O(eta_n). The two covariance pairings in the four-time expansion are consequently O(eta_n log(1/eta_n)) and O(eta_n² log²(1/eta_n)). Uniform geometric beta mixing also bounds the mixed fourth cumulant by C rho^s at the largest adjacent gap s; the number of anchored lag triples at that largest gap is O(s²), giving a uniform finite cumulant sum.
+
+The resulting conditional coupled-score row bound is
+\[
+O(\eta_n[1+\log(1/\eta_n)]
++\eta_n^2[1+\log(1/\eta_n)]^2+L^{-1})
+=O(\eta_n[1+\log(1/\eta_n)]+L^{-1}).
+\]
+
+**Decision:** prioritize this route over continuous anti-concentration if a defensible joint beta-mixing model can be established. A finite-state Markov chain with uniform Doeblin minorization is one possible sufficient model, not a selected model. This route is compatible with discrete ticks and zero-range atoms, but it does not derive the local flip rate eta_n. The common-innovation GMC route remains an alternative. Both assumptions are unverified; no data or code changed and no implementation selected. Progress remains 80%.
