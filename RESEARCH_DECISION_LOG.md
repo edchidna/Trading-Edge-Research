@@ -5136,3 +5136,66 @@ Datta and Du (2012) likewise provide consistent AM and ES HAC estimators for mis
 - Shao, X. (2010). “The Dependent Wild Bootstrap.” *Journal of the American Statistical Association*, 105(489), 218–235. DOI: https://doi.org/10.1198/jasa.2009.tm08744. In particular, distinguish Theorem 3.1 from Section 4, Theorems 4.1–4.2.
 - Rho, S.-H. and Vogelsang, T. J. (2019). “Heteroskedasticity Autocorrelation Robust Inference in Time Series Regressions with Missing Data.” *Econometric Theory*, 35(3), 601–629. DOI: https://doi.org/10.1017/S0266466618000117. Working-paper PDF: https://seunghwarho.github.io/docs/rho_vogelsang_missing.pdf.
 - Datta, D. D. and Du, W. (2012). “Nonparametric HAC Estimation for Time Series Data with Missing Observations.” Federal Reserve IFDP 1060: https://www.federalreserve.gov/econres/ifdp/nonparametric-hac-estimation-for-time-series-data-with-missing-observations.htm.
+
+
+## 2026-12-30 — finite-deletion asymptotic route for the six training exclusions (proposal only)
+
+### New candidate asymptotic framing
+
+The six invalid training timestamps are six isolated one-slot exclusions from a 5,752-slot calendar grid, not positive-length missing intervals. A potentially simpler framework is therefore worth examining before extending the non-random missing-interval fixed-b theory:
+
+- Let the full latent 4H-grid process be a stationary, weakly dependent vector process (X_t), with the eight binary wick indicators and the 28 pairwise products among them represented in a finite-dimensional moment vector.
+- Let (M_n) be the six excluded grid positions and (E_n={1,ldots,T_n}\setminus M_n) the observed eligible positions, with (|M_n|=q=6) fixed as (T_n\to\infty).
+- Define the empirical moments and correlations using only (E_n), as the current data protocol requires. The target is the full-grid stationary population moment/correlation parameter, not a claim that the six shortened candles themselves were valid full-duration observations.
+- This is an explicit asymptotic model for a finite number of deterministic omissions. It does not assume the six omissions are random or missing at random. It does assume a well-defined latent full-duration 4H process exists at every grid position, including the excluded positions, and that the six omissions remain a fixed finite count in the asymptotic sequence.
+
+### Finite-deletion equivalence: direct derivation
+
+For a bounded scalar/vector component (Z_t), compare the full-grid mean (ar Z_T=T^{-1}\sum_{t=1}^{T}Z_t) with the eligible-only mean (ar Z_{E}= (T-q)^{-1}\sum_{t\in E_n}Z_t). If (sup_t\|Z_t\|\le C), then uniformly over the locations of the (q) omissions,
+[
+\|\bar Z_E-\bar Z_T\|=O(q/T).
+]
+Consequently,
+[
+\sqrt T\,\|\bar Z_E-\bar Z_T\|=O(q/\sqrt T)\to0
+quad\text{for fixed }q.
+]
+The eight binary indicators and their pairwise products are bounded. If each marginal Bernoulli variance is bounded away from zero, the map from their first/second moments to the 28 Pearson correlations is smooth in a neighborhood of the population moments. The same (O(q/T)) equivalence therefore applies to the 28-vector of correlations by a first-order smooth-function argument.
+
+This means the six exclusions need not create a distinct first-order missing-interval limit under this particular fixed-(q) asymptotic sequence. Their actual calendar positions remain important for correct implementation and for finite-sample sensitivity, but not necessarily for the first-order population limit. This conclusion is conditional on the stated latent-process, boundedness, variance-separation and stationarity assumptions; it is not an empirical finding about the six shortened candles.
+
+### Candidate joint DWB route
+
+Shao (2010), Theorem 3.1, establishes regular-grid DWB distribution approximation for a scalar smooth function of a finite-dimensional sample mean under its mixing, moment, cumulant, kernel and bandwidth conditions. The paper separately says DWB can be implemented at arbitrary irregular time configurations, but its Section 4 lattice results are variance-estimator expansions rather than a general irregular-time distribution theorem. The finite-deletion argument above offers a possible bridge: compare the eligible-only statistic and its DWB perturbation with the corresponding full-grid latent-process versions, then use the regular-grid result.
+
+For the current 28 correlations, a candidate route is:
+
+1. Form a finite-dimensional vector (X_t) of the eight indicators and the 28 pairwise products. The correlation vector is a smooth 28-dimensional function (G(\bar X_T)) wherever all eight marginal variances are positive.
+2. Use one common dependent multiplier (W_t) for the entire vector at each UTC 4H timestamp, with the regular-grid DWB covariance (\operatorname{Cov}(W_t,W_s)=a((t-s)/\ell)). The same multiplier must act on all 28 influence coordinates to preserve cross-coordinate dependence.
+3. Establish joint conditional convergence of the 28-vector. A possible proof is Cramér–Wold: for every fixed (c\in\mathbb R^{28}), (c'G(\bar X_T)) is a scalar smooth function of the finite moment vector, so the scalar DWB theorem may be applied if its assumptions hold for that function. Because the dimension 28 is fixed, joint convergence plus the continuous mapping theorem would then cover the maximum of the 28 studentized coordinates. This step still requires a careful conditional Cramér–Wold argument; 28 separate marginal bootstrap checks alone are not enough.
+4. For the six omitted positions, couple the observed-time multiplier process to the full-grid process by using the same full-grid multiplier realization and omitting the six unavailable score contributions. With bounded influence coordinates and fixed (q), the omitted contribution to a root-(T) multiplier sum is (O_p(q/\sqrt T)). For a compact-support kernel with bandwidth \(\ell=o(T)\), the omitted rows/columns in the conditional covariance sum involve at most (O(q\ell)) grid pairs, giving a normalized difference of order (O(q\ell/T)) under bounded scores. These are proof targets to formalize, not a published theorem already established for this application.
+5. Construct the max statistic from the 28 centered bootstrap perturbations, each divided by its own nondegenerate conditional DWB standard error. Use the conditional distribution of the maximum absolute studentized coordinate to obtain one simultaneous critical value per partition. A common multiplier vector is essential; independent bootstrap draws per correlation would lose the joint dependence needed for the max critical value.
+
+### Conditions and failure gates still unresolved
+
+- **Latent full-grid interpretation:** the six source rows are shortened candles, not ordinary missing values. The finite-deletion argument requires a defensible latent full-duration 4H process at those grid positions. The shortened OHLC rows cannot simply be treated as valid observations or imputed. If the target is defined only on actually eligible candles rather than a latent full-grid population, the estimand must be stated differently.
+- **Stationarity / weak dependence:** the DWB theorem requires a stationary weakly dependent process and explicit mixing, moment and cumulant conditions. Binary indicators and their products satisfy bounded-moment requirements, but stationarity, mixing rates and the required cumulant summability have not been established for BTC/ETH/BNB/SOL wick geometry. Regime changes may invalidate a single stationary population parameter.
+- **Moment-map regularity:** all eight population Bernoulli variances must be bounded away from zero. Sample marginal variance near zero or a degenerate influence variance makes the affected partition INCOMPLETE; no continuity correction, pair deletion, or silent regularization is authorized.
+- **Joint covariance:** Cramér–Wold must establish the full 28-dimensional conditional bootstrap law, including possible singular covariance directions. The max mapping is continuous, but coordinate studentizers must be finite and strictly positive. A singular joint covariance is not automatically fatal; zero coordinate variances are.
+- **Bandwidth:** the regular-grid Theorem 3.1 condition is (\ell^{-1}+\ell/n^{\delta/(2+2\delta)}\to0), alongside the theorem's other assumptions. This is an asymptotic rate condition, not a finite-sample hard cap. No bandwidth selector or finite-sample value is chosen. The previous 48/96/192 elapsed-bar values remain sensitivity ideas only and are not automatically justified by the regular-grid theorem.
+- **Finite-sample bridge:** the (O(q/\sqrt T)) point-estimator bound and the proposed (O(q\ell/T)) covariance bound need a complete proof with the exact estimated influence functions, centering, studentization and multiplier construction. Their finite-sample accuracy at (T=5,752) has not been established.
+- **Multiplicity and graph decision:** only after valid within-partition max-statistic coverage is established could simultaneous intervals be used to mark edges whose correlations exclude zero. A cycle with an incompatible product of edge signs would reject the one-factor sign restriction; absence of such a cycle would not prove the one-factor model. The proposed 0.05/3 allocation remains a cross-partition union-bound proposal, not a substitute for within-partition joint validity.
+
+### Updated method ranking and decision
+
+1. **Regular-grid DWB plus a proved fixed-finite-deletion bridge:** now the leading theoretical route to investigate. It uses the regular-grid smooth-function distribution theorem rather than claiming that Shao's irregular-lattice variance expansions prove the required distribution result. Its latent full-grid estimand, stationary/mixing assumptions, finite-deletion bootstrap equivalence, joint 28-vector result, studentization and bandwidth remain unproved.
+2. **Irregular-time DWB under Shao Section 4:** still a useful implementation framework for actual timestamp distances, but the cited irregular-lattice theorems do not establish the required joint distribution approximation for this statistic.
+3. **AM fixed-b HAC:** remains a comparator, but its published non-random-missing results concern regression-Wald inference and missing-location configurations unlike six isolated finite exclusions. It is no longer the first route to pursue if the finite-deletion bridge can be proved.
+4. **Calendar-grid mask stationary bootstrap / within-run resampling:** remain unselected for the reasons recorded above.
+
+**Decision:** no inference method is selected or approved. Do not run a bootstrap, simulation, CI, p-value, fit candidate H, or change data/scripts/workflows/Pine. The next theory task is to formalize the finite-deletion coupling for the exact 28 influence coordinates and the joint max statistic, then assess whether the stationarity and weak-dependence assumptions are defensible for the asset data. If those assumptions cannot be defended, record the sign test as not inferentially executable on the current historical partitions.
+
+**References:**
+- Shao (2010), “The Dependent Wild Bootstrap,” JASA 105(489), 218–235, DOI https://doi.org/10.1198/jasa.2009.tm08744. Theorem 3.1 (regular-grid distribution approximation), especially lines discussing the smooth-function model and its assumptions; Section 4 is a separate irregular-lattice variance-estimator treatment.
+- Friedrich, Smeekes and Urbain (2020), “Autoregressive wild bootstrap inference for nonparametric trends,” working paper: https://cris.maastrichtuniversity.nl/ws/portalfiles/portal/53572520/Smeekes_2020_Autoregressive_wild_bootstrap_inference.pdf. This is a related dependent wild-bootstrap literature lead, not a direct theorem for the present correlation max test.
+- Hounyo (2023), “A Wild Bootstrap for Dependent Data,” Econometric Theory 39(2), 264–289, DOI https://doi.org/10.1017/S0266466621000487. Related smooth-function inference under near-epoch dependence and heterogeneity; not directly a missing-grid 28-coordinate max result.
