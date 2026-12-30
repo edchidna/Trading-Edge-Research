@@ -8463,3 +8463,41 @@ Combining it with \(\sup_u|\gamma_n(u)|=O(L_n^2/m_n)\) and \(\sup_u\|d_n(u)\|=O(
 For the general boundary-safe bias \(r_n=b_n\), this is \(O(L_nb_n^2+L_n^2b_n/m_n+L_n^2b_n^2/m_n)\); a sufficient vanishing condition is \(L_nb_n^2\to0\) and \(L_n^2b_n/m_n\to0\) (with \(b_n\to0\)). For an interior second-order bias, substitute \(r_n=b_n^2\) or \(b_n^2+b_n/m_n\) only when the corresponding discrete-moment assumptions hold uniformly.
 
 **Boundary of this refinement:** it controls the deterministic difference between the weighted local population mean and the frozen-center population mean. It does not bound the stochastic sample-mean error uniformly over centers, and it does not prove a uniform Gaussian approximation or center-grid maximum. The earlier sharper stochastic \(q_n(u)\) bound remains conditional on its covariance assumptions; the deterministic fallback is retained separately. No kernel, bandwidth, lag cutoff or estimator selected; no data, scripts, workflows, models or Pine code changed. Progress remains 80%.
+
+
+## 2026-12-31 — Decision: finite-grid stochastic centering bound is conditional
+
+For each admissible center u, define the weighted local sample mean and its weighted local population counterpart by
+\[
+\widehat g_n(u)=\sum_i p_{i,n}(u)F_i,\qquad
+\bar\mu_n(u)=\sum_i p_{i,n}(u)E(F_i),\qquad
+p_{i,n}(u)\ge0,\quad\sum_i p_{i,n}(u)=1.
+\]
+This section bounds only \(\widehat g_n(u)-\bar\mu_n(u)\); the deterministic difference \(\bar\mu_n(u)-\mu(u)\) is handled separately above.
+
+Let \(\mathcal U_n\) be a finite admissible center set of size \(J_n\), and let the score vector dimension be fixed at d (the result also allows bounded d_n by retaining it in the logarithm). Suppose uniformly in u and coordinate k that the centered weighted sum satisfies a Bernstein-type inequality
+\[
+P\left(\left|\sum_i p_{i,n}(u)\{F_{i,k}-E F_{i,k}\}\right|>x\right)
+\le 2\exp\left[-\frac{x^2}{2(V/m_n+B x/m_n)}\right],\quad x>0,
+\]
+for constants V,B independent of n,u,k. This is a direct concentration assumption for the actual weighted triangular-array score; it is stronger than a covariance-row bound and is not implied by GMC(4), beta mixing, or the previously derived pointwise variance order without additional blocking and tail arguments.
+
+A union bound over J_n centers and d coordinates gives
+\[
+\max_{u\in\mathcal U_n}\|\widehat g_n(u)-\bar\mu_n(u)\|_\infty
+=O_p\left(\sqrt{\frac{\log(2dJ_n)}{m_n}}+
+\frac{\log(2dJ_n)}{m_n}\right).
+\]
+For fixed d and \(\log J_n=o(m_n)\), this is the familiar leading rate \(O_p(\sqrt{\log J_n/m_n})\). It reduces to \(O_p(m_n^{-1/2})\) only when J_n is bounded (or when a sharper dependence/continuity argument replaces the union bound). The Euclidean norm has the same order for fixed d.
+
+**Continuum limitation:** if centers range over an interval rather than a finite grid, this result applies only to a chosen finite net. Extending it to all centers requires a stochastic modulus bound for \(u\mapsto\widehat g_n(u)-\bar\mu_n(u)\), plus control of the net approximation and any center-dependent support changes. A deterministic kernel derivative bound alone is insufficient unless the random weighted process is controlled with it. At DATA-01 segment edges, admissible centers must continue to use support wholly inside one valid segment; no interpolation may bridge a data-integrity boundary.
+
+Combining with the deterministic bias result gives, on the finite center set,
+\[
+\max_{u\in\mathcal U_n}\|\widehat g_n(u)-\mu(u)\|
+=O_p\left(\sqrt{\frac{\log(2dJ_n)}{m_n}}+
+\frac{\log(2dJ_n)}{m_n}+b_n\right),
+\]
+using the general Lipschitz mean-curve bound. Replace \(b_n\) by the previously qualified second-order discrete-moment rate only on center subsets where its assumptions hold uniformly.
+
+**Decision/status:** retain this as a conditional finite-grid lemma, not as an established property of the project score process. Require a proof of the uniform Bernstein premise from the eventual raw-OHLC/flag construction before using the rate in any simultaneous inference claim. It does not prove that premise for the project's unknown wick-flag process, derive it from the existing mixing/coupling assumptions, or establish continuum stochastic equicontinuity. No center grid, kernel, bandwidth, lag cutoff or estimator is selected. No data, scripts, workflows, models or Pine code changed; progress remains 80%.
