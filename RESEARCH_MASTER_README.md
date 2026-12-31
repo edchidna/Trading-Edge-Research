@@ -14263,3 +14263,41 @@ For the batch-means estimator, no ridge regularization is required for Gaussian-
 With fixed \(d\), consistent correlation estimation gives weak convergence of the plug-in Gaussian vector to the target Gaussian vector. The map \(x\mapsto\max_r|x_r|\) is continuous. If every marginal variance is positive, the maximum has a continuous distribution; at a regular quantile this gives consistency of the plug-in critical value. This justifies the fixed-dimensional covariance plug-in asymptotically, including singular correlation matrices. It does not provide a finite-sample coverage guarantee or address a growing number of coordinates/centres.
 
 **Conclusion:** singularity alone is not a reason to reject batch means or the Gaussian-max route. The genuine gate is uniformly non-degenerate marginal variance plus defensible pointwise vector CLT and local-bias control. Avoid inversion, arbitrary ridge, and post-hoc coordinate deletion. The variance floor and fail-closed policy remain unresolved.
+
+
+## Quantitative variance-floor route via transition-kernel minorization (2026-12-31)
+
+The Poisson non-coboundary criterion gives an exact positivity test, but a uniform inference domain needs a quantitative lower bound. A sufficient structural route is a uniform Doeblin minorization of the frozen transition kernel:
+\[
+P_u(s,A)\ge\varepsilon\nu_u(A)
+\quad\text{for every }s,u,A,
+\qquad \varepsilon>0.
+\]
+Write \(P_u(s,\cdot)=\varepsilon\nu_u+(1-\varepsilon)Q_{u,s}\). The mixture variance identity gives, for any scalar function \(h\),
+\[
+\operatorname{Var}_{P_u(s,\cdot)}h
+\ge\varepsilon\operatorname{Var}_{\nu_u}h.
+\]
+Apply this to \(h=c'g_u\), where \(g_u\) is the vector Poisson solution. Integrating over \(\pi_u\) yields the matrix inequality
+\[
+\Omega(u)
+=E_{\pi_u}[\operatorname{Var}_{P_u(S,\cdot)}g_u(S')]
+\succeq\varepsilon\operatorname{Cov}_{\nu_u}(g_u).
+\]
+Therefore:
+- a uniform lower bound \(\inf_u\lambda_{\min}\{\operatorname{Cov}_{\nu_u}(g_u)\}>0\) implies a full-matrix LRV floor \(\inf_u\lambda_{\min}\{\Omega(u)\}\ge\varepsilon c>0\);
+- coordinatewise inference only needs \(\inf_u\operatorname{Var}_{\nu_u}(g_{u,j})>0\) for each reported coordinate.
+
+This is a sufficient condition, not a necessary one. It is also stronger than the previously recorded Dobrushin block-contraction premise: block contraction controls forgetting and covariance decay, but does not by itself force a positive conditional innovation variance. A minorization bound without non-degenerate variation of the Poisson solution also does not suffice. The condition must concern \(g_u\), not merely the raw score \(f\).
+
+### Why observed flag prevalence cannot certify the floor
+
+For a binary flag with probability strictly between zero and one, its one-time variance is positive. Its long-run variance can nevertheless be zero if the centered flag is a coboundary. Likewise, a nonconstant product flag need not have positive LRV. Thus empirical frequencies, sample variance, pairwise co-occurrence, geometric mixing, and Dobrushin contraction alone do not certify the required LRV floor.
+
+A sample batch-means/HAC estimate being positive is also not a proof of a population lower bound; finite-sample noise can make a degenerate or near-degenerate coordinate appear positive. Conversely, a small estimate is not by itself proof of exact degeneracy. No post-hoc threshold can resolve this inferential distinction.
+
+### Project-specific consequence
+
+The exact eight flag definitions and the valid state transition model are still unavailable. Therefore neither the Poisson solutions nor their minorization-measure covariance can be evaluated. The minorization route is a useful theorem-level sufficient condition but is not presently verifiable for the market process. Keep the coordinatewise and full-matrix non-degeneracy gates separate; Gaussian max needs the former, whereas any full-matrix inverse/whitening method would need the latter.
+
+**Conclusion:** retain the Poisson non-coboundary condition as the exact positivity characterization and record uniform Doeblin minorization plus non-degenerate Poisson-solution variation as a stronger quantitative sufficient route. Do not infer variance positivity from flag prevalence, sample variance, mixing, or contraction alone. No variance threshold, score exclusion, fallback, model or estimator selected. No data, code, scripts, workflows, estimates, bootstrap, simulation or Pine code changed; progress remains 80%.
