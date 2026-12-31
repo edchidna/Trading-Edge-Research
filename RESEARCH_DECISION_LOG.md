@@ -9073,3 +9073,29 @@ No ridge is needed for this max calibration and can distort the estimated correl
 For fixed dimension, consistent correlation plug-in gives convergence of the Gaussian vector; continuity of the maximum map and the continuous distribution of the max when all marginal variances are positive give plug-in critical-value consistency at regular quantiles. This is asymptotic only, not finite-sample coverage and not a growing-dimension result.
 
 **Conclusion:** singularity does not disqualify batch means or Gaussian max. The material gate is non-degenerate marginal variances, alongside vector-CLT and local-bias validity. Avoid inversion, arbitrary ridge and post-hoc coordinate deletion. Variance floor and fail-closed policy remain unresolved. No estimator, threshold, fallback or implementation selected; no data, code, scripts, workflows, estimates, bootstrap, simulation, model or Pine code changed; progress remains 80%.
+
+
+## 2026-12-31 — Quantitative LRV floor via minorization and Poisson-solution variation
+
+A sufficient quantitative route to a uniform LRV floor is a uniform Doeblin minorization of the frozen kernel:
+\[
+P_u(s,A)\ge\varepsilon\nu_u(A),\qquad\varepsilon>0.
+\]
+Writing the kernel as a mixture \(\varepsilon\nu_u+(1-\varepsilon)Q_{u,s}\), the mixture variance identity gives
+\[
+\operatorname{Var}_{P_u(s,\cdot)}h
+\ge\varepsilon\operatorname{Var}_{\nu_u}h.
+\]
+For the vector Poisson solution \(g_u\), integrate this inequality under \(\pi_u\):
+\[
+\Omega(u)\succeq\varepsilon\operatorname{Cov}_{\nu_u}(g_u).
+\]
+Hence a uniform lower bound on the smallest eigenvalue of the latter covariance gives a full-matrix LRV floor; coordinatewise Gaussian-max standardization only needs uniform positive diagonal entries.
+
+This is sufficient, not necessary, and stronger than Dobrushin block contraction. Contraction gives dependence decay but does not force positive innovation variance. The lower bound concerns variation of the Poisson solution, not merely the raw score.
+
+A binary flag's prevalence strictly between zero and one implies positive one-time variance but not positive LRV: a centered score can be a Markov coboundary. Empirical frequency, sample variance, co-occurrence, geometric mixing, or a positive finite-sample HAC/batch-means estimate cannot certify a population LRV floor. A near-zero estimate likewise does not prove exact degeneracy.
+
+The exact flag definitions and valid state transition model remain unavailable, so neither Poisson solutions nor the minorization-measure covariance can be evaluated. Keep coordinatewise and full-matrix non-degeneracy distinct: Gaussian max needs the former; inversion/whitening needs the latter.
+
+**Conclusion:** retain the Poisson non-coboundary criterion as the exact positivity characterization and record uniform minorization plus Poisson-solution variation as a stronger quantitative sufficient route. Do not infer positivity from prevalence or sample estimates. No threshold, coordinate exclusion, fallback, model or estimator selected. No data, code, scripts, workflows, estimates, bootstrap, simulation or Pine code changed; progress remains 80%.
