@@ -9742,3 +9742,63 @@ A separate boundary-phase sensitivity check is needed if the result may depend o
 This identity explains exactly how a nested refinement changes the decomposition; it does not identify a uniquely correct temporal resolution, remove fine-scale prevalence drift, or turn the within-group term into a population covariance. It is an algebraic diagnostic for sensitivity, not a correction or inferential result.
 
 No group duration, group count, refinement schedule, boundary phase, minimum subgroup count, estimator, confidence procedure, threshold, or pass/fail rule is selected. The original eight wick-flag definitions and their common maximum lookback remain unresolved prerequisites. No data processed, no covariance values calculated, and no scripts, workflows, estimates, bootstrap, simulation, model, CSVs, or Pine code changed. Progress remains 80%.
+
+
+## 2026-12-31 — Boundary-phase sensitivity for non-nested chronological partitions
+
+The preceding nested-refinement identity does not directly compare shifted equal-duration partitions, because a shift generally makes the two partitions non-nested. A common-refinement construction gives an exact comparison without pretending that the shifted decompositions are nested.
+
+### Exact comparison through the common refinement
+
+Fix one unchanged aligned-pair set, one coordinate pair and signed lag, and one integrity segment/chronological partition. For any chronological grouping P, write
+\[
+\widehat c=W(P)+B(P),
+\]
+where W(P) is the pair-count-weighted within-group covariance and B(P) is the between-group covariance of group endpoint prevalences.
+
+For two arbitrary groupings P and Q, let R=P\wedge Q be their common refinement: its groups are the nonempty intersections of a P group and a Q group. R refines both P and Q. Applying the nested identity twice gives
+\[
+W(P)=W(R)+D(P,R),\quad B(R)=B(P)+D(P,R),
+\]
+\[
+W(Q)=W(R)+D(Q,R),\quad B(R)=B(Q)+D(Q,R).
+\]
+Therefore
+\[
+\boxed{B(P)-B(Q)=D(Q,R)-D(P,R)}
+\]
+and, because the full covariance is identical,
+\[
+\boxed{W(P)-W(Q)=-[B(P)-B(Q)]}.
+\]
+These are exact finite-sample identities. The common refinement is a mathematical comparison device; it need not be treated as a preferred or practically useful grouping resolution.
+
+### Equal-duration boundary-phase sensitivity
+
+If a future descriptive analysis specifies a group width of m candle slots within a contiguous eligible segment, define a set of phase offsets on the candle grid, from 0 through m-1. For each phase, assign every aligned pair to a group using the earlier endpoint timestamp and that phase's fixed boundaries. Retain partial groups at the segment/partition edges rather than dropping their pairs.
+
+The key comparison rule is that **the aligned-pair set must remain identical across phases**. Group boundaries may change; eligible observations may not. If an offset would otherwise cause pair loss, the implementation must retain the edge group or declare the comparison invalid rather than silently changing the sample.
+
+For each phase, coordinate pair, lag and segment/partition, retain:
+- the unchanged full-pair covariance \(\widehat c\);
+- signed W and B components;
+- every group's pair count and both endpoint prevalences;
+- the four binary pair counts;
+- the phase offset and exact group boundaries.
+
+Because W=c-B for every phase, the phase-to-phase range of W is exactly the negative of the range of B. Report the signed phase profile and its range; do not report both ranges as if they were independent sensitivity findings. Do not average the phase decompositions into a single “corrected” covariance.
+
+### Interpretation
+
+- Large phase sensitivity means the attribution between within-group association and prevalence co-drift depends materially on where the same-width boundaries are placed. It does not mean the full-pair covariance itself is unstable; that quantity is unchanged by construction.
+- Small phase sensitivity does not prove that all prevalence drift has been removed. Drift can occur within every grouping resolution.
+- The common-refinement identity explains the difference between any two phases exactly, but it does not identify which phase is scientifically correct.
+- Phase offsets are a finite set of deterministic boundary choices, not independent replications. Their spread is descriptive sensitivity, not a confidence interval or sampling distribution.
+- Keep the exercise separate for each coordinate pair and lag. Do not select phases or widths after inspecting which one produces the most favourable within-group term.
+- For irregular time gaps, shortened candles, or segment edges, preserve DATA-01 eligibility boundaries. Never let a group or aligned pair cross an integrity boundary.
+
+### Status and limits
+
+This supplies an exact comparison framework for non-nested boundary shifts and a disciplined future phase-sensitivity design. It does not choose m, any set of widths, an inference procedure, or a preferred phase. It cannot be executed until the original eight wick flags and common maximum lookback are recovered and the 36-coordinate sequence can be validly constructed.
+
+No data processed, no covariance values calculated, and no scripts, workflows, estimates, bootstrap, simulation, model, CSVs or Pine code changed. No grouping width, phase set, minimum subgroup count, threshold or pass/fail rule is approved. Progress remains 80%.
