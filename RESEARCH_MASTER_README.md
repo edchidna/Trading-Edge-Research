@@ -13875,3 +13875,65 @@ Its practical attractions are online O(1) updates and adaptation to changing var
 Therefore retain it as a secondary candidate for a separately approved smoothed-regime diagnostic. It does not displace centerwise Gaussian max + outer Bonferroni or fixed-grid scalar Bonferroni for the original local-association target.
 
 **Status:** theorem audit completed from arXiv v2. No score definitions, weight schedule, smoothing parameter, segment eligibility, alpha allocation or vector extension selected. No bootstrap, simulation, data analysis, scripts, workflows, models or Pine code executed/changed. Progress remains 80%.
+
+
+## Local pointwise inference audit — bounded finite-family scores and direct CLT route (2026-12-31)
+
+### Main finding
+
+A simpler pointwise route is available **conditionally**: for a predeclared finite set of centres and the fixed 36 bounded score coordinates, use scalar local CLTs plus an outer finite-family Bonferroni allocation. A joint 36-dimensional Gaussian approximation is not required for that conservative route. Boundedness removes high-moment/tail assumptions, but does not remove the need for a dependence condition, a positive limiting variance for non-degenerate studentized inference, or a valid variance estimator.
+
+### Direct literature support
+
+Truquet (2019), “Local stationarity and time-inhomogeneous Markov chains,” *Annals of Statistics* 47(4), 2023–2050, DOI 10.1214/18-AOS1739, gives a particularly relevant result:
+
+- Under its local-stationarity-for-(V)-norm and geometric beta-mixing assumptions, Proposition 4 establishes a CLT for global sums and a pointwise CLT for kernel-weighted local sums of block functions (f(u,X_{n,k-j+1},\ldots,X_{n,k})).
+- The local statistic is normalized by \(\sqrt{nb}\), with \(b\to0\) and \(nb\to\infty\); its limiting variance is \(\int K^2(v)\,dv\) times the frozen-process long-run variance \(\sum_{h\in\mathbb Z}\operatorname{Cov}(Z_0(u),Z_h(u))\).
+- The proposition requires a measurable block score with continuity in its time argument and a stated (V\)-growth bound. For a genuinely bounded score and a suitable bounded-state model, that growth bound is automatically satisfied. A time-invariant score map is continuous in (u) trivially; any time-varying threshold/normalization embedded in the score map would need its own continuity check.
+- The paper's contraction/Lipschitz framework supplies one sufficient route to local stationarity and uniform geometric mixing. It also discusses finite-state chains and binary time-series examples. It does **not** establish that raw OHLC/volume history or the project's eventual wick-score process obeys those assumptions.
+
+This is stronger and more directly aligned with the project's pointwise local-mean target than borrowing a generic iid or smooth-innovation theorem. It is still conditional on a defensible state/process representation and mixing/local-stationarity conditions. The theorem is pointwise, not a simultaneous confidence-band result.
+
+### What finite dimension does and does not simplify
+
+Let \(\mathcal J\) be a finite, predeclared set of centres and let \(d=36\). If every scalar coordinate-centre interval has asymptotically valid marginal coverage, Bonferroni over \(36|\mathcal J|\) intervals gives family-wise coverage without estimating cross-coordinate or cross-centre covariance. Dependence among all intervals is irrelevant to the union-bound guarantee. This is a conservative fallback and avoids a growing-dimension Gaussian approximation.
+
+The same argument can extend over a finite, predeclared set of assets, configurations, horizons or integrity segments only if that entire family is fixed in advance and the alpha allocation includes every reported inferential claim. It does not authorize post-selection of centres or cells followed by unadjusted reporting.
+
+Boundedness alone does not establish:
+- local stationarity or beta-mixing;
+- summability of the frozen-process autocovariances;
+- a positive long-run variance;
+- consistent estimation of that long-run variance;
+- local bias small relative to the \((nb)^{-1/2}\) standard error.
+
+### Studentization and long-run variance
+
+The CLT's limiting variance is a long-run variance (LRV). If it is unknown, a conventional studentized interval still needs a consistent LRV estimator or another valid variance calibration. Finite dimension removes the need for a full 36-by-36 covariance matrix under scalar Bonferroni; it does **not** remove the scalar LRV problem.
+
+The existing growing-lag Bartlett HAC candidate remains a viable estimator under its previously recorded conditions. It is not a logical requirement that the estimator be called HAC: a separately proved batch-means or block-based LRV estimator could serve instead. No such alternative is selected here. A bounded-score concentration bound could avoid LRV estimation only if a sufficiently strong, quantitatively known dependence envelope and constants were available; these are not currently established for the project.
+
+The existing Poisson-equation criterion remains relevant to non-degeneracy. For a scalar frozen score, positive LRV requires nonzero conditional innovation variance on a set of positive invariant probability. Constant flags or deterministic score relations can produce zero variance. A full-vector positive-definite covariance condition is unnecessary for scalar Bonferroni, but each reported scalar interval still needs a valid non-degenerate variance treatment.
+
+### Consequences for correlations
+
+For a pair of binary flags, correlation is a transformation of \(p_a\), \(p_b\), and \(m_{ab}\). Simultaneous scalar intervals for these three moments can be mapped to a conservative confidence region for the correlation, provided the admissible region is handled correctly and both marginal variances stay away from zero. If a flag probability approaches 0 or 1, the correlation denominator degenerates and the correlation may be undefined or unstable. Avoiding a delta method does not remove this denominator condition.
+
+### Practical research conclusion
+
+1. Keep pointwise local-mean CLT as the first inferential building block; use the Truquet Proposition 4 route as a concrete theorem template, not as an assumed model for the market data.
+2. Keep fixed-grid scalar Bonferroni as the simplest conservative simultaneous route if the finite centre/configuration family is declared before analysis.
+3. Retain centerwise Gaussian max + outer Bonferroni as a potentially sharper route only when its covariance estimation and joint approximation premises are established.
+4. Retain the existing Bartlett HAC candidate, but record that the real requirement is consistent scalar LRV estimation, not HAC specifically.
+5. Do not claim the score process is geometrically beta-mixing based on boundedness, candle integrity, or empirical diagnostics. Those are distinct facts.
+6. Do not choose a Markov state, flag formula, bandwidth, centre grid, mixing rate, HAC lag, variance floor or alpha allocation in this audit.
+
+### Unresolved gates
+
+- The wick flag definitions, thresholds, ATR/zero-range handling and precise block dependence order are still missing; therefore the score functions cannot yet be checked against the theorem's continuity/growth premises.
+- No valid stochastic state representation or uniform geometric beta-mixing/local-stationarity proof has been established for the actual crypto series.
+- The true local-centering bias rate must be matched to the selected smoother and score-mean regularity. Proposition 4's CLT is centered at the finite-sample expectation; replacing that expectation with the desired frozen/local target requires a separate bias argument.
+- LRV consistency remains a separate theorem obligation even after the CLT is obtained.
+- DATA-01 segment resets remain mandatory. Every local window and all dependence/variance-estimation support must stay inside one integrity segment; segmentwise claims require the predeclared family-wise allocation.
+
+**Status:** literature/theorem audit and conditional derivation only. No data, code, scripts, workflows, bootstrap, simulation, estimates, score definitions, bandwidths, centres, alpha allocation, models or Pine code changed. No methodology adopted or implementation authorized. Progress remains 80%.
