@@ -14406,3 +14406,62 @@ The comparison is not simply “polynomial beta versus no mixing”:
 All results still require bounded, precisely defined scores, valid deterministic local weights, uniformity over centers/segments, and a separate local smoothing-bias bound. A local polynomial or geometric mixing envelope must not be inferred from finite-memory score definitions alone. DATA-01 segment isolation remains mandatory.
 
 **Conclusion:** retain polynomial beta-block coupling as a conditional non-studentized route, with its explicit exponent-dependent penalty. Retain covariance-only Chebyshev as a separate fallback when the absolute covariance-row envelope is justified. Neither route is verified for the market score process, and neither is calibrated numerically. No exponent, mixing constant, block length, alpha, grid, bias bound, estimator or implementation selected. No data, code, scripts, workflows, estimates, bootstrap, simulation or Pine code changed; progress remains 80%.
+
+
+## Direct covariance-row bound from score-level physical dependence (2026-12-31)
+
+A useful route does not require a Markov state or beta-mixing envelope. It does require a causal representation driven by independent innovations, or an equivalent martingale-projection structure. Crucially, the dependence condition should be stated for the **actual bounded score coordinates**, not inferred from raw OHLC smoothness.
+
+Let \(Z_{n,t,r}=F_{n,t,r}-EF_{n,t,r}\), with fixed dimension d=36, be causal functions of an independent innovation sequence \((\epsilon_j)\). Let \(Z_{n,t,r}^{*(j)}\) replace only innovation \(\epsilon_j\) by an independent copy, and define the uniform score-level physical-dependence envelope
+\[
+\delta_r(k)=\sup_{n,t}\|Z_{n,t,r}-Z_{n,t,r}^{*(t-k)}\|_2,
+\qquad k\ge0,
+\]
+where causality makes the coefficient zero for future innovations. Suppose
+\[
+\sup_r\sum_{k=0}^{\infty}\delta_r(k)<\infty.
+\]
+Using the martingale projection \(\mathcal P_jX=E(X\mid\mathcal F_j)-E(X\mid\mathcal F_{j-1})\), the independent-innovation replacement inequality gives
+\[
+\|\mathcal P_{t-k}Z_{n,t,r}\|_2\le\delta_r(k).
+\]
+For s=t+h, h≥0, orthogonality of projections yields
+\[
+|\operatorname{Cov}(Z_{n,t,r},Z_{n,t+h,q})|
+\le\sum_{k=0}^{\infty}\delta_r(k)\delta_q(k+h).
+\]
+Therefore
+\[
+\sup_{n,t,r}\sum_{h\in\mathbb Z}\sum_{q=1}^{36}
+|\operatorname{Cov}(Z_{n,t,r},Z_{n,t+h,q})|
+\le C_d\left(\max_r\sum_{k\ge0}\delta_r(k)\right)^2<\infty,
+\]
+with fixed d and a finite constant accounting for positive/negative lags and coordinate pairs. This directly supplies the absolute covariance-row envelope used by the Chebyshev and batch-means/HAC arguments. It does not require beta mixing, a Markov representation, or a positive LRV floor.
+
+### Product coordinates inherit dependence control
+
+For binary flags A and B and coupled copies A*, B*,
+\[
+|AB-A^*B^*|\le|A-A^*|+|B-B^*|.
+\]
+By the L2 triangle inequality, the physical-dependence coefficient of a product coordinate is bounded by the sum of those of its two base flags. Thus if all eight base flag coefficients are uniformly summable, all 28 pairwise-product coordinates inherit summability. This is an important simplification, but it depends on the 8 base flags being exactly defined and their score-level dependence coefficients being controlled.
+
+### Why raw OHLC smoothness does not automatically give this result
+
+If a base flag is a threshold indicator \(I\{G(X_t)>c\}\), a small perturbation of X does not imply a small L2 perturbation of the flag. For a coupled raw state X and X*, for any η>0,
+\[
+P\{I(G(X)>c)\ne I(G(X^*)>c)\}
+\le P\{|G(X)-c|\le\eta\}
++P\{|G(X)-G(X^*)|>\eta\}.
+\]
+A useful rate therefore needs both:
+1. a threshold anti-concentration/margin bound controlling the first term uniformly near c; and
+2. a raw-state physical-dependence bound controlling the second term.
+
+If OHLC values are tick-discrete, the threshold statistic has atoms, or a flag is defined by exact inequalities/equalities, the margin term may fail to vanish. No smoothness or density assumption should be silently imposed. A direct bound on the flag-flip probability under innovation replacement avoids the raw-state margin derivation, but still needs proof or data-based validation under an approved protocol.
+
+### Scope and limitation
+
+The argument is valid for stationary or triangular-array causal Bernoulli shifts with independent innovations and the displayed uniform score-level coefficient envelope. It does not apply merely because candles are chronological or because each flag uses a finite lookback. It does not establish independent innovations for Binance OHLC, and the score definitions/lookbacks are still unavailable. If the actual market process has conditional heteroskedasticity, dependence in innovations, regime jumps, or DATA-01 segment resets, those features must be represented in the causal array and the coefficient bound must hold uniformly within each admissible segment. Do not extend dependence across integrity boundaries.
+
+**Conclusion:** add score-level physical dependence as a non-Markov route to the covariance-row envelope. It is potentially weaker than uniform beta mixing and directly sufficient for covariance-only Chebyshev and covariance-estimator consistency, but it still needs a causal independent-innovation representation and summable score-level replacement coefficients. Thresholded wick flags require special care; raw OHLC regularity alone is insufficient. No score definitions, innovation model, coefficients, constants, data, estimates, or implementation selected. No data, code, scripts, workflows, bootstrap, simulation or Pine code changed; progress remains 80%.
