@@ -9802,3 +9802,79 @@ Because W=c-B for every phase, the phase-to-phase range of W is exactly the nega
 This supplies an exact comparison framework for non-nested boundary shifts and a disciplined future phase-sensitivity design. It does not choose m, any set of widths, an inference procedure, or a preferred phase. It cannot be executed until the original eight wick flags and common maximum lookback are recovered and the 36-coordinate sequence can be validly constructed.
 
 No data processed, no covariance values calculated, and no scripts, workflows, estimates, bootstrap, simulation, model, CSVs or Pine code changed. No grouping width, phase set, minimum subgroup count, threshold or pass/fail rule is approved. Progress remains 80%.
+
+
+## 2026-12-31 — Vectorized exact decomposition and sufficient statistics for the 36-coordinate profile
+
+### Scope and indexing
+
+This extends the already-recorded scalar within-group/prevalence co-drift identity to the complete 36-coordinate vector. It is defined separately for each asset, DATA-01 integrity segment, chronological partition, signed lag, and fixed aligned-pair set. No observations may be pooled across those keys.
+
+For a fixed key, let the eligible aligned pairs be indexed by i=1,...,n. Let X_i in {0,1}^36 be the vector at the earlier endpoint and Y_i in {0,1}^36 the vector at the later endpoint. Coordinate ordering must remain frozen and explicit: the eight original base flags and the 28 specified pairwise-product coordinates. This section does not define, infer, or replace any of the eight flags.
+
+Define the full signed cross-covariance matrix, with earlier coordinates as rows and later coordinates as columns:
+
+C_hat = (1/n) sum_i (X_i - X_bar)(Y_i - Y_bar)'.
+
+If n=0, the matrix is unavailable, not a zero matrix. The same aligned pair membership is used for every matrix entry.
+
+### Exact matrix decomposition
+
+Partition the aligned pairs into G nonempty chronological groups, assigning each pair by its earlier-endpoint timestamp and keeping groups inside the same integrity segment and chronological partition. Let n_g be the number of aligned pairs in group g and w_g=n_g/n. Let X_bar_g and Y_bar_g be the two endpoint vector means within group g, and define:
+
+C_hat_g = (1/n_g) sum_{i in g} (X_i-X_bar_g)(Y_i-Y_bar_g)'.
+
+Then the exact 36 by 36 identity is:
+
+C_hat = W + B,
+
+W = sum_g w_g C_hat_g,
+
+B = sum_g w_g (X_bar_g-X_bar)(Y_bar_g-Y_bar)'.
+
+For every row r and column q, this is precisely the scalar decomposition already recorded: C_hat[r,q] = W[r,q] + B[r,q]. It holds simultaneously for all 1,296 ordered coordinate pairs. W records weighted within-group empirical association; B records between-group co-movement of endpoint prevalences. These are descriptive components for the observed aligned pairs, not automatically population covariance and not causal effects.
+
+The matrix identity preserves direction. In general C_hat need not be symmetric at nonzero lag: row r means the earlier endpoint coordinate and column q the later endpoint coordinate. At lag zero, X_i and Y_i are the same endpoint vector under the same pair convention, so the matrix is symmetric. For negative lags, compute or re-index with exactly matching eligibility; the algebraic reversal is C_hat(-k)=C_hat(k)' when the positive- and negative-lag pair sets correspond by reindexing. This transpose identity is not a stationarity or time-reversal assumption.
+
+### Sufficient statistics and exact binary pair counts
+
+For each group g, retain only:
+- n_g, the integer aligned-pair count;
+- S_X,g = sum_{i in g} X_i, a 36-vector of integer earlier-endpoint counts;
+- S_Y,g = sum_{i in g} Y_i, a 36-vector of integer later-endpoint counts;
+- S_XY,g = sum_{i in g} X_i Y_i', a 36 by 36 matrix of integer joint-one counts.
+
+These group-level sufficient statistics recover the group covariance without retaining 1,296 separate event-level pair streams:
+
+C_hat_g = S_XY,g/n_g - (S_X,g/n_g)(S_Y,g/n_g)'.
+
+They also reconstruct the full 2 by 2 binary table for every ordered coordinate pair (r,q):
+
+N_11 = S_XY,g[r,q];
+N_10 = S_X,g[r] - N_11;
+N_01 = S_Y,g[q] - N_11;
+N_00 = n_g - S_X,g[r] - S_Y,g[q] + N_11.
+
+Thus the four counts need not be stored redundantly if these integer sufficient statistics are preserved without lossy rounding. Convert to floating-point only when calculating means and covariances. Keep the same sufficient statistics for the whole aligned-pair set as well as each group, so the full-period matrix and decomposition can be independently reconstructed and checked.
+
+A required arithmetic check is that C_hat equals W+B entry by entry within the declared numerical tolerance. The integer counts and exact pair membership are the primary audit trail; the tolerance is a numerical verification detail, not a statistical threshold.
+
+### What must not be aggregated
+
+The decomposition is entrywise additive only while matrices remain signed. Absolute values are nonlinear:
+
+abs(C_hat[r,q]) is generally not equal to abs(W[r,q]) + abs(B[r,q]).
+
+Likewise, a row sum of absolute covariances, a matrix norm, or any other dependence summary cannot be split by simply adding the corresponding summaries of W and B. Retain C_hat, W, and B as signed matrices first. If later reporting computes absolute entries or row profiles, calculate them separately from each signed matrix and label them as separate summaries; do not describe them as an additive decomposition.
+
+Do not collapse the 36 coordinates into eight base flags before this calculation. Product coordinates remain explicit because product-product and base-product cross-covariances are not generally determined by pairwise base-flag covariances. Do not average matrix entries across lags, assets, integrity segments, chronological partitions, or groups before preserving the keyed matrices and pair counts. Any later aggregation would be a separate proposal requiring its own rationale and approval.
+
+### Computational implications and limits
+
+The sufficient-statistic method needs, per group, one count, two 36-element integer vectors, and one 36 by 36 integer cross-product matrix. It avoids storing each coordinate-pair stream separately and allows the 1,296 binary pair tables to be reconstructed from one consistent set of endpoint counts. The dimension is fixed at 36, but total runtime and storage still depend on the number of assets, segments, partitions, lags, windows, and groups. No performance benchmark has been run.
+
+The matrix extension does not resolve group-width or boundary-phase selection, small-group support, uncertainty estimation, lag truncation, nonstationary mean interpretation, or the impossibility of certifying an infinite covariance-row sum from finite history alone. It does not convert descriptive finite-history matrices into population covariance or establish alpha mixing. The original eight flag definitions and common maximum raw-data lookback remain prerequisites to constructing the 36-coordinate sequence.
+
+### Status
+
+This is an exact algebraic extension and a proposed compact audit representation. It selects no group count, duration, phase, lag cutoff, minimum pair count, pooling rule, uncertainty procedure, threshold, or pass/fail criterion. It is not authorization to process data or implement code. No data processed, no covariance values calculated, and no scripts, workflows, estimates, bootstrap, simulation, model, CSVs, or Pine code changed. Progress remains 80%.
