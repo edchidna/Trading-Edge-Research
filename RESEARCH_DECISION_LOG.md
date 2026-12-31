@@ -9121,3 +9121,27 @@ This route does not estimate or divide by an LRV, so it remains defined for zero
 Important distinction: mapping moment intervals \((p_a,p_b,m_{ab})\) to binary correlation still requires marginal Bernoulli variances bounded away from zero. Avoiding LRV studentization does not make an undefined/unstable correlation estimand well-defined.
 
 **Decision:** retain non-studentized bounded-moment rectangles as a conditional fallback if LRV positivity cannot be established. Keep scalar studentized Bonferroni and centrewise Gaussian max as potentially sharper conditional routes when their LRV premises hold. No route is selected or approved. No mixing constants, alpha, block length, bias bound, threshold, score exclusion, model or estimator selected. No data, code, scripts, workflows, estimates, bootstrap, simulation or Pine code changed; progress remains 80%.
+
+
+## 2026-12-31 — Polynomial beta mixing versus covariance-only moment rectangles
+
+For a uniform polynomial absolute-regularity envelope
+\[
+\beta_n(k)\le C_\beta(1+k)^{-a},\quad a>0,
+\]
+Berbee coupling of alternating blocks with length/separation q has total error of order
+\[
+(m_n/q)\beta_n(q)=O(m_nq^{-(a+1)}).
+\]
+For fixed coupling error budget, choose \(q_n\gtrsim(C_\beta m_n/\delta_c)^{1/(a+1)}\). The Bernstein part plus union bound over 36J center-coordinate pairs gives radius
+\[
+O\left(\sqrt{\ell_n/m_n}+m_n^{-a/(a+1)}\ell_n\right),
+\quad \ell_n=\log(72J_n/\delta_s),
+\]
+with coupling and tail error budgets separately allocated. The common score sequence is coupled once; all center-weight functionals are evaluated on the same coupled blocks, so the coupling remainder need not be multiplied by J.
+
+For fixed J, the second term is smaller than root-m only if a>1; at a=1 it incurs a logarithmic penalty, and for 0<a<1 it is polynomially slower. For growing J, a sufficient condition for the second term to be negligible is \(\ell_n=o(m_n^{(a-1)/(a+1)})\), possible only for a>1.
+
+Separately, if the uniform absolute covariance-row envelope is available, Chebyshev and a union bound give radius \(O(\sqrt{36J_n/(m_n\delta)})\), with no beta coupling and no LRV floor. This grows as \(\sqrt J\), rather than \(\sqrt{\log J}\), but remains root-m for fixed J. For bounded scores, polynomial beta with a>1 implies summable covariance tails and can often supply the covariance-row condition. For a≤1, polynomial beta alone does not guarantee summable absolute covariances; Chebyshev then requires an independently justified covariance-row bound.
+
+**Conclusion:** retain polynomial beta-block coupling and covariance-only Chebyshev as distinct conditional fallbacks. The former can improve growing-grid dependence on J when a>1 and the displayed growth condition holds; the latter is simpler when a covariance-row bound is already established. Neither dependence envelope is verified for the actual wick-score process. No exponent, constants, block length, alpha, grid, bias bound, estimator or implementation selected. No data, code, scripts, workflows, estimates, bootstrap, simulation or Pine code changed; progress remains 80%.
