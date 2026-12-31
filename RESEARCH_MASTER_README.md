@@ -15495,3 +15495,62 @@ The checks must be performed separately for each asset, integrity segment, chron
 - No new feature, flag definition, threshold, data calculation, compression, inference method, or implementation was selected.
 
 This adds a deterministic integrity-validation layer around the existing sufficient statistics without changing the 36-coordinate research target. The eight original wick-flag definitions and common maximum feature lookback remain unresolved prerequisites. No data processed, no scripts, workflows, estimates, simulations, models, CSVs, or Pine code changed. Progress remains 80%.
+
+
+## 2026-12-31 — Exact realizability of aggregate 36-coordinate count summaries
+
+### The question and the distinction
+
+The previous section established necessary endpoint and cross-endpoint inequalities for the 36-coordinate binary summary. The remaining question is whether those aggregate checks can establish that all reported counts arise from one common collection of paired eight-bit base states.
+
+There are two different validation settings:
+
+1. **Row-backed validation.** The paired eight-bit observations are still available. Construct each of the 36 coordinates directly from the eight base flags at each endpoint, then recompute the sufficient statistics from those rows. Equality with the retained integer summary is an exact certificate that the summary came from those rows. This does not require storing a permanent 256 by 256 table.
+2. **Summary-only realizability.** The paired rows are unavailable and only the 1,369 aggregate integers remain. In this case, checking each coordinate inequality separately is not enough to establish that all counts share one compatible joint distribution over base states.
+
+The distinction must be retained in any later audit description. A successful row-backed reconstruction is stronger than passing a list of marginal inequalities.
+
+### Exact integer-feasibility formulation
+
+Let u and v range over the 256 possible eight-bit base states at the earlier and later endpoints. Let f(u) be the 36-coordinate feature vector generated deterministically from u: its first eight entries are the base bits and its remaining 28 entries are the unordered pair products.
+
+For a fixed aligned pair set of size n, introduce nonnegative integer counts x(u,v), representing how many aligned observations have earlier state u and later state v. An aggregate summary is exactly realizable if and only if there exists an integer table satisfying:
+
+\[
+x(u,v)\in\mathbb Z_{\geq0},\qquad
+\sum_{u,v}x(u,v)=n,
+\]
+
+\[
+S_0(r)=\sum_{u,v}x(u,v)f_r(u),\qquad
+S_1(q)=\sum_{u,v}x(u,v)f_q(v),
+\]
+
+\[
+J(r,q)=\sum_{u,v}x(u,v)f_r(u)f_q(v)
+\quad\text{for every }r,q\in\{1,\ldots,36\}.
+\]
+
+These equations jointly enforce the feature-map identities at both endpoints and all 1,296 cross-endpoint joint-one counts. They are an exact characterization of finite-sample aggregate realizability, not a statistical model.
+
+There are up to 65,536 nonnegative integer variables x(u,v). The formulation is therefore an exact mathematical test, but it is not a compact routine check merely because the observed summary contains 1,369 integers. A real-valued linear-programming relaxation is not an equivalent replacement: a fractional feasible table need not correspond to an integer multiset of n observed pairs. Integer feasibility is required for exact finite-sample realizability.
+
+### What can be certified without solving that integer problem
+
+If paired rows remain available, direct reconstruction is the preferred exact certificate: recompute the eight-bit state at each endpoint, derive all 28 products, and compare every retained marginal and joint count with the row-derived counts. A state-pair table may be accumulated transiently for diagnostics, but it need not become the retained research representation.
+
+If only aggregate summaries remain, the existing checks remain useful necessary screens: integer/range checks, binary Fréchet bounds, product-subset monotonicity, and lag-zero transpose symmetry. They can reject impossible summaries cheaply. Passing them does not prove global realizability. No claim is made here that these checks, or any smaller unproved subset of inequalities, are sufficient.
+
+A possible future mathematical route is to derive additional valid inequalities from the convex hull of the 256-state feature map and its paired-state products. Such inequalities would be useful only if their completeness or precise one-way guarantee were proved. No such complete compact inequality system has been established in this research step.
+
+### Safeguards and status
+
+- Distinguish row-backed exact reconstruction from summary-only integer realizability.
+- Do not describe marginal Fréchet and subset checks as a complete realizability certificate.
+- Do not replace integer feasibility with a continuous relaxation and call the result exact.
+- Do not infer a structurally impossible base state from its absence in finite observed history.
+- Keep the 36-coordinate sufficient statistics as the current target; do not adopt the 65,536-cell table as routine retained output.
+- If row-backed data are available, preserve reproducible row-to-summary reconciliation and integer count provenance.
+- No solver, implementation, data processing, empirical count, or additional inequality system was selected or run.
+
+This resolves the exact mathematical form of the summary-only question while leaving open whether a useful complete compact characterization exists. The eight original wick-flag definitions and their common maximum feature lookback remain unresolved prerequisites. No scripts, workflows, estimates, simulations, models, CSVs, or Pine code changed. Progress remains 80%.
