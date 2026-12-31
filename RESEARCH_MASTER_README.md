@@ -17368,12 +17368,16 @@ Eliminating (t) therefore requires every one of the 16 lower-bound/upper-bound c
 \[
 p_{ij}+p_{ik}-p_i\le p_{jk}.
 \]
-5. Three comparisons between a nonzero lower bound and the final upper bound. For anchor i and remaining j,k they are
+5. Three comparisons between a nonzero lower bound and the final upper bound. For anchor i and remaining j,k these simplify by cancellation to the pairwise union bound
 \[
-2p_i+p_j+p_k-2p_{ij}-2p_{ik}-p_{jk}\le1.
+p_j+p_k-p_{jk}\le1.
 \]
 
-The 16 comparisons are the exact generic projection conditions before removing rows already represented elsewhere in the catalogue or testing cross-family redundancy. The last two groups contain six distinct three-variable inequalities per unordered triple, not five. The first three groups account for the remaining ten comparisons and overlap with familiar nonnegativity, union/atom, and pair-product nesting conditions; their precise mapping to the repository's 84-row pairwise family must be checked in the catalogue's stored coordinate convention.
+The 16 comparisons are the exact generic projection conditions before removing rows already represented elsewhere in the catalogue or testing cross-family redundancy. The three opposite-pair comparisons are the only three comparisons in this list that have the shared-anchor form shown in item 4. The other 13 are nonnegativity, pairwise union, pair-product nesting, and the empty-atom condition
+\[
+1-p_1-p_2-p_3+p_{12}+p_{13}+p_{23}\ge0.
+\]
+Thus, if pairwise Fréchet and pair-product nesting families already contain the first 12 comparisons (three pair-product nonnegativities, three pairwise union bounds, and six nesting bounds), the projection contributes four further conditions per triple: the three shared-anchor/opposite-pair bounds and the empty-atom bound. That conditional count is four, not five. Exact mapping of the 84 stored pairwise rows and any additional three-variable row remains to be recovered.
 
 ### Reconciliation finding
 
