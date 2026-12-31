@@ -15726,3 +15726,71 @@ For example, with n=10, two disjoint pair-products each counted 8 times must ove
 - No solver, exhaustive enumeration, empirical count, implementation, or data processing was performed. No flag definition, threshold, lookback, forecast method or indicator decision changed.
 
 This adds a second provable overlap family alongside the shared-flag triple inequalities. The complete summary-only integer-realizability problem remains open. The eight original wick-flag definitions and common maximum feature lookback remain unresolved prerequisites. Progress remains 80%.
+
+
+## 2026-12-31 — Multi-edge shared-anchor overlap inequalities
+
+### General shared-anchor inequality
+
+The shared-flag triple inequality extends to any selected set of m distinct leaves around one anchor. Let i be an anchor base-flag index and let L be a subset of the other seven indices, with |L|=m>=2. For each j in L, define the earlier-endpoint event E_j={A_i=1,A_j=1}, whose count is S(P_ij).
+
+All E_j are subsets of the anchor event G={A_i=1}. The generalized Fréchet lower bound within G gives:
+
+\[
+\#\left(\bigcap_{j\in L}E_j\right)
+\geq \sum_{j\in L}S(P_{ij})-(m-1)S(A_i).
+\]
+
+The intersection requires the anchor and every selected leaf flag to be one. It is therefore a subset of P_ab for every two distinct a,b in L. Consequently, for every such target pair:
+
+\[
+\boxed{
+\sum_{j\in L}S(P_{ij})-(m-1)S(A_i)
+\leq S(P_{ab}),\qquad a,b\in L,\ a\ne b.
+}
+\]
+
+For m=2 this is exactly the previously documented shared-anchor triple inequality. For m=3 it gives the four-flag example: S(P_ij)+S(P_ik)+S(P_il)-2S(A_i) is bounded above by both S(P_jk) and S(P_jl), and also by S(P_kl). Larger selected leaf sets provide additional checks up to m=7; no assumption is made that the lower bound is positive.
+
+### Cross-endpoint generalization
+
+Intersect every anchor-leaf event with any later-endpoint feature event q. The containing universe is now the joint event {A_i=1,q=1}, with count J(A_i,q). The same generalized Fréchet argument yields:
+
+\[
+\boxed{
+\sum_{j\in L}J(P_{ij},q)-(m-1)J(A_i,q)
+\leq J(P_{ab},q),\qquad a,b\in L,\ a\ne b.
+}
+\]
+
+This holds for every later feature coordinate q, whether q is a base flag or pair-product coordinate. The mirrored form for a set L of later-endpoint base flags, any earlier feature r, and anchor i at the later endpoint is:
+
+\[
+\boxed{
+\sum_{j\in L}J(r,P_{ij})-(m-1)J(r,A_i)
+\leq J(r,P_{ab}),\qquad a,b\in L,\ a\ne b.
+}
+\]
+
+All terms must be computed from the same aligned pair set. The proof is an event-count inequality and does not rely on stationarity, independence, or a probabilistic model.
+
+### Relationship to earlier checks
+
+- The m=2 member recovers the shared-anchor triple-overlap family.
+- The m>=3 members impose simultaneous compatibility across three or more anchor-leaf products, rather than checking each pair of leaves separately.
+- The four-distinct-flag disjoint-product family remains a separate check: it uses two pair-products with no common anchor and a Fréchet bound over the full n-row universe.
+- These families can be applied together. A check whose left side is negative is automatically satisfied by nonnegative target counts.
+
+### Scope and safeguards
+
+- Enumerate only anchors i in the eight base coordinates and leaf subsets L drawn from the other seven; require |L|>=2 and distinct target leaves a,b in L.
+- Retain the exact 28 unordered pair-product mapping; do not introduce diagonal products P_ii.
+- For each inequality, use one asset, integrity segment, chronological partition, lag and identical aligned pair set. The common n and endpoint marginals must correspond to that same set.
+- Preserve exact integer counts and validate before deriving covariance values.
+- Include all target pairs within each selected L; do not select targets based on observed values.
+- At lag zero, mirrored cross-endpoint checks must respect the joint-count transpose identity.
+- A failed inequality indicates a count, alignment, indexing or feature-construction inconsistency. Passing remains a necessary screen only; it does not prove global summary realizability, independence, or a population dependence condition.
+- The inequalities do not recover the higher-order intersection counts, nor make the 36-coordinate summary a full joint-distribution representation.
+- No exhaustive enumeration, solver, empirical count, implementation, or data processing was performed. No flag definition, threshold, lookback, forecast method or indicator decision changed.
+
+This generalizes the shared-anchor overlap check to every leaf subset of the eight-flag feature map. The aggregate-only integer-realizability problem remains open. The original eight wick-flag definitions and common maximum feature lookback remain unresolved prerequisites. Progress remains 80%.
