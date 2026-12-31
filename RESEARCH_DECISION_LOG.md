@@ -9145,3 +9145,31 @@ For fixed J, the second term is smaller than root-m only if a>1; at a=1 it incur
 Separately, if the uniform absolute covariance-row envelope is available, Chebyshev and a union bound give radius \(O(\sqrt{36J_n/(m_n\delta)})\), with no beta coupling and no LRV floor. This grows as \(\sqrt J\), rather than \(\sqrt{\log J}\), but remains root-m for fixed J. For bounded scores, polynomial beta with a>1 implies summable covariance tails and can often supply the covariance-row condition. For a≤1, polynomial beta alone does not guarantee summable absolute covariances; Chebyshev then requires an independently justified covariance-row bound.
 
 **Conclusion:** retain polynomial beta-block coupling and covariance-only Chebyshev as distinct conditional fallbacks. The former can improve growing-grid dependence on J when a>1 and the displayed growth condition holds; the latter is simpler when a covariance-row bound is already established. Neither dependence envelope is verified for the actual wick-score process. No exponent, constants, block length, alpha, grid, bias bound, estimator or implementation selected. No data, code, scripts, workflows, estimates, bootstrap, simulation or Pine code changed; progress remains 80%.
+
+
+## 2026-12-31 — Score-level physical dependence can supply the covariance-row envelope without Markov/beta mixing
+
+A direct alternative is available under a causal independent-innovation representation. For each centered bounded score coordinate \(Z_{n,t,r}\), replace innovation \(\epsilon_{t-k}\) by an independent copy and define the uniform L2 physical-dependence coefficient
+\[
+\delta_r(k)=\sup_{n,t}\|Z_{n,t,r}-Z_{n,t,r}^{*(t-k)}\|_2.
+\]
+If \(\sup_r\sum_{k\ge0}\delta_r(k)<\infty\), martingale projections satisfy
+\[
+\|\mathcal P_{t-k}Z_{n,t,r}\|_2\le\delta_r(k).
+\]
+For h≥0, projection orthogonality gives
+\[
+|\operatorname{Cov}(Z_{n,t,r},Z_{n,t+h,q})|
+\le\sum_{k\ge0}\delta_r(k)\delta_q(k+h).
+\]
+Summing over h, both signs, and the fixed 36 coordinates yields a uniform absolute covariance-row bound proportional to the square of the maximum summed coefficient. This is sufficient for covariance-only Chebyshev and the existing covariance-estimator arguments. It requires neither a Markov representation nor beta mixing, but it does require a causal independent-innovation (or equivalent projection) structure and uniformity over the triangular array.
+
+For binary base flags A,B, \(|AB-A^*B^*|\le|A-A^*|+|B-B^*|\), so product-coordinate L2 dependence coefficients are bounded by the sum of the two base-flag coefficients. Summability of all eight base-flag coefficients therefore propagates to all 28 pairwise products.
+
+Do not infer score-level dependence from raw OHLC smoothness without a threshold-margin argument. For \(I\{G(X)>c\}\), the flip probability is bounded by
+\[
+P(|G(X)-c|\le\eta)+P(|G(X)-G(X^*)|>\eta).
+\]
+The first term needs uniform anti-concentration near the threshold; the second needs raw-state physical-dependence control. Tick discreteness, atoms, and exact inequality flags can defeat the margin condition. Directly controlling flag-flip probabilities under innovation replacement avoids the raw-state margin step, but still needs justification.
+
+**Conclusion:** retain score-level physical dependence as a non-Markov, non-beta route to the covariance-row envelope. It is conditional, not established for Binance OHLC: independent innovations, exact wick flags/lookbacks, and uniform replacement coefficients remain unverified. Finite lookback alone does not imply it. DATA-01 segment boundaries remain hard dependence boundaries; no pooling across them. No score definitions, innovation model, constants, estimates or implementation selected. No data, code, scripts, workflows, bootstrap, simulation or Pine code changed; progress remains 80%.
