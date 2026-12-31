@@ -17386,3 +17386,47 @@ This derivation establishes a complete elimination recipe for a single three-fla
 The 336 ordered disagreement triangles remain a separate family on the three pairwise disagreement coordinates. Their count is consistent with six directed triangle inequalities per unordered triple; this does not by itself identify or replace any of the projected moment inequalities above.
 
 No generator, script, solver, empirical data, workflow, Pine code, or indicator logic was run or changed. No prior approved methodology changed. The original eight wick-flag definitions and common maximum lookback remain unresolved. Progress remains 80%.
+
+
+
+## 2026-12-31 — Pairwise Fréchet row-convention reconciliation
+
+### Exact two-flag atom constraints
+
+For two binary flags A_i,A_j, with first moments p_i,p_j and pair moment p_ij, the four atom probabilities are
+
+\[
+q_{11}=p_{ij},\quad q_{10}=p_i-p_{ij},\quad
+q_{01}=p_j-p_{ij},\quad
+q_{00}=1-p_i-p_j+p_{ij}.
+\]
+
+Their nonnegativity gives
+
+\[
+p_{ij}\ge0,\quad p_{ij}\le p_i,\quad
+p_{ij}\le p_j,\quad p_i+p_j-p_{ij}\le1.
+\]
+
+The documented catalogue count is three pairwise Fréchet rows per unordered pair (84 = 3 × 28), but the historical row formulas are not explicitly recorded in the source material inspected.
+
+### Conditional mapping to the three-variable projection
+
+A natural and internally consistent convention is that the three counted pairwise rows are the three nontrivial inequalities
+
+\[
+p_{ij}\le p_i,\qquad p_{ij}\le p_j,\qquad
+p_i+p_j-p_{ij}\le1,
+\]
+
+while p_ij >= 0 is guaranteed by the nonnegative pair-moment coordinate domain and is not counted as a separate catalogue row. Under this convention, for a triple {i,j,k}, the 84 pairwise rows supply its six pair-product nesting bounds and three pairwise union bounds. The remaining three pair-product nonnegativity comparisons in the 16-row Fourier–Motzkin elimination are domain constraints, not additional catalogue rows. The 16 comparisons then reduce to the nine pairwise rows/domain conditions plus the three shared-anchor/opposite-pair inequalities and the empty-atom inequality: four genuinely additional projected constraints per triple.
+
+This explains how the generic projection can be expressed using the counted pairwise family without treating p_ij >= 0 as a separate row. It does **not** recover the historical stored formulas: the three-per-pair count alone does not prove that this was the convention used. An alternative three-row selection would leave a different set of comparisons uncovered.
+
+### Remaining five-versus-four discrepancy
+
+Even under the natural convention above, the documented 280 projected rows (five per triple) still exceed the four additional generic projection conditions by one per triple. The fifth historical row, or the historical redundancy/normalization convention that produced it, remains unidentified. Do not change the 280 count to 224, and do not claim the 280-row generator has been reconstructed.
+
+The next evidence needed is an actual stored coefficient/RHS row sample or an explicit historical definition of the three pairwise rows and five projected rows. Until then, the mapping above is a conditional reconstruction, not a recovered historical fact.
+
+No generator, script, solver, empirical data, workflow, Pine code, or indicator logic was run or changed. No approved methodology changed. Original wick-flag definitions/lookbacks and coefficient-six-and-one remain unresolved. Progress remains 80%.
