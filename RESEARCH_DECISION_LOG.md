@@ -9030,3 +9030,14 @@ For each matrix entry, the batch-product covariance row sum is bounded by the sa
 **Implication:** batch means can estimate the full fixed-dimensional LRV matrix for a centerwise Gaussian-max route, conditional on the existing local-array and covariance-row assumptions, the pointwise vector CLT, and positive marginal variances. It does not supply the Gaussian approximation, continuum validity, or growing-grid maximal bound. For a growing center grid, an additional uniform concentration/union-bound argument is required.
 
 **Decision:** retain multivariate batch means and Bartlett HAC as comparable conditional LRV candidates. Batch means offers a simple PSD sample-covariance form; HAC retains its already-derived finite-grid maximal-rate result. No estimator, center grid, batch length, lag cutoff or inference calibration selected. No data, code, scripts, workflows, estimates, bootstrap, simulation, model or Pine code changed; progress remains 80%.
+
+
+## 2026-12-31 — Fixed-grid Gaussian-max route enabled by multivariate batch means
+
+The multivariate batch-means covariance estimator supplies the LRV matrix needed for a conditional centerwise Gaussian-max construction. At each predeclared center/segment unit, use the pointwise vector CLT for the 36 bounded scores, estimate the LRV matrix by batch means, include the local-kernel covariance factor (such as \(\int K^2\), when applicable), studentize, and calibrate the within-center maximum from the estimated Gaussian correlation matrix. Apply outer Bonferroni across the finite center/segment family, so cross-center covariance estimation is unnecessary.
+
+This requires positive marginal variances bounded away from zero; full matrix positive definiteness is not necessary for a max of individually standardized coordinates, although it would be needed for inversion/whitening. The local finite-sample expectation must still be related to the desired frozen/local target by a separate bias bound. The construction is conditional on the pointwise vector CLT and all dependence/local-array premises.
+
+For a fixed finite center family, consistent batch-means LRV matrices are enough for this covariance-estimation component. A growing center family needs a uniform batch-means concentration rate and grid-growth restriction; the existing HAC finite-grid maximal-rate derivation is currently more developed.
+
+**Decision:** retain centerwise Gaussian max + outer Bonferroni with batch-means LRV as a viable fixed-grid candidate, alongside HAC-based Gaussian max and scalar Bonferroni. It may be sharper than coordinatewise Bonferroni within each center, but is not yet selected. No kernel, center grid, alpha allocation, variance floor, interval or estimator chosen. No data, code, scripts, workflows, inference, bootstrap, simulation, estimates, models or Pine code changed; progress remains 80%.
