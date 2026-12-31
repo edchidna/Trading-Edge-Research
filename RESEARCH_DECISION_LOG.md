@@ -8937,3 +8937,20 @@ Theorem 5.1 gives asymptotic uniform coverage at most alpha if either the instan
 - At every DATA-01 boundary, smoother, AR multiplier, bootstrap error, variance, running maximum and calibration states must restart. Each segment needs sufficient burn-in/calibration length. Global family-wise coverage across restarted segments needs predeclared alpha allocation or a separate theorem; this construction is not established by the paper.
 
 **Decision/status:** retain the method only as a secondary candidate for a separately approved smoothed-regime prevalence/trend diagnostic. It does not replace the local-association Gaussian-max/HAC or scalar-Bonferroni routes. No weights, smoothing parameters, segment eligibility, alpha allocation, vector extension or target change selected. No bootstrap, simulation, data, scripts, workflows, models or Pine code changed; progress remains 80%.
+
+
+## 2026-12-31 — Bounded-score local CLT and finite-family inference audit
+
+Reviewed Truquet (2019), *Annals of Statistics* 47(4), 2023–2050, DOI 10.1214/18-AOS1739. Proposition 4 provides a pointwise CLT for kernel-weighted local sums of block functions of locally stationary, geometrically beta-mixing Markov arrays. Its local normalization is \(\sqrt{nb}\), with \(b\to0\), \(nb\to\infty\), and frozen-process LRV multiplied by \(\int K^2\).
+
+**Research conclusion (conditional; not an adopted model):**
+- Once defined, all 36 wick indicators/products are bounded, so the theorem's stated growth/moment bound is automatic for an appropriate bounded-state representation. A fixed score map is continuous in the time argument; any time-varying thresholds or normalizations require separate verification.
+- The actual process must still satisfy local stationarity and the theorem's geometric beta-mixing conditions. Boundedness does not establish either condition. No such process/state proof exists yet for the project's OHLC/volume-derived scores.
+- For a finite predeclared centre set \(\mathcal J\), scalar marginal intervals with valid coverage can be combined by Bonferroni over \(36|\mathcal J|\), avoiding a joint 36-dimensional Gaussian approximation and cross-coordinate covariance estimation. Any other reported finite family must also be included in the allocation. This is conservative.
+- The pointwise CLT still leaves local-centering bias and scalar LRV estimation. Finite dimension removes the full covariance-matrix requirement under scalar Bonferroni, not the scalar LRV requirement. Bartlett HAC remains a candidate; a proved batch-means/block alternative could also work, but none is selected.
+- Correlation inference still requires the two marginal probabilities to stay away from 0 and 1 so the binary-correlation denominator is non-degenerate; simultaneous intervals for \(p_a,p_b,m_{ab}\) can be mapped conservatively only on that admissible region.
+- DATA-01 segments remain isolated; no local window or variance-estimation support may bridge a segment boundary.
+
+**Decision:** retain the direct bounded-score pointwise CLT plus finite-grid scalar Bonferroni as the simplest conditional fallback to investigate. Do not promote it to an approved method until score definitions, process/local-stationarity assumptions, local bias, LRV consistency and segment-level family allocation are established. The Gaussian-max route remains a potentially sharper conditional alternative. No state model, mixing rate, score formula, bandwidth, centre grid, HAC lag, variance floor or alpha allocation selected.
+
+**Status:** read-only literature/theorem analysis only; no data, code, scripts, workflows, bootstrap, simulation, estimates, models or Pine code changed. No implementation authorized. Progress remains 80%.
