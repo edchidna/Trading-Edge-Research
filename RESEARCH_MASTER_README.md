@@ -15590,3 +15590,59 @@ The feature construction is a projection of paired-state information into select
 - No convex-hull facets were enumerated, no LP or integer solver was run, and no data or implementation was changed.
 
 This sharpens the open problem into two separate targets: real moment-polytope membership and exact n-fold integer realizability. It does not solve either computationally. The eight original wick-flag definitions and common maximum feature lookback remain unresolved prerequisites. Progress remains 80%.
+
+
+## 2026-12-31 — Triple-overlap inequalities from shared-flag product structure
+
+### A stronger necessary family
+
+The 36-coordinate map contains products for every unordered pair of distinct base flags. Products that share one base flag obey joint-count inequalities stronger than checking each product against its constituents separately.
+
+For three distinct base flags i,j,k, the row-wise binary identity implies:
+
+\[
+P_{ij}+P_{ik}-A_i\leq P_{jk}.
+\]
+
+To verify it, consider a row with A_i=0: both left products are zero. If A_i=1, the inequality reduces to A_j+A_k-1≤A_jA_k, which holds for binary A_j,A_k. Summing over any common endpoint pair set gives the exact necessary count inequality:
+
+\[
+S(P_{ij})+S(P_{ik})-S(A_i)\leq S(P_{jk}).
+\]
+
+This is a triple-overlap constraint: the intersection of the two events represented by P_ij and P_ik is A_iA_jA_k, which is contained in P_jk. It is not implied merely by checking P_ij≤A_i,A_j and P_ik≤A_i,A_k one at a time.
+
+### Cross-endpoint versions
+
+The same row-wise argument can be intersected with any later-endpoint feature coordinate q. For each distinct i,j,k and every q in the 36-coordinate set:
+
+\[
+J(P_{ij},q)+J(P_{ik},q)-J(A_i,q)
+\leq J(P_{jk},q).
+\]
+
+A mirrored inequality holds when the triple is at the later endpoint. For every earlier coordinate r:
+
+\[
+J(r,P_{ij})+J(r,P_{ik})-J(r,A_i)
+\leq J(r,P_{jk}).
+\]
+
+These are valid for any aligned pair set because they hold observation by observation before summation. They preserve the exact pair-set requirement and apply separately by asset, segment, partition and lag. At lag zero, the mirrored forms should agree under the joint-count transpose identity.
+
+### Interpretation and limits
+
+These inequalities add compatibility checks arising from overlapping products that share a base flag. They can reject some aggregate summaries that pass the simple product-subset and coordinate-wise Fréchet checks. They remain necessary, not sufficient: they do not enforce every compatibility relation among all products and all eight-bit states, and they do not replace the integer state-pair feasibility formulation.
+
+The inequalities are exact integer count checks; no probability estimate, independence assumption, or market-dependence conclusion is involved. A failed inequality indicates a count, alignment, indexing or feature-construction inconsistency. Passing it is not a certificate of global realizability.
+
+### Safeguards and status
+
+- Apply only to three distinct base-flag indices and the exact product-coordinate mapping.
+- Use identical aligned pair sets for every term in an inequality.
+- Preserve integer counts; do not compare rounded covariance values.
+- Add this family to the necessary rejection-screen catalogue, not to a claimed complete test.
+- No exhaustive enumeration, solver, empirical count, implementation or data processing was performed.
+- No flag definition, threshold, lookback, inference rule or indicator decision changed.
+
+This establishes one additional provably valid family of inequalities exploiting shared-flag triple overlap. The eight original wick-flag definitions and common maximum feature lookback remain unresolved prerequisites. Progress remains 80%.
