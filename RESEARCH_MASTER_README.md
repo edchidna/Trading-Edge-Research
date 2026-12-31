@@ -16380,3 +16380,59 @@ The witness was checked using exact rational arithmetic against the expanded end
 - No market data, backtest, Pine implementation or indicator logic was changed. No prior approved forecast or DATA-01 decision is altered.
 
 **Research status:** retain \(b=(2,1,1,-1,-1,-1)\) as an additional candidate endpoint-marginal necessary rejection screen, distinct from the previously recorded all-unit five- and seven-flag patterns. Its cross-endpoint non-redundancy remains untested. Progress remains 80%.
+
+
+## 2026-12-31 — Cross-endpoint non-redundancy for the coefficient-two hypermetric pattern
+
+### Question and construction
+
+The endpoint-marginal witness for \(b=(2,1,1,-1,-1,-1)\) was extended to a positive-lag aligned-pair summary to test whether its cross-endpoint form is implied by the previously enumerated cross-endpoint checks.
+
+Use \(n=3\) aligned pairs. At the earlier endpoint, take the exact integer counts corresponding to the previously recorded rational witness:
+
+\[
+S_0(A_1,\ldots,A_8)=(1,2,2,0,2,2,0,0).
+\]
+
+The earlier endpoint pair-product counts are three times the rational pair-product matrix recorded in the preceding section; hence all are integers. At the later endpoint, set all eight base-flag counts and all 28 pair-product counts to 3.
+
+For every earlier feature coordinate \(r\) (all 36 base and pair-product coordinates) and every later feature coordinate \(q\) (all 36), define
+
+\[
+J(r,q)=S_0(r).
+\]
+
+This is an integer cross-endpoint table: every later feature is one on every aligned pair, and its joint-one count with an earlier feature equals that earlier feature's count.
+
+### Candidate cross-endpoint violation
+
+For any later binary feature \(q\), the earlier-endpoint hypermetric cross-count expression is
+
+\[
+\sum_{i<j}b_ib_j
+\left[J(A_i,q)+J(A_j,q)-2J(P_{ij},q)\right]\leq0.
+\]
+
+Under the construction, the bracket equals the earlier endpoint disagreement count \(D_{ij}\). Therefore the left side equals the earlier endpoint coefficient-two hypermetric value. In integer counts it is
+
+\[
+3\times\frac23=2>0.
+\]
+
+The cross-endpoint inequality is violated.
+
+### Checks against the enumerated cross-endpoint catalogue
+
+- Ordinary cross-endpoint binary Fréchet bounds hold at equality because every later feature has count 3 and \(J(r,q)=S_0(r)\).
+- Cross-endpoint product-subset, shared-anchor and four-distinct disjoint-pair checks reduce to the corresponding earlier-endpoint marginal checks when the later feature is one; those checks are satisfied by the exact rational witness after scaling to \(n=3\).
+- Previously specified cross-endpoint hypermetric checks with their coefficient combination at the earlier endpoint reduce to the corresponding earlier-endpoint hypermetric inequalities, which the witness satisfies for the five- and seven-flag families in the tested catalogue.
+- The mirrored forms with the coefficient combination at the later endpoint have zero disagreement expression because every later base flag is constant one; hence they hold at equality.
+- Lag-zero transpose symmetry is inapplicable to this positive-lag aligned-pair construction.
+
+Thus the coefficient-two cross-endpoint form is not implied by the specifically enumerated cross-endpoint Fréchet, product-subset, shared-anchor, disjoint-pair and previously specified five-/seven-flag hypermetric checks.
+
+### Scope
+
+This is an integer aggregate-count non-implication witness for the stated cross-endpoint catalogue. It is not a claim that a chronological sequence of paired eight-flag observations realizes every aggregate count, nor is it market data. It does not prove completeness of all cross-endpoint valid inequalities or integer realizability of arbitrary aggregate summaries. The construction deliberately makes the later endpoint constant, so it demonstrates non-redundancy in the earlier-endpoint orientation only; the mirrored orientation is valid but not independently shown to add rejection power.
+
+**Research status:** retain the coefficient-two cross-endpoint inequality as an additional candidate necessary rejection screen for the earlier-endpoint orientation. Do not promote the mirrored orientation as independently non-redundant. Apply only to identical asset, integrity segment, partition, lag and aligned pair set; retain integer counts. The original eight wick-flag definitions and common maximum feature lookback remain unresolved. No market data, backtest, Pine implementation or indicator logic changed. Progress remains 80%.
