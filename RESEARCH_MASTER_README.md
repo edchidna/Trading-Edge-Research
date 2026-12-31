@@ -14985,3 +14985,50 @@ The lag-resolved profile describes empirical association at each finite separati
 No lag band, cutoff K, within-segment slice, smoothing method, inference procedure, minimum pair count, aggregation or pass/fail threshold is selected. The eight original flag definitions and common maximum feature lookback remain prerequisites before this descriptive profile can be constructed. Feature lookback and dependence lag remain distinct quantities.
 
 **Status:** exact finite-sample indexing refinement and reporting proposal only. No flag definitions inferred, no data processed, no covariance estimates generated, and no scripts, workflows, models, CSVs or Pine code changed. Progress remains 80%.
+
+
+## 2026-12-31 — Exact within-slice versus prevalence co-drift decomposition
+
+The previous task was to quantify how changing binary-flag prevalence can affect the finite-history covariance profile. There is an exact finite-sample decomposition that separates within-slice association from between-slice prevalence co-drift. It does not require stationarity or a stochastic model.
+
+Fix one asset-independent coordinate pair (r,q), one signed lag k, one DATA-01 integrity segment and one chronological partition. Let the eligible aligned pairs be indexed by i=1,...,n, with earlier-endpoint binary value X_i=Z_{t_i,r} and later-endpoint value Y_i=Z_{t_i+k,q}. Divide these aligned pairs into G nonempty chronological groups, with group membership determined by the earlier pair timestamp and fixed before inspecting X,Y. Let w_g=n_g/n, and define within-group means \(\bar X_g,\bar Y_g\), within-group covariance \(c_g=n_g^{-1}\sum_{i\in g}(X_i-\bar X_g)(Y_i-\bar Y_g)\), and overall means \(\bar X,\bar Y\).
+
+The ordinary full-pair-set covariance has the exact decomposition
+\[
+\boxed{
+\widehat c_{rq}(k)
+=
+\sum_{g=1}^{G}w_g c_g
++
+\sum_{g=1}^{G}w_g
+(\bar X_g-\bar X)(\bar Y_g-\bar Y)
+}
+\]
+The first term is the weighted within-group empirical association. The second is the between-group covariance of the two endpoint prevalences: a prevalence co-drift term. This is an algebraic identity for the observed aligned pairs, not a decomposition into independent stochastic components.
+
+For binary variables, each within-group term is directly recoverable from the four counts:
+\[
+c_g=\frac{N_{11,g}}{n_g}
+-\frac{N_{1\cdot,g}}{n_g}
+ \frac{N_{\cdot1,g}}{n_g}.
+\]
+The decomposition therefore provides an auditable answer to whether a large full-period covariance is mostly present within chronological groups or arises because the two marginal prevalences move together between groups.
+
+### Interpretation safeguards
+
+- A large second term identifies observed prevalence co-drift; it does not prove the first term is the “true” stochastic covariance. Within-group variation can still contain finer-scale prevalence drift.
+- The within-group term depends on the chosen grouping resolution. Smaller groups can reduce broad co-drift but also reduce pair counts and make the within-group covariance more variable as a descriptive quantity.
+- Opposite signs can produce Simpson-type reversals: the pooled covariance can differ in sign from every within-group covariance, or vice versa. Always retain both terms and the full-period result.
+- Use identical group membership for X and Y and assign groups by the earlier timestamp of each aligned pair. Never split one pair's endpoints into different groups.
+- Groups must remain inside one integrity segment and chronological partition. No pair crosses invalid candles, missing slots, or partition boundaries.
+- At k=0, both endpoints are from the same candle; use the same decomposition without implying lead/lag direction.
+- If a group has no eligible pairs, it is unavailable, not a zero covariance. Report n_g and all four binary counts.
+- This is a sensitivity decomposition, not a correction that should automatically replace the full-period descriptive covariance. Do not subtract the between-group term and label the remainder a population covariance.
+
+### Reporting proposal
+
+For every displayed coordinate pair and lag, retain the full-pair-set covariance, weighted within-group component, between-group prevalence co-drift component, group-specific endpoint prevalences, four pair counts and pair totals. Check numerically that the two components sum to the full covariance within floating-point tolerance. Show results for any grouping schemes only when their temporal boundaries are predeclared; do not choose boundaries to maximize or minimize observed association.
+
+No number or duration of groups, slice width, rolling step, minimum pair count, or preferred decomposition component is selected. This resolves the algebraic separation but not the design choice of temporal resolution. It also does not replace the unresolved eight flag definitions and common maximum feature lookback.
+
+**Status:** exact finite-sample decomposition and descriptive sensitivity proposal only. No grouping scheme, inferential interpretation, estimator, threshold, or pass/fail rule approved. No data processed, no covariance values calculated, and no scripts, workflows, estimates, bootstrap, simulation, model or Pine code changed. Progress remains 80%.
