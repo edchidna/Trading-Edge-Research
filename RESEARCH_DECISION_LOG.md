@@ -10272,3 +10272,31 @@ J(r,P_{ij})+J(r,P_{kl})-S_0(r)
 \]
 
 **Decision:** Add these four-distinct-index inequalities to the aggregate-only necessary rejection-screen catalogue alongside the existing Fréchet, product-subset, lag-zero symmetry and shared-flag triple-overlap checks. Apply only with four distinct base indices, exact product mapping, and identical aligned pair sets; use integer counts and the matching endpoint marginal. A failure is a count/alignment/indexing/feature-construction inconsistency. Passing is not proof of global realizability or evidence of independence. These checks do not recover the four-way intersection count or solve the integer-hull problem. No solver, exhaustive enumeration, empirical count, implementation or data processing was run. No previous approved methodology changes. The original eight wick-flag definitions and common maximum feature lookback remain unresolved. Progress remains 80%.
+
+
+## 2026-12-31 — Multi-edge shared-anchor overlap inequalities
+
+The shared-anchor triple inequality generalizes to any set L of m>=2 distinct leaf flags around anchor i, where L excludes i. Each event P_ij is contained in A_i. Applying the generalized Fréchet lower bound within the anchor event gives, for every distinct a,b in L:
+
+\[
+\sum_{j\in L}S(P_{ij})-(m-1)S(A_i)
+\leq S(P_{ab}).
+\]
+
+For m=2 this recovers the existing triple-overlap inequality. For m=3 it constrains a four-flag configuration; larger L sets give simultaneous checks up to seven leaves.
+
+For any later feature q, intersect all anchor-leaf events with q and use J(A_i,q) as the containing-universe count:
+
+\[
+\sum_{j\in L}J(P_{ij},q)-(m-1)J(A_i,q)
+\leq J(P_{ab},q).
+\]
+
+The mirrored form for any earlier feature r and anchor i at the later endpoint is:
+
+\[
+\sum_{j\in L}J(r,P_{ij})-(m-1)J(r,A_i)
+\leq J(r,P_{ab}).
+\]
+
+**Decision:** Add the generalized shared-anchor family to the necessary aggregate-only rejection screens. Enumerate anchors from the eight base flags, leaf subsets from the other seven with at least two distinct leaves, and every target pair within each selected subset. Require exact product mapping, identical aligned pair sets and integer counts. Keep the disjoint-pair four-distinct family as a separate check. Failure indicates count/alignment/indexing/feature-construction inconsistency; passing is not proof of global realizability or independence. No exhaustive enumeration, solver, empirical count, implementation or data processing was run. No previous approved methodology changes. The eight original wick-flag definitions and common maximum feature lookback remain unresolved. Progress remains 80%.
