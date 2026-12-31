@@ -17292,3 +17292,45 @@ A reproducible catalogue still requires: (1) the ordered eight-variable schema; 
 
 **Conclusion:** the 15,469 total is arithmetically reconciled, but the row-by-row catalogue is not yet reproducible. No claim is made that the current family labels uniquely define it. The coefficient-six-and-one family remains separately unresolved; this audit does not change its status or any previously accepted witness.
 
+
+
+## 2026-12-31 — Pentagonal catalogue row formula recovered from the existing parity derivation
+
+The earlier catalogue-reconstruction note said the 10,752 pentagonal count did not identify the 192 row instances per five-subset. A closer cross-reference of the existing “Pentagonal odd-cycle inequality for five base flags” section supplies the missing mathematical family formula. That earlier statement is superseded for the pentagonal family only.
+
+### Exact row family
+
+For each five-element index set (V\subset\{1,\ldots,8\}):
+
+1. Enumerate its undirected Hamiltonian cycles. There are ((5-1)!/2=12), with rotations and reversal identified.
+2. Let (E(C)) be the five edges of a cycle (C). Enumerate each odd-cardinality subset (F\subset E(C)). There are (\binom51+\binom53+\binom55=5+10+1=16).
+3. For each pair ((C,F)), emit the inequality
+\[
+\sum_{e\in F}D_e-\sum_{e\in E(C)\setminus F}D_e\le |F|-1,
+\qquad D_{ij}=p_i+p_j-2p_{ij}.
+\]
+
+Equivalently, in raw first/second moments:
+\[
+\sum_{(i,j)\in F}(p_i+p_j-2p_{ij})
+-
+\sum_{(i,j)\in E(C)\setminus F}(p_i+p_j-2p_{ij})
+\le |F|-1.
+\]
+
+The row count is therefore exactly
+\[
+\binom85\times12\times16=56\times192=10,752.
+\]
+The count is not merely a plausible factorization: the cycle-parity derivation already documented proves every emitted inequality is necessary for binary flags. For a fixed five-set, a five-edge support that is a Hamiltonian cycle identifies (C), and its positive/negative edge signs identify (F); hence this construction does not create duplicates within this family when cycle rotations/reversals are canonicalized.
+
+### What this resolves—and what it does not
+
+- The five-cycle pentagonal family now has a mathematical row-generation specification, subject to recording a concrete deterministic ordering/canonical serialization if a byte-identical matrix artifact is required.
+- This does not recover the 84 Fréchet, 336 ordered-triangle, 280 projected three-variable, or 210 four-point rows in their exact stored coordinate form.
+- It does not reconstruct the remaining hypermetric placement families' full coefficient rows, although their general hypermetric formula is separately documented.
+- It does not establish that the historical 15,469-row matrix used exactly this pentagonal normalization/order or whether its full catalogue counted duplicates across different families.
+- It does not resolve coefficient-six-and-one or the original eight wick-flag formulas/lookbacks.
+
+No generator, script, workflow, data calculation, or Pine code was run or changed. This is a mathematical specification recovered from the existing documented parity derivation, not a claim that the original historical generator has been recovered.
+
