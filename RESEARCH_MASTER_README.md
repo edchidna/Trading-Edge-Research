@@ -13766,3 +13766,49 @@ The related Palm thesis explains why ordinary online AR multipliers in Part IV a
 **Candidate role:** if the full UAI paper's assumptions match, this could become an efficient way to maintain uniform uncertainty bands for a rolling or exponentially weighted moment trend, potentially more aligned with an indicator's rolling state than a fixed broad kernel window. It still estimates a smoothed weighted level, not instantaneous means, and pairwise correlation of smoothed moments retains the temporal-mixture interpretation established above. It does not solve the missing wick definitions or dependence justification by itself.
 
 **Status:** literature lead only; not ranked above the already recorded conditional methods until full theorem audit. No online multipliers, simulation, data analysis, code, kernel, weighting scheme or indicator change performed.
+
+
+## Online AR-multiplier method audit — 2026-12-31
+
+### Source verification and scope
+
+Nagler, Brock & Palm (2026), “Online Bootstrap Inference for the Trend of Nonstationary Time Series,” is a published UAI 2026 paper in PMLR 337, pp. 4684–4711. Its official abstract confirms uniform-in-time inference for non-stationary level estimators expressible as weighted sample averages, including moving averages and exponential smoothing. The companion implementation is publicly available at `Tobias-Brock/olbootstrapping`.
+
+The paper PDF/theorem text was not accessible through the available retrieval path during this audit. Therefore this is a **companion-code and estimand audit**, not a completed verification of the paper's theorem assumptions. Do not infer theorem conditions from the abstract or implementation alone.
+
+### What the companion implementation actually supports
+
+Read-only inspection of the companion repository at tree commit `61792f5774d1af92946e4fc839a15a50095e2003` covered:
+- `olbootstrap/online_bootstrap/_online_ar_bootstrap.py` (blob `a0726e12cc6de5f9f0a881757e8f98028d038834`);
+- `olbootstrap/online_bootstrap/_base_bootstrap.py` (blob `765236f7c684f68d370ed309a49d737d37edfb38`);
+- `olbootstrap/means/_mean_estimator.py` (blob `5b8293fb0793469c49aeb390994819c396cfe993`);
+- companion README (blob `2449a9f24aea68ced29cdb9893c7470e0127af1f`).
+
+The implementation:
+1. Is a scalar online bootstrap path: each observation is converted to `float(sample.ravel()[0])`; the data and smoother estimators are initialized with `n_series=1`. A two-dimensional input is not processed as a jointly dependent 36-coordinate score vector.
+2. Implements online latent AR(1) Gaussian states, transforms them to Gaussian or Student-t multipliers, and multiplies the new observation's residual from the previous smoothed estimate.
+3. Supports EWMA, Holt, Brown and Holt–Winters level estimators through the companion `MeanEstimator`; it is not a generic implementation for arbitrary kernel weights or every local-window estimator.
+4. Builds a running maximum of standardized bootstrap deviations and updates its calibration quantile at geometric time boundaries `t0 + var_warmup * 2^k`, with nominal alpha divided by a configured `K`. This is an online sequential calibration design, not automatically the same as a fixed finite-grid centerwise Gaussian-max/Bonferroni procedure.
+
+These are implementation facts, not a substitute for the paper's theorem statements or proof.
+
+### Implications for the 36 wick moments
+
+- Running 36 independent scalar instances would not preserve cross-coordinate dependence and would not by itself calibrate the maximum across all 36 coordinates. A conservative coordinatewise alpha allocation could avoid needing cross-coordinate covariance only if each marginal online theorem applies and the family allocation is fixed in advance. A sharper joint method would need a shared/vector multiplier construction and a verified finite-vector theorem.
+- A shared multiplier path across coordinates is a plausible extension because the same time index carries a vector of 36 bounded scores, but it is a proposed extension, not what the inspected scalar code currently implements.
+- DATA-01 segment boundaries require explicit state handling. Carrying the AR multiplier latent state, smoother state, running maximum or calibration history across an integrity gap would make the resampling path bridge observations that the data protocol says must be isolated. Resetting all such states at each segment is the natural candidate, but segmentwise reset plus global coverage requires a declared family-wise allocation or a theorem that explicitly covers independent/restarted streams. Neither is verified here.
+- If all 36 moments use the same nonnegative normalized smoothing weights, the resulting pairwise correlations remain temporal-mixture correlations, not instantaneous correlations. The online smoother changes the temporal weighting (e.g. exponential decay); it does not change that estimand distinction.
+- The method estimates a smoothed level/trend. It does not directly solve the original pointwise/local instantaneous-association target, nor the missing flag-definition and dependence-model gates.
+
+### Suitability update
+
+Keep this method as a **candidate for a separate online smoothed-regime diagnostic**, not as the leading inference method for instantaneous/local wick association. It may be attractive if the desired product eventually includes a rolling trend of moment prevalence or co-occurrence, but that would be a distinct estimand and needs explicit approval.
+
+For the original local-association target, retain:
+1. centerwise 36-coordinate Gaussian maximum with outer Bonferroni, conditional on pointwise CLT, local bias control and within-center HAC consistency;
+2. fixed-grid scalar Bonferroni as the simpler fallback;
+3. dependent multiplier bootstrap only after its local-array theorem and vector implementation are established.
+
+The online AR method does not displace these routes. The paper's exact theorem assumptions remain an open literature-audit item because the full theorem text could not be inspected in this retrieval pass.
+
+**Status:** read-only public-paper/companion-code audit only. No code was copied or run, no experiment or bootstrap was executed, no parameters/weights/segments/alpha were selected, and no data, research scripts, workflows, models or Pine code changed. Progress remains 80%.
