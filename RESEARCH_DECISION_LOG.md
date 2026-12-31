@@ -9015,3 +9015,18 @@ After subtracting the grand scaled mean, the stochastic centering correction van
 **Conditional conclusion:** local batch means is consistent for the frozen scalar LRV under \(q_n\to\infty\), \(k_n\to\infty\), \(q_n/m_n\to0\), the existing local covariance/burn-in conditions, the same double-lag covariance-row bound used by HAC, \(q_nb_n^2\to0\), and DATA-01 segment confinement. Its stochastic order is \(O_p(k_n^{-1/2})=O_p(\sqrt{q_n/m_n})\). With \(q_n\asymp L_n\), this matches the leading HAC stochastic and finite-truncation orders; the drift restriction is analogous to the recorded HAC \(L_nb_n^2\) condition.
 
 **Decision:** promote batch means from unranked alternative to a viable conditional consistency candidate on equal theoretical footing with Bartlett HAC under the same high-level covariance-row/local-array premises. Do not claim it is statistically superior; HAC retains the already-derived finite-grid maximal-rate result and natural multivariate PSD form, while batch means is simpler. Both remain candidates; no estimator selected and no tuning chosen. No data, code, scripts, workflows, estimates, bootstrap, simulation, models or Pine code changed; progress remains 80%.
+
+
+## 2026-12-31 — Multivariate batch-means covariance extension
+
+The scalar batch-means consistency argument extends entrywise to the fixed-dimensional \(d=36\) score vector. With batch vectors \(Y_j=q_n^{-1/2}\sum_{t\in B_j}Z_t\), define
+\[
+\widehat\Omega_{BM}=(k_n-1)^{-1}\sum_j(Y_j-\bar Y)(Y_j-\bar Y)'.
+\]
+It is positive semidefinite by construction. Its frozen target is the long-run covariance matrix \(\Omega=\sum_{h\in\mathbb Z}\Gamma_h\), and its expectation before grand-mean correction is the finite Bartlett sum \(\sum_{|h|<q_n}(1-|h|/q_n)\Gamma_h\).
+
+For each matrix entry, the batch-product covariance row sum is bounded by the same double-lag condition already used for HAC, after re-indexing the four time indices by the two within-product lags and their relative offset. This yields variance \(O(1/k_n)\) for each averaged batch-product entry. Since \(d=36\) is fixed, entrywise convergence gives matrix/operator-norm consistency. Vector local-mean drift contributes \(O(q_nb_n^2)\), as in the scalar case.
+
+**Implication:** batch means can estimate the full fixed-dimensional LRV matrix for a centerwise Gaussian-max route, conditional on the existing local-array and covariance-row assumptions, the pointwise vector CLT, and positive marginal variances. It does not supply the Gaussian approximation, continuum validity, or growing-grid maximal bound. For a growing center grid, an additional uniform concentration/union-bound argument is required.
+
+**Decision:** retain multivariate batch means and Bartlett HAC as comparable conditional LRV candidates. Batch means offers a simple PSD sample-covariance form; HAC retains its already-derived finite-grid maximal-rate result. No estimator, center grid, batch length, lag cutoff or inference calibration selected. No data, code, scripts, workflows, estimates, bootstrap, simulation, model or Pine code changed; progress remains 80%.
