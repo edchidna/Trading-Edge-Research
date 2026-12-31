@@ -8969,3 +8969,23 @@ Candidate local batch-means conditions include \(q_n\to\infty\), \(k_n\asymp m_n
 **Comparison/conclusion:** batch means are computationally simple, but they do not remove dependence or tuning requirements. They trade HAC lag truncation for batch size/count and add sensitivity to local mean drift. Retain Bartlett HAC as the leading worked-out conditional candidate because its local-array, bias, stochastic-rate and finite-grid maximal arguments are already developed. Retain batch means as an unranked alternative pending a proof under the same premises. No estimator switch, tuning, detrending, data analysis or implementation approved.
 
 **Status:** literature/conditional derivation only; no data, code, scripts, workflows, bootstrap, simulation, estimates, bandwidth, batch parameters, models or Pine code changed. Progress remains 80%.
+
+
+## 2026-12-31 — Conditional local batch-means consistency audit
+
+The stationary batch-means component was written in scaled-batch form:
+\[
+Y_{n,j}=\sqrt{q_n}(\bar X_{n,j}-\mu_0),\qquad
+\widehat\Omega_{BM}=(k_n-1)^{-1}\sum_j(Y_{n,j}-\bar Y_n)^2.
+\]
+For a frozen stationary process, its batch second moment is the finite Bartlett sum
+\[
+E(Y_{n,j}^2)=\sum_{|h|<q_n}(1-|h|/q_n)\gamma(h)\to\Omega.
+\]
+Thus increasing batch length controls the covariance-tail/taper error, while increasing batch count is needed for concentration; fixed batch count cannot give general consistency (Glynn & Whitt, 1991).
+
+For the nonstationary local array, do not use a whole-window path-coupling argument. The recorded local covariance discrepancy is summable over lags, so it can transfer the expectation of each scaled within-batch variance to the frozen target with error \(O(b_n+\rho_*^{g_n}+q_n^{-1})\), under the existing weighted covariance envelope. The local mean varies by \(O(b_n)\) over the window; its between-batch contribution is \(O(q_nb_n^2)\). Therefore raw batch means need \(q_nb_n^2\to0\) under Lipschitz mean regularity.
+
+A conditional consistency route requires \(q_n\to\infty\), \(k_n\to\infty\), \(q_n/m_n\to0\), the recorded local covariance/burn-in approximation, a uniform fourth-order covariance/cumulant bound for batch-sum squares, \(q_nb_n^2\to0\), and strict DATA-01 segment confinement. The fourth-order batch expansion is not yet fully derived from the exact double-lag bound already used for HAC. Do not claim a completed theorem or a proven rate until the covariance-pairing and fourth-cumulant sums are explicitly bounded.
+
+**Conclusion:** batch means remains viable but unranked, not rejected or promoted. Its drift condition is explicit; whether it needs stronger stochastic concentration assumptions than the existing HAC route remains unresolved. Bartlett HAC remains the leading worked-out conditional candidate. No tuning, estimator switch, data analysis, detrending or implementation approved. No data, code, scripts, workflows, estimates, bootstrap, simulation, models or Pine code changed; progress remains 80%.
