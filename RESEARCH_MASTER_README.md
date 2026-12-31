@@ -15032,3 +15032,53 @@ For every displayed coordinate pair and lag, retain the full-pair-set covariance
 No number or duration of groups, slice width, rolling step, minimum pair count, or preferred decomposition component is selected. This resolves the algebraic separation but not the design choice of temporal resolution. It also does not replace the unresolved eight flag definitions and common maximum feature lookback.
 
 **Status:** exact finite-sample decomposition and descriptive sensitivity proposal only. No grouping scheme, inferential interpretation, estimator, threshold, or pass/fail rule approved. No data processed, no covariance values calculated, and no scripts, workflows, estimates, bootstrap, simulation, model or Pine code changed. Progress remains 80%.
+
+
+## 2026-12-31 — Exact refinement identity for nested chronological co-drift decompositions
+
+The previous section established the exact decomposition of a full aligned-pair covariance into a weighted within-group component and a between-group prevalence co-drift component. The next question is how those two components change when a chronological partition is refined. For nested partitions, their relationship is itself exact.
+
+### Nested-partition identity
+
+Keep the same aligned pair set and the same binary endpoint variables \(X_i,Y_i\). Let \(P\) be a coarse chronological partition and \(Q\) a finer partition that only subdivides groups of \(P\); no pair is moved across a coarse-group boundary. Write \(W(P)\) for the weighted within-group covariance under partition P and \(B(P)\) for its between-group prevalence co-drift term.
+
+For a coarse group h, let \(g\subset h\) index its fine subgroups, \(w_{g|h}=n_g/n_h\), and let \(\bar X_h,\bar Y_h\) and \(\bar X_g,\bar Y_g\) be their endpoint means. Define the refinement increment
+\[
+D(P,Q)=\sum_{h\in P}\frac{n_h}{n}
+\sum_{g\subset h}w_{g|h}
+(\bar X_g-\bar X_h)(\bar Y_g-\bar Y_h).
+\]
+Then
+\[
+\boxed{W(P)=W(Q)+D(P,Q)}
+\qquad\text{and}\qquad
+\boxed{B(Q)=B(P)+D(P,Q)}.
+\]
+Consequently,
+\[
+W(P)+B(P)=W(Q)+B(Q)=\widehat c,
+\]
+where \(\widehat c\) is the unchanged full-pair-set covariance.
+
+This is a finite-sample identity. Refining the partition reallocates exactly the same amount \(D(P,Q)\) from the within-group component to the between-group component. It does not change the full covariance or create/remove observed association.
+
+### What the identity says about resolution sensitivity
+
+- For a cross-coordinate pair, D can be positive, negative, or zero. Therefore neither the signed within-group term nor the signed co-drift term is guaranteed to move monotonically as groups become finer.
+- When X and Y are the same coordinate, D is a weighted variance of subgroup means within coarse groups and is nonnegative. That special case does not make cross-coordinate co-drift monotone.
+- A large change between adjacent nested resolutions is not an independent discovery: the identity shows that it is the same signed increment appearing with opposite signs in the two components.
+- If the full covariance is small because W and B offset each other, that cancellation must remain visible. Do not compare only absolute component magnitudes or report one component without the other.
+- The identity requires genuinely nested partitions and an unchanged aligned-pair set. If boundaries shift, groups are not nested; calculate each decomposition independently and label it a boundary-phase sensitivity comparison, not an application of this identity.
+- Apply the identity separately within each integrity segment, chronological partition, coordinate pair, and lag. Do not pool pair sets or let groups cross eligibility boundaries.
+
+### A disciplined multiresolution comparison
+
+If a later analysis chooses to examine multiple resolutions, it should retain the complete signed sequence \((W(P_j),B(P_j))\) for every predeclared nested level, together with the full covariance and subgroup counts/prevalences. Verify at every level that \(W+B=\widehat c\), and between adjacent levels that \(W(P_j)-W(P_{j+1})=B(P_{j+1})-B(P_j)\) within numerical tolerance.
+
+A separate boundary-phase sensitivity check is needed if the result may depend on where equal-duration groups begin. Such shifted partitions are generally non-nested, so their decompositions should be shown as separate alternatives rather than averaged or selected by fit. No resolution should be chosen because it makes the within-group term largest, the co-drift term smallest, or a desired sign appear.
+
+### Status and limits
+
+This identity explains exactly how a nested refinement changes the decomposition; it does not identify a uniquely correct temporal resolution, remove fine-scale prevalence drift, or turn the within-group term into a population covariance. It is an algebraic diagnostic for sensitivity, not a correction or inferential result.
+
+No group duration, group count, refinement schedule, boundary phase, minimum subgroup count, estimator, confidence procedure, threshold, or pass/fail rule is selected. The original eight wick-flag definitions and their common maximum lookback remain unresolved prerequisites. No data processed, no covariance values calculated, and no scripts, workflows, estimates, bootstrap, simulation, model, CSVs, or Pine code changed. Progress remains 80%.
