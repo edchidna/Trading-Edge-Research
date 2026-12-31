@@ -17535,3 +17535,18 @@ No page defines the original eight wick flags, their lookbacks or thresholds, a 
 ### Status
 
 The exact original wick-flag definitions and projected-row family remain unresolved. Do not backfill them from V1.2 candle-location thresholds or from a newly derived raw-moment projection. The next viable recovery source must be a separate original technical note, formula/table attachment, prior chat excerpt, or other archived source that actually contains the definitions. No methodology change or implementation authorization follows from this audit. No market data, scripts, workflows, simulations, backtests, Pine code, or indicator logic changed. Progress remains 80%.
+
+
+## 2027-01-01 — Personal Library and prior-conversation source recovery
+
+### Prior-conversation retrieval
+
+A targeted search of prior conversation context recovered no original eight-flag definitions and no exact historical 280-row projected-three-variable matrix. The returned excerpts reiterate that the wick definitions, thresholds, lookbacks, comparison rules, zero-range behavior, and common maximum lookback remain unavailable. They also contain the necessary shared-anchor triple inequality and four-flag rejection checks, but explicitly do not establish the requested historical five-row-per-triple catalogue. These are supporting mathematical notes, not the missing original specification.
+
+### Library audit
+
+A targeted search of the Personal Library for wick flags, lookbacks, projected three-variable marginal inequalities, shared-anchor bounds, and Fréchet catalogue material returned the previously saved V1.2 Pine source in duplicate pasted-text files. Those files document the legacy indicator implementation, not the original eight wick flags or the historical projected-row matrix. The wider Library inventory also confirms the presence of the study-case PDF and market-data files, but no separately named original technical note or formula catalogue was identified in the returned inventory. No V1.2 thresholds or logic are promoted to the research specification.
+
+### Status and boundary
+
+This additional source-recovery pass did not recover either missing technical source. The original eight wick flags and the exact historical 280 projected rows remain unresolved. Preserve the qualitative terminology clue and the mathematical rejection checks only in their existing limited roles. Do not infer the five-row family from the isolated raw-moment projection, and do not reconstruct wick flags from V1.2. No methodology or implementation authorization changes. No market data, scripts, workflows, simulations, backtests, Pine code, or indicator logic were run or changed. Progress remains 80%.
