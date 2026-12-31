@@ -16534,3 +16534,71 @@ The displayed rational witness was checked against every catalogue row using exa
 - No market data, backtest, Pine implementation or indicator logic changed. No prior approved forecast or DATA-01 decision is altered.
 
 **Research status:** retain \(b=(3,2,-1,-1,-1,-1)\) as another candidate independent endpoint-marginal necessary rejection screen. Its cross-endpoint non-redundancy remains untested. Progress remains 80%.
+
+
+## 2026-12-31 — Cross-endpoint non-redundancy for the coefficients-three-and-two pattern
+
+### Question
+
+Test whether the cross-endpoint form of the six-flag coefficient vector \(b=(3,2,-1,-1,-1,-1)\) is implied by the enumerated cross-endpoint checks.
+
+### Integer aligned-pair construction
+
+Use \(n=6\) aligned pairs. At the earlier endpoint, set the eight base-flag counts to
+
+\[
+S_0(A_1,\ldots,A_8)=(0,6,2,2,2,2,1,1).
+\]
+
+Set the only nonzero earlier pair-product counts to
+
+\[
+S_0(P_{23})=S_0(P_{24})=S_0(P_{25})=S_0(P_{26})=2,
+\qquad
+S_0(P_{27})=S_0(P_{28})=1.
+\]
+
+All other pair-product counts are zero. These are six times the exact rational moment witness in the preceding section.
+
+At the later endpoint, set all 36 base and pair-product feature counts to 6. For every earlier feature coordinate \(r\) and later feature coordinate \(q\), set
+
+\[
+J(r,q)=S_0(r).
+\]
+
+All counts are integers, and every later feature is one on all six aligned pairs.
+
+### Cross-endpoint violation
+
+For any later binary feature \(q\), the earlier-oriented cross-endpoint inequality is
+
+\[
+\sum_{i<j}b_ib_j
+\left[J(A_i,q)+J(A_j,q)-2J(P_{ij},q)\right]\leq0.
+\]
+
+Because \(q\) is constant one, the expression equals the earlier endpoint disagreement inequality. The earlier endpoint violation is \(2/3\) per normalized row, so its integer-count value is
+
+\[
+6\times\frac23=4>0.
+\]
+
+### Why the enumerated cross-endpoint checks do not reject it
+
+- Cross-endpoint binary Fréchet bounds hold at equality: \(J(r,q)=S_0(r)\), while every later marginal is 6.
+- Cross-endpoint product-subset, shared-anchor and four-distinct disjoint-pair checks reduce to the earlier-endpoint marginal checks when the later feature is constant one; the exact witness satisfies those checks.
+- Previously enumerated earlier-oriented five- and seven-flag hypermetric cross-checks, and the earlier-oriented coefficient-two cross-checks, reduce to their endpoint-marginal forms. Those are satisfied by the expanded-catalogue verification recorded in the preceding section.
+- Mirrored later-oriented forms have zero disagreement expression because every later base flag is constant one.
+- This is a positive-lag aligned-pair construction, so lag-zero transpose symmetry is not applicable.
+
+Therefore this coefficient-three-and-two cross-endpoint inequality adds rejection power beyond the specifically enumerated cross-endpoint catalogue described above. The result is for the earlier-endpoint orientation only.
+
+### Scope and safeguards
+
+- This is an integer aggregate-count non-implication witness, not a verified chronological sequence of paired eight-bit observations, not observed market data, and not a proof of integer realizability.
+- It does not establish completeness of the cross-endpoint valid-inequality catalogue. The constant later endpoint is a deliberate construction and does not test independent power of the mirrored orientation.
+- Apply only to identical asset, integrity segment, chronological partition, lag and aligned pair set; preserve exact integer counts.
+- The original eight wick-flag definitions and common maximum feature lookback remain unresolved. Do not assign this abstract pattern to unnamed flags.
+- No market data, backtest, Pine implementation or indicator logic changed. No previous approved forecast or DATA-01 decision is altered.
+
+**Research status:** retain the earlier-endpoint cross-endpoint form for \(b=(3,2,-1,-1,-1,-1)\) as an additional candidate necessary rejection screen. Its mirrored orientation remains valid but has not been shown independently non-redundant. Progress remains 80%.
