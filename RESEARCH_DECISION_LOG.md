@@ -10849,3 +10849,15 @@ After simplification, these comprise three pair-product nonnegativity conditions
 Consequently, if the existing pairwise Fréchet and product-nesting families already contain the first 12 conditions, the projection contributes four further conditions per triple (three shared-anchor bounds plus the empty-atom bound), not five. This exposes an unresolved mismatch with the recorded 280-row count. The exact stored coordinate convention, mapping of the 84 pairwise rows, and identity of any fifth row remain unknown. Do not silently replace the five-row catalogue count with this four-row conditional derivation.
 
 The 336 ordered disagreement triangles are distinct constraints in disagreement coordinates; six directed triangle inequalities per unordered triple are count-consistent but do not specify the projected moment rows. No implementation, generator, solver, data processing, or indicator change was performed. Existing decisions remain unchanged; progress remains 80%.
+
+
+
+## 2026-12-31 — Pairwise Fréchet row-convention reconciliation
+
+For a pair of binary flags, the four atom nonnegativity conditions are p_ij >= 0, p_ij <= p_i, p_ij <= p_j, and p_i+p_j-p_ij <= 1. The catalogue records three pairwise Fréchet rows per pair, but the exact historical row formulas are not present in the inspected source.
+
+A natural conditional convention is that the three counted rows are the two product-nesting bounds and the pairwise union bound; nonnegativity of p_ij is supplied by the moment-coordinate domain. If this convention is correct, the pairwise family accounts for the six nesting and three union comparisons per triple in the three-variable Fourier–Motzkin projection. Together with the three pair-product nonnegativity domain conditions, this leaves exactly four additional projection constraints per triple: three shared-anchor/opposite-pair bounds and the empty-atom bound.
+
+This is a coherent mathematical reconciliation of the 84 pairwise rows with the generic projection, but it is not proof of the historical row convention. The 280 projected-row count still exceeds the four additional generic constraints by one per triple. The fifth row or historical reduction convention remains unknown. Preserve 84 and 280 as recorded counts; do not substitute 224 or claim the matrix generator is recovered.
+
+No implementation, solver, data processing, workflow, Pine code, or indicator change was made. Existing approvals remain unchanged; progress remains 80%.
