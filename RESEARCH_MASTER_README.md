@@ -17362,7 +17362,7 @@ t\le p_{12},\quad t\le p_{13},\quad t\le p_{23},\quad
 Eliminating (t) therefore requires every one of the 16 lower-bound/upper-bound comparisons. These split into the following exact groups:
 
 1. Three nonnegativity conditions (p_{12},p_{13},p_{23}\ge0), from the lower bound zero compared with the three pair-product upper bounds.
-2. One union/empty-atom condition (1-p_1-p_2-p_3+p_{12}+p_{13}+p_{23}\ge0), from zero compared with the final upper bound.
+2. One empty-atom condition (1-p_1-p_2-p_3+p_{12}+p_{13}+p_{23}\ge0), from zero compared with the final upper bound.
 3. Six pair-product nesting conditions, obtained by comparing each nonzero lower bound with either pair-product upper bound that shares one of its two pair terms. They reduce to (p_{ij}\le p_i) or (p_{ij}\le p_j).
 4. Three opposite-pair comparisons, one for each choice of anchor i and the other two indices j,k:
 \[
