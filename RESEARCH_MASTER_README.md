@@ -14189,3 +14189,59 @@ For fixed finite \(d\) and fixed finite number of center/segment units, pointwis
 This is a candidate route, not a completed coverage theorem for the market scores: the pointwise CLT, local bias, dependence envelope, score definitions and segment-level family must all be verified. If the number of centers grows with sample size, fixed-grid consistency is insufficient; a uniform batch-means concentration rate and an explicit growth condition for the grid are needed. The existing HAC finite-grid maximal-rate argument currently has a more developed growing-grid treatment.
 
 **Comparison:** fixed-grid scalar Bonferroni remains the simplest fallback and avoids full covariance estimation. Centerwise Gaussian max with batch-means LRV may be sharper within each center while using outer Bonferroni across centers. HAC can supply the same covariance matrix and retains the established growing-grid maximal lemma. No kernel factor, center grid, alpha allocation, variance floor or inference route is selected.
+
+
+## Calibration comparison: within-centre Gaussian max versus scalar Bonferroni (2026-12-31)
+
+Let \(\mathcal U\) be the complete, predeclared finite family of reportable centre/segment units, with \(|\mathcal U|=J\), and let each unit contain the same \(d=36\) score coordinates. The total family error target is \(\alpha\).
+
+### Route A — scalar Bonferroni
+
+Construct a valid two-sided scalar interval for every coordinate at every unit, each with error at most \(\alpha/(dJ)\). The union bound gives family-wise error at most \(\alpha\), regardless of dependence:
+- between the 36 scores;
+- between overlapping or separated centre windows;
+- between centre units in the same segment;
+- between distinct DATA-01 segments.
+
+This is the simplest calibration and requires no cross-coordinate correlation estimate. It does require a valid scalar CLT/variance estimate for every coordinate and correct allocation over the entire reported family.
+
+### Route B — centrewise Gaussian maximum plus outer Bonferroni
+
+At each unit \(u\), estimate the within-unit 36-dimensional correlation matrix \(R_u\) consistently, and let \(c_u(\alpha/J)\) be the \((1-\alpha/J)\)-quantile of
+\[
+\max_{1\le r\le36}|G_{u,r}|,\qquad G_u\sim N_{36}(0,R_u).
+\]
+Use this common critical value for the 36 standardized coordinates at that unit. The within-unit asymptotic error is \(\alpha/J\); the outer union bound gives total error at most \(\alpha\), without any assumption on dependence between units.
+
+The max distribution remains well-defined when \(R_u\) is singular, provided every marginal variance used for studentization is positive. No matrix inverse is needed. Positive definiteness would be an unnecessary extra condition unless the chosen implementation uses whitening or matrix inversion. With fixed \(d\), pointwise vector CLT and consistent covariance/correlation estimation are the relevant asymptotic ingredients; estimated local bias remains separate.
+
+### Why Route B can be narrower
+
+For a known Gaussian correlation matrix, the exact max critical value is no larger than the two-sided scalar Bonferroni critical value \(z_{1-\alpha/(2dJ)}\) when both are allocated the same per-unit error \(\alpha/J\). The Bonferroni value is valid by the union bound; the joint Gaussian quantile uses the actual within-unit dependence and can be strictly smaller. Equality/near-equality can occur under dependence structures that offer little multiplicity reduction.
+
+This is an asymptotic calibration comparison, not a finite-sample guarantee. Estimating \(R_u\), weak/zero marginal variances, local bias, and failure of the vector CLT can invalidate nominal coverage. If any variance is zero or cannot be estimated consistently, that coordinate is not studentizable; do not silently drop it after inspecting results. A predeclared non-estimability rule or a valid fallback family is required.
+
+### Segment and centre bookkeeping
+
+- Treat each segment-specific centre as a separate unit in \(\mathcal U\). Never pool batch means, HAC sums, local windows, or warm-up state across a DATA-01 boundary.
+- Allocate \(\alpha/J\) across all units in the complete declared reporting family, not \(\alpha/J_s\) independently within each segment unless a separate global allocation across segments is also made.
+- Dependence between segments is immaterial to the outer union bound; independence is not required.
+- Overlapping centres within a segment are also allowed under outer Bonferroni. No cross-centre covariance matrix is needed.
+- If centres/segments are added after looking at results, the family is no longer the predeclared one; selection must be included in the error control.
+- If \(J=J_n\) grows, the pointwise fixed-family CLT is insufficient. A uniform-in-centre approximation and uniform covariance-estimation error bound are needed. The existing HAC lag-aware finite-grid maximal-rate derivation is currently more developed than the batch-means growing-grid argument.
+
+### Comparative conclusion
+
+| Property | Scalar Bonferroni | Within-centre Gaussian max + outer Bonferroni |
+|---|---|---|
+| Within-centre dependence | Ignored | Estimated and used |
+| Cross-centre dependence | No estimate needed | No estimate needed |
+| Cross-segment dependence | No estimate needed | No estimate needed |
+| Covariance requirement | Scalar LRV per coordinate | Full within-centre LRV/correlation matrix |
+| Likely interval width | More conservative | No wider under ideal Gaussian calibration; can be narrower |
+| Main extra risk | Many scalar variance estimates | Correlation estimation and vector-CLT validity |
+| Growing centre family | Needs uniform scalar validity | Needs uniform vector and covariance validity |
+
+**Research ranking:** scalar Bonferroni remains the safest/simple fallback when the vector dependence/covariance assumptions are difficult to justify. Centrewise Gaussian max is the more efficient fixed-grid candidate if the 36-dimensional pointwise CLT and covariance matrix consistency can be defended. Neither route is approved or selected. The complete unit family, variance-failure policy, and segment allocation remain unspecified.
+
+**Status:** theoretical comparison only. No alpha value, centre list, segment eligibility, variance threshold, estimator, inference procedure, or implementation selected. No data, code, scripts, workflows, estimates, bootstrap, simulation, model or Pine code changed. Progress remains 80%.
