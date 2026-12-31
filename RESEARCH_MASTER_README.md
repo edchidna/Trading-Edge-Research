@@ -16144,3 +16144,59 @@ The mirrored form places the seven-flag combination at the later endpoint and us
 - Passing this one hypermetric family, pentagonal inequalities, and existing checks is still not proof of global integer realizability.
 - No market data, backtest, Pine implementation, or forecast logic was changed. The rational witness and exhaustive pentagonal check are mathematical feasibility work only.
 - The eight original wick-flag definitions and common maximum feature lookback remain unresolved prerequisites. Progress remains 80%.
+
+
+## 2026-12-31 — Cross-endpoint hypermetric non-redundancy witness
+
+### Purpose
+
+The preceding seven-flag hypermetric result established additional rejection power for endpoint first/second moments, but its cross-endpoint extension had not been shown independent of the existing 36-coordinate cross-endpoint checks. This section supplies an explicit aggregate-count witness for that narrower question. It does not claim completeness of the cross-endpoint validation catalogue.
+
+### Exact integer-count construction
+
+Use seven earlier-endpoint base flags with coefficients b=(1,1,1,1,-1,-1,-1). Set n=4 and each of the eight earlier base-flag counts to 2. Among the seven selected flags, set pair-product counts to:
+
+- 0 for pairs within the first four flags;
+- 0 for pairs within the last three flags;
+- 1 for each of the 4×3 cross-group pairs.
+
+Set the eighth flag's pair-product counts with the selected flags to 1, and choose its marginal count 2. This completes the eight-flag earlier endpoint and satisfies the listed pairwise Fréchet, product-subset, shared-anchor and four-distinct disjoint-pair checks. The seven-flag hypermetric disagreement-count sum is:
+
+\[
+6(4)+3(4)-12(2)=12>0,
+\]
+
+where within-group disagreement counts are 4 and cross-group disagreement counts are 2. The required upper bound is zero.
+
+At the later endpoint, set all eight base flags to one on all n=4 aligned pairs. Consequently all 28 later pair-products also have count 4. For every earlier feature coordinate r (all 36) and every later feature coordinate q (all 36), set the cross-endpoint joint-one count to:
+
+\[
+J(r,q)=S_0(r).
+\]
+
+These are integer counts. They make every later feature equal to one in the aggregate summary. The cross-endpoint binary Fréchet bounds hold at equality: with S_1(q)=4, both lower and upper bounds for J(r,q) equal S_0(r).
+
+### Why the existing listed cross-endpoint checks do not reject this witness
+
+For checks with an earlier-endpoint product pair and later feature q, J(P_ij,q)=S_0(P_ij), so the checks reduce exactly to the earlier-endpoint marginal inequalities already satisfied by the construction. For checks with an earlier feature r and later-endpoint products, every later product and base flag has joint count S_0(r), so shared-anchor and disjoint-pair forms hold at equality. Product-subset nesting also holds (as equality on the later endpoint and by the chosen earlier marginals on the earlier endpoint). The ordinary cross-endpoint Fréchet checks hold at equality. Lag-zero transpose symmetry is not applicable: this is a positive-lag aligned pair summary, not a lag-zero same-time matrix.
+
+However, for any later feature q, the cross-endpoint hypermetric inequality at the earlier endpoint is:
+
+\[
+\boxed{\sum_{i<j}b_i b_j
+\left[J(A_i,q)+J(A_j,q)-2J(P_{ij},q)\right]\leq0.}
+\]
+
+Since q is one on all later aligned pairs, its left side equals the earlier-endpoint hypermetric sum, 12, and violates the bound zero. Thus this cross-endpoint hypermetric check is not implied by the enumerated cross-endpoint Fréchet, product-subset, shared-anchor and disjoint-pair checks. The witness also passes those checks while violating the hypermetric inequality, so the extra rejection power is explicit rather than inferred from the endpoint-only example.
+
+### Interpretation and limits
+
+- This is a deliberately fractional aggregate summary, not a realizable sequence of paired eight-bit states and not observed market data. Its purpose is to test logical implication among necessary summary checks.
+- It proves non-implication by the specifically enumerated existing cross-endpoint catalogue, not by every possible valid inequality or a complete integer-realizability characterization.
+- The cross-endpoint hypermetric form is valid because the row-wise endpoint hypermetric expression is nonpositive and multiplication by a binary opposite-endpoint feature preserves that sign.
+- The mirrored form, with the hypermetric combination at the later endpoint and an earlier feature r, is also valid. The present witness tests the earlier-endpoint orientation; it does not separately demonstrate an independent mirrored violation.
+- Apply only to the exact same asset, integrity segment, chronological partition, lag and aligned pair set. Preserve integer counts. A failed check rejects the proposed aggregate summary; passing remains a necessary screen only.
+- With eight base flags, enumerate coefficient placements and seven-index subsets only after the original eight flag definitions and ordering are recovered. Do not silently expand to arbitrary coefficient vectors.
+- No market data, solver, backtest, Pine implementation or indicator logic was changed. No previous approved forecast or data-integrity decision is altered.
+
+**Research status:** promote the specified seven-flag hypermetric inequality and its cross-endpoint form to the candidate independent necessary-check catalogue, with the stated scope. Keep the mirrored form as valid but not separately demonstrated as non-redundant. The complete cross-endpoint catalogue and integer-hull characterization remain open. The original eight wick-flag definitions and common maximum feature lookback remain unresolved prerequisites. Progress remains 80%.
