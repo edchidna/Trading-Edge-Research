@@ -14131,3 +14131,44 @@ Taking \(q_n\) on the same order as HAC lag cutoff \(L_n\), the leading batch-me
 Batch means is now a **proved conditional consistency candidate under the same high-level premises**, not an unranked theorem gap. It is computationally simpler and directly nonnegative for scalar LRV estimation; Bartlett HAC retains the advantages of an explicit lag-window representation, its already-developed finite-grid maximal-rate argument, and a natural multivariate PSD covariance estimate. Neither has demonstrated a universal statistical advantage. Retain both as viable candidates; do not select numerical tuning or switch the inferential route without a separate comparison of finite-sample stability, bias and implementation cost.
 
 **Status:** conditional mathematical derivation completed using the existing HAC double-lag covariance-row assumption. No stronger stochastic assumption introduced. No data, code, scripts, workflows, bootstrap, simulation, estimates, batch parameters, detrending, model or Pine code changed. No estimator or methodology adopted. Progress remains 80%.
+
+
+## Multivariate batch-means covariance extension (2026-12-31)
+
+The scalar proof extends entrywise to the fixed-dimensional score vector \(Z_t\in\mathbb R^d\), including the project's finite 36-coordinate family. For batches \(B_j\) of length \(q_n\), define
+\[
+Y_j=q_n^{-1/2}\sum_{t\in B_j}Z_t,
+\qquad
+\widehat\Omega_{BM}
+=\frac1{k_n-1}\sum_{j=1}^{k_n}(Y_j-\bar Y)(Y_j-\bar Y)'.
+\]
+This estimator is positive semidefinite by construction. Its frozen target is the long-run covariance matrix
+\[
+\Omega(u)=\sum_{h\in\mathbb Z}\Gamma_h(u),
+\qquad
+\Gamma_h(u)=\operatorname{Cov}(Z_0(u),Z_h(u)).
+\]
+The finite-batch expectation is the matrix Bartlett sum
+\[
+E(Y_jY_j')
+=\sum_{|h|<q_n}\left(1-\frac{|h|}{q_n}\right)\Gamma_h(u)
+\longrightarrow\Omega(u).
+\]
+
+For an entry \((a,b)\), set \(U_j^{ab}=q_n^{-1}\sum_{s,t\in B_j}Z_{s,a}Z_{t,b}\). The same re-indexing \(h=t-s\), \(r=u-s\), \(k=v-u\) bounds
+\[
+\sup_j\sum_\ell
+|\operatorname{Cov}(U_j^{ab},U_\ell^{cd})|\le C
+\]
+by the existing uniform double-lag covariance-row condition, uniformly over the finite coordinate indices. Therefore
+\[
+\operatorname{Var}\left(k_n^{-1}\sum_jU_j^{ab}\right)
+\le C/k_n.
+\]
+For fixed \(d=36\), entrywise concentration implies matrix consistency (and operator-norm consistency, since dimension is fixed). Grand-mean subtraction is negligible under the same summable covariance envelope. A vector-valued Lipschitz local mean contributes a deterministic between-batch covariance of order \(q_nb_n^2\); its cross term vanishes under the same condition and tightness of the stochastic covariance estimate.
+
+Thus the multivariate batch-means covariance matrix is a valid **conditional PSD LRV estimator** under the same local-array, double-lag covariance-row, batch-growth, drift and segment conditions as the scalar estimator. It can supply a covariance estimate for a fixed-dimensional centerwise Gaussian-max procedure, provided the pointwise vector CLT holds and used marginal variances are bounded away from zero. It does not itself supply a Gaussian approximation, a continuum supremum, a finite-grid family allocation, or a proof for a growing number of centers. For growing center grids, the fixed-d entrywise argument needs an additional uniform concentration/union-bound rate.
+
+### Implication for the estimator comparison
+
+Batch means and Bartlett HAC are now both viable conditional covariance estimators for the fixed 36-dimensional score vector. Batch means has a particularly simple PSD sample-covariance form and its consistency uses the same double-lag covariance-row bound. HAC has the existing explicit finite-grid maximal-rate derivation and direct lag-window control. The two remain candidates; no choice or numerical tuning is made.
