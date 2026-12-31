@@ -10487,3 +10487,29 @@ For any later feature q, the earlier-endpoint coefficient-two cross-hypermetric 
 **Catalogue verification.** Ordinary cross-endpoint Fréchet bounds hold at equality. Product-subset, shared-anchor and four-distinct disjoint-pair checks reduce to the satisfied earlier-endpoint marginal checks. Earlier-oriented five- and seven-flag cross-hypermetric checks reduce to their satisfied endpoint inequalities; mirrored later-oriented checks are zero because all later flags are constant one. Positive-lag construction: lag-zero transpose symmetry does not apply.
 
 **Decision.** Retain the coefficient-two cross-endpoint inequality as an additional candidate necessary rejection screen in the earlier-endpoint orientation; its violation is not implied away by the specifically enumerated cross-endpoint catalogue. Do not claim the mirrored orientation is independently non-redundant. This is an integer aggregate-count witness, not a verified chronological paired-state sequence, observed market data, or a complete integer-realizability result. Keep same asset/segment/partition/lag/aligned-pair-set restrictions. The original eight wick-flag definitions and common maximum feature lookback remain unresolved. No market data, backtest, Pine implementation, indicator logic or prior approved decision changed. Progress remains 80%.
+
+
+## 2026-12-31 — Six-flag hypermetric pattern with coefficients three and two
+
+**Question.** Does a further integer coefficient pattern with magnitudes greater than one add endpoint-marginal rejection power after the existing coefficient-two family is included?
+
+**Candidate.** For six flags, choose \(b=(3,2,-1,-1,-1,-1)\), with coefficient sum one. The row-wise integer identity \(\sum_{i<j}b_ib_j|x_i-x_j|=T(1-T)\leq0\) gives the necessary inequality
+
+\[
+6D_{12}+D_{34}+D_{35}+D_{36}+D_{45}+D_{46}+D_{56}
+-3(D_{13}+D_{14}+D_{15}+D_{16})
+-2(D_{23}+D_{24}+D_{25}+D_{26})\leq0.
+\]
+
+**Exact rational witness.** Set
+
+\[
+(p_1,\ldots,p_8)=
+\left(0,1,\frac13,\frac13,\frac13,\frac13,\frac16,\frac16\right),
+\]
+
+with nonzero pair products only \(p_{23}=p_{24}=p_{25}=p_{26}=1/3\) and \(p_{27}=p_{28}=1/6\). For flags 1–6, \(D_{12}=1\); the six disagreements among flags 3–6 equal \(2/3\); \(D_{13},D_{14},D_{15},D_{16}=1/3\); and \(D_{23},D_{24},D_{25},D_{26}=2/3\). The candidate inequality's left side is exactly \(2/3>0\).
+
+**Verification.** Exact rational arithmetic confirms the witness satisfies all 15,372 enumerated endpoint-marginal linear checks: pairwise Fréchet and pair-product nesting; ordered shared-anchor and four-distinct disjoint-pair inequalities; all five-cycle odd-subset inequalities; all five-flag three-positive/two-negative hypermetric placements; all seven-flag four-positive/three-negative placements; and all placements of the previously retained \((2,1,1,-1,-1,-1)\) pattern on every six-flag subset. The new candidate inequality is nevertheless violated. The LP located the witness; no exact LP optimum or complete facet result is claimed.
+
+**Decision.** Retain \((3,2,-1,-1,-1,-1)\) as an additional candidate independent endpoint-marginal necessary rejection screen. Its cross-endpoint non-redundancy is untested. The witness is fractional and not proof of joint realizability or market relevance. This is a finite catalogue result, not an exhaustive integer-coefficient classification. Preserve the same asset/segment/partition/lag/aligned-pair restrictions and exact counts. The original eight wick-flag definitions and common maximum feature lookback remain unresolved. No market data, backtest, Pine implementation, indicator logic or prior approved decision changed. Progress remains 80%.
