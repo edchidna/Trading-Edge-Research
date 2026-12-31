@@ -14869,3 +14869,60 @@ This limitation applies to both direct covariance-row summability and the strong
 Do not promise an empirical pass/fail test for infinite covariance-row summability from the current Binance history. Keep the observed finite-lag covariance analysis descriptive unless a defensible structural model and corresponding inferential procedure are selected. A future finite-lag inference target would be a different, explicitly truncated claim—not proof of the infinite-tail condition.
 
 **Status:** mathematical identifiability result; no estimator, structural model, confidence procedure, lag cutoff, threshold, or pass/fail criterion is approved. No data, scripts, workflows, estimates, bootstrap, simulation, model, or Pine code changed. The eight original wick flags and common maximum lookback remain unresolved; progress remains 80%.
+
+
+## 2026-12-31 — Finite-history descriptive dependence profile (bounded target)
+
+The previous non-identifiability result rules out a model-free empirical pass/fail claim about the infinite covariance tail. It does not rule out a precisely defined finite-history descriptive object. The distinction is between (a) describing the observed sequence and (b) estimating a population covariance function or certifying an infinite-horizon property.
+
+### Finite-history object
+
+After the eight flags and 28 products are fully specified, let \(Z_t\in\{0,1\}^{36}\). For each integrity segment \(s\), chronological partition \(p\), and integer lag \(k\), define the eligible observed pair set
+\[
+I_{s,p}(k)=\{t:t,t+k\text{ are observed valid candles in the same segment }s
+\text{ and partition }p\}.
+\]
+Let \(n_{s,p,k}=|I_{s,p}(k)|\). For \(n>0\), compute the two endpoint empirical means over this exact pair set:
+\[
+\bar Z^{(0)}_{r,s,p,k}=\frac1n\sum_{t\in I}Z_{t,r},\qquad
+\bar Z^{(k)}_{q,s,p,k}=\frac1n\sum_{t\in I}Z_{t+k,q}.
+\]
+Then define the finite-history pair-set covariance statistic
+\[
+\widehat c_{rq,s,p}(k)=
+\frac1n\sum_{t\in I}
+(Z_{t,r}-\bar Z^{(0)}_{r,s,p,k})
+(Z_{t+k,q}-\bar Z^{(k)}_{q,s,p,k}).
+\]
+This is an exact descriptive statistic of the observed aligned pairs. Under arbitrary nonstationarity it is **not** automatically an estimate of a pointwise population covariance, and its value can include within-pair-set co-drift and random-centering effects. Retain the two endpoint prevalences so the reader can see the marginal changes.
+
+For binary coordinates, the same information can be preserved in the four observed pair counts \(N_{00},N_{01},N_{10},N_{11}\), with their total \(n\). This makes the source of the descriptive covariance transparent and avoids pretending that a normalized correlation is defined when one endpoint coordinate is constant. Correlation/phi normalization, if ever shown, must be marked undefined when either empirical marginal variance is zero and must not replace the covariance/count display.
+
+### Finite-lag row profile
+
+For an explicitly declared finite cutoff \(K\), define
+\[
+\widehat C_{r,s,p}(K)=
+\sum_{k=-K}^{K}\sum_{q=1}^{36}
+|\widehat c_{rq,s,p}(k)|.
+\]
+This is a truncated descriptive row profile over the observed sample, not an estimator of the infinite population row sum and not a mixing coefficient. Keep positive and negative lags separate; no stationarity symmetry is presumed. At \(k=0\), the endpoint pair is from the same candle. If \(n=0\), mark the cell unavailable, never zero. Keep pair counts and all signed coordinate/lag contributions.
+
+### Nonstationarity visibility and aggregation limits
+
+- Keep results separate by integrity segment and chronological partition. Do not pool across invalid rows, missing slots, segment boundaries, or partition boundaries.
+- Display chronological prevalence and the four pair counts alongside covariance. If additional within-segment time slices are later specified, show their results separately rather than averaging signed covariance matrices first.
+- A segment-wide pair-set statistic can still reflect within-segment mean co-drift. It is descriptive of the observed pairs, not a deconfounded stochastic-dependence estimate.
+- Overlapping lag pairs and windows are dependent. Pair count is descriptive support, not an independent sample size.
+- A finite \(K\) describes only the lags included. The omitted tail is unknown; no extrapolation or infinite-sum claim is allowed.
+- Do not average row profiles across segments/assets into a single number without a separately approved weighting and target definition.
+
+### What this bounded target can support
+
+It can document where the observed 36-coordinate vector displays large or small finite-lag empirical association, which coordinate pairs contribute, how much pair support exists, and how those descriptive patterns differ across existing integrity segments/partitions. It cannot by itself establish population dependence decay, statistical significance, causal structure, forecast improvement, or suitability for the indicator.
+
+### Decisions deliberately left open
+
+No eight-flag definition, common lookback, lag cutoff \(K\), within-segment slicing scheme, aggregation rule, normalization, confidence interval, hypothesis test, minimum pair count, threshold, or pass/fail rule is selected. In particular, \(K\) must not be silently set equal to the flag lookback: feature lookback and dependence lag horizon are distinct design quantities.
+
+**Status:** finite-history descriptive target proposal only. It is a bounded alternative to the impossible model-free infinite-tail certification, not a replacement theorem or inferential procedure. No data, scripts, workflows, estimates, bootstrap, simulation, model, or Pine code changed. The original eight wick flags and common maximum lookback remain unresolved; progress remains 80%.
