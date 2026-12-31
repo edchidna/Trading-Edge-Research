@@ -10727,3 +10727,63 @@ Following the active-branch recursive-tree audit, inspect the repository's other
 A further history-level check compared each available branch head against the repository's initial commit `a0d166385ab28161fed2b8aef97ba9889e650e58`. The initial commit tree contains only `README.md`. GitHub's compare results report 1,087 commits and 65 net changed paths for the active research branch, 178 commits/53 paths for `main`, 183/53 for `research/candlestick-six-bar-breakout-test`, 171/54 for `research/regime-null-100k-precision-audit`, and 169/54 for `research/unconditional-null-100k-audit`. None of these net path inventories contains a removed path or a path matching the catalogue, matrix, hypermetric, binary-moment, correlation-polytope, exact-certificate, or wick-flag specification search terms.
 
 **Interpretation limit.** This is a branch-to-initial-commit path comparison, not a forensic inspection of every intermediate commit tree or unreachable Git object. A file added and later deleted could be absent from a net comparison; therefore this does not prove that no transient historical artifact ever existed. The active branch's current recursive tree and the other current branch trees were separately inspected in the preceding audit. No authoritative catalogue generator or original wick-flag definitions have been recovered. Keep coefficient six-and-one **unresolved**, and do not infer redundancy from the numerical LP optimum of zero. Progress remains 80%; no data, backtest, indicator implementation, forecast methodology, or approved DATA-01 decision changed.
+
+
+## 2026-12-31 — Exact finite-lookback transfer bound for the 36-coordinate process
+
+This section makes the finite-lookback inheritance statement quantitative. It is conditional mathematics only; it does not supply or approve any of the missing flag definitions or a numerical lookback.
+
+### Assumptions and sigma-fields
+
+Let \(X_t\) be the underlying raw OHLC process, and define its uniform strong-mixing coefficient by
+\[
+\bar\alpha_X(k)=\sup_t\alpha\!\left(
+\sigma(X_s:s\le t),\,
+\sigma(X_s:s\ge t+k)
+\right),\qquad k\ge1.
+\]
+Assume each of the eight base flags is a measurable, causal, trailing-window function of raw observations ending at its own timestamp, with window length \(L_j\le L<\infty\):
+\[
+A_{t,j}=g_{j,t}(X_{t-L_j+1},\ldots,X_t).
+\]
+The functions may vary with \(t\); no stationarity of the flag definitions or raw process is asserted. Let \(Z_t\) contain the eight flags and their 28 contemporaneous pairwise products. Then \(Z_t\) is measurable with respect to \(\sigma(X_{t-L+1},\ldots,X_t)\).
+
+### Exact lag shift
+
+For \(k\ge L\), the entire past of \(Z\) through time \(t\) is measurable with respect to the raw past through \(t\), while the future of \(Z\) from time \(t+k\) onward is measurable with respect to the raw future beginning at \(t+k-L+1\). Therefore
+\[
+\bar\alpha_Z(k)\le \bar\alpha_X(k-L+1),\qquad k\ge L.
+\]
+For the overlapping-window lags \(1\le k<L\), use the universal bound \(\alpha\le1/4\) under the standard strong-mixing normalization. Hence
+\[
+\sum_{k=1}^{\infty}\bar\alpha_Z(k)
+\le \frac{L-1}{4}+
+\sum_{j=1}^{\infty}\bar\alpha_X(j).
+\]
+In particular, a finite common causal lookback and a uniformly summable raw-process alpha envelope imply a uniformly summable alpha envelope for the complete 36-coordinate process. This bound is sufficient, not necessary.
+
+### Consequence for the covariance-row envelope
+
+Every coordinate of \(Z_t\) is binary and therefore lies in \([0,1]\). Under the conventional bounded-variable covariance inequality,
+\[
+|\operatorname{Cov}(Z_{t,r},Z_{t+k,q})|
+\le 4\bar\alpha_Z(|k|),\qquad k\ne0.
+\]
+At lag zero, the absolute covariance is at most \(1/4\). Thus a deliberately conservative uniform bound for any row of the two-sided 36-coordinate covariance sum is
+\[
+\sup_{t,r}\sum_{k\in\mathbb Z}\sum_{q=1}^{36}
+|\operatorname{Cov}(Z_{t,r},Z_{t+k,q})|
+\le 9+288\sum_{k=1}^{\infty}\bar\alpha_Z(k)
+\le 9+72(L-1)+288\sum_{j=1}^{\infty}\bar\alpha_X(j).
+\]
+The constants follow from 36 coordinates, the lag-zero binary covariance bound \(1/4\), and both positive and negative nonzero lags. This is an upper bound under the stated coefficient convention, not an estimated value or a claim that the market data satisfy the assumptions.
+
+### Boundaries and exclusions
+
+- The shift requires every flag to use a causal trailing window. A centered window, future-confirmed pattern, or other look-ahead definition needs a separately derived sigma-field shift.
+- The 28 products must be contemporaneous products of the eight base flags. Such products add no raw-data lookback. A lagged product or other transform needs its own window accounting.
+- The same \(L\) must cover all eight definitions. If individual lookbacks differ, use their maximum; do not infer that maximum from the V1.2 Donchian length or any other legacy setting.
+- DATA-01 integrity boundaries still govern empirical construction. A theoretical trailing window cannot bridge a missing/invalid candle or segment boundary; warm-up restarts within each eligible segment.
+- This result does not establish raw OHLC alpha mixing, identify its rate, validate the flags, prove a finite sample diagnostic, or certify an infinite covariance sum from observed data.
+
+**Status.** This is an exact conditional dependence-transfer bound and a sufficient theorem route only. It selects no mixing assumption for the market, no estimator, no pass/fail threshold, and no numeric lookback. The original eight flag formulas, their edge rules, and their common maximum lookback remain unresolved and block empirical construction. No data, code, scripts, workflows, estimates, bootstrap, simulation, or Pine implementation changed. Progress remains 80%.
