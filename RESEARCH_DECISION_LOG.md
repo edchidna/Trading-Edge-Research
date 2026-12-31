@@ -10213,3 +10213,36 @@ Carathéodory's theorem says a real-feasible point in an ambient space of dimens
 **Decision:** Keep row-backed reconstruction as the preferred exact certificate when rows are available. Keep the current necessary aggregate checks as rejection screens only. Any future convex-hull inequality system must be labelled a real-feasibility screen unless integer realizability is separately proved. No facets were enumerated, no LP or integer solver was run, and no data or implementation was changed.
 
 This refinement separates two unresolved mathematical questions rather than implying that solving one solves the other. The eight original wick-flag definitions and common maximum feature lookback remain unresolved prerequisites. Progress remains 80%; no previous approved decision is changed.
+
+
+## 2026-12-31 — Triple-overlap inequalities from shared-flag product structure
+
+A stronger necessary family follows from products that share one base flag. For three distinct indices i,j,k, the row-wise binary inequality is:
+
+\[
+P_{ij}+P_{ik}-A_i\leq P_{jk}.
+\]
+
+Therefore, on any common endpoint pair set:
+
+\[
+S(P_{ij})+S(P_{ik})-S(A_i)\leq S(P_{jk}).
+\]
+
+The same inequality can be intersected with any feature q at the opposite endpoint:
+
+\[
+J(P_{ij},q)+J(P_{ik},q)-J(A_i,q)
+\leq J(P_{jk},q).
+\]
+
+There is a mirrored version for a triple at the later endpoint:
+
+\[
+J(r,P_{ij})+J(r,P_{ik})-J(r,A_i)
+\leq J(r,P_{jk}).
+\]
+
+These inequalities hold row by row and hence are exact necessary integer-count constraints. They exploit the triple overlap A_iA_jA_k shared by P_ij and P_ik. They can reject summaries that pass individual product-subset checks, but are not a complete characterization of global realizability.
+
+**Decision:** Add this family to the aggregate-only necessary rejection screens. Apply only for distinct base indices, exact product mapping, and identical aligned pair sets. Preserve integer counts. A failure is a count/alignment/feature-construction inconsistency; passing is not proof of realizability or evidence about market dependence. No solver, exhaustive enumeration, data processing, or implementation was run. No previous approved methodology changes; the original eight wick-flag definitions and common maximum feature lookback remain unresolved. Progress remains 80%.
