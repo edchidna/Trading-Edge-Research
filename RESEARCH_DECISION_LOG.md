@@ -10838,3 +10838,14 @@ This closes the count-only discrepancy. It does **not** by itself recover the ro
 - This resolves the mathematical row formula for the pentagonal family only. Exact stored forms for Fréchet, ordered triangles, projected three-variable and four-point families, cross-family duplicate policy, and historical generator provenance remain open. Coefficient-six-and-one and original wick flags remain unresolved.
 - No generator, script, workflow, data calculation, or Pine code was run or changed. Progress remains 80%.
 
+
+
+## 2026-12-31 — Three-variable projection elimination audit
+
+The exact three-variable binary-moment projection was derived by eliminating the triple-intersection moment t from the eight atom nonnegativity constraints. For one unordered triple, the four lower bounds are 0 and the three expressions p_ij+p_ik-p_i; the four upper bounds are p_12, p_13, p_23, and 1-p_1-p_2-p_3+p_12+p_13+p_23. Fourier–Motzkin elimination gives all 16 lower/upper comparisons.
+
+After simplification, these comprise three pair-product nonnegativity conditions, three pairwise union bounds, six pair-product nesting bounds, three shared-anchor/opposite-pair bounds p_ij+p_ik-p_i<=p_jk, and one empty-atom condition 1-p_1-p_2-p_3+p_12+p_13+p_23>=0. The apparent three additional comparisons between a nonzero lower bound and the final upper bound cancel to the ordinary pairwise union bounds; they are not new three-variable formulas.
+
+Consequently, if the existing pairwise Fréchet and product-nesting families already contain the first 12 conditions, the projection contributes four further conditions per triple (three shared-anchor bounds plus the empty-atom bound), not five. This exposes an unresolved mismatch with the recorded 280-row count. The exact stored coordinate convention, mapping of the 84 pairwise rows, and identity of any fifth row remain unknown. Do not silently replace the five-row catalogue count with this four-row conditional derivation.
+
+The 336 ordered disagreement triangles are distinct constraints in disagreement coordinates; six directed triangle inequalities per unordered triple are count-consistent but do not specify the projected moment rows. No implementation, generator, solver, data processing, or indicator change was performed. Existing decisions remain unchanged; progress remains 80%.
