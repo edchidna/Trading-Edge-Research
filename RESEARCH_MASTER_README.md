@@ -14245,3 +14245,21 @@ This is an asymptotic calibration comparison, not a finite-sample guarantee. Est
 **Research ranking:** scalar Bonferroni remains the safest/simple fallback when the vector dependence/covariance assumptions are difficult to justify. Centrewise Gaussian max is the more efficient fixed-grid candidate if the 36-dimensional pointwise CLT and covariance matrix consistency can be defended. Neither route is approved or selected. The complete unit family, variance-failure policy, and segment allocation remain unspecified.
 
 **Status:** theoretical comparison only. No alpha value, centre list, segment eligibility, variance threshold, estimator, inference procedure, or implementation selected. No data, code, scripts, workflows, estimates, bootstrap, simulation, model or Pine code changed. Progress remains 80%.
+
+
+## Gaussian-max covariance plug-in audit: singularity, variance floors, and numerical handling (2026-12-31)
+
+For the fixed \(d=36\) within-centre family, the batch-means covariance estimator is a sample covariance of the batch vectors and is positive semidefinite by construction. Its rank is at most \(\min(d,k_n-1)\); it may be singular even when every marginal variance is positive. This is not a statistical defect for a Gaussian maximum: the construction uses the distribution of \(\max_r|G_r|\), not an inverse or whitening transform. A singular Gaussian vector is valid, and the max has no point masses when each marginal is a non-degenerate normal.
+
+If all target marginal variances satisfy a uniform lower bound \(\inf_{u,r}\Omega_{rr}(u)>c>0\), fixed-dimensional covariance consistency implies estimated variances are positive with probability tending to one and the correlation matrix is consistent. The lower-bound premise is not established for the wick moments. Without it, standardization can be unstable or undefined. Do not solve that by silently deleting low-variance coordinates after observing the results. A predeclared non-estimability rule must identify the coordinate/unit as non-estimable and either:
+- fail closed for that reported family; or
+- use a separately valid conservative fallback that still covers the omitted coordinate.
+No variance threshold or fallback is selected.
+
+For the batch-means estimator, no ridge regularization is required for Gaussian-max calibration. Adding a ridge changes the correlation estimate and can distort the maximum critical value; it is unnecessary when only marginal standardization and a Gaussian maximum are used. The Bartlett-HAC estimator's PSD property likewise supports singular Gaussian simulation without inversion. Numerical implementations must preserve symmetry and PSD to numerical tolerance; any eigenvalue clipping or repair must be documented as numerical stabilization, not treated as a theoretical premise or hidden model choice.
+
+### Plug-in quantile validity
+
+With fixed \(d\), consistent correlation estimation gives weak convergence of the plug-in Gaussian vector to the target Gaussian vector. The map \(x\mapsto\max_r|x_r|\) is continuous. If every marginal variance is positive, the maximum has a continuous distribution; at a regular quantile this gives consistency of the plug-in critical value. This justifies the fixed-dimensional covariance plug-in asymptotically, including singular correlation matrices. It does not provide a finite-sample coverage guarantee or address a growing number of coordinates/centres.
+
+**Conclusion:** singularity alone is not a reason to reject batch means or the Gaussian-max route. The genuine gate is uniformly non-degenerate marginal variance plus defensible pointwise vector CLT and local-bias control. Avoid inversion, arbitrary ridge, and post-hoc coordinate deletion. The variance floor and fail-closed policy remain unresolved.
