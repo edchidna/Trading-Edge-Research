@@ -17259,3 +17259,36 @@ These baseline families total \(84+336+280+210=910\). Adding them to the previou
 Therefore the documented 15,469-row total **does reconcile arithmetically** with every named family count in the complete coefficient-four-and-three audit. The earlier statement that 910 rows were unaccounted for was an incomplete subtotal, not evidence of a missing family or row-count defect; that implication is withdrawn.
 
 This closes the count-only discrepancy. It does **not** by itself recover the row-by-row coefficient matrix, variable ordering, canonicalization/deduplication rules, right-hand-side encoding, or deterministic matrix checksum. The separate reproducibility limitation therefore remains: the historical family enumeration is arithmetically consistent, but the full LP input is not yet reproducible from a committed generator/specification. Keep coefficient six-and-one **unresolved** until an exact matrix or exact dual/witness is independently reconstructed and verified. No empirical work, data, scripts, workflows, simulations, backtests, Pine code, indicator logic, or approved methodology changed. Progress remains 80%.
+
+
+## 2026-12-31 — Catalogue reconstruction audit: counts do not specify rows
+
+### Scope
+
+This is a mathematical reconstruction audit only. It does not execute a generator, change research scripts, or authorize empirical calculations. The preceding correction established that the 15,469 catalogue-family counts sum exactly; this audit asks the separate question whether those counts uniquely identify the actual inequality rows.
+
+### What the counts establish
+
+The four baseline counts have transparent combinatorial index sizes:
+
+- Pairwise Fréchet family: 3 rows for each of the \(\binom{8}{2}=28\) unordered pairs, giving 84.
+- Ordered disagreement-triangle family: one row for each ordered triple of distinct indices, giving \(8\cdot7\cdot6=336\). This count is consistent with the three triangle orientations on each unordered triple.
+- Projected three-variable family: 5 rows for each of the \(\binom{8}{3}=56\) unordered triples, giving 280.
+- Four-point metric family: 3 rows for each of the \(\binom{8}{4}=70\) unordered four-sets, giving 210; these correspond in count to the three pair-partitions of a four-set.
+
+These factorizations explain the row counts and index multiplicities. They do not by themselves establish the coefficient vector, right-hand side, orientation convention, or whether rows are duplicates across families.
+
+### Exact reconstruction status
+
+- The standard pairwise Fréchet bounds suggest three inequalities per pair, but the catalogue's actual coordinate system and row encoding must be recovered before treating a particular coefficient representation as the historical row definition.
+- The ordered-triple count is consistent with directed triangle inequalities on disagreement variables. The precise left/right ordering and canonical sign convention remain to be verified against the source catalogue.
+- The phrase “projected three-variable marginal” is not a complete mathematical specification. Five rows per triple cannot be uniquely reconstructed from the count alone; the eliminated variables, projection derivation, coordinate order and exact inequalities remain missing.
+- The three four-point rows per four-set are consistent with the three partition inequalities, but their exact coefficients and RHS in the catalogue's stored coordinate system remain to be matched.
+- The remaining 14,559 rows are likewise not uniquely specified by family counts and labels. In particular, the 10,752 pentagonal count does not identify the actual 192 row instances per five-subset or their normalization/canonicalization.
+
+### Reproducibility gate
+
+A reproducible catalogue still requires: (1) the ordered eight-variable schema; (2) exact rational coefficient vector and RHS for every family instance; (3) a deterministic index/placement and sign convention; (4) a declared duplicate policy (family-instance count versus unique-row count); and (5) a deterministic serialized output plus checksum. None of these may be inferred solely from the reconciled total.
+
+**Conclusion:** the 15,469 total is arithmetically reconciled, but the row-by-row catalogue is not yet reproducible. No claim is made that the current family labels uniquely define it. The coefficient-six-and-one family remains separately unresolved; this audit does not change its status or any previously accepted witness.
+
