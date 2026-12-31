@@ -9099,3 +9099,25 @@ A binary flag's prevalence strictly between zero and one implies positive one-ti
 The exact flag definitions and valid state transition model remain unavailable, so neither Poisson solutions nor the minorization-measure covariance can be evaluated. Keep coordinatewise and full-matrix non-degeneracy distinct: Gaussian max needs the former; inversion/whitening needs the latter.
 
 **Conclusion:** retain the Poisson non-coboundary criterion as the exact positivity characterization and record uniform minorization plus Poisson-solution variation as a stronger quantitative sufficient route. Do not infer positivity from prevalence or sample estimates. No threshold, coordinate exclusion, fallback, model or estimator selected. No data, code, scripts, workflows, estimates, bootstrap, simulation or Pine code changed; progress remains 80%.
+
+
+## 2026-12-31 — Non-studentized moment rectangles avoid the LRV positivity gate
+
+The positive-LRV requirement belongs to studentized HAC/batch-means/Gaussian intervals, not to inference on bounded moment means themselves. The previously derived separated-block Bernstein inequality supplies a conditional alternative. Under bounded scores, normalized deterministic weights, a uniform covariance-row envelope and a quantitative uniform geometric beta-mixing bound,
+\[
+P(|\widehat g_{n,r}(u)-E\widehat g_{n,r}(u)|>x)
+\le4\exp\left[-\frac{cm_nx^2}{1+q_nx}\right]
++C\frac{m_n}{q_n}\beta_n(q_n).
+\]
+Shared vector-block coupling plus a union bound over 36 coordinates and a predeclared finite set of J centre/segment units gives a simultaneous moment rectangle with stochastic radius
+\[
+O\left(\sqrt{\frac{\log(72J/\delta)}{m_n}}
++\frac{q_n\log(72J/\delta)}{m_n}\right),
+\]
+provided the coupling remainder is allocated within the error budget, for example \(C(m_n/q_n)\beta_n(q_n)\le\delta/2\). A logarithmic q is sufficient under a justified geometric beta envelope. Add a separate local smoothing-bias bound to target the frozen/local mean rather than the finite-sample expectation.
+
+This route does not estimate or divide by an LRV, so it remains defined for zero/near-zero LRV coordinates and avoids a 36-dimensional Gaussian approximation. It is likely more conservative and depends on quantitatively justified mixing constants, block choice, weights and local bias. Those premises are not verified for the actual score process.
+
+Important distinction: mapping moment intervals \((p_a,p_b,m_{ab})\) to binary correlation still requires marginal Bernoulli variances bounded away from zero. Avoiding LRV studentization does not make an undefined/unstable correlation estimand well-defined.
+
+**Decision:** retain non-studentized bounded-moment rectangles as a conditional fallback if LRV positivity cannot be established. Keep scalar studentized Bonferroni and centrewise Gaussian max as potentially sharper conditional routes when their LRV premises hold. No route is selected or approved. No mixing constants, alpha, block length, bias bound, threshold, score exclusion, model or estimator selected. No data, code, scripts, workflows, estimates, bootstrap, simulation or Pine code changed; progress remains 80%.
