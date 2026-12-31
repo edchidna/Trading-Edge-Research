@@ -14301,3 +14301,49 @@ A sample batch-means/HAC estimate being positive is also not a proof of a popula
 The exact eight flag definitions and the valid state transition model are still unavailable. Therefore neither the Poisson solutions nor their minorization-measure covariance can be evaluated. The minorization route is a useful theorem-level sufficient condition but is not presently verifiable for the market process. Keep the coordinatewise and full-matrix non-degeneracy gates separate; Gaussian max needs the former, whereas any full-matrix inverse/whitening method would need the latter.
 
 **Conclusion:** retain the Poisson non-coboundary condition as the exact positivity characterization and record uniform Doeblin minorization plus non-degenerate Poisson-solution variation as a stronger quantitative sufficient route. Do not infer variance positivity from flag prevalence, sample variance, mixing, or contraction alone. No variance threshold, score exclusion, fallback, model or estimator selected. No data, code, scripts, workflows, estimates, bootstrap, simulation or Pine code changed; progress remains 80%.
+
+
+## Non-studentized finite-grid moment intervals as a variance-degeneracy fallback (2026-12-31)
+
+The positive-LRV gate is intrinsic to studentized Gaussian/HAC/batch-means intervals, but it is not intrinsic to inference on the bounded moment means themselves. The previously derived separated-block Bernstein inequality supplies a distinct conditional route that does not estimate or divide by an LRV.
+
+Assume the actual local score vector is uniformly geometrically beta-mixing, its coordinates are bounded, deterministic local weights satisfy \(0\le w_{t}(u)\le C/m_n\) and \(\sum_tw_t(u)=1\), and the uniform covariance-row envelope holds. For block length/separation \(q_n\), the recorded coupling/Bernstein argument gives, for a fixed center-coordinate pair,
+\[
+P\{|\widehat g_{n,r}(u)-E\widehat g_{n,r}(u)|>x\}
+\le
+4\exp\!\left[-\frac{c m_nx^2}{1+q_nx}\right]
++C\frac{m_n}{q_n}\beta_n(q_n).
+\]
+The same vector-block coupling can be shared across the 36 coordinates. Union over a predeclared finite family of \(J_n\) center/segment units and 36 coordinates gives a simultaneous rectangle with stochastic radius
+\[
+r_n(\delta)
+=O\!\left(
+\sqrt{\frac{\log(2\cdot36J_n/\delta)}{m_n}}
++\frac{q_n\log(2\cdot36J_n/\delta)}{m_n}
+\right),
+\]
+provided the coupling remainder is allocated within the error budget, e.g.
+\[
+C\frac{m_n}{q_n}\beta_n(q_n)\le\delta/2
+\]
+with constants and block choice fixed from a justified uniform beta envelope. Under \(\beta_n(q)\le C_\beta e^{-c_\beta q}\), a sufficient block length is logarithmic in \(m_n/\delta\), with its constant depending on the verified \(C_\beta,c_\beta\). The local-target interval must add a separate valid smoothing/localization bias bound; the concentration inequality is centered at \(E\widehat g\), not automatically at the frozen target.
+
+### What this fallback solves—and what it does not
+
+- It avoids estimating the long-run covariance and does not require \(\Omega_{rr}(u)>0\). Thus zero-LRV or near-degenerate coordinates do not make the moment-mean rectangle undefined.
+- It avoids a 36-dimensional Gaussian approximation and correlation-matrix plug-in; ordinary finite-family union bounds suffice.
+- It can be conservative, especially because of the logarithmic block penalty and the linear term \(q_n\log(36J_n/\delta)/m_n\).
+- It still requires a quantitatively justified uniform geometric beta envelope (or the stronger finite-range route), bounded score definitions, valid local weights, and a separate bias bound. The project's raw-state Markov/Dobrushin route remains conditional and unverified; sample diagnostics cannot prove the required constants.
+- Mapping the three moments \((p_a,p_b,m_{ab})\) into a binary correlation still requires both marginal Bernoulli variances to be bounded away from zero on the target region. Avoiding LRV studentization does not remove degeneracy of the *correlation estimand itself*.
+- It gives intervals for the 36 moment means, not an LRV matrix, Gaussian-max critical value, or direct inference on the long-run variance.
+
+### Comparison and status
+
+Retain three distinct fixed-grid options:
+1. **Non-studentized bounded-moment rectangles:** conditional fallback when LRV non-degeneracy cannot be justified; likely wider, but avoids LRV estimation and studentization.
+2. **Scalar studentized Bonferroni:** simpler asymptotic route when each used scalar LRV is positive and consistently estimated.
+3. **Within-centre Gaussian max plus outer Bonferroni:** potentially sharper when the vector CLT, covariance consistency and coordinatewise LRV floors are defensible.
+
+The non-studentized route is not an automatic finite-sample guarantee for Trading Edge: its mixing constants, score definitions, weights, and local bias bound are not verified. It is a theorem-level alternative, not an approved estimator or implementation.
+
+**Decision/status:** add non-studentized bounded-moment rectangles as a conditional variance-degeneracy fallback. Do not claim it validates correlation when marginal Bernoulli variance degenerates, or that it is currently numerically calibratable without justified mixing constants. No alpha, block length, mixing constants, bias bound, threshold, score exclusion, model or estimator selected. No data, code, scripts, workflows, estimates, bootstrap, simulation or Pine code changed; progress remains 80%.
