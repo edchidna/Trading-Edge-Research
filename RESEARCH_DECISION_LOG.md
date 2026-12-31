@@ -9981,3 +9981,63 @@ A product coordinate records a joint flag occurrence, not an independent new pri
 This establishes a prevalence-aware interpretation and reporting design for the finite-history 36-coordinate covariance profile. It does not select a correlation-based replacement, normalization, coordinate weight, rare-feature threshold, pooling rule, lag cutoff, uncertainty procedure, or pass/fail criterion. It does not turn finite sample covariance into population dependence or certify infinite covariance-row summability. The original eight wick-flag definitions and common maximum lookback remain prerequisites.
 
 No data processed, no covariance values calculated, and no scripts, workflows, estimates, bootstrap, simulation, model, CSVs, or Pine code changed. Progress remains 80%.
+
+
+## 2026-12-31 — Exact finite-sample covariance support from binary pair counts
+
+### Exact feasible range conditional on the observed margins
+
+For a fixed asset, integrity segment, chronological partition, lag, aligned-pair set, and ordered coordinate pair (r,q), let n be the aligned-pair count and let the binary pair table be N00, N01, N10, N11. Define the earlier-endpoint positive count a=N10+N11 and later-endpoint positive count b=N01+N11. Write c=N11.
+
+Given n, a, and b, the integer joint-one count c must satisfy the Frechet bounds:
+
+max(0,a+b-n) <= c <= min(a,b).
+
+Every integer c in this interval is feasible for a binary 2 by 2 table with those fixed margins. The empirical covariance is:
+
+c_hat = c/n - (a/n)(b/n) = (n*c-a*b)/n^2.
+
+Therefore, conditional on the observed margins, the exact attainable empirical covariance interval is:
+
+c_min_hat = [n*max(0,a+b-n)-a*b]/n^2,
+
+c_max_hat = [n*min(a,b)-a*b]/n^2.
+
+The observed covariance is one discrete value within this interval. Moving N11 by one changes covariance by exactly 1/n. This is a finite-sample arithmetic support statement, not a confidence interval, sampling distribution, or population bound. It describes which empirical covariance values are possible if the two margins remain fixed and the joint allocation is varied.
+
+The interval is asymmetric around zero in general. It can be narrow for rare or highly prevalent coordinates because the margins constrain how many joint occurrences are possible. This gives a more exact interpretation of observed covariance magnitude than comparing it with a generic [-1,1] scale. It does not establish whether the observed dependence is statistically distinguishable from sampling variation.
+
+### Degenerate and sparse margins
+
+If a=0 or a=n, the earlier coordinate is constant on the aligned-pair set; if b=0 or b=n, the later coordinate is constant. In any of these cases, empirical covariance is exactly zero for every feasible joint table and empirical correlation is undefined. A zero covariance in this case is not evidence of independence; the sample contains no variation in at least one endpoint coordinate.
+
+If 0<a<n and 0<b<n, the empirical phi correlation is:
+
+phi_hat = (n*c-a*b)/sqrt(a*(n-a)*b*(n-b)).
+
+This is the same empirical covariance rescaled by the empirical marginal standard deviations. It is undefined for constant margins and can take coarse values when positive counts are small. Its numerical value does not remove sparse-event uncertainty, dependence between overlapping lagged pairs, or the need to report the underlying counts.
+
+Do not convert undefined correlations to zero. Do not suppress rare coordinates or impose a minimum positive count based on this algebra alone. Keep the exact margins and four counts visible so readers can distinguish no variation, rare variation, and a genuinely observed joint pattern.
+
+### Multi-coordinate application and audit representation
+
+For all 1,296 ordered coordinate pairs, the same calculation is recovered from the exact integer sufficient statistics already specified: n, the 36 earlier-endpoint positive counts, the 36 later-endpoint positive counts, and the 36 by 36 joint-one count matrix. No separate pair-event stream is needed. The finite-sample feasible interval is calculated independently for each ordered pair using its own margins; do not pool margins or joint counts across coordinates.
+
+For each pair and lag, a complete descriptive record can therefore contain:
+- n, a, b, and c=N11;
+- the reconstructed N00, N01, N10, and N11 table;
+- the observed covariance and its exact margin-conditional attainable interval;
+- phi correlation only when both empirical margins are nonconstant, clearly marked as undefined otherwise;
+- the coordinate identities and types, including base flag versus product coordinate.
+
+The count table is the audit source. Floating-point covariance and correlation are derived displays. The feasible interval is not an extra independent statistic and must not be interpreted as inferential uncertainty.
+
+### Pair-count limitation
+
+The integer n is the number of eligible aligned pairs, not necessarily the number of independent observations. Pairs at adjacent lags can share candles; overlapping event origins, product coordinates, and serial dependence create additional dependence. A large pair count does not by itself establish a large effective sample size or narrow uncertainty. Any later inferential procedure must account for the actual time-series dependence and the DATA-01 segment/partition structure; none is selected here.
+
+### Status and limits
+
+This adds an exact finite-sample support calculation conditional on binary margins. It does not select a minimum count, rare-coordinate exclusion, correlation replacement, significance test, uncertainty interval, lag cutoff, pooling rule, threshold, or pass/fail criterion. It does not establish population dependence or certify infinite covariance-row summability. The eight original wick-flag definitions and common maximum lookback remain prerequisites.
+
+No data processed, no covariance values calculated, and no scripts, workflows, estimates, bootstrap, simulation, model, CSVs, or Pine code changed. Progress remains 80%.
