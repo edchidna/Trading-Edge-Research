@@ -10197,3 +10197,19 @@ This is an exact integer-feasibility formulation with up to 65,536 state-pair va
 - No integer solver, continuous relaxation, additional inequality family, implementation, or data processing was selected or run.
 
 The exact summary-only question is now formulated, but a useful complete compact characterization remains open. The original eight wick-flag definitions and common maximum feature lookback remain unresolved prerequisites. No previous approved methodology or decision is changed; progress remains 80%.
+
+
+## 2026-12-31 — Convex-hull versus integer-hull realizability of the paired-state summary
+
+The exact state-pair formulation has two distinct levels:
+
+1. **Real moment-polytope membership.** Each of the 65,536 ordered pairs of eight-bit states contributes a 1,369-coordinate generator: total count, 36 earlier feature values, 36 later feature values, and 1,296 cross-endpoint products. The normalized summary is real-feasible exactly when it lies in the convex hull of these generators.
+2. **Exact finite-sample realizability.** For a sample of n aligned pairs, the summary must be a sum of exactly n generator columns with nonnegative integer multiplicities. Real convex-hull membership does not guarantee this integer representation.
+
+A complete facet description of the real convex hull, even if obtained, would therefore not by itself solve the integer problem. No compact complete facet description has been derived or claimed.
+
+Carathéodory's theorem says a real-feasible point in an ambient space of dimension at most 1,369 has a convex representation using at most 1,370 generators. This does not establish an n-observation realization: the convex weights need not be integer multiples of 1/n. Distinct paired-state distributions can also produce the same selected 1,369-coordinate summary, so the summary does not reconstruct the full joint state-pair distribution.
+
+**Decision:** Keep row-backed reconstruction as the preferred exact certificate when rows are available. Keep the current necessary aggregate checks as rejection screens only. Any future convex-hull inequality system must be labelled a real-feasibility screen unless integer realizability is separately proved. No facets were enumerated, no LP or integer solver was run, and no data or implementation was changed.
+
+This refinement separates two unresolved mathematical questions rather than implying that solving one solves the other. The eight original wick-flag definitions and common maximum feature lookback remain unresolved prerequisites. Progress remains 80%; no previous approved decision is changed.
