@@ -9193,3 +9193,25 @@ A polynomial envelope \(\alpha_n(k)\le C(1+k)^{-a}\) is sufficient for a>1. This
 If each wick score is a measurable function of a raw OHLC window with maximum lookback r*, then the score-array mixing coefficient is bounded by the raw-process coefficient at lag k-r* (for k>r*, subject to indexing). Thus uniform summable alpha mixing of the raw process transfers to bounded flags and their products. Finite lookback only shifts the dependence envelope; it does not create mixing.
 
 **Conclusion:** retain uniform summable alpha mixing as a non-Markov, non-innovation sufficient route to the covariance-row envelope. It is weaker than beta mixing and enough for covariance-only inference, not the sharper beta-block concentration rate. The raw OHLC alpha envelope, score lookback and uniformity across segments remain unverified. No exponent, estimator, data or implementation selected; no data, code, scripts, workflows, estimates, bootstrap, simulation or Pine code changed; progress remains 80%.
+
+
+## 2026-12-31 — Score-specific event-covariance summability
+
+Global alpha mixing controls every past/future event pair, although the covariance-only Chebyshev route needs only the finite family of 36 score coordinates. For binary coordinates \(Z_{n,t,r}=1\{E_{n,t,r}\}-P(E_{n,t,r})\), define
+\[
+\eta_{n,rq}(t,k)=
+|P(E_{n,t,r}\cap E_{n,t+k,q})-
+P(E_{n,t,r})P(E_{n,t+k,q})|.
+\]
+The uniform condition
+\[
+\sup_{n,t,r}\sum_{k\in\mathbb Z}\sum_{q=1}^{36}
+\eta_{n,rq}(t,k)\le C_E
+\]
+is precisely the absolute covariance-row envelope for these binary scores. It is weaker in scope than alpha mixing because it controls only the selected score events, not arbitrary events in the raw-process sigma-fields. For nonbinary bounded coordinates, state the corresponding direct absolute pairwise covariance-row bound.
+
+With deterministic weights satisfying \(\max_t|w_t|=O(m^{-1})\) and \(\sum_t|w_t|=O(1)\), this yields weighted-mean variance O(1/m), hence the existing Chebyshev plus 36J union-bound radius. It does not require Markov, beta mixing, independent innovations, LRV estimation or a positive LRV floor.
+
+The 28 product coordinates are indicators of intersection events. The condition must cover all 36 events, including those intersections: pairwise dependence checks among the eight base flags do not alone establish product-coordinate covariance decay. The condition is a high-level assumption, not something finite-sample autocovariances can prove. It also does not provide the beta-block Bernstein rate or automatically validate HAC/Gaussian studentization.
+
+**Conclusion:** retain score-specific event-covariance summability as the weakest direct sufficient assumption identified for covariance-only moment rectangles. It avoids global mixing assumptions but is close to the needed covariance-row conclusion itself. Uniformity across local arrays and DATA-01 segments, and coverage of all 36 events, are essential. No empirical verification or estimator selection. No data, code, scripts, workflows, estimates, bootstrap, simulation or Pine code changed; progress remains 80%.
