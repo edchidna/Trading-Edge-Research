@@ -16602,3 +16602,118 @@ Therefore this coefficient-three-and-two cross-endpoint inequality adds rejectio
 - No market data, backtest, Pine implementation or indicator logic changed. No previous approved forecast or DATA-01 decision is altered.
 
 **Research status:** retain the earlier-endpoint cross-endpoint form for \(b=(3,2,-1,-1,-1,-1)\) as an additional candidate necessary rejection screen. Its mirrored orientation remains valid but has not been shown independently non-redundant. Progress remains 80%.
+
+
+## 2026-12-31 — Seven-flag hypermetric pattern with coefficients four and two
+
+### Research question
+
+Continue the finite search over selected integer coefficient patterns with larger magnitudes. Test whether a seven-flag vector with positive coefficients 4 and 2 adds endpoint-marginal rejection power beyond the expanded catalogue, including all placements of the previously retained six-flag coefficient-two and coefficient-three-and-two patterns.
+
+### Candidate and validity
+
+For seven distinct binary flags, choose
+
+\[
+b=(4,2,-1,-1,-1,-1,-1),\qquad \sum_i b_i=1.
+\]
+
+For a binary row x, let \(T=\sum_i b_ix_i\). Since T is an integer,
+
+\[
+\sum_{i<j}b_ib_j|x_i-x_j|=T(1-T)\leq0.
+\]
+
+Consequently the endpoint disagreement-count inequality
+
+\[
+\boxed{\sum_{i<j}b_ib_jD_{ij}\leq0},
+\qquad D_{ij}=S(A_i)+S(A_j)-2S(P_{ij}),
+\]
+
+is necessary. In the displayed order it expands to
+
+\[
+\boxed{
+8D_{12}
++\sum_{3\leq i<j\leq7}D_{ij}
+-4\sum_{j=3}^{7}D_{1j}
+-2\sum_{j=3}^{7}D_{2j}
+\leq0.}
+\]
+
+### Exact rational witness
+
+Use the eight-flag first- and second-moment assignment
+
+\[
+(p_1,\ldots,p_8)=
+\left(0,1,\frac13,\frac13,\frac13,\frac13,\frac16,\frac16\right).
+\]
+
+The only nonzero upper-triangular pair-product marginals are
+
+\[
+p_{23}=p_{24}=p_{25}=p_{26}=\frac13,
+\qquad p_{27}=p_{28}=\frac16;
+\]
+
+all other pair-product marginals are zero.
+
+For the selected first seven flags, the disagreement values are
+
+\[
+D_{12}=1;
+\quad D_{13}=D_{14}=D_{15}=D_{16}=\frac13,\quad D_{17}=\frac16;
+\]
+
+\[
+D_{23}=D_{24}=D_{25}=D_{26}=\frac23,\quad D_{27}=\frac56;
+\]
+
+\[
+D_{34}=D_{35}=D_{36}=D_{45}=D_{46}=D_{56}=\frac23,
+\]
+
+and
+
+\[
+D_{37}=D_{47}=D_{57}=D_{67}=\frac12.
+\]
+
+Thus the four terms in the expanded expression contribute
+
+\[
+8D_{12}=8,\qquad
+\sum_{3\leq i<j\leq7}D_{ij}=6,
+\]
+
+\[
+4\sum_{j=3}^{7}D_{1j}=4\left(\frac32\right)=6,
+\qquad
+2\sum_{j=3}^{7}D_{2j}=2\left(\frac72\right)=7.
+\]
+
+The candidate left side is exactly
+
+\[
+8+6-6-7=1>0.
+\]
+
+### Expanded-catalogue verification
+
+The same exact rational witness was checked against the previously enumerated 15,372 endpoint-marginal linear necessary checks. That catalogue includes binary pairwise Fréchet bounds and pair-product nesting; ordered shared-anchor triple checks; ordered four-distinct disjoint-pair checks; every five-cycle odd-subset inequality on every five-flag subset; every three-positive/two-negative five-flag hypermetric placement; every four-positive/three-negative seven-flag placement; and every placement of the retained six-flag vectors \((2,1,1,-1,-1,-1)\) and \((3,2,-1,-1,-1,-1)\) across their six-flag subsets.
+
+The witness satisfies every listed catalogue inequality under exact rational arithmetic, while violating the new seven-flag inequality by exactly 1. The earlier LP search was used to locate the moment assignment; the displayed witness and checks are exact. No exact LP optimum or complete facet characterization is claimed.
+
+### Interpretation and limits
+
+- This is a finite-catalogue non-implication witness: the named \((4,2,-1,-1,-1,-1,-1)\) endpoint inequality adds rejection power beyond the specifically enumerated 15,372 checks.
+- The witness is a fractional first-/second-moment assignment. It is not observed market data, a finite sample, or proof of a jointly realizable distribution over eight binary flags.
+- The result is not an exhaustive search over integer coefficient vectors, a complete hypermetric or correlation-polytope characterization, or an integer-hull proof.
+- Multiplication of the row-wise inequality by an opposite-endpoint binary feature gives valid cross-endpoint forms. Their independent rejection power against the full cross-endpoint catalogue has not yet been tested for this new coefficient vector.
+- Any future count check must use the same asset, integrity segment, chronological partition, lag and aligned pair set, preserving exact integer counts.
+- The original eight wick-flag definitions and common maximum feature lookback remain unresolved. Do not assign this abstract pattern to unnamed flags or use it to authorize feature construction.
+- No market data, backtest, Pine implementation or indicator logic was changed. No prior approved forecast or DATA-01 decision is altered.
+
+**Research status:** retain \(b=(4,2,-1,-1,-1,-1,-1)\) as an additional candidate independent endpoint-marginal necessary rejection screen within the stated finite catalogue. Its cross-endpoint non-redundancy remains untested. The original eight wick-flag definitions and common maximum feature lookback remain unresolved. Progress remains 80%.
