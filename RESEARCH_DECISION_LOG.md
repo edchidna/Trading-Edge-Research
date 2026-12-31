@@ -9041,3 +9041,22 @@ This requires positive marginal variances bounded away from zero; full matrix po
 For a fixed finite center family, consistent batch-means LRV matrices are enough for this covariance-estimation component. A growing center family needs a uniform batch-means concentration rate and grid-growth restriction; the existing HAC finite-grid maximal-rate derivation is currently more developed.
 
 **Decision:** retain centerwise Gaussian max + outer Bonferroni with batch-means LRV as a viable fixed-grid candidate, alongside HAC-based Gaussian max and scalar Bonferroni. It may be sharper than coordinatewise Bonferroni within each center, but is not yet selected. No kernel, center grid, alpha allocation, variance floor, interval or estimator chosen. No data, code, scripts, workflows, inference, bootstrap, simulation, estimates, models or Pine code changed; progress remains 80%.
+
+
+## 2026-12-31 — Fixed-grid calibration comparison and segment-level family control
+
+Compared scalar Bonferroni with a within-centre Gaussian maximum followed by outer Bonferroni.
+
+Let \(\mathcal U\) be the complete predeclared finite set of centre/segment units, \(|\mathcal U|=J\), with 36 score coordinates per unit.
+
+**Scalar Bonferroni:** use scalar two-sided intervals at error \(\alpha/(36J)\). The union bound controls the complete family without estimating dependence between scores, centres, or segments.
+
+**Gaussian max + outer Bonferroni:** at each unit, estimate the 36-dimensional within-unit correlation matrix and use the \((1-\alpha/J)\)-quantile of \(\max_{r\le36}|G_r|\) for a Gaussian vector with that correlation. The outer union bound controls the full family without estimating cross-centre or cross-segment covariance. A singular correlation matrix is acceptable if all marginal variances used for studentization are positive; no inverse is required.
+
+For a known Gaussian correlation matrix, the joint max critical value is no greater than the two-sided scalar Bonferroni critical value at the same per-unit error allocation, and can be strictly smaller by exploiting within-centre dependence. This is an asymptotic comparison, not a finite-sample guarantee: estimated correlations, local bias, weak variances and vector-CLT validity remain material.
+
+**DATA-01 segment rule:** each segment-specific centre is a separate unit in the single global family. Never reset the total alpha budget at a segment boundary. No batch, HAC, local window or warm-up state crosses a segment. Outer Bonferroni does not require segment independence. Overlapping centre windows are also allowed. Post-result addition/selection of centres is not covered by a predeclared-family guarantee.
+
+If the number of centre/segment units grows, pointwise fixed-family CLTs are insufficient. A uniform-in-centre approximation and covariance-estimation bound are required; the HAC growing-grid argument is currently more developed than batch means.
+
+**Conclusion:** scalar Bonferroni remains the simpler fallback; centrewise Gaussian max is potentially more efficient for a fixed grid if the vector CLT and correlation estimation are defensible. No method is selected. The complete unit family, variance-failure policy and alpha allocation remain unresolved. No alpha value, centre list, segment eligibility, variance threshold, estimator or implementation selected. No data, code, scripts, workflows, estimates, bootstrap, simulation, models or Pine code changed; progress remains 80%.
