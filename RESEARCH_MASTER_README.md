@@ -14555,3 +14555,33 @@ For binary base flags A and B, a product coordinate AB is itself the indicator o
 - It does not establish covariance decay for a changed score definition; any revised flag or lookback changes the event family and requires a fresh argument.
 
 **Conclusion:** retain score-specific event-covariance summability as the weakest direct sufficient assumption for the existing covariance-only moment-rectangle route. It avoids global mixing, Markov, and innovation assumptions, but is a high-level condition close to the target covariance-row bound itself. It must cover all 36 events, uniformly over local arrays/segments, and cannot be inferred from eight base-flag autocovariances or finite data alone. No assumption is empirically verified, and no estimator or implementation is selected. No data, code, scripts, workflows, estimates, bootstrap, simulation or Pine code changed; progress remains 80%.
+
+
+## 2026-12-31 — Diagnostic design for score-specific covariance decay (proposal; not executed)
+
+The preceding score-specific event-covariance condition is a population, infinite-lag, uniform row-summability assumption. A finite historical sample cannot prove it. The purpose of an empirical diagnostic is narrower: identify visible long-lag dependence, instability across chronological subperiods, rare-event estimation failure, or sensitivity to the lag truncation. Passing such a diagnostic is not evidence that the infinite tail is summable or that the bound is uniform over future/local arrays.
+
+### Preconditions
+
+Do not calculate a 36-score diagnostic until the eight base wick flags, their exact thresholds/lookbacks, pairwise-product ordering, missing/zero-range treatment, and segment-reset behavior are recovered and frozen. The 28 products must be generated from the same eight frozen base flags. Any score-definition change creates a new event family and invalidates the prior diagnostic. Use only eligible DATA-01 rows; never bridge missing/shortened/invalid intervals or pool covariance across integrity segments. Keep assets and chronological partitions identifiable.
+
+### Descriptive diagnostic to run only after those preconditions
+
+For each asset × DATA-01 segment × predeclared chronological partition, construct the time-aligned vector of all 36 binary scores. Report the following without selecting or dropping coordinates:
+
+1. **Marginal support:** each coordinate's event count, prevalence, zero/one runs, and number of usable lagged pairs. For every product coordinate, report its own intersection-event count; do not infer its support from the two marginal counts.
+2. **Full lagged covariance matrix:** for every feasible lag k, estimate all 36×36 cross-coordinate covariances, using within-segment means and explicitly stating whether a partition-wide or local-window centering is used. Preserve signed covariances as well as absolute values.
+3. **Row-sum sensitivity:** for each row coordinate r and truncation K, display the truncated empirical row sum \(\sum_{|k|\le K}\sum_{q=1}^{36}|\widehat\gamma_{rq}(k)|\). Show the full feasible K sensitivity ladder rather than selecting a favorable cutoff. Include the number of contributing pairs at each lag so that tail estimates based on few observations are visible.
+4. **Chronological stability:** repeat the same summaries across the already defined chronological partitions and within-segment chronological subwindows where sample support permits. Large changes, sign reversals, or rising row sums at the largest observable lags are warnings against a stable short-memory interpretation, not proof of a particular alternative model.
+5. **Rare-event and product sensitivity:** flag coordinates with sparse counts or near-constant values as poorly diagnosed. Report all 36 coordinates; do not silently omit rare flags or products. Pairwise base-flag covariance plots alone are not a substitute for the 36-coordinate calculation.
+6. **Uncertainty display:** if uncertainty bands are later added, use a dependence-robust resampling design only after its own block-length and segment assumptions are specified. Do not choose a bootstrap block length from the same apparent covariance decay and then present the resulting bands as independent confirmation. Until that protocol is approved, show descriptive estimates and pair counts without inferential labels.
+
+### Interpretation rules
+
+- A clearly non-decaying or unstable empirical tail is evidence against casually assuming a short, uniformly summable covariance row; investigate before using covariance-only Chebyshev or covariance estimators.
+- A visually small tail over observed lags is not proof that the unobserved infinite tail is negligible.
+- Stable estimates across historical partitions do not establish uniformity over all local arrays, regimes, or future market conditions.
+- The diagnostic is not a test of beta/alpha mixing and cannot estimate a theorem-level uniform mixing envelope from one finite realization.
+- No pass/fail threshold, maximum lag, minimum event count, pooling rule, or estimator is selected here. Such choices would need to be predeclared and justified before execution.
+
+**Status:** retain this as a proposed descriptive/falsification diagnostic, not a verification of the covariance-row assumption. Exact score definitions remain a blocking prerequisite. No data, scripts, workflows, estimates, bootstrap, simulation, models, or Pine code were run or changed. No inference route is selected; progress remains 80%.
