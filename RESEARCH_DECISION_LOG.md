@@ -10652,3 +10652,37 @@ All other pair products are zero. The target placement (5 on flag 1, 2 on flag 2
 **Earlier-oriented cross-endpoint witness.** Scale the moments by 176. Earlier base counts are \((32,144,16,54,54,54,54,8)\); nonzero pair counts are \(P_{13},P_{14},P_{15},P_{16},P_{17}=16\), \(P_{18}=8\), \(P_{23}=14\), \(P_{24},P_{25},P_{26},P_{27}=33\), and \(P_{28}=4\); all other earlier pair counts are zero. Set every later base/pair-product count to 176 and every cross count \(J(r,q)=S_0(r)\). Every later feature is constant one. The earlier-oriented coefficient-five-and-two cross expression therefore equals \(176(9/22)=72>0\). Existing named cross-endpoint checks and all 56 placements of this new family reduce to the earlier endpoint checks; exactly the target placement is violated. Mirrored later-endpoint disagreement forms are zero and mirrored event-containment checks hold at equality.
 
 **Decision and limits.** Retain the endpoint coefficient-five-and-two inequality and its earlier-oriented cross-endpoint form as candidate independent necessary rejection screens against the enumerated finite catalogues. The endpoint witness is fractional, not proof of joint realizability. The cross-endpoint construction is an integer aggregate-count table, not a chronological paired-state sequence, observed market data or proof of integer realizability. The mirrored orientation is not independently shown non-redundant. No completeness claim is made. The original eight wick-flag definitions and common maximum feature lookback remain unresolved. No market data, backtest, Pine implementation, indicator logic, forecast methodology or prior DATA-01 decision changed. Progress remains 80%.
+
+
+## 2026-12-31 — Coefficient four-and-three: exact endpoint and earlier-oriented cross-endpoint witness
+
+**Candidate inequality.** For \(b=(4,3,-1,-1,-1,-1,-1,-1)\), whose coefficients sum to one, retain the necessary endpoint inequality
+
+\[
+12D_{12}
++\sum_{3\le i<j\le8}D_{ij}
+-4\sum_{j=3}^{8}D_{1j}
+-3\sum_{j=3}^{8}D_{2j}
+\le0.
+\]
+
+**Exact rational witness.** A linear programme located a candidate under the enumerated finite constraints. The final assignment was converted to exact fractions and checked independently:
+
+\[
+(p_1,\ldots,p_8)=
+\left(\frac17,\frac{19}{21},\frac13,\frac13,\frac13,\frac13,\frac13,\frac13\right),
+\]
+with nonzero pair products only
+\[
+p_{12}=\frac1{21},\qquad p_{1j}=\frac1{42}\ (j=3,\ldots,8),\qquad
+p_{2j}=\frac13\ (j=3,\ldots,8).
+\]
+All other pair products are zero. The target placement (4 on flag 1, 3 on flag 2) has exact disagreement value \(6/7>0\).
+
+**Complete placement audit.** There are 56 placements of the eight-flag coefficient-four-and-three vector. Exact rational enumeration finds exactly one violation: the target placement, by \(6/7\). The other 55 hold, with maximum left-hand side zero.
+
+**Finite catalogue.** The witness passes all 15,469 explicitly enumerated constraints: 84 pairwise Fréchet inequalities; 336 ordered disagreement triangles; 280 projected three-variable marginal inequalities; 210 four-point metric inequalities; 10,752 five-cycle pentagonal inequalities; all 560 five-flag all-unit hypermetric placements; all 280 seven-flag all-unit placements; all 1,680 six-flag coefficient-two placements; all 840 six-flag coefficient-three-and-two placements; all 336 coefficient-four-and-two placements; all 56 coefficient-five-and-two placements; and the 55 non-target coefficient-four-and-three placements. Exact maximum residuals were 0 for pairwise Fréchet, 0 for three-variable marginal constraints, 0 for retained hypermetric families, \(-1/21\) for disagreement triangles, \(-8/21\) for four-point inequalities, and \(-2/3\) for pentagonal inequalities. Only the target coefficient-four-and-three row is violated, by \(6/7\). This is finite-catalogue non-implication, not complete characterization or proof of joint realizability.
+
+**Earlier-oriented cross-endpoint aggregate witness.** Scale by 42. Earlier base counts are \((6,38,14,14,14,14,14,14)\). Nonzero earlier pair counts are \(P_{12}=2\), \(P_{1j}=1\) for j=3,…,8, and \(P_{2j}=14\) for j=3,…,8; all others are zero. Set every later base/pair-product feature count to 42 and every cross count \(J(r,q)=S_0(r)\). Every later feature is constant one. The earlier-oriented coefficient-four-and-three cross expression is \(42(6/7)=36>0\). Previously enumerated cross-endpoint checks and the 55 non-target placements reduce to the satisfied earlier endpoint checks. Mirrored later-endpoint disagreement forms are zero; mirrored event-containment checks hold at equality.
+
+**Decision and limits.** Retain the coefficient-four-and-three endpoint inequality and its earlier-oriented cross-endpoint form as candidate independent necessary rejection screens against the named finite catalogues. The LP located a candidate only; exact rational arithmetic verified the displayed witness and all listed constraints. The cross-endpoint construction is an integer aggregate-count table, not a verified chronological paired-state sequence, observed market data or proof of integer realizability. The mirrored orientation is not independently shown non-redundant. No completeness claim is made. The original eight wick-flag definitions and common maximum feature lookback remain unresolved. No market data, backtest, Pine implementation, indicator logic, forecast methodology or prior DATA-01 decision changed. Progress remains 80%.
