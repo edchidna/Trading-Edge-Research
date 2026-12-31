@@ -8954,3 +8954,18 @@ Reviewed Truquet (2019), *Annals of Statistics* 47(4), 2023–2050, DOI 10.1214/
 **Decision:** retain the direct bounded-score pointwise CLT plus finite-grid scalar Bonferroni as the simplest conditional fallback to investigate. Do not promote it to an approved method until score definitions, process/local-stationarity assumptions, local bias, LRV consistency and segment-level family allocation are established. The Gaussian-max route remains a potentially sharper conditional alternative. No state model, mixing rate, score formula, bandwidth, centre grid, HAC lag, variance floor or alpha allocation selected.
 
 **Status:** read-only literature/theorem analysis only; no data, code, scripts, workflows, bootstrap, simulation, estimates, models or Pine code changed. No implementation authorized. Progress remains 80%.
+
+
+## 2026-12-31 — Batch-means versus Bartlett HAC for local LRV
+
+Reviewed Glynn & Whitt (1991), “Estimating the asymptotic variance with batch means,” *Operations Research Letters* 10(8), 431–435, DOI 10.1016/0167-6377(91)90019-L, and consistency literature for batch-means estimators under ergodicity/moment conditions.
+
+For a stationary scalar series, the batch-means estimator is \(\widehat\Omega_{BM}=q(k-1)^{-1}\sum_{j=1}^{k}(\bar X_j-\bar X)^2\). Consistency requires both batch length and batch count to increase; a fixed batch count cannot generally yield a consistent LRV estimator.
+
+**Local-target complication:** the project estimates a frozen/local LRV inside a nonstationary local window. Under a Lipschitz local mean with rescaled window width \(b_n\), raw between-batch mean drift is order \(b_n^2\); multiplying by batch length suggests the conservative sufficient drift control \(q_nb_n^2\to0\). This is a conditional derivation, not a published theorem for our data. Local-linear detrending may reduce drift but adds estimation error and a separate proof obligation.
+
+Candidate local batch-means conditions include \(q_n\to\infty\), \(k_n\asymp m_n/q_n\to\infty\), \(q_n/m_n\to0\), adequate mixing rates, local-array/frozen-process approximation, drift control, and strict DATA-01 segment confinement. No such local nonstationary consistency proof has yet been established.
+
+**Comparison/conclusion:** batch means are computationally simple, but they do not remove dependence or tuning requirements. They trade HAC lag truncation for batch size/count and add sensitivity to local mean drift. Retain Bartlett HAC as the leading worked-out conditional candidate because its local-array, bias, stochastic-rate and finite-grid maximal arguments are already developed. Retain batch means as an unranked alternative pending a proof under the same premises. No estimator switch, tuning, detrending, data analysis or implementation approved.
+
+**Status:** literature/conditional derivation only; no data, code, scripts, workflows, bootstrap, simulation, estimates, bandwidth, batch parameters, models or Pine code changed. Progress remains 80%.
