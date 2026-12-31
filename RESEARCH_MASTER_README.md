@@ -17126,3 +17126,18 @@ A separate linear-program feasibility/optimization screen was then run with the 
 **Interpretation.** This is not an exact dual certificate and does not prove that the target inequality is implied by the finite catalogue. It means only that this particular floating-point LP search did not produce a positive separating witness under the encoded constraints. Do not classify the family as redundant or non-redundant yet. The next step, if pursued, is an exact rational dual certificate or an independently constructed exact witness; validate every placement and all catalogue rows exactly before making a conclusion.
 
 No data, indicator logic or approved methodology changed. The original wick-flag definitions and common maximum feature lookback remain unresolved. Progress remains 80%.
+
+
+## 2026-12-31 — Exact recheck of all coefficient-six-and-one placements
+
+The unresolved eight-flag coefficient vector is \(b=(6,1,-1,-1,-1,-1,-1,-1)\), with 56 placements. As a separate exact-arithmetic check of the previously recorded LP screen, the coefficient-four-and-three rational moment assignment was re-evaluated against every placement of this family.
+
+The moments are
+\[
+p=(1/7,19/21,1/3,1/3,1/3,1/3,1/3,1/3),
+\]
+with nonzero pair products \(p_{12}=1/21\), \(p_{1j}=1/42\) for \(j=3,\ldots,8\), and \(p_{2j}=1/3\) for \(j=3,\ldots,8\); all other pair products are zero. Exact rational enumeration of the 56 placements gives zero violations. The largest left-hand side is \(-22/7\), at coefficient 6 on flag 1 and coefficient 1 on flag 2.
+
+This confirms only that the existing coefficient-four-and-three witness does not separate any placement of coefficient-six-and-one. It is not an exact dual certificate, does not establish implication by the finite catalogue, and does not establish redundancy. The previous floating-point LP optimum of zero remains an inconclusive screen. No exact certificate or new separating witness has been obtained. Keep the family status **unresolved**.
+
+The next valid step is to reconstruct and independently verify the exact rational primal constraint matrix and seek an exact dual certificate, or find a new exact rational witness. Do not infer a dual certificate from the numerical LP result. No market data, backtest, Pine implementation, indicator logic, forecast methodology or approved DATA-01 decision changed. The original eight wick-flag definitions and common maximum feature lookback remain unresolved. Progress remains 80%.
