@@ -14347,3 +14347,62 @@ Retain three distinct fixed-grid options:
 The non-studentized route is not an automatic finite-sample guarantee for Trading Edge: its mixing constants, score definitions, weights, and local bias bound are not verified. It is a theorem-level alternative, not an approved estimator or implementation.
 
 **Decision/status:** add non-studentized bounded-moment rectangles as a conditional variance-degeneracy fallback. Do not claim it validates correlation when marginal Bernoulli variance degenerates, or that it is currently numerically calibratable without justified mixing constants. No alpha, block length, mixing constants, bias bound, threshold, score exclusion, model or estimator selected. No data, code, scripts, workflows, estimates, bootstrap, simulation or Pine code changed; progress remains 80%.
+
+
+## Polynomial beta-mixing extension for non-studentized finite-grid rectangles (2026-12-31)
+
+Replace the geometric envelope in the separated-block argument by
+\[
+\beta_n(k)\le C_\beta(1+k)^{-a},\qquad a>0,
+\]
+uniformly over the actual local score arrays. With bounded score vectors and normalized weights of order \(m_n^{-1}\), Berbee coupling of alternating blocks of length/separation \(q_n\) has total error of order
+\[
+(m_n/q_n)\beta_n(q_n)
+=O(m_nq_n^{-(a+1)}).
+\]
+For a fixed allocated coupling error \(\delta_c>0\), it is sufficient to take
+\[
+q_n\gtrsim (C_\beta m_n/\delta_c)^{1/(a+1)}.
+\]
+The independent-block Bernstein part then gives the conditional finite-grid stochastic radius
+\[
+O\left[
+\sqrt{\frac{\ell_n}{m_n}}
++\frac{q_n\ell_n}{m_n}
+\right]
+=
+O\left[
+\sqrt{\frac{\ell_n}{m_n}}
++m_n^{-a/(a+1)}\ell_n
+\right],
+\qquad
+\ell_n=\log(72J_n/\delta_s),
+\]
+where \(\delta_s\) is the allocated Bernstein-tail error and constants depend on the envelope and score/weight bounds. This is a high-probability statement only when the coupling and Bernstein error budgets are explicitly allocated; it is not a universal numerical interval until those constants are known. The block coupling is applied to the common score sequence once, then all deterministic center-weight functionals are evaluated on the coupled blocks, so the coupling failure need not be multiplied by J; the Bernstein tail is union-bounded over the 36J center-coordinate pairs.
+
+For fixed J and fixed error budgets:
+- if \(a>1\), the polynomial-coupling linear term is smaller order than the root-m stochastic term;
+- if \(a=1\), it is of order \(m_n^{-1/2}\ell_n\), which is larger than the root-m term by a logarithmic factor;
+- if \(0<a<1\), it is polynomially slower than root-m.
+For growing J, the polynomial term is negligible relative to the square-root term when
+\[
+\ell_n=o\left(m_n^{(a-1)/(a+1)}\right),
+\]
+which is a useful sufficient condition only when a>1.
+
+### Comparison with covariance-only Chebyshev
+
+If the separate uniform absolute covariance-row envelope is available, normalized weights also give \(\operatorname{Var}(\widehat g_{n,r}(u))\le C/m_n\). Chebyshev plus a union bound therefore gives the alternative simultaneous radius
+\[
+O\left(\sqrt{\frac{36J_n}{m_n\delta}}\right).
+\]
+This route does not need beta-mixing coupling or an LRV lower bound, but it grows as \(\sqrt{J_n}\) rather than \(\sqrt{\log J_n}\), and its confidence radius depends on the covariance-envelope constant. It is a valid conservative fallback whenever the covariance-row bound itself is justified.
+
+The comparison is not simply “polynomial beta versus no mixing”:
+- If a>1 and scores are bounded, polynomial beta mixing itself gives summable covariance tails via the bounded-variable beta covariance inequality, so a covariance-row envelope can often be derived; the Chebyshev route is then available too.
+- For a≤1, polynomial beta alone does not guarantee absolute covariance summability. The block-coupling route still yields a bound, but with the slower rate above. Chebyshev remains available only if the covariance-row envelope is independently established.
+- For a>1 and a growing grid, block Bernstein may be sharper than Chebyshev when \(J_n\) is sufficiently large and \(\ell_n=o(m_n^{(a-1)/(a+1)})\); for bounded J, both are root-m in order, with different constants/log factors.
+
+All results still require bounded, precisely defined scores, valid deterministic local weights, uniformity over centers/segments, and a separate local smoothing-bias bound. A local polynomial or geometric mixing envelope must not be inferred from finite-memory score definitions alone. DATA-01 segment isolation remains mandatory.
+
+**Conclusion:** retain polynomial beta-block coupling as a conditional non-studentized route, with its explicit exponent-dependent penalty. Retain covariance-only Chebyshev as a separate fallback when the absolute covariance-row envelope is justified. Neither route is verified for the market score process, and neither is calibrated numerically. No exponent, mixing constant, block length, alpha, grid, bias bound, estimator or implementation selected. No data, code, scripts, workflows, estimates, bootstrap, simulation or Pine code changed; progress remains 80%.
