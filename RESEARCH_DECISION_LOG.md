@@ -10618,3 +10618,37 @@ The only nonzero earlier pair-product counts are \(S_0(P_{13})=S_0(P_{14})=S_0(P
 For any later feature q, the earlier-oriented coefficient-four-and-two cross-endpoint expression on flags 1–7, with coefficients 4 on flag 1 and 2 on flag 2, reduces to the endpoint expression. Its integer value is \(176(1/2)=88>0\). The listed cross-endpoint Fréchet, product-subset, shared-anchor, four-distinct disjoint-pair, pentagonal and previously retained hypermetric checks reduce to the corresponding satisfied earlier-endpoint checks when q is constant one. Mirrored later-endpoint hypermetric and pentagonal expressions are zero; mirrored event-containment checks hold at equality because all later features are one.
 
 **Decision.** Retain the endpoint coefficient-four-and-two inequality and its earlier-oriented cross-endpoint form as candidate independent necessary rejection screens against the explicitly enumerated finite catalogues. The replacement endpoint witness passes every listed catalogue family except the target placement. The integer cross-endpoint witness establishes earlier-orientation non-implication only. The mirrored coefficient-combination orientation is valid but not independently shown non-redundant. These are fractional-moment and integer aggregate-count witnesses, not market data, verified chronological paired-state sequences, or proofs of integer realizability. No completeness claim is made for all possible valid inequalities. The prior witness and its earlier cross-endpoint novelty claim remain superseded. Keep identical asset/segment/partition/lag/aligned-pair restrictions and exact counts. The original eight wick-flag definitions and common maximum feature lookback remain unresolved. No market data, backtest, Pine implementation, indicator logic or prior approved forecast/DATA-01 decision changed. Progress remains 80%.
+
+
+## 2026-12-31 — Coefficient five-and-two: endpoint and earlier-oriented cross-endpoint witness
+
+**Candidate.** For \(b=(5,2,-1,-1,-1,-1,-1,-1)\), with coefficient sum one, retain the necessary endpoint disagreement inequality
+
+\[
+10D_{12}
++\sum_{3\le i<j\le8}D_{ij}
+-5\sum_{j=3}^{8}D_{1j}
+-2\sum_{j=3}^{8}D_{2j}
+\le0.
+\]
+
+**Exact witness.** Reuse the rational moments
+\[
+(p_1,\ldots,p_8)=
+\left(\frac2{11},\frac9{11},\frac1{11},
+\frac{27}{88},\frac{27}{88},\frac{27}{88},\frac{27}{88},
+\frac1{22}\right),
+\]
+with nonzero pair products only
+\[
+p_{13}=p_{14}=p_{15}=p_{16}=p_{17}=\frac1{11},\quad
+p_{18}=\frac1{22},\quad p_{23}=\frac7{88},\quad
+p_{24}=p_{25}=p_{26}=p_{27}=\frac3{16},\quad p_{28}=\frac1{44}.
+\]
+All other pair products are zero. The target placement (5 on flag 1, 2 on flag 2) has exact left side \(9/22>0\).
+
+**Complete placement audit.** There are 56 placements on eight flags: 8 choices for coefficient 5 and 7 remaining choices for coefficient 2. Exact rational enumeration finds exactly one violation, the target placement, by \(9/22\); the other 55 hold, with largest left side \(-69/22\). Thus no other placement in this family is violated. The witness also passes the full named endpoint catalogue already verified for the coefficient-four-and-two replacement: pairwise Fréchet/product-subset, ordered shared-anchor, four-distinct disjoint-pair, five-cycle pentagonal, all five-/seven-flag all-unit hypermetrics, all six-flag coefficient-two and coefficient-three-and-two placements, and all 336 coefficient-four-and-two placements. The new 56 placements were added as an exact rational audit.
+
+**Earlier-oriented cross-endpoint witness.** Scale the moments by 176. Earlier base counts are \((32,144,16,54,54,54,54,8)\); nonzero pair counts are \(P_{13},P_{14},P_{15},P_{16},P_{17}=16\), \(P_{18}=8\), \(P_{23}=14\), \(P_{24},P_{25},P_{26},P_{27}=33\), and \(P_{28}=4\); all other earlier pair counts are zero. Set every later base/pair-product count to 176 and every cross count \(J(r,q)=S_0(r)\). Every later feature is constant one. The earlier-oriented coefficient-five-and-two cross expression therefore equals \(176(9/22)=72>0\). Existing named cross-endpoint checks and all 56 placements of this new family reduce to the earlier endpoint checks; exactly the target placement is violated. Mirrored later-endpoint disagreement forms are zero and mirrored event-containment checks hold at equality.
+
+**Decision and limits.** Retain the endpoint coefficient-five-and-two inequality and its earlier-oriented cross-endpoint form as candidate independent necessary rejection screens against the enumerated finite catalogues. The endpoint witness is fractional, not proof of joint realizability. The cross-endpoint construction is an integer aggregate-count table, not a chronological paired-state sequence, observed market data or proof of integer realizability. The mirrored orientation is not independently shown non-redundant. No completeness claim is made. The original eight wick-flag definitions and common maximum feature lookback remain unresolved. No market data, backtest, Pine implementation, indicator logic, forecast methodology or prior DATA-01 decision changed. Progress remains 80%.
