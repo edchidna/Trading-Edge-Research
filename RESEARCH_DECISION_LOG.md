@@ -10818,3 +10818,13 @@ These baseline families total \(84+336+280+210=910\). Adding them to the previou
 Therefore the documented 15,469-row total **does reconcile arithmetically** with every named family count in the complete coefficient-four-and-three audit. The earlier statement that 910 rows were unaccounted for was an incomplete subtotal, not evidence of a missing family or row-count defect; that implication is withdrawn.
 
 This closes the count-only discrepancy. It does **not** by itself recover the row-by-row coefficient matrix, variable ordering, canonicalization/deduplication rules, right-hand-side encoding, or deterministic matrix checksum. The separate reproducibility limitation therefore remains: the historical family enumeration is arithmetically consistent, but the full LP input is not yet reproducible from a committed generator/specification. Keep coefficient six-and-one **unresolved** until an exact matrix or exact dual/witness is independently reconstructed and verified. No empirical work, data, scripts, workflows, simulations, backtests, Pine code, indicator logic, or approved methodology changed. Progress remains 80%.
+
+
+## 2026-12-31 — Catalogue reconstruction audit: counts do not specify rows
+
+- Continued the catalogue audit after correcting the total to 15,469. The four baseline family counts factor as 3×C(8,2)=84, 8×7×6=336, 5×C(8,3)=280, and 3×C(8,4)=210. These establish the expected combinatorial index counts, not the actual row coefficients.
+- The 336 ordered-triple count is consistent with directed triangle orientations; the 210 four-point count is consistent with three pair-partitions per four-set. These are count-level correspondences, not proof that the historical generator used a particular sign/order convention.
+- The five projected three-variable rows per triple cannot be recovered from the family label and count alone. The 10,752 pentagonal rows likewise do not reveal the exact 192 instances per five-subset.
+- Recorded the remaining reproducibility requirements: ordered variable schema, exact rational coefficients and RHS, deterministic placement/sign convention, duplicate policy, and deterministic serialization/checksum.
+- No generator, script, workflow, data, Pine code, or empirical calculation was run or changed. The 15,469 arithmetic total remains reconciled; row-by-row reproducibility and coefficient-six-and-one remain unresolved. Progress remains 80%.
+
