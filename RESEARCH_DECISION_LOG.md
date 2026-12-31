@@ -9173,3 +9173,23 @@ P(|G(X)-c|\le\eta)+P(|G(X)-G(X^*)|>\eta).
 The first term needs uniform anti-concentration near the threshold; the second needs raw-state physical-dependence control. Tick discreteness, atoms, and exact inequality flags can defeat the margin condition. Directly controlling flag-flip probabilities under innovation replacement avoids the raw-state margin step, but still needs justification.
 
 **Conclusion:** retain score-level physical dependence as a non-Markov, non-beta route to the covariance-row envelope. It is conditional, not established for Binance OHLC: independent innovations, exact wick flags/lookbacks, and uniform replacement coefficients remain unverified. Finite lookback alone does not imply it. DATA-01 segment boundaries remain hard dependence boundaries; no pooling across them. No score definitions, innovation model, constants, estimates or implementation selected. No data, code, scripts, workflows, bootstrap, simulation or Pine code changed; progress remains 80%.
+
+
+## 2026-12-31 — Uniform alpha mixing directly supplies covariance rows
+
+For centered score coordinates bounded by M, define the uniform strong-mixing coefficient \(\alpha_n(k)\) between the score past and future, with suprema over time, n and admissible segments. The bounded-variable covariance inequality gives
+\[
+|\operatorname{Cov}(Z_{n,t,r},Z_{n,t+k,q})|
+\le4M^2\alpha_n(k).
+\]
+For fixed d=36, a uniformly summable alpha envelope therefore gives the required absolute covariance-row bound:
+\[
+\sup_{n,t,r}\sum_{k\in\mathbb Z}\sum_{q=1}^{36}
+|\operatorname{Cov}(Z_{n,t,r},Z_{n,t+k,q})|
+\le C M^2d\left(1+2\sum_{k\ge1}\sup_n\alpha_n(k)\right).
+\]
+A polynomial envelope \(\alpha_n(k)\le C(1+k)^{-a}\) is sufficient for a>1. This route needs neither beta coupling, a Markov representation nor independent innovations. It supports covariance-only Chebyshev, but does not by itself establish the sharper logarithmic Bernstein bound from Berbee coupling.
+
+If each wick score is a measurable function of a raw OHLC window with maximum lookback r*, then the score-array mixing coefficient is bounded by the raw-process coefficient at lag k-r* (for k>r*, subject to indexing). Thus uniform summable alpha mixing of the raw process transfers to bounded flags and their products. Finite lookback only shifts the dependence envelope; it does not create mixing.
+
+**Conclusion:** retain uniform summable alpha mixing as a non-Markov, non-innovation sufficient route to the covariance-row envelope. It is weaker than beta mixing and enough for covariance-only inference, not the sharper beta-block concentration rate. The raw OHLC alpha envelope, score lookback and uniformity across segments remain unverified. No exponent, estimator, data or implementation selected; no data, code, scripts, workflows, estimates, bootstrap, simulation or Pine code changed; progress remains 80%.
