@@ -10363,3 +10363,24 @@ Multiplying the identity by any opposite-endpoint binary feature q or r gives th
 **Novelty correction:** Summing the already-retained pairwise binary Fréchet lower bounds over all pairs in L produces exactly this clique inequality. It therefore adds no independent rejection power if every pairwise Fréchet check is already enforced. It is retained as a grouped arithmetic/audit checksum only, not a new independent validation family.
 
 **Decision:** Record the exact clique identity and its cross-endpoint forms as redundant aggregate audit checks. Do not claim they strengthen the current necessary rejection catalogue. Use exact integer counts and identical aligned pair sets. A failure despite all component pairwise checks passing signals an implementation, indexing or aggregation inconsistency. No empirical data, solver, exhaustive enumeration or implementation was run. No prior approved methodology changes. The eight original wick-flag definitions and common maximum feature lookback remain unresolved. Progress remains 80%.
+
+
+## 2026-12-31 — Pentagonal odd-cycle inequality for five base flags
+
+For binary flags, the number of disagreements around any closed cycle is even. Thus for any odd subset F of cycle edges:
+\[
+\sum_{e\in F}D_e-\sum_{e\notin F}D_e\leq |F|-1,
+\qquad D_{ij}=|A_i-A_j|=A_i+A_j-2P_{ij}.
+\]
+For the five-cycle 1-2-3-4-5-1 with F={12,23,34}, the necessary inequality is:
+\[
+d_{12}+d_{23}+d_{34}-d_{45}-d_{51}\leq2,
+\]
+or equivalently
+\[
+p_2+p_3-p_5-p_{12}-p_{23}-p_{34}+p_{45}+p_{51}\leq1.
+\]
+
+A fractional eight-flag first/second-moment assignment passes all listed endpoint-marginal pairwise Fréchet, shared-anchor, four-distinct disjoint-pair and product-subset checks but violates this pentagonal inequality: all p_i=1/2; among first five, p12=p13=p23=p24=p25=p34=p35=0 and p14=p15=p45=1/2; all pairs involving flags 6-8 have p_ij=1/4. Its cycle disagreement values are (1,1,1,0,0), giving left side 3>2. This is a fractional non-realizable moment summary, not market data.
+
+**Decision:** retain the pentagonal odd-cycle inequality as a candidate independent necessary rejection screen for the eight-flag endpoint first/second-moment summary. The counterexample establishes non-implication by the enumerated endpoint-marginal screens only. The cross-endpoint versions follow by multiplying the row-wise inequality by an opposite-endpoint binary feature, but their non-redundancy against the complete existing 36-coordinate cross-endpoint check catalogue is not yet established; do not yet classify them as independent. Apply with exact integer counts and identical aligned pairs. No empirical data, implementation or forecast methodology changed. The original eight wick-flag definitions and common maximum feature lookback remain unresolved. Progress remains 80%.
