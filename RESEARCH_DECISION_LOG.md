@@ -10861,3 +10861,15 @@ A natural conditional convention is that the three counted rows are the two prod
 This is a coherent mathematical reconciliation of the 84 pairwise rows with the generic projection, but it is not proof of the historical row convention. The 280 projected-row count still exceeds the four additional generic constraints by one per triple. The fifth row or historical reduction convention remains unknown. Preserve 84 and 280 as recorded counts; do not substitute 224 or claim the matrix generator is recovered.
 
 No implementation, solver, data processing, workflow, Pine code, or indicator change was made. Existing approvals remain unchanged; progress remains 80%.
+
+
+
+## 2026-12-31 — Exact facet audit of the three-flag binary-moment projection
+
+The six-dimensional three-flag binary-moment polytope has vertices v(a,b,c)=(a,b,c,ab,ac,bc) for the eight binary assignments. An exact rational equality-face rank check was performed for all 16 inequalities from the triple-moment elimination: for each inequality, the matrix with rows (1,v) over its tight vertices has rank 6. Each equality face is therefore five-dimensional, so all 16 inequalities are genuine distinct facets and none is redundant within this isolated triple projection.
+
+Under the conditional interpretation that the three pairwise rows per pair are the two product-nesting bounds and one union bound, with p_ij >= 0 supplied by the coordinate domain, nine facets per triple are covered by the pairwise rows and three nonnegativity facets are coordinate-domain bounds. Exactly four further facets remain: three shared-anchor/opposite-pair inequalities and the empty-atom inequality.
+
+Accordingly, five additional nonredundant rows per triple cannot be explained by the same raw-moment projection under that convention. A fifth historical row would require a different coordinate convention, a different historical family definition, or a separate cross-triple/global condition. Its identity remains unknown. Preserve 280 as the historical recorded count; do not replace it with 224 or fabricate the missing formula.
+
+This was an exact finite mathematical check only. No market data, scripts, solver, workflow, Pine code, or indicator logic was run or changed. Approved methodology remains unchanged; progress remains 80%.
