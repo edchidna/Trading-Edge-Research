@@ -9308,3 +9308,48 @@ If each flag at time \(t\) instead uses a finite raw-data window ending at \(t\)
 **Limits:** this is a sufficient population assumption, not an empirical result. The finite-sample covariance diagnostic can reveal problematic observed decay but cannot prove the uniform summable alpha envelope. Nor does this establish that the underlying raw OHLC process satisfies such an envelope. It does, however, clarify that the 28 products do not require a separate mixing theorem if a suitable joint-process mixing assumption is independently justified. The direct covariance-row route remains a distinct, weaker alternative and does not require alpha mixing.
 
 **Status:** mathematical clarification only. No mixing model, assumption, threshold, estimator, or inference route is selected or approved by this note. The exact eight flag definitions remain a blocking prerequisite for empirical construction of \(Z_t\). No data, code, scripts, workflows, estimates, bootstrap, simulation, or Pine implementation changed; progress remains 80%.
+
+
+## 2026-12-31 — Local centering requirement for empirical covariance-decay diagnostics
+
+### Problem identified
+
+A single covariance matrix demeaned over an entire chronological partition is not a reliable diagnostic for a potentially nonstationary score process. Changes in flag prevalence or other local means can contaminate pooled lag covariance. Conversely, averaging signed local covariances before taking absolute values can conceal dependence that changes sign across regimes. The population target is a uniform-in-time covariance-row bound, so a pooled estimate alone is poorly aligned with that target.
+
+### Proposed local descriptive estimator (not yet approved)
+
+After the 8 base flags and 28 products have been precisely frozen, construct the 36-vector \(Z_t\). For each integrity segment, chronological partition, contiguous local window \(W\), lag \(k\), and coordinate pair \((r,q)\), define the valid pair set
+\[
+I(W,k)=\{t:t\in W,\ t+k\in W,\ t\text{ and }t+k\text{ are in the same integrity segment and partition}\}.
+\]
+Let \(n_{W,k}=|I(W,k)|\). On this *same pair set*, calculate separate endpoint means
+\[
+\bar Z^{(0)}_{r,W,k}=n_{W,k}^{-1}\sum_{t\in I(W,k)}Z_{t,r},\qquad
+\bar Z^{(k)}_{q,W,k}=n_{W,k}^{-1}\sum_{t\in I(W,k)}Z_{t+k,q},
+\]
+and the descriptive lag covariance
+\[
+\widehat\gamma_{rq,W}(k)=n_{W,k}^{-1}\sum_{t\in I(W,k)}
+(Z_{t,r}-\bar Z^{(0)}_{r,W,k})
+(Z_{t+k,q}-\bar Z^{(k)}_{q,W,k}).
+\]
+If \(n_{W,k}=0\), report unavailable; do not replace it with zero. Retain signed estimates, absolute estimates, and \(n_{W,k}\). Compute both positive and negative lags explicitly because no stationarity symmetry is assumed. At \(k=0\), both endpoint means refer to the same observations.
+
+For each coordinate row \(r\), local window \(W\), and predeclared observable cutoff \(K\), a truncated descriptive row sum is
+\[
+\widehat R_{r,W}(K)=\sum_{k=-K}^{K}\sum_{q=1}^{36}
+|\widehat\gamma_{rq,W}(k)|.
+\]
+Also report the contribution by lag and by coordinate \(q\), so a large aggregate cannot hide its source. Calculate over multiple chronological local windows and display the distribution/range across windows rather than averaging signed covariances across windows. A local window is always contained within one DATA-01 integrity segment and one chronological partition; no pair may cross a segment, invalid candle, missing-slot boundary, or partition boundary.
+
+### Interpretation and unresolved design choices
+
+- This is a local, finite-window descriptive estimator. It is not an unbiased estimate of a pointwise nonstationary covariance function, nor a confidence bound for the population supremum over time.
+- Local demeaning reduces contamination from broad mean drift but introduces a window-scale bias/variance tradeoff. Narrow windows improve localization but reduce usable lag pairs; wide windows improve pair support but can conceal regime changes. Show sensitivity across several predeclared window widths if/when widths are selected; no width is selected here.
+- At large \(|k|\), pair counts shrink. Display counts alongside every estimate and mark low-support estimates as unstable/unavailable under a future predeclared rule; do not silently extrapolate missing lags.
+- Overlapping rolling windows can reveal localization but are highly dependent. Their count is not an independent sample size and must not be used as such for inferential claims.
+- A maximum observed lag \(K\) truncates the sum. The unobserved tail remains unknown; a flat or small observed tail does not prove infinite-lag summability.
+- Report both local-window row sums and the largest observed value across windows. Do not pool windows by averaging signed covariance matrices before taking absolute values.
+- No local window width, rolling step, lag cutoff, minimum pair count, rare-coordinate rule, pooling scheme, uncertainty procedure, or pass/fail threshold is selected or approved by this proposal.
+
+**Status:** methodological proposal only; it sharpens the earlier descriptive/falsification plan but is not an approved estimator or executed diagnostic. Exact eight-flag definitions and the common finite-lookback question remain unresolved. No data, scripts, workflows, estimates, bootstrap, simulation, model, or Pine code changed; progress remains 80%.
