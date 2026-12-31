@@ -9353,3 +9353,44 @@ Also report the contribution by lag and by coordinate \(q\), so a large aggregat
 - No local window width, rolling step, lag cutoff, minimum pair count, rare-coordinate rule, pooling scheme, uncertainty procedure, or pass/fail threshold is selected or approved by this proposal.
 
 **Status:** methodological proposal only; it sharpens the earlier descriptive/falsification plan but is not an approved estimator or executed diagnostic. Exact eight-flag definitions and the common finite-lookback question remain unresolved. No data, scripts, workflows, estimates, bootstrap, simulation, model, or Pine code changed; progress remains 80%.
+
+
+## 2026-12-31 — Exact centering decomposition and correction to local-demeaning interpretation
+
+The proposed same-pair-set local covariance estimator needs a sharper interpretation. Local demeaning does **not** automatically remove nonstationary mean contamination. Its expectation has an explicit mean-drift term and a finite-sample random-centering term.
+
+For a fixed window/lag pair set \(I=I(W,k)\) of size \(n>0\), write
+\[
+\mu_t=E[Z_{t,r}],\quad \nu_t=E[Z_{t+k,q}],\quad
+\bar\mu=n^{-1}\sum_{t\in I}\mu_t,\quad
+\bar\nu=n^{-1}\sum_{t\in I}\nu_t.
+\]
+Let \(\bar Z_0=n^{-1}\sum_{t\in I}Z_{t,r}\) and
+\(\bar Z_k=n^{-1}\sum_{t\in I}Z_{t+k,q}\). The estimator is exactly
+\[
+\widehat\gamma=n^{-1}\sum_{t\in I}
+(Z_{t,r}-\bar Z_0)(Z_{t+k,q}-\bar Z_k).
+\]
+Expanding around the deterministic endpoint means gives
+\[
+E[\widehat\gamma]
+=
+n^{-1}\sum_{t\in I}\operatorname{Cov}(Z_{t,r},Z_{t+k,q})
++
+n^{-1}\sum_{t\in I}(\mu_t-\bar\mu)(\nu_t-\bar\nu)
+-
+\operatorname{Cov}(\bar Z_0,\bar Z_k).
+\]
+The second term is a deterministic within-window co-drift term. It can be positive or negative and can masquerade as serial covariance even if each pair's stochastic covariance is small. The final term is the covariance of the two estimated endpoint means; it is a finite-sample centering effect and need not equal a simple \(1/n\) correction when endpoint index sets overlap or observations are dependent.
+
+Therefore, local demeaning is a localization device, not a general cure for mean drift. It estimates a mixture of average pointwise covariance, within-window mean co-drift, and random-centering correction. The previous wording that local demeaning "reduces contamination from broad mean drift" should be read only as a motivation, not a guarantee; this decomposition supersedes that shorthand.
+
+### Consequences for the proposed diagnostic
+
+1. Report local flag/product prevalence curves alongside covariance estimates so mean drift is visible.
+2. Do not interpret \(\widehat\gamma\) as a pointwise covariance estimate without additional assumptions controlling within-window mean variation and the random-centering term.
+3. Compare window-width sensitivity, but do not assume narrower windows are automatically better; the smaller pair counts and larger centering noise may dominate.
+4. If a future inferential target requires pointwise local covariance, specify and justify a time-varying mean estimator and its error before using residual products. That is a separate estimator proposal, not selected here.
+5. Retain the current same-pair-set estimator only as a descriptive diagnostic candidate unless a more precise target and assumptions are approved.
+
+**Status:** mathematical correction to the proposal; no estimator, window width, mean smoother, lag cutoff, threshold, or inference method is approved. No data, scripts, workflows, estimates, bootstrap, simulation, model, or Pine code changed. The eight flag definitions and maximum lookback remain unresolved; progress remains 80%.
