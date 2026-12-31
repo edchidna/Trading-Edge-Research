@@ -17520,3 +17520,18 @@ The early `Add files via upload` commit (`1fd0fe50bfd081bcac6bf2cc14fcac747ad27c
 Across the checked current branch trees, both complete branch commit listings, the initial commit, the early dataset-upload commit, and the consolidated analytical-specification commit, no historical projected-row matrix or generator has been located. The checked repository history therefore provides no source from which to reproduce the 280 projected three-variable rows. This is a bounded negative finding, not proof that no copy exists elsewhere: uncommitted local files, external attachments, deleted material outside the inspected commit ancestry, or other repositories remain possible.
 
 The exact historical five-row family remains unresolved. Retain the 280 count and the qualitative terminology clue only. Do not invent coefficients, right-hand sides, row ordering, orientation, canonicalization, or a 3+2 split; do not substitute the isolated raw-moment facet derivation. No approved methodology changes. No market data, scripts, workflows, simulations, backtests, Pine code, or indicator logic were run or changed in this audit. Progress remains 80%.
+
+
+## 2027-01-01 — Governing study-case PDF visual-source audit
+
+### Source inspected
+
+The Library copy of `study case.pdf` was located and all seven rendered pages were visually inspected because the PDF has no extractable text layer. The document is the seven-page `How to Use AI to Win at Trading` study case. It contains general guidance on data-to-signal-to-risk-to-order separation, simple baselines, measured confidence, time-split validation, avoiding overfitting, fees/slippage, volatility sizing, and other research discipline.
+
+### Relevance to unresolved source recovery
+
+No page defines the original eight wick flags, their lookbacks or thresholds, a common maximum lookback, or the 280 projected three-variable marginal rows. No page supplies the five-row-per-triple formulas, coefficient vectors, right-hand sides, row ordering, or coordinate convention. The PDF therefore remains the governing research-principles source, but it does not resolve the missing technical catalogue. Its general rules cannot be used to infer those omitted definitions.
+
+### Status
+
+The exact original wick-flag definitions and projected-row family remain unresolved. Do not backfill them from V1.2 candle-location thresholds or from a newly derived raw-moment projection. The next viable recovery source must be a separate original technical note, formula/table attachment, prior chat excerpt, or other archived source that actually contains the definitions. No methodology change or implementation authorization follows from this audit. No market data, scripts, workflows, simulations, backtests, Pine code, or indicator logic changed. Progress remains 80%.
