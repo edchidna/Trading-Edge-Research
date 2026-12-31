@@ -10902,3 +10902,18 @@ No inspected passage gives the five-row split, exact formulas, matrix rows, coef
 The separately derived isolated three-flag raw-moment projection has 16 genuine facets: 12 accounted for by the conditional pairwise-row convention plus three shared-anchor facets and one empty-atom facet. That result is not a reconstruction of the historical five-row family. In particular, it cannot be used to replace the historical count of five with four, nor to invent a fifth inequality. The conditional pairwise convention itself remains unverified as the historical catalogue convention.
 
 **Status: unresolved, with a narrower source boundary.** The inspected historical text supports the family count and qualitative terminology, but not exact row reconstruction. Retain 280 as the historical arithmetic count only; do not claim a reproducible 280-row matrix, a 3+2 split, or a specific fifth formula. Further recovery must locate an actual historical matrix/generator, an exact coefficient/RHS listing, or a source passage defining the projection and its row convention. No methodology or implementation decision changes. No market data, scripts, workflows, simulations, backtests, Pine code, or indicator logic were run or changed. Progress remains 80%.
+
+
+## 2027-01-01 — Branch and committed-artifact audit for projected-row reconstruction
+
+### Repository-wide branch/tree check
+
+The repository branch list was inspected. The available branches are `main`, `research/candlestick-six-bar-breakout-test`, `research/master-notes-and-decision-log`, `research/regime-null-100k-precision-audit`, and `research/unconditional-null-100k-audit`. Recursive Git trees were inspected for the four non-master-notes branches (main plus the three research branches). Across those trees, no committed filename or path indicated a row matrix, inequality catalogue, polytope/projection artifact, LP input, or wick-flag definition. The only path matching the broad analytical/specification search was the common `research-protocols/ai-trading-edge-analytical-specification-v1.md` file.
+
+That analytical specification was inspected. It defines project boundaries and the evidence/architecture discipline, but contains no three-variable projection, Fréchet/shared-anchor formula, five-row specification, or wick-flag definition. This confirms that the checked branch trees and this committed specification do not supply the missing row formulas. It does not exclude deleted historical files, uncommitted local work, inaccessible branches, external attachments, or source material outside this repository.
+
+### Reconstruction consequence
+
+The exact historical five-row projected family remains unreconstructed. The current checked repository evidence supports only the 280 arithmetic count and the qualitative phrase recorded in the prior audit. It does not support exact row coefficients, RHS values, variable ordering, orientation, canonicalization, or a 3+2 split. The isolated raw-moment facet derivation remains a separate mathematical cross-check, not a substitute historical specification.
+
+**Status unchanged: unresolved.** Keep the five-per-triple historical count as a count, not as a reproducible matrix. Do not infer a missing fifth row or alter any previously approved methodology. Next useful source would need to be an actual historical blob/commit containing the matrix or generator, or a user-supplied original catalogue/specification. No market data, scripts, workflows, simulations, backtests, Pine code, or indicator logic were run or changed. Progress remains 80%.
