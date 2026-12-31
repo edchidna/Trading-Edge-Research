@@ -10411,3 +10411,20 @@ At the later endpoint, set all eight base flags to one on all four aligned pairs
 For any later feature q, the valid cross-endpoint hypermetric inequality is sum_{i<j} b_i b_j [J(A_i,q)+J(A_j,q)-2J(P_ij,q)] <= 0. Since q is one throughout the later endpoint, its left side is 12, so it rejects this summary. This proves non-implication by the enumerated cross-endpoint Fréchet, product-subset, shared-anchor and disjoint-pair checks, not by every possible valid inequality or a complete integer-realizability characterization.
 
 **Decision:** Promote the specified seven-flag hypermetric inequality and its earlier-endpoint cross-endpoint form to the candidate independent necessary-check catalogue, within the enumerated scope. Retain the mirrored later-endpoint form as mathematically valid but not separately shown non-redundant. Treat the construction only as a fractional logical witness, never as market data or a realizable paired-state sequence. Require exact integer counts and identical asset, segment, partition, lag and aligned pair set. No empirical data, solver, implementation or forecast methodology changed. The original eight wick-flag definitions and common maximum feature lookback remain unresolved. Progress remains 80%.
+
+
+## 2026-12-31 — Five-flag hypermetric pattern beyond the seven-flag family
+
+For five distinct binary flags, the integer coefficient vector b=(1,1,1,-1,-1), with sum b_i=1, gives the valid hypermetric inequality
+\[
+\sum_{i<j}b_i b_jD_{ij}\leq0,\qquad D_{ij}=S(A_i)+S(A_j)-2S(P_{ij}).
+\]
+For this ordering it is D12+D13+D23+D45-D14-D15-D24-D25-D34-D35<=0. It follows row-wise because, if T is the integer sum of coefficients on active flags, the left-side row contribution is T(1-T)<=0.
+
+An exact rational eight-flag moment witness has p=(6,6,6,0,12,6,6,6)/13. Its upper-triangular pair-product marginals, row by row for j>i, are (0,0,0,6,2,2,2)/13; (0,0,6,2,2,2)/13; (0,6,2,2,2)/13; (0,0,0,0)/13; (6,6,6)/13; (0,0)/13; (0)/13. On the first five flags, D12=D13=D23=D45=12/13 and D14=D15=D24=D25=D34=D35=6/13. The hypermetric left side is 4(12/13)-6(6/13)=12/13>0.
+
+Exact rational checks show this witness satisfies every pairwise binary Fréchet bound, shared-anchor triple inequality, four-distinct disjoint-pair inequality and product-subset bound on all eight flags. It also satisfies every five-cycle odd-subset inequality on every five-flag subset and every previously specified seven-flag (four +1, three -1) hypermetric pattern on every seven-flag subset. Therefore this five-flag hypermetric pattern adds endpoint-marginal rejection power beyond the enumerated catalogue. It is a fractional moment witness, not market data or a realizable joint distribution.
+
+Multiplying the row-wise inequality by an opposite-endpoint binary feature gives valid earlier- and later-endpoint cross-count forms. Their incremental rejection power against the full 36-coordinate cross-endpoint catalogue has not yet been separately demonstrated for this coefficient pattern.
+
+**Decision:** Retain b=(1,1,1,-1,-1) as a candidate independent endpoint-marginal necessary rejection screen alongside the specified seven-flag pattern and pentagonal odd-cycle checks. Record its cross-endpoint forms as valid but not yet independently demonstrated. Do not claim completeness of the hypermetric/correlation-polytope catalogue or integer realizability. Require exact integer counts and identical asset, segment, partition, lag and aligned pair set. No market data, implementation or forecast methodology changed. The original eight wick-flag definitions and common maximum feature lookback remain unresolved. Progress remains 80%.
