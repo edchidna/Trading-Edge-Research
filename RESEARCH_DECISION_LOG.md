@@ -9878,3 +9878,64 @@ The matrix extension does not resolve group-width or boundary-phase selection, s
 ### Status
 
 This is an exact algebraic extension and a proposed compact audit representation. It selects no group count, duration, phase, lag cutoff, minimum pair count, pooling rule, uncertainty procedure, threshold, or pass/fail criterion. It is not authorization to process data or implement code. No data processed, no covariance values calculated, and no scripts, workflows, estimates, bootstrap, simulation, model, CSVs, or Pine code changed. Progress remains 80%.
+
+
+## 2026-12-31 — Matrix refinement and boundary-phase identities for the 36-coordinate decomposition
+
+### Nested chronological partitions: matrix identity
+
+Fix one asset, integrity segment, chronological partition, lag, and unchanged aligned-pair set. Let P be a coarse chronological grouping and Q a finer grouping whose groups are nested inside groups of P. For each group h in P, let n_h be its pair count; for each fine group g contained in h, let n_g be its pair count. Let X_bar_g and Y_bar_g denote the 36-dimensional endpoint means in g, and X_bar_h and Y_bar_h the corresponding means in h.
+
+Define the refinement-transfer matrix:
+
+D(P,Q) = sum_{h in P} (n_h/n) sum_{g subset h} (n_g/n_h) (X_bar_g-X_bar_h)(Y_bar_g-Y_bar_h)'.
+
+Using the same aligned pairs and weights as the previously documented decomposition, the matrix identities are exact:
+
+W(P) = W(Q) + D(P,Q),
+
+B(Q) = B(P) + D(P,Q),
+
+and therefore W(P)+B(P)=W(Q)+B(Q)=C_hat.
+
+The identities hold entry by entry for all 1,296 ordered coordinate pairs. Refinement transfers D from the within-group matrix to the between-group prevalence matrix without changing the full signed covariance matrix. D may have positive, negative, or zero entries. At lag zero, X and Y are the same endpoint vectors and D is positive semidefinite; at nonzero lag it is generally nonsymmetric and has no general positive-semidefinite guarantee. No PSD interpretation should be imposed on a cross-lag transfer matrix.
+
+This is an exact accounting identity, not evidence that the fine partition is better, that W(Q) is a truer stochastic covariance, or that B(P) is the correct amount of drift. As before, all pair membership must remain unchanged under refinement. If a proposed finer grouping drops or adds aligned pairs, the identity does not apply to that comparison.
+
+### Non-nested groupings and common refinement
+
+For two arbitrary chronological groupings P and Q over the same aligned pairs, define R=P wedge Q as the common refinement consisting of their nonempty intersections. R refines both P and Q. Then:
+
+W(P)=W(R)+D(P,R),
+B(R)=B(P)+D(P,R),
+
+W(Q)=W(R)+D(Q,R),
+B(R)=B(Q)+D(Q,R).
+
+Consequently:
+
+B(P)-B(Q)=D(Q,R)-D(P,R),
+
+W(P)-W(Q)=-[B(P)-B(Q)].
+
+These are full matrix equalities. They show that any difference in the signed within-group attribution between two groupings is exactly offset by the opposite difference in between-group attribution. The common refinement is a comparison construction only; it is not selected as the preferred grouping.
+
+### Boundary-phase sensitivity in matrix form
+
+For an equal-width chronological grouping with width m candle slots, a future descriptive sensitivity exercise could enumerate the m possible candle-grid phase offsets, subject to the same DATA-01 segment and partition boundaries. Pair membership must be fixed across phases: assign each pair by its earlier endpoint, retain partial edge groups, and do not discard observations merely because a boundary shifts. If identical eligibility cannot be preserved, that phase comparison is invalid and must be reported as such.
+
+For every phase, retain the full signed C_hat, W, and B matrices, exact phase and group boundaries, group pair counts, endpoint sums/prevalences, and sufficient integer cross-products. Since C_hat is unchanged across phases:
+
+W(phase_a)-W(phase_b) = -[B(phase_a)-B(phase_b)].
+
+Thus phase-to-phase changes in the within-group matrix are exactly the opposite changes in the between-group matrix, entry by entry. Report signed entrywise phase profiles or ranges before any absolute-value summaries. Do not call the spread a confidence interval: phases are deterministic boundary placements, not independent replications. Large phase sensitivity concerns attribution, not instability of the unchanged full-pair covariance.
+
+### Matrix aggregation cautions
+
+Do not average or sum D matrices across assets, lags, segments, partitions, or distinct aligned-pair sets without a separately justified and approved aggregation design. Do not infer that an entrywise identity also makes matrix norms or absolute-value summaries additive. For example, generally abs(W+B) is not abs(W)+abs(B), and the norm of W+B is not the sum of the norms. Preserve signed matrices and exact pair counts first.
+
+The 36-coordinate ordering, including all 28 product coordinates, must remain fixed across the compared groupings. The matrix identities do not reduce the need for the original eight flag definitions and common maximum lookback.
+
+### Status and limits
+
+This completes the algebraic extension of nested-partition refinement and non-nested boundary-phase comparison to the 36-coordinate signed matrix. It does not select m, phases, group duration, a preferred partition, a lag cutoff, minimum pair count, pooling rule, uncertainty method, threshold, or pass/fail criterion. It is a mathematical specification only. No data processed, no covariance values calculated, and no scripts, workflows, estimates, bootstrap, simulation, model, CSVs, or Pine code changed. Progress remains 80%.
