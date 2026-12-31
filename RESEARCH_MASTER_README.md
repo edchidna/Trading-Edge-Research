@@ -17109,3 +17109,20 @@ This is an integer aggregate-count table on 42 aligned pairs, not a verified chr
 Retain the coefficient-four-and-three endpoint inequality and its earlier-oriented cross-endpoint form as candidate independent necessary rejection screens against the explicitly enumerated finite catalogues. The LP was a witness-search aid only; the displayed rational assignment and all listed finite checks were verified exactly afterward. No exact LP optimum or complete-polytope claim is made.
 
 The original eight wick-flag definitions and common maximum feature lookback remain unresolved. No market data, backtest, Pine implementation, indicator logic, forecast methodology or prior DATA-01 decision changed. Progress remains 80%.
+
+
+## 2026-12-31 — Preliminary coefficient six-and-one LP screen
+
+The next two-positive eight-flag integer coefficient vector with coefficient sum one is
+
+\[
+b=(6,1,-1,-1,-1,-1,-1,-1).
+\]
+
+There are 56 placements (choose the location of 6 and then the distinct location of 1). The exact coefficient-four-and-three rational witness recorded immediately above satisfies all 56 of these inequalities; its largest left-hand side is \(-22/7\), for the placement with 6 on flag 1 and 1 on flag 2.
+
+A separate linear-program feasibility/optimization screen was then run with the same 15,469 finite endpoint constraints used in the coefficient-four-and-three audit, plus the 55 non-target placements of this coefficient-six-and-one family. The objective maximized the target placement (6 on flag 1, 1 on flag 2). The numerical solver returned an optimum of zero, not a positive violation.
+
+**Interpretation.** This is not an exact dual certificate and does not prove that the target inequality is implied by the finite catalogue. It means only that this particular floating-point LP search did not produce a positive separating witness under the encoded constraints. Do not classify the family as redundant or non-redundant yet. The next step, if pursued, is an exact rational dual certificate or an independently constructed exact witness; validate every placement and all catalogue rows exactly before making a conclusion.
+
+No data, indicator logic or approved methodology changed. The original wick-flag definitions and common maximum feature lookback remain unresolved. Progress remains 80%.
