@@ -10526,3 +10526,29 @@ For any later feature q, the earlier-oriented coefficient-three-and-two cross-hy
 **Catalogue checks.** Cross-endpoint Fréchet bounds hold at equality. Product-subset, shared-anchor and four-distinct disjoint-pair checks reduce to satisfied earlier endpoint checks. Previously enumerated earlier-oriented five-/seven-flag and coefficient-two hypermetric checks reduce to their endpoint forms and are satisfied. Mirrored later-oriented forms are zero because all later flags are constant one. This tests the earlier orientation only; lag-zero symmetry is not applicable at positive lag.
 
 **Decision.** Retain the earlier-endpoint cross-endpoint form for \((3,2,-1,-1,-1,-1)\) as an additional candidate necessary rejection screen beyond the specifically enumerated cross-endpoint catalogue. Do not claim independent non-redundancy for the mirrored orientation or completeness of all cross-endpoint inequalities. This is an integer aggregate-count witness, not a chronological paired-state sequence, observed market data or proof of integer realizability. Keep identical asset/segment/partition/lag/aligned-pair restrictions and exact counts. The original eight wick-flag definitions and common maximum feature lookback remain unresolved. No market data, backtest, Pine implementation, indicator logic or prior approved decision changed. Progress remains 80%.
+
+
+## 2026-12-31 — Seven-flag coefficient-four-and-two hypermetric screen
+
+**Question.** Does a seven-flag integer coefficient pattern with magnitudes four and two add endpoint-marginal rejection power beyond the current finite catalogue?
+
+**Candidate.** Use \(b=(4,2,-1,-1,-1,-1,-1)\), whose coefficients sum to one. For binary x, \(T=\sum_i b_ix_i\) is integer and the row-wise identity \(\sum_{i<j}b_ib_j|x_i-x_j|=T(1-T)\leq0\) gives the necessary disagreement-count inequality
+
+\[
+8D_{12}+\sum_{3\leq i<j\leq7}D_{ij}
+-4\sum_{j=3}^{7}D_{1j}
+-2\sum_{j=3}^{7}D_{2j}\leq0.
+\]
+
+**Exact rational witness.** Set
+
+\[
+(p_1,\ldots,p_8)=
+\left(0,1,\frac13,\frac13,\frac13,\frac13,\frac16,\frac16\right),
+\]
+
+with nonzero pair products only \(p_{23}=p_{24}=p_{25}=p_{26}=1/3\) and \(p_{27}=p_{28}=1/6\). For flags 1–7, \(D_{12}=1\); \(D_{13}=D_{14}=D_{15}=D_{16}=1/3\), \(D_{17}=1/6\); \(D_{23}=D_{24}=D_{25}=D_{26}=2/3\), \(D_{27}=5/6\); the six disagreements among flags 3–6 equal \(2/3\); and \(D_{37}=D_{47}=D_{57}=D_{67}=1/2\). Therefore \(8D_{12}=8\), the sum over pairs 3–7 is 6, the first negative group contributes 6, and the second negative group contributes 7. The candidate left side is exactly \(8+6-6-7=1>0\).
+
+**Catalogue verification.** This same witness satisfies the previously enumerated 15,372 endpoint-marginal checks under exact rational arithmetic: binary Fréchet and pair-product nesting; ordered shared-anchor and four-distinct disjoint-pair checks; all five-cycle odd-subset inequalities; all five-flag three-positive/two-negative hypermetric placements; all seven-flag four-positive/three-negative placements; and all placements of the retained six-flag coefficient-two and coefficient-three-and-two patterns. The new candidate inequality is nevertheless violated. The LP search located the witness; no exact LP optimum or complete facet result is claimed.
+
+**Decision.** Retain \((4,2,-1,-1,-1,-1,-1)\) as an additional candidate endpoint-marginal necessary rejection screen beyond the specifically enumerated finite catalogue. The witness is fractional and does not prove joint realizability, integer-hull completeness or market relevance. The cross-endpoint form is valid by multiplying the row-wise inequality by an opposite-endpoint binary feature, but its independent non-redundancy remains untested. Preserve identical asset/segment/partition/lag/aligned-pair restrictions and exact integer counts. The original eight wick-flag definitions and common maximum feature lookback remain unresolved prerequisites; do not map this abstract pattern to unnamed flags. No market data, backtest, Pine implementation, indicator logic, forecast methodology or prior DATA-01 decision changed. Progress remains 80%.
