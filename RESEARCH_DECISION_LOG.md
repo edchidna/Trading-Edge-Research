@@ -10917,3 +10917,18 @@ That analytical specification was inspected. It defines project boundaries and t
 The exact historical five-row projected family remains unreconstructed. The current checked repository evidence supports only the 280 arithmetic count and the qualitative phrase recorded in the prior audit. It does not support exact row coefficients, RHS values, variable ordering, orientation, canonicalization, or a 3+2 split. The isolated raw-moment facet derivation remains a separate mathematical cross-check, not a substitute historical specification.
 
 **Status unchanged: unresolved.** Keep the five-per-triple historical count as a count, not as a reproducible matrix. Do not infer a missing fifth row or alter any previously approved methodology. Next useful source would need to be an actual historical blob/commit containing the matrix or generator, or a user-supplied original catalogue/specification. No market data, scripts, workflows, simulations, backtests, Pine code, or indicator logic were run or changed. Progress remains 80%.
+
+
+## 2027-01-01 — Full commit-history audit for projected-row source recovery
+
+### History inspected
+
+The complete first-parent commit listings were retrieved for both the research-notes branch and `main`. The research-notes branch history contains 1,117 commits and reaches the repository's initial commit, `a0d166385ab28161fed2b8aef97ba9889e650e58` (2026-12-21), whose recursive tree contains only a 23-byte `README.md`. The `main` history contains 180 commits and reaches the same initial commit. Thus the checked histories share the same minimal starting point; neither reveals an earlier repository ancestor carrying the missing catalogue.
+
+The early `Add files via upload` commit (`1fd0fe50bfd081bcac6bf2cc14fcac747ad27c6e`) added only the four Binance 4H CSV datasets (BTC, ETH, BNB, SOL). The later analytical-specification commit (`965f3e7244f6bd7933bcd5f629a565fa05d7bffd`) added only `research-protocols/ai-trading-edge-analytical-specification-v1.md`; its content was previously inspected and contains no three-variable projection formulas or five-row specification. The later candlestick research commit adds its protocol, script, and workflow, not the missing wick-flag or projected-row catalogue.
+
+### Bounded conclusion
+
+Across the checked current branch trees, both complete branch commit listings, the initial commit, the early dataset-upload commit, and the consolidated analytical-specification commit, no historical projected-row matrix or generator has been located. The checked repository history therefore provides no source from which to reproduce the 280 projected three-variable rows. This is a bounded negative finding, not proof that no copy exists elsewhere: uncommitted local files, external attachments, deleted material outside the inspected commit ancestry, or other repositories remain possible.
+
+The exact historical five-row family remains unresolved. Retain the 280 count and the qualitative terminology clue only. Do not invent coefficients, right-hand sides, row ordering, orientation, canonicalization, or a 3+2 split; do not substitute the isolated raw-moment facet derivation. No approved methodology changes. No market data, scripts, workflows, simulations, backtests, Pine code, or indicator logic were run or changed in this audit. Progress remains 80%.
