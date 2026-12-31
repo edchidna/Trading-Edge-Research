@@ -10873,3 +10873,13 @@ Under the conditional interpretation that the three pairwise rows per pair are t
 Accordingly, five additional nonredundant rows per triple cannot be explained by the same raw-moment projection under that convention. A fifth historical row would require a different coordinate convention, a different historical family definition, or a separate cross-triple/global condition. Its identity remains unknown. Preserve 280 as the historical recorded count; do not replace it with 224 or fabricate the missing formula.
 
 This was an exact finite mathematical check only. No market data, scripts, solver, workflow, Pine code, or indicator logic was run or changed. Approved methodology remains unchanged; progress remains 80%.
+
+
+
+## 2026-12-31 — Historical terminology clue for the five projected rows
+
+An earlier exact-witness verification entry records that the checks included “all ordered shared-anchor triple lower bounds and three-variable upper bounds.” This is a useful historical terminology clue: the 280 projected rows may have been organized as an ordered lower-bound subset plus a distinct three-variable upper-bound subset.
+
+The note does not specify the lower/upper count split, formulas, coefficient vectors, RHS, coordinate system, or ordered-index convention. It therefore does not identify the fifth row. Do not infer a 3+2 split solely from the total five, and do not equate the upper-bound wording with the empty-atom facet without an explicit formula.
+
+The exact 16-facet result applies to the generic isolated three-flag raw-moment projection. The relationship between that result and the historical 280-row family remains unresolved pending an original formula or stored row sample. No empirical calculation, solver, workflow, script, data, Pine code, or indicator change was made. Approved methodology remains unchanged; progress remains 80%.
