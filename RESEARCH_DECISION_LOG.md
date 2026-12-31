@@ -10300,3 +10300,28 @@ The mirrored form for any earlier feature r and anchor i at the later endpoint i
 \]
 
 **Decision:** Add the generalized shared-anchor family to the necessary aggregate-only rejection screens. Enumerate anchors from the eight base flags, leaf subsets from the other seven with at least two distinct leaves, and every target pair within each selected subset. Require exact product mapping, identical aligned pair sets and integer counts. Keep the disjoint-pair four-distinct family as a separate check. Failure indicates count/alignment/indexing/feature-construction inconsistency; passing is not proof of global realizability or independence. No exhaustive enumeration, solver, empirical count, implementation or data processing was run. No previous approved methodology changes. The eight original wick-flag definitions and common maximum feature lookback remain unresolved. Progress remains 80%.
+
+
+## 2026-12-31 — Mixed edge-family overlap inequalities
+
+A general necessary family follows by viewing the 28 pair-products as edges of a graph on the eight base flags. Let F be any set of m>=2 distinct unordered edges, and let V(F) be the vertices touched by those edges. If all products P_e for e in F are one, every base flag in V(F) is one. Thus for any distinct target a,b in V(F):
+
+\[
+\sum_{e\in F}S(P_e)-(m-1)n\leq S(P_{ab}).
+\]
+
+For a nontrivial check, target edge {a,b} is not already in F. This includes mixed-overlap patterns such as a three-edge path, as well as the two-disjoint-edge case. When all edges share an anchor, retain the earlier anchor-conditioned inequality, which can be sharper.
+
+For any later feature q, the cross-endpoint version is:
+
+\[
+\sum_{e\in F}J(P_e,q)-(m-1)S_1(q)\leq J(P_{ab},q).
+\]
+
+The mirrored earlier-feature version for products at the later endpoint is:
+
+\[
+\sum_{e\in F}J(r,P_e)-(m-1)S_0(r)\leq J(r,P_{ab}).
+\]
+
+**Decision:** Add the general edge-family event-containment inequalities to the necessary aggregate-only rejection screens. Keep the sharper shared-anchor form separately, and retain the disjoint-pair inequality as a useful special case. Use only distinct edges, target pairs within V(F), exact product mapping, the matching endpoint marginal, and identical aligned pair sets. Preserve integer counts. These are necessary screens, not a complete realizability certificate; redundancy has not been exhaustively classified. No enumeration, solver, empirical data processing or implementation was performed. No prior approved methodology changes. The eight original wick-flag definitions and common maximum feature lookback remain unresolved. Progress remains 80%.
