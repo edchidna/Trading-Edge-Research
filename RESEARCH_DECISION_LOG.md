@@ -10041,3 +10041,55 @@ The integer n is the number of eligible aligned pairs, not necessarily the numbe
 This adds an exact finite-sample support calculation conditional on binary margins. It does not select a minimum count, rare-coordinate exclusion, correlation replacement, significance test, uncertainty interval, lag cutoff, pooling rule, threshold, or pass/fail criterion. It does not establish population dependence or certify infinite covariance-row summability. The eight original wick-flag definitions and common maximum lookback remain prerequisites.
 
 No data processed, no covariance values calculated, and no scripts, workflows, estimates, bootstrap, simulation, model, CSVs, or Pine code changed. Progress remains 80%.
+
+
+## 2026-12-31 — Algebraic structure and information content of the 36-coordinate feature map
+
+### Feature map and exact same-time constraints
+
+Let the eight original binary flags be (A_t=(A_{t,1},\ldots,A_{t,8})\in\{0,1\}^8\). The proposed dependence-profile vector is the deterministic map
+
+\[
+Z_t=f(A_t)=\big(A_{t,1},\ldots,A_{t,8},\{A_{t,i}A_{t,j}:1\leq i<j\leq8\}\big)\in\{0,1\}^{36}.
+\]
+
+There are 28 unordered pair-product coordinates. At every timestamp they obey the exact binary constraints
+
+\[
+P_{ij}=A_iA_j,\quad P_{ij}\leq A_i,\quad P_{ij}\leq A_j,\quad P_{ij}\geq A_i+A_j-1.
+\]
+
+Because the first eight coordinates are retained, f is injective: the 36-vector identifies the complete eight-bit base state. It introduces no new raw information at a single timestamp. Its purpose is to expose specified conjunction observables so their temporal dependence can be measured explicitly.
+
+The valid feature vectors are contained in the image of f, which has at most (2^8=256) states (and fewer only if some base combinations are structurally impossible under the eventual flag definitions). This is a nonlinear algebraic constraint, not a claim that the 36 coordinates are linearly dependent. In particular, deterministic product coordinates do not imply that the 36 by 36 same-time covariance matrix has rank at most eight: nonlinear functions of eight binary variables can span more than eight linearly independent centered functions. No rank-eight shortcut is justified.
+
+### What the 36 by 36 lag profile captures
+
+For a fixed lag, each entry of the cross-covariance matrix is
+
+\[
+C_{rq}(k)=\operatorname{Cov}(Z_{t,r},Z_{t+k,q}).
+\]
+
+Each coordinate on either endpoint is either one base flag or a product of two base flags. Thus every cross-moment used by this profile involves at most two base flags at the earlier endpoint and at most two at the later endpoint. Product-product entries retain four-flag cross-time information, including dependence that cannot generally be reconstructed from the eight by eight base-flag covariance matrix. The profile is therefore richer than base-only pairwise covariance, but it is not a complete description of every possible higher-order cross-time interaction among all eight flags; it contains no triple- or higher-order feature coordinates.
+
+The 36 by 36 matrix has 1,296 ordered entries. Its entries are not 1,296 independent observations or independent streams. They are deterministic functions of the same underlying paired eight-bit states, and their algebraic/count constraints must be respected in any later inference.
+
+### Compact exact representation versus full state-pair table
+
+For a fixed aligned pair set and lag, the previously specified integer sufficient statistics—n, 36 earlier-endpoint positive counts, 36 later-endpoint positive counts, and the 36 by 36 joint-one count matrix—are sufficient to reconstruct every entry of the 36-coordinate empirical cross-covariance matrix and its binary two-by-two table. This is 1 + 36 + 36 + 1,296 = 1,369 integer values before any optional compression or symmetry specific to lag zero. It is not necessary to retain a separate event stream for each coordinate pair.
+
+An alternative full contingency table of earlier and later eight-bit base states would have up to 256 by 256 = 65,536 cells per lag and aligned pair set. That table preserves the entire empirical joint distribution of the two base states and could support additional higher-order cross-time summaries beyond the current 36-coordinate profile. It is therefore more informative but substantially larger and potentially sparse. It is not required to reconstruct the defined 36 by 36 covariance profile. Conversely, the 1,296 cross-coordinate joint-one counts do not reconstruct the full 256 by 256 state-pair distribution.
+
+This distinction is important: the 36-coordinate representation is an intentionally selected collection of observables, not a lossless encoding of the full two-time joint distribution. A full state-pair table should only be considered if the research target is explicitly expanded to additional higher-order interactions; it is not adopted as a replacement here.
+
+### Safeguards and status
+
+- Keep all 28 products as unordered pairs (i<j\); do not duplicate (P_{ij}) and (P_{ji}\).
+- Validate every generated product coordinate against its two base flags. A violation indicates a construction or data-integrity error, not a market observation.
+- Do not infer structural impossibility from a base-state combination merely absent in finite history. Such a restriction requires a definition-level or logically proven constraint.
+- Do not use the nonlinear constraints to claim linear rank eight, reduce the covariance matrix to the base eight coordinates, or discard product-product cross-time entries.
+- Preserve the existing 36-coordinate count sufficient statistics as the exact representation for the current profile. The full 256 by 256 state-pair table remains an unselected extension.
+- No feature definitions, flag thresholds, empirical counts, covariance values, rank estimates, compression scheme, or implementation were created or changed.
+
+This resolves the algebraic distinction between same-time determinism, linear dependence, and cross-time information content. It does not recover the eight original wick-flag definitions or common maximum feature lookback; those remain prerequisites. No data processed, no scripts/workflows/estimates/simulations/models/CSVs/Pine code changed. Progress remains 80%.
