@@ -9586,3 +9586,62 @@ It can document where the observed 36-coordinate vector displays large or small 
 No eight-flag definition, common lookback, lag cutoff \(K\), within-segment slicing scheme, aggregation rule, normalization, confidence interval, hypothesis test, minimum pair count, threshold, or pass/fail rule is selected. In particular, \(K\) must not be silently set equal to the flag lookback: feature lookback and dependence lag horizon are distinct design quantities.
 
 **Status:** finite-history descriptive target proposal only. It is a bounded alternative to the impossible model-free infinite-tail certification, not a replacement theorem or inferential procedure. No data, scripts, workflows, estimates, bootstrap, simulation, model, or Pine code changed. The original eight wick flags and common maximum lookback remain unresolved; progress remains 80%.
+
+
+## 2026-12-31 — Lag-resolved dependence profile without arbitrary lag bands
+
+The finite-history descriptive profile should not be split into arbitrary “short”, “medium” and “long” lag bins. The exact finite sample already supplies a natural lag-resolved representation. Keep every lag visible and use the cumulative profile only as a transparent summary.
+
+### Signed-lag convention and exact reversal identity
+
+For positive integer k, define the ordered cross-lag matrix C(k) by
+\[
+C_{rq}(k)=\widehat c_{rq,s,p}(k)
+=\operatorname{Cov}_{I_{s,p}(k)}(Z_{t,r},Z_{t+k,q}),
+\]
+where the covariance is the same-pair-set descriptive statistic defined in the preceding finite-history section. Positive k means coordinate r is measured at the earlier endpoint and coordinate q at the later endpoint.
+
+For negative lag, use the same definition with t+k as the earlier endpoint. Re-indexing the eligible pairs by their earlier timestamp gives the exact finite-sample identity
+\[
+C(-k)=C(k)' ,\qquad k>0,
+\]
+provided both signs use the same segment/partition eligibility and the exact same aligned-pair set after re-indexing. This is an algebraic reversal identity, not stationarity or time-reversal symmetry. It does **not** imply C(k)=C(k)' or C(-k)=C(k). At lag zero, C(0)=C(0)'.
+
+Therefore the implementation/report can calculate positive-lag matrices once and retain the negative-lag orientation as their transpose, while still presenting the directional interpretation correctly. If data eligibility differs between the two orientations, do not force the identity; report the discrepancy and investigate the pair-set construction.
+
+### Lag-resolved row contributions
+
+For coordinate r and positive lag k, retain both directional contributions:
+\[
+A^{\mathrm{out}}_r(k)=\sum_{q=1}^{36}|C_{rq}(k)|,
+\qquad
+A^{\mathrm{in}}_r(k)=\sum_{q=1}^{36}|C_{qr}(k)|.
+\]
+The first describes r at the earlier endpoint paired with all later coordinates; the second describes all earlier coordinates paired with r at the later endpoint. They are not interchangeable for a fixed row.
+
+The two-sided finite-lag row profile is then
+\[
+R_r(K)=\sum_{q=1}^{36}|C_{rq}(0)|
++\sum_{k=1}^{K}\left[
+A^{\mathrm{out}}_r(k)+A^{\mathrm{in}}_r(k)
+\right].
+\]
+This is exactly the same truncated absolute row sum over lags -K through K, expressed without double-calculating the negative-lag matrices. Preserve signed C(k), absolute entries, pair counts, endpoint prevalences, and the two directional contributions; do not retain only R_r(K).
+
+### Reporting without arbitrary bins
+
+- Show lag zero separately as contemporaneous association.
+- Show each positive lag k as an ordered earlier-to-later cross-association matrix or a compact list of its largest coordinate contributions.
+- Show incoming and outgoing row contributions separately.
+- Plot or tabulate R_r(K) against every observed K as a cumulative descriptive profile. This reveals how much of the observed truncated total accumulates as the lag horizon expands without declaring a data-selected “short/long” boundary.
+- Keep each asset-independent flag coordinate and product coordinate identifiable; do not select only the largest pairs after viewing results.
+- Pair counts and endpoint prevalences accompany every displayed lag. At unsupported lags, report unavailable rather than zero.
+- Keep segment and chronological partition results separate. Overlapping lag pairs remain dependent; counts are not independent sample sizes.
+
+### Interpretation and limits
+
+The lag-resolved profile describes empirical association at each finite separation in the observed valid history. It does not identify causal lead/lag effects, prove population covariance decay, estimate the infinite covariance-row sum, or establish that a lag is predictive. A positive-lag association can arise from common market shocks, changing prevalence, detector construction, or other dependence; direction in the index is not causation.
+
+No lag band, cutoff K, within-segment slice, smoothing method, inference procedure, minimum pair count, aggregation or pass/fail threshold is selected. The eight original flag definitions and common maximum feature lookback remain prerequisites before this descriptive profile can be constructed. Feature lookback and dependence lag remain distinct quantities.
+
+**Status:** exact finite-sample indexing refinement and reporting proposal only. No flag definitions inferred, no data processed, no covariance estimates generated, and no scripts, workflows, models, CSVs or Pine code changed. Progress remains 80%.
