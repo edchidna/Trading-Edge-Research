@@ -15794,3 +15794,61 @@ All terms must be computed from the same aligned pair set. The proof is an event
 - No exhaustive enumeration, solver, empirical count, implementation, or data processing was performed. No flag definition, threshold, lookback, forecast method or indicator decision changed.
 
 This generalizes the shared-anchor overlap check to every leaf subset of the eight-flag feature map. The aggregate-only integer-realizability problem remains open. The original eight wick-flag definitions and common maximum feature lookback remain unresolved prerequisites. Progress remains 80%.
+
+
+## 2026-12-31 — Mixed edge-family overlap inequalities
+
+### General edge-family containment
+
+The shared-anchor and disjoint-pair checks are special cases of a broader graph-based event argument. Let F be any set of m>=2 distinct unordered edges from the eight base-flag indices. Each edge e={u,v} represents the event P_e=A_uA_v=1. Let V(F) be the set of all base indices appearing in at least one edge of F.
+
+If every event P_e for e in F is true, then every base flag indexed by V(F) is true. Therefore, for any distinct target indices a,b in V(F), the intersection of all edge events in F is contained in P_ab. Applying the m-event Fréchet lower bound on the common n-row endpoint set gives:
+
+\[
+\boxed{
+\sum_{e\in F}S(P_e)-(m-1)n
+\leq S(P_{ab}),\qquad a,b\in V(F),\ a\ne b.
+}
+\]
+
+For a nontrivial check, choose target edge {a,b} not already in F. The inequality remains valid if its left side is negative; it is then automatically satisfied by a nonnegative target count.
+
+This formulation includes the earlier disjoint-pair inequality when F contains two disjoint edges. It also includes edge collections with mixed overlap patterns, such as a three-edge path F={{i,j},{j,k},{k,l}}, whose intersection forces all four flags and hence is contained in the unlisted target product P_il. If all edges share one anchor, the previously documented anchor-conditioned inequality is generally sharper because it uses S(A_i) rather than n; retain that sharper form as well.
+
+### Cross-endpoint form
+
+For any later-endpoint feature event q, intersect each edge event with q. If all m events P_e AND q hold, every flag in V(F) and q hold, so the intersection is contained in P_ab AND q. The corresponding exact count inequality is:
+
+\[
+\boxed{
+\sum_{e\in F}J(P_e,q)-(m-1)S_1(q)
+\leq J(P_{ab},q),\qquad a,b\in V(F),\ a\ne b.
+}
+\]
+
+For any earlier-endpoint feature r, the mirrored form for edge products at the later endpoint is:
+
+\[
+\boxed{
+\sum_{e\in F}J(r,P_e)-(m-1)S_0(r)
+\leq J(r,P_{ab}),\qquad a,b\in V(F),\ a\ne b.
+}
+\]
+
+The opposite-endpoint marginal is the containing-universe count in each case. q and r may be any of the 36 coordinates, including pair-product coordinates.
+
+### How to apply the combined catalogue
+
+- Retain the anchor-conditioned family for edge sets with a common base flag; it can be sharper than the unconditioned edge-family bound.
+- Retain the general edge-family bound for mixed-overlap and disjoint edge sets, selecting target pairs within V(F) but not already in F.
+- Retain the four-distinct disjoint-pair form as a transparent two-edge special case and the shared-anchor family as its separately sharpened special case.
+- Cross-endpoint versions use the same F, target pair, feature coordinate, aligned pair set and matching endpoint marginal throughout one inequality.
+- Enumerating every edge subset is finite (the base graph has 28 possible edges) but may create many redundant inequalities. No computational pruning, minimal catalogue, or runtime claim is made here.
+
+### Limits and safeguards
+
+These are exact necessary count inequalities derived from event containment and the generalized Fréchet bound. They do not establish that all pair-product marginals are jointly realizable, do not recover the unobserved higher-order intersection counts, and do not characterize the integer hull. Redundancy between different edge families has not been exhaustively classified.
+
+Apply separately for each asset, integrity segment, chronological partition, lag and exact aligned pair set. Preserve integer counts. A failed check is a count/alignment/indexing/feature-construction inconsistency; passing is not proof of global realizability, independence or a population dependence condition. No empirical data, solver, exhaustive enumeration, implementation or indicator logic was run or changed.
+
+The next mathematical question is whether a compact nonredundant subset of these graph-derived inequalities can be characterized, or whether other valid inequalities not expressible by this simple event-containment construction are needed. The eight original wick-flag definitions and common maximum feature lookback remain unresolved prerequisites. Progress remains 80%.
