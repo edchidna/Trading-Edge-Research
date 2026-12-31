@@ -14084,3 +14084,50 @@ Batch means is **not rejected**: under the existing geometric-mixing, bounded-sc
 Next theoretical step: expand \(\operatorname{Cov}(Y_{n,j}^2,Y_{n,\ell}^2)\) into its three covariance-pairing terms plus the fourth cumulant, sum over batch indices, and verify that the existing geometric envelope makes the variance of \(k_n^{-1}\sum_jY_{n,j}^2\) vanish without a stronger mixing or moment premise. If it does, compare the resulting explicit stochastic rate with HAC; if it does not, retain HAC as preferred.
 
 **Status:** read-only derivation and literature audit. No data, code, scripts, workflows, bootstrap, simulation, estimates, batch parameters, detrending, model, or Pine code changed. No estimator or methodology adopted. Progress remains 80%.
+
+
+## Completion of the batch-product concentration proof (2026-12-31)
+
+The missing fourth-order concentration step can be obtained directly from the exact double-lag covariance-row bound already recorded for Bartlett HAC; no stronger moment or mixing premise is needed beyond that bound.
+
+Let \(Z_t=X_{n,t}-E X_{n,t}\) be the true-mean-centred bounded score and let \(B_j\) be batch \(j\), of length \(q_n\). Define
+\[
+U_j=q_n^{-1}\sum_{s,t\in B_j}Z_sZ_t.
+\]
+For any fixed batch \(j\),
+\[
+\sum_\ell|\operatorname{Cov}(U_j,U_\ell)|
+\le q_n^{-2}\sum_{s,t\in B_j}
+       \sum_{u,v\text{ in retained window}}
+       |\operatorname{Cov}(Z_sZ_t,Z_uZ_v)|.
+\]
+Write \(h=t-s\), \(r=u-s\), and \(k=v-u\). For each fixed \(s,h\), the inner sum over \(r,k\) is bounded by the existing uniform double-lag row condition
+\[
+\sup_h\max_{a,b,c,d}\sum_{r,k}
+|\operatorname{Cov}(Q_{0,h}^{ab},Q_{r,k}^{cd})|\le C_Q,
+\]
+with the scalar case obtained by taking one coordinate. The retained-window restriction only removes terms from this absolute sum. There are \(q_n\) choices of \(s\) and \(O(q_n)\) choices of \(h\), so
+\[
+\sup_j\sum_\ell|\operatorname{Cov}(U_j,U_\ell)|\le C
+\quad\Longrightarrow\quad
+\operatorname{Var}\left(k_n^{-1}\sum_jU_j\right)
+\le C/k_n.
+\]
+Thus the average within-batch quadratic term concentrates at rate \(O_p(k_n^{-1/2})\). This argument uses the covariance of lag products directly; it does not require treating adjacent batch means as independent or imposing a separate fourth-cumulant theorem. The existing double-lag row bound is the required fourth-order control.
+
+The sample-centred batch-means estimator subtracts the square of the grand scaled mean. Under the same summable covariance envelope this stochastic correction is \(O_p(k_n^{-1})\). The deterministic variation of batch means contributes \(O(q_nb_n^2)\); its cross term with the stochastic component vanishes when this drift term vanishes and the stochastic quadratic average is tight. Hence the local raw batch-means estimator is consistent for the frozen scalar LRV under the following sufficient conditions:
+- \(q_n\to\infty\), \(k_n\to\infty\), and \(m_n=k_nq_n\) up to a discarded remainder smaller than \(q_n\);
+- the already-recorded uniform local covariance approximation, summable weighted lag envelope, and initialization/burn-in control;
+- the same uniform double-lag covariance-row bound used in the HAC maximal-rate argument;
+- \(q_nb_n^2\to0\) for Lipschitz local mean drift;
+- strict DATA-01 segment confinement.
+
+The expectation error is of order \(O(b_n+\rho_*^{g_n}+q_n^{-1}+q_nb_n^2)\), while the batch-quadratic stochastic term is \(O_p(k_n^{-1/2})=O_p(\sqrt{q_n/m_n})\), with a vanishing grand-mean correction. These are conditional rates under the stated uniform bounds, not empirical error estimates.
+
+### Updated HAC comparison
+
+Taking \(q_n\) on the same order as HAC lag cutoff \(L_n\), the leading batch-means stochastic and finite-batch terms match the HAC orders \(\sqrt{L_n/m_n}\) and \(1/L_n\). The batch drift condition \(q_nb_n^2\to0\) is analogous to the HAC local-centering restriction \(L_nb_n^2\to0\) already recorded. The two estimators therefore have comparable sufficient asymptotic requirements under the project's explicit covariance-row and local-array envelope.
+
+Batch means is now a **proved conditional consistency candidate under the same high-level premises**, not an unranked theorem gap. It is computationally simpler and directly nonnegative for scalar LRV estimation; Bartlett HAC retains the advantages of an explicit lag-window representation, its already-developed finite-grid maximal-rate argument, and a natural multivariate PSD covariance estimate. Neither has demonstrated a universal statistical advantage. Retain both as viable candidates; do not select numerical tuning or switch the inferential route without a separate comparison of finite-sample stability, bias and implementation cost.
+
+**Status:** conditional mathematical derivation completed using the existing HAC double-lag covariance-row assumption. No stronger stochastic assumption introduced. No data, code, scripts, workflows, bootstrap, simulation, estimates, batch parameters, detrending, model or Pine code changed. No estimator or methodology adopted. Progress remains 80%.
