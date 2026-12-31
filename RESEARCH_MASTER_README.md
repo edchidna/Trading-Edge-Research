@@ -17241,3 +17241,21 @@ The same passage states a total of 15,469 listed inequalities, a difference of 9
 **Reproducibility finding.** The difference must not be silently labelled as 910 unique baseline rows: the current record does not provide a complete row-by-row count for pairwise Fréchet/product-subset, shared-anchor, four-distinct disjoint-pair, and three-/four-variable marginal families, nor does it specify whether any family counts overlap before deduplication. The 910 is therefore an arithmetic reconciliation gap, not an established count or identity for a missing family. The earlier five-cycle and disjoint-pair formulas do independently reproduce 10,752 and 840 respectively, but that does not close the total-row accounting.
 
 **Consequence.** The phrase “15,469-row catalogue” remains a documented historical claim, not a presently reproducible matrix specification. Before an exact dual search or a claim that a witness passes all 15,469 rows, recover or define every baseline row, state the variable order and inequality orientation, specify duplicate handling, and publish per-family raw and deduplicated counts plus a deterministic matrix checksum. Until then, retain the coefficient-six-and-one family as **unresolved**; do not treat the floating-point LP optimum of zero as a certificate. No market data, scripts, workflows, simulations, backtests, Pine code, indicator logic, or approved methodology changed. Progress remains 80%.
+
+
+## 2026-12-31 — Correction: the 15,469-row catalogue count reconciles exactly
+
+The preceding arithmetic-audit note compared only the eight pentagonal/hypermetric family counts and obtained a subtotal of 14,559. That subtotal intentionally omitted the four baseline metric/marginal families explicitly itemized in the complete coefficient-four-and-three audit section. Those omitted counts are recoverable directly from that section:
+
+- 84 pairwise Fréchet inequalities: \(3\binom82=84\);
+- 336 ordered disagreement-triangle inequalities: \(8\cdot7\cdot6=336\);
+- 280 projected three-variable marginal inequalities: \(5\binom83=280\);
+- 210 four-point metric inequalities: \(3\binom84=210\).
+
+These baseline families total \(84+336+280+210=910\). Adding them to the previously listed pentagonal/hypermetric subtotal gives
+\[
+910+14,559=15,469.
+\]
+Therefore the documented 15,469-row total **does reconcile arithmetically** with every named family count in the complete coefficient-four-and-three audit. The earlier statement that 910 rows were unaccounted for was an incomplete subtotal, not evidence of a missing family or row-count defect; that implication is withdrawn.
+
+This closes the count-only discrepancy. It does **not** by itself recover the row-by-row coefficient matrix, variable ordering, canonicalization/deduplication rules, right-hand-side encoding, or deterministic matrix checksum. The separate reproducibility limitation therefore remains: the historical family enumeration is arithmetically consistent, but the full LP input is not yet reproducible from a committed generator/specification. Keep coefficient six-and-one **unresolved** until an exact matrix or exact dual/witness is independently reconstructed and verified. No empirical work, data, scripts, workflows, simulations, backtests, Pine code, indicator logic, or approved methodology changed. Progress remains 80%.
