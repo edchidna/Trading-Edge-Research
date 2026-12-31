@@ -8883,3 +8883,31 @@ Do not infer theorem applicability from the abstract. Full assumptions, weight r
 **Candidate role:** possible efficient uniform bands for rolling/weighted moment trends; still a smoothed level estimand, not instantaneous moments. Correlation of smoothed moments remains a temporal-mixture correlation. This does not resolve missing wick definitions or dependence assumptions.
 
 **Decision/status:** literature lead only; no ranking change until full theorem audit. No bootstrap, simulation, data analysis, code, weights, kernel or indicator change performed; progress remains 80%.
+
+
+## 2026-12-31 — Online AR-multiplier companion-code audit; theorem verification remains open
+
+Audited Nagler, Brock & Palm (2026), “Online Bootstrap Inference for the Trend of Nonstationary Time Series,” UAI 2026 / PMLR 337:4684–4711, and the authors' companion repository `Tobias-Brock/olbootstrapping`.
+
+The official PMLR abstract confirms the paper's scope: uniform-in-time inference for non-stationary level estimators expressible as weighted sample averages, including moving averages and exponential smoothing. The full PDF/theorem text could not be retrieved in this pass, so this is not a completed theorem-assumption audit. Do not infer assumptions from the abstract.
+
+Read-only companion-code audit at tree commit `61792f5774d1af92946e4fc839a15a50095e2003`:
+- Online AR bootstrap source blob `a0726e12cc6de5f9f0a881757e8f98028d038834`.
+- Base bootstrap source blob `765236f7c684f68d370ed309a49d737d37edfb38`.
+- Mean estimator source blob `5b8293fb0793469c49aeb390994819c396cfe993`.
+- README blob `2449a9f24aea68ced29cdb9893c7470e0127af1f`.
+
+Implementation findings:
+1. The current online AR class is scalar: it casts each sample to `float(sample.ravel()[0])` and constructs `MeanEstimator(n_series=1)`. It does not jointly process our 36 score coordinates.
+2. It generates latent AR(1) multiplier states, applies Gaussian or Student-t transformation, and multiplies residuals centered on the previous smoothed level.
+3. The included smoother supports EWMA, Holt, Brown and Holt–Winters; this is not a generic arbitrary-kernel/local-window implementation.
+4. It calibrates a running maximum of standardized bootstrap deviations at geometric boundaries `t0 + var_warmup * 2^k`, using a configured alpha/K split. This is an online sequential calibration design, not automatically equivalent to the project's finite-grid centerwise max plus outer Bonferroni.
+
+Project implications:
+- Thirty-six independent scalar runs would not preserve cross-coordinate dependence or automatically calibrate a 36-coordinate maximum. Coordinatewise Bonferroni is possible only if marginal validity is separately established; a sharper joint route needs a shared/vector multiplier construction and theorem.
+- A shared multiplier sequence across all 36 coordinates is a plausible extension, but not present in the inspected implementation and not approved.
+- AR latent state, smoother state, running maximum and calibration history must not silently cross DATA-01 integrity boundaries. Resetting these at every segment is a candidate, but global family-wise coverage across restarted segments needs explicit alpha allocation or a theorem for restarted streams. Neither is verified.
+- Common nonnegative normalized smoothing weights produce temporal-mixture moment correlations, not instantaneous associations. The online smoother changes the weighting profile but not this distinction.
+- The method is more naturally a separate online smoothed-regime trend diagnostic than an inference solution for the original local/instantaneous association target.
+
+**Decision/status:** retain as an unranked/secondary candidate for a separately approved smoothed-regime diagnostic. It does not displace centerwise Gaussian max + outer Bonferroni or fixed-grid scalar Bonferroni for the original local target. Exact paper theorem conditions remain open because the full theorem text was inaccessible. No code, simulation, bootstrap, data, weights, alpha, segments, scripts, workflows, models or Pine code changed; progress remains 80%.
