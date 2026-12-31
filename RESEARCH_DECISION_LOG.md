@@ -10246,3 +10246,29 @@ J(r,P_{ij})+J(r,P_{ik})-J(r,A_i)
 These inequalities hold row by row and hence are exact necessary integer-count constraints. They exploit the triple overlap A_iA_jA_k shared by P_ij and P_ik. They can reject summaries that pass individual product-subset checks, but are not a complete characterization of global realizability.
 
 **Decision:** Add this family to the aggregate-only necessary rejection screens. Apply only for distinct base indices, exact product mapping, and identical aligned pair sets. Preserve integer counts. A failure is a count/alignment/feature-construction inconsistency; passing is not proof of realizability or evidence about market dependence. No solver, exhaustive enumeration, data processing, or implementation was run. No previous approved methodology changes; the original eight wick-flag definitions and common maximum feature lookback remain unresolved. Progress remains 80%.
+
+
+## 2026-12-31 — Four-distinct-flag overlap inequalities
+
+For four distinct base indices i,j,k,l, the intersection of the disjoint pair-products P_ij and P_kl is the four-way event A_iA_jA_kA_l. It is contained in each cross-pair product. The two-event integer Fréchet lower bound therefore gives:
+
+\[
+S(P_{ij})+S(P_{kl})-n
+\leq S(P_{ik}),S(P_{il}),S(P_{jk}),S(P_{jl}).
+\]
+
+Intersecting both disjoint pair-product events with any later feature q gives the corresponding cross-endpoint checks:
+
+\[
+J(P_{ij},q)+J(P_{kl},q)-S_1(q)
+\leq J(P_{ik},q),J(P_{il},q),J(P_{jk},q),J(P_{jl},q).
+\]
+
+The mirrored form for any earlier feature r is:
+
+\[
+J(r,P_{ij})+J(r,P_{kl})-S_0(r)
+\leq J(r,P_{ik}),J(r,P_{il}),J(r,P_{jk}),J(r,P_{jl}).
+\]
+
+**Decision:** Add these four-distinct-index inequalities to the aggregate-only necessary rejection-screen catalogue alongside the existing Fréchet, product-subset, lag-zero symmetry and shared-flag triple-overlap checks. Apply only with four distinct base indices, exact product mapping, and identical aligned pair sets; use integer counts and the matching endpoint marginal. A failure is a count/alignment/indexing/feature-construction inconsistency. Passing is not proof of global realizability or evidence of independence. These checks do not recover the four-way intersection count or solve the integer-hull problem. No solver, exhaustive enumeration, empirical count, implementation or data processing was run. No previous approved methodology changes. The original eight wick-flag definitions and common maximum feature lookback remain unresolved. Progress remains 80%.
