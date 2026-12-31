@@ -17471,3 +17471,22 @@ The wording does not state the number of lower versus upper rows, the actual coe
 The exact facet audit remains valid for the generic raw-moment projection. The historical 280 count and the phrase above remain documentary facts; their row-level relationship is unresolved. Next evidence required: the original formula or a stored coefficient/RHS sample for one triple, including its ordered-index convention.
 
 No new empirical calculation, solver, workflow, script, market-data processing, Pine code, or indicator change was performed. No approved methodology changed. Progress remains 80%.
+
+
+## 2027-01-01 — Historical source-recovery boundary for the five projected three-variable rows
+
+### Search performed
+
+The latest README and Decision Log were re-read before this update. The historical coefficient-four-and-two replacement-witness section was inspected at its exact occurrence, along with the later catalogue-count reconciliation and row-reconstruction audit. The repository's indexed code/file search was also queried for the distinctive terms “shared-anchor”, “three-variable upper”, “projected three-variable”, and “Frechet”; it returned no matching indexed source files. This search result is not evidence that no source exists elsewhere in repository history or in unindexed artifacts.
+
+### What the historical record actually establishes
+
+The earlier exact-witness audit says that its rational witness was checked against “all ordered shared-anchor triple lower bounds and three-variable upper bounds.” The later catalogue audit identifies 280 “projected three-variable marginal inequalities”, factored as five rows for each of the 56 unordered triples. It explicitly says that this count does not identify the five coefficient vectors, right-hand sides, projection variables, coordinate order, orientation, or duplicate treatment.
+
+No inspected passage gives the five-row split, exact formulas, matrix rows, coefficient/RHS samples, or a generator reference. The phrase “ordered shared-anchor triple lower bounds and three-variable upper bounds” therefore remains a qualitative label only. It does not establish how many of the five rows belong to either phrase, and it does not identify the fifth row or prove that the rows are the same objects as any selected facets in the isolated raw-moment projection audit.
+
+### Mathematical cross-check and conclusion
+
+The separately derived isolated three-flag raw-moment projection has 16 genuine facets: 12 accounted for by the conditional pairwise-row convention plus three shared-anchor facets and one empty-atom facet. That result is not a reconstruction of the historical five-row family. In particular, it cannot be used to replace the historical count of five with four, nor to invent a fifth inequality. The conditional pairwise convention itself remains unverified as the historical catalogue convention.
+
+**Status: unresolved, with a narrower source boundary.** The inspected historical text supports the family count and qualitative terminology, but not exact row reconstruction. Retain 280 as the historical arithmetic count only; do not claim a reproducible 280-row matrix, a 3+2 split, or a specific fifth formula. Further recovery must locate an actual historical matrix/generator, an exact coefficient/RHS listing, or a source passage defining the projection and its row convention. No methodology or implementation decision changes. No market data, scripts, workflows, simulations, backtests, Pine code, or indicator logic were run or changed. Progress remains 80%.
