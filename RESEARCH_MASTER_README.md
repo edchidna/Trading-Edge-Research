@@ -16078,3 +16078,69 @@ The mirrored form uses the cycle at the later endpoint and any earlier feature r
 - No market data, backtest, Pine implementation, solver-backed empirical validation or indicator logic was changed. The mathematical counterexample is a constraint-feasibility witness only.
 
 **Research status:** retain the five-cycle pentagonal inequality as a candidate independent endpoint-marginal rejection screen for the 8-flag first/second-moment summary. Do not yet elevate its cross-endpoint extension to an independent check. No thresholds, lookbacks, pooling, statistical inference or forecast rules are selected. The original eight wick-flag definitions and common maximum feature lookback remain unresolved prerequisites. Progress remains 80%.
+
+
+## 2026-12-31 — Seven-flag hypermetric inequality beyond pentagonal cycle checks
+
+### A valid seven-flag hypermetric inequality
+
+For seven distinct base-flag indices, choose integer coefficients
+\[
+b=(1,1,1,1,-1,-1,-1),\qquad \sum_i b_i=1.
+\]
+Define the disagreement count
+\[
+D_{ij}=S(A_i)+S(A_j)-2S(P_{ij}),
+\]
+which is the number of aligned rows in which flags i and j differ. For any actual binary row x, let T be the sum of b_i over indices whose flag is one. Then T is an integer and
+\[
+\sum_{i<j}b_i b_j|x_i-x_j|=T(1-T)\leq0.
+\]
+Summing over rows gives the necessary hypermetric inequality:
+\[
+\boxed{\sum_{i<j}b_i b_jD_{ij}\leq0.}
+\]
+The sign follows because T is integer. This is a seven-coordinate cut/hypermetric constraint on endpoint first- and second-order moments; it is not a statement about causal relations or trading outcomes.
+
+### Exact fractional witness beyond the pentagonal catalogue
+
+A rational endpoint-moment assignment on seven flags is:
+- Every base marginal p_i=1/2.
+- For pairs within the first four flags, p_ij=0.
+- For pairs within the last three flags, p_ij=0.
+- For every cross pair between the first four and last three, p_ij=1/4.
+
+Thus disagreement values are 1 within each of the two groups and 1/2 across groups. The hypermetric left side is:
+\[
+\binom{4}{2}(1)+\binom{3}{2}(1)
+-4\cdot3\cdot\frac12
+=6+3-6=3>0.
+\]
+So the assignment violates the hypermetric bound by 3.
+
+The same assignment passes:
+- every pairwise binary Fréchet bound;
+- every shared-anchor inequality on distinct triples;
+- every four-distinct disjoint-pair event-containment inequality;
+- product-subset bounds; and
+- all 4,032 five-cycle pentagonal inequalities (all five-node cycles and odd edge subsets) on these seven coordinates.
+
+This is an exact rational counterexample to implication by the enumerated endpoint-marginal catalogue, not a finite-sample market observation. It shows the hypermetric inequality adds genuine endpoint-marginal rejection power beyond the pairwise, event-containment and pentagonal-cycle checks tested here. It does not prove completeness of the correlation/cut polytope constraints.
+
+### Cross-endpoint forms and limits
+
+The row-wise inequality is nonpositive. Multiplying it by any opposite-endpoint binary feature q preserves the inequality. For a seven-flag cycle-free hypermetric coefficient vector b at the earlier endpoint:
+\[
+\boxed{\sum_{i<j}b_i b_j
+\left[J(A_i,q)+J(A_j,q)-2J(P_{ij},q)\right]\leq0.}
+\]
+The mirrored form places the seven-flag combination at the later endpoint and uses the earlier-endpoint feature r. These are valid necessary count checks on the same aligned pair set, with the correct opposite-endpoint marginal implicit in J. Their non-redundancy against the complete existing 36-coordinate cross-endpoint catalogue has not been established.
+
+### Status and safeguards
+
+- Retain this specified seven-flag hypermetric inequality as a candidate independent endpoint-marginal rejection screen.
+- With eight base flags, enumerate the seven-index subsets and coefficient permutations only after the exact flag mapping is recovered. Do not silently generalize to arbitrary integer coefficient vectors without separately specifying and validating that family.
+- Use exact integer disagreement counts; apply separately by asset, integrity segment, partition and lag-specific aligned pair set.
+- Passing this one hypermetric family, pentagonal inequalities, and existing checks is still not proof of global integer realizability.
+- No market data, backtest, Pine implementation, or forecast logic was changed. The rational witness and exhaustive pentagonal check are mathematical feasibility work only.
+- The eight original wick-flag definitions and common maximum feature lookback remain unresolved prerequisites. Progress remains 80%.
