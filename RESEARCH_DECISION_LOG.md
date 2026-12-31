@@ -10428,3 +10428,49 @@ Exact rational checks show this witness satisfies every pairwise binary Fréchet
 Multiplying the row-wise inequality by an opposite-endpoint binary feature gives valid earlier- and later-endpoint cross-count forms. Their incremental rejection power against the full 36-coordinate cross-endpoint catalogue has not yet been separately demonstrated for this coefficient pattern.
 
 **Decision:** Retain b=(1,1,1,-1,-1) as a candidate independent endpoint-marginal necessary rejection screen alongside the specified seven-flag pattern and pentagonal odd-cycle checks. Record its cross-endpoint forms as valid but not yet independently demonstrated. Do not claim completeness of the hypermetric/correlation-polytope catalogue or integer realizability. Require exact integer counts and identical asset, segment, partition, lag and aligned pair set. No market data, implementation or forecast methodology changed. The original eight wick-flag definitions and common maximum feature lookback remain unresolved. Progress remains 80%.
+
+
+## 2026-12-31 — Six-flag hypermetric pattern with a coefficient of magnitude two
+
+**Question.** Does a named integer hypermetric coefficient pattern containing a coefficient with magnitude greater than one add endpoint-marginal rejection power beyond the currently enumerated checks?
+
+**Candidate and validity.** For six binary flags use \(b=(2,1,1,-1,-1,-1)\), whose coefficients sum to one. For every binary row, with \(T=\sum_i b_ix_i\in\mathbb Z\),
+
+\[
+\sum_{i<j}b_ib_j|x_i-x_j|=T(1-T)\leq0.
+\]
+
+Thus the summed disagreement-count inequality \(\sum_{i<j}b_ib_jD_{ij}\leq0\) is necessary. Expanded:
+
+\[
+2D_{12}+2D_{13}+D_{23}+D_{45}+D_{46}+D_{56}
+-2(D_{14}+D_{15}+D_{16})
+-(D_{24}+D_{25}+D_{26}+D_{34}+D_{35}+D_{36})\leq0.
+\]
+
+**Exact rational non-implication witness.** Use
+
+\[
+(p_1,\ldots,p_8)=
+\left(\frac13,\frac23,\frac23,0,\frac23,\frac23,0,0\right),
+\]
+
+with upper-triangular pair-product marginals:
+
+\[
+\begin{array}{c|rrrrrrr}
+1&0&0&0&\frac13&\frac13&0&0\\
+2&&\frac13&0&\frac13&\frac13&0&0\\
+3&&&0&\frac13&\frac13&0&0\\
+4&&&&0&0&0&0\\
+5&&&&&\frac13&0&0\\
+6&&&&&&0&0\\
+7&&&&&&&0
+\end{array}.
+\]
+
+For the selected six flags, \(D_{12}=D_{13}=1\), \(D_{23}=D_{45}=D_{46}=D_{56}=2/3\), \(D_{14}=D_{15}=D_{16}=1/3\), and \(D_{24}=D_{25}=D_{26}=D_{34}=D_{35}=D_{36}=2/3\). The left side is exactly \(2/3>0\).
+
+**Catalogue checks.** Exact rational verification confirms that this witness satisfies binary Fréchet bounds, pair-product nesting, shared-anchor triple inequalities, four-distinct disjoint-pair inequalities, all five-cycle odd-subset inequalities on every five-flag subset, all three-positive/two-negative five-flag hypermetric placements on every five-flag subset, and all four-positive/three-negative seven-flag placements on every seven-flag subset. The LP search located the candidate; the rational witness and all listed inequalities were checked exactly afterward. This is a finite catalogue non-implication result, not an exhaustive classification or exact LP optimality certificate.
+
+**Decision.** Retain \(b=(2,1,1,-1,-1,-1)\) as an additional candidate endpoint-marginal necessary rejection screen. Do not claim completeness, integer realizability, or market relevance. Its cross-endpoint form is valid by multiplying the row-wise inequality by an opposite-endpoint binary feature, but independent rejection power against the full cross-endpoint catalogue remains untested. The witness is fractional and is not a finite sample or observed market data. The original eight wick-flag definitions and common maximum feature lookback remain unresolved prerequisites; do not map this abstract pattern to unnamed flags. No market data, backtest, Pine implementation, indicator logic, forecast methodology or prior DATA-01 decision changed. Progress remains 80%.
