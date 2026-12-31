@@ -13937,3 +13937,79 @@ For a pair of binary flags, correlation is a transformation of \(p_a\), \(p_b\),
 - DATA-01 segment resets remain mandatory. Every local window and all dependence/variance-estimation support must stay inside one integrity segment; segmentwise claims require the predeclared family-wise allocation.
 
 **Status:** literature/theorem audit and conditional derivation only. No data, code, scripts, workflows, bootstrap, simulation, estimates, score definitions, bandwidths, centres, alpha allocation, models or Pine code changed. No methodology adopted or implementation authorized. Progress remains 80%.
+
+
+## Local LRV estimator comparison — batch means versus Bartlett HAC (2026-12-31)
+
+### 1. What batch means estimates
+
+For a stationary scalar score process \(X_t\), divide a window of length \(m\) into \(k\) contiguous batches of length \(q\) (ignore or explicitly handle a remainder), and let
+\[
+\bar X_j=q^{-1}\sum_{t=(j-1)q+1}^{jq}X_t,\qquad
+\bar X=m^{-1}\sum_{t=1}^{m}X_t.
+\]
+The conventional batch-means LRV estimator is
+\[
+\widehat\Omega_{BM}
+=\frac{q}{k-1}\sum_{j=1}^{k}(\bar X_j-\bar X)^2.
+\]
+It estimates the long-run variance, not the marginal variance. It is computationally simple and needs only batch averages, but it still requires dependence assumptions and a tuning sequence.
+
+Glynn & Whitt (1991), “Estimating the asymptotic variance with batch means,” *Operations Research Letters* 10(8), 431–435, DOI 10.1016/0167-6377(91)90019-L, prove that no batch-means procedure with a fixed number of batches can consistently estimate the asymptotic variance as run length grows. Both batch size and batch count need to increase. Standard MCMC results likewise establish strong/mean-square consistency under specific ergodicity/moment conditions and increasing batch size and batch count; these are not assumption-free results.
+
+### 2. The local nonstationarity obstruction
+
+Our target is a frozen/local LRV at a centre, not a stationary LRV over an entire long historical segment. Applying ordinary batch means to the local window without addressing drift can contaminate the variance estimate.
+
+Suppose, conditionally, the local mean curve is Lipschitz in rescaled time with slope bounded by a constant, and the local window spans rescaled width \(b_n\). The deterministic mean can vary by order \(b_n\) across the window. The between-batch sample variance then contains a drift contribution of order \(b_n^2\); because the batch-means estimator multiplies that variance by \(q_n\), a conservative sufficient drift-negligibility condition is
+\[
+q_n b_n^2\to0.
+\]
+This is a derivation under the stated smooth-mean premise, not a condition quoted from a general locally stationary batch-means theorem. A local-linear detrend could reduce the drift term, but would introduce estimation error and require a separate proof. Do not use raw batch means on a drifting local window without such a control.
+
+A plausible local batch-means tuning regime would need:
+- \(q_n\to\infty\), to capture increasingly long dependence;
+- \(k_n\asymp m_n/q_n\to\infty\), so the number of batch averages also grows;
+- \(q_n/m_n\to0\), to retain many batches;
+- sufficient mixing/rate conditions for the batch-average variance and cross-batch dependence terms;
+- local-array/frozen-process approximation over the entire local window;
+- drift contamination negligible, e.g. the conservative \(q_nb_n^2\to0\) condition above if the mean is only Lipschitz;
+- all batches wholly within one DATA-01 segment.
+
+These are candidate requirements to prove, not a selected tuning rule or a verified theorem for the project. Geometric beta-mixing plus bounded scores is a plausible sufficient framework to investigate, but it remains unestablished for the market score series.
+
+### 3. Comparison with the existing Bartlett HAC candidate
+
+| Property | Growing-lag Bartlett HAC | Local batch means |
+|---|---|---|
+| Basic operation | Estimate autocovariances through lag \(L_n\), apply Bartlett taper | Estimate variance across batch averages of length \(q_n\) |
+| Tuning | Lag cutoff grows, remains small relative to local sample | Batch length grows and number of batches grows |
+| Dependence requirement | Summable covariance plus mixing/concentration conditions in current derivation | Mixing sufficient to control long batches and dependence among batch averages |
+| Local drift | Existing candidate has explicit local-array and bias controls | Raw between-batch variance can absorb local mean drift; additional \(q_nb_n^2\)-type control or proved detrending is needed |
+| PSD | Bartlett construction is positive semidefinite | Scalar estimator is nonnegative; multivariate batch covariance is PSD |
+| Finite-sample behavior | Can be noisy from long-lag sample autocovariances; lag choice sensitive | Simple and stable computationally, but few batches produce unstable estimates; slow mixing can create downward bias |
+| Project status | Existing conditional candidate with a detailed recorded consistency/rate analysis | New candidate only; local nonstationary consistency proof not yet established |
+
+Batch means do not remove the need for a dependence model, long-run variance consistency, or tuning. They exchange a lag-window bias/variance trade-off for a batch-size/batch-count trade-off and introduce a particularly visible local-drift issue. Thus there is no evidence yet that they weaken the project's assumptions overall.
+
+### 4. Overlapping batch means and spectral alternatives
+
+Overlapping batch means reuse observations in shifted batches and can improve finite-sample efficiency relative to non-overlapping batch means in stationary settings. They do not eliminate the need for increasing batch length/count or solve local drift; overlapping windows also create additional dependence among the batch estimates.
+
+Spectral/lag-window estimators are a broader family containing the current Bartlett HAC candidate. Alternative kernels may change finite-sample bias/variance and positive-semidefiniteness properties, but they do not remove the need for bandwidth conditions and covariance-tail control. No alternative kernel is selected.
+
+### 5. Segment and centre handling
+
+For every centre, the batch partition must be constructed only from observations inside the same DATA-01 integrity segment and the same local estimation window. Do not allow a batch to cross a missing/invalid candle boundary. A centre too close to a segment edge to support the complete local window and the batch estimator is ineligible; do not pad it from another segment.
+
+If a finite family of centres/segments is reported, the scalar Bonferroni allocation must cover every reported interval. Batch means estimate a scalar LRV for one score/centre; they do not provide a free joint 36-coordinate calibration.
+
+### 6. Current conclusion
+
+- Keep Bartlett HAC as the leading *worked-out conditional* LRV candidate because the project already has an explicit local-array approximation, bias decomposition, stochastic rate and finite-grid maximal bound for it.
+- Keep local batch means as a potentially simpler computational alternative, but do not call it theoretically weaker or more robust until a local nonstationary consistency proof is supplied.
+- Do not switch estimators, choose batch length/count, detrending method, or tuning formula now.
+- A fair next theoretical step is to prove or disprove consistency of \(\widehat\Omega_{BM}\) for the frozen local LRV under the existing local-array approximation and bounded geometric beta-mixing envelope, explicitly separating (i) frozen stationary batch-means consistency, (ii) local-array approximation, and (iii) deterministic mean-drift contamination.
+- If that proof requires stronger conditions than the recorded Bartlett HAC result, discard batch means as the preferred route rather than relaxing assumptions silently.
+
+**Status:** literature review and conditional rate derivation only. No data, code, scripts, workflows, bootstrap, simulation, estimates, model, bandwidth, batch length/count, detrending, alpha allocation or Pine code changed. No methodology adopted or implementation authorized. Progress remains 80%.
