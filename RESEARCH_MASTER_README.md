@@ -16200,3 +16200,86 @@ Since q is one on all later aligned pairs, its left side equals the earlier-endp
 - No market data, solver, backtest, Pine implementation or indicator logic was changed. No previous approved forecast or data-integrity decision is altered.
 
 **Research status:** promote the specified seven-flag hypermetric inequality and its cross-endpoint form to the candidate independent necessary-check catalogue, with the stated scope. Keep the mirrored form as valid but not separately demonstrated as non-redundant. The complete cross-endpoint catalogue and integer-hull characterization remain open. The original eight wick-flag definitions and common maximum feature lookback remain unresolved prerequisites. Progress remains 80%.
+
+
+## 2026-12-31 — Five-flag hypermetric pattern beyond the seven-flag family
+
+### Five-point coefficient pattern
+
+The integer coefficient vector
+\[
+b=(1,1,1,-1,-1),\qquad \sum_i b_i=1,
+\]
+produces a valid hypermetric inequality on five distinct binary flags. For a binary row x, let T be the sum of b_i over its active flags. Then T is integer and
+\[
+\sum_{i<j}b_i b_j|x_i-x_j|=T(1-T)\leq0.
+\]
+Summing over aligned rows gives
+\[
+\boxed{\sum_{i<j}b_i b_jD_{ij}\leq0},
+\qquad D_{ij}=S(A_i)+S(A_j)-2S(P_{ij}).
+\]
+For the displayed coefficient order, this is
+\[
+D_{12}+D_{13}+D_{23}+D_{45}
+-D_{14}-D_{15}-D_{24}-D_{25}-D_{34}-D_{35}\leq0.
+\]
+This is a five-point hypermetric inequality. It is distinct in form from the five-cycle odd-subset inequalities already recorded.
+
+### Exact rational witness beyond the existing endpoint-marginal catalogue
+
+An exact rational eight-flag first/second-moment assignment is:
+\[
+(p_1,\ldots,p_8)=\frac1{13}(6,6,6,0,12,6,6,6).
+\]
+The upper-triangular pair-product marginals are:
+\[
+\begin{array}{c|rrrrrrr}
+i & j>i\text{ in order}\\
+1 & 0&0&0&6&2&2&2\\
+2 & &0&0&6&2&2&2\\
+3 & &&0&6&2&2&2\\
+4 & &&&0&0&0&0\\
+5 & &&&&6&6&6\\
+6 & &&&&&0&0\\
+7 & &&&&&&0
+\end{array}\quad\text{all entries divided by }13.
+\]
+Thus, for example, p_15=6/13 and p_16=2/13. These are fractional moment values, not a claimed finite sample or realizable joint distribution.
+
+For the five selected flags, the disagreement counts in the corresponding normalized moment scale are:
+\[
+D_{12}=D_{13}=D_{23}=D_{45}=12/13,
+\]
+\[
+D_{14}=D_{15}=D_{24}=D_{25}=D_{34}=D_{35}=6/13.
+\]
+The hypermetric left side is therefore
+\[
+4(12/13)-6(6/13)=12/13>0,
+\]
+which violates the required upper bound zero.
+
+The witness satisfies all pairwise binary Fréchet bounds, shared-anchor triple inequalities, four-distinct disjoint-pair inequalities and product-subset bounds on all eight flags. It also satisfies every five-cycle odd-subset inequality on every five-flag subset, and every previously specified seven-flag coefficient pattern with four +1 and three -1 coefficients on every seven-flag subset. These checks were evaluated as exact rational linear inequalities; the witness is not inferred from rounded numerical tolerances.
+
+Consequently, this five-flag hypermetric pattern adds endpoint-marginal rejection power beyond the enumerated catalogue, including the specified seven-flag family and the complete five-cycle family tested here. It is not implied by those checks.
+
+### Cross-endpoint forms
+
+The row-wise hypermetric expression is nonpositive. Multiplying it by any opposite-endpoint binary feature q preserves the inequality. For the five-flag combination at the earlier endpoint:
+\[
+\boxed{\sum_{i<j}b_i b_j
+\left[J(A_i,q)+J(A_j,q)-2J(P_{ij},q)\right]\leq0.}
+\]
+The mirrored form places the combination at the later endpoint and uses any earlier feature r. Both are valid necessary integer-count inequalities on the same aligned pair set. Their incremental rejection power against the full 36-coordinate cross-endpoint catalogue has not yet been separately demonstrated for this five-flag coefficient pattern.
+
+### Scope and safeguards
+
+- The witness establishes non-implication by the specifically enumerated endpoint-marginal catalogue. It is a fractional feasibility witness, not a market observation and not proof of integer realizability.
+- With eight base flags, the five-index subsets and coefficient placements must be enumerated only after the exact eight flag definitions and ordering are recovered.
+- Preserve integer counts and exact disagreement-count arithmetic; apply separately by asset, integrity segment, chronological partition and lag-specific aligned pair set.
+- The valid cross-endpoint forms are candidate necessary checks, but do not claim their independent rejection power until tested against the full cross-endpoint catalogue.
+- This does not establish completeness of all hypermetric inequalities, all correlation-polytope facets, or the integer-hull characterization.
+- No market data, backtest, Pine implementation or indicator logic was changed. No prior approved forecast or DATA-01 decision is altered.
+
+**Research status:** retain the five-flag coefficient pattern (1,1,1,-1,-1) as a candidate independent endpoint-marginal rejection screen, in addition to the specified seven-flag pattern and pentagonal odd-cycle checks. Record its cross-endpoint forms as valid but not yet shown independently non-redundant. The original eight wick-flag definitions and common maximum feature lookback remain unresolved prerequisites. Progress remains 80%.
