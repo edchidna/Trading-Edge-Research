@@ -16003,3 +16003,78 @@ which is exactly the clique inequality. Therefore this inequality is algebraical
 - No empirical data, solver, exhaustive enumeration, implementation or indicator logic was changed.
 
 The clique identity is retained as a redundant aggregate audit check, not promoted as a new independent rejection screen. The search for valid inequalities beyond the current pairwise Fréchet and event-containment families remains open. The eight original wick-flag definitions and common maximum feature lookback remain unresolved prerequisites. Progress remains 80%.
+
+
+## 2026-12-31 — Pentagonal odd-cycle inequality for five base flags
+
+### Valid inequality from binary cycle parity
+
+For distinct base-flag indices arranged in a five-cycle, define the row-wise disagreement indicator
+\[
+D_{ij}=|A_i-A_j|=A_i+A_j-2P_{ij},
+\qquad
+d_{ij}=E[D_{ij}].
+\]
+Around any closed cycle of binary values, the number of transitions (disagreements) is even. Consequently, for any odd subset F of the cycle edges:
+\[
+\sum_{e\in F}D_e-\sum_{e\notin F}D_e\leq |F|-1.
+\]
+For cycle 1-2-3-4-5-1 and F={12,23,34}, this gives:
+\[
+\boxed{d_{12}+d_{23}+d_{34}-d_{45}-d_{51}\leq2.}
+\]
+In first and second moments, the same inequality is:
+\[
+\boxed{
+p_2+p_3-p_5
+-p_{12}-p_{23}-p_{34}
++p_{45}+p_{51}\leq1,
+}
+\]
+where p_i=E[A_i] and p_ij=E[P_ij]. This is a necessary inequality for any genuine joint distribution of the five binary flags. It is not merely a covariance statement.
+
+### Counterexample to implication by the currently retained endpoint-marginal screens
+
+A fractional first/second-moment assignment demonstrates that this pentagonal inequality is not implied by the endpoint-marginal screens alone. Set p_i=1/2 for all eight flags. For the first five flags, set:
+\[
+p_{12}=p_{13}=p_{23}=p_{24}=p_{25}=p_{34}=p_{35}=0,
+\]
+\[
+p_{14}=p_{15}=p_{45}=1/2.
+\]
+Set every pair-product marginal involving at least one of flags 6, 7 or 8 to 1/4.
+
+This assignment passes all pairwise binary Fréchet bounds, all shared-anchor triple inequalities, all four-distinct disjoint-pair inequalities, and the individual product-subset upper bounds across all eight flags. Yet its cycle disagreements are:
+\[
+(d_{12},d_{23},d_{34},d_{45},d_{51})=(1,1,1,0,0),
+\]
+so the pentagonal left side is 3, violating the required upper bound 2.
+
+This is a fractional moment summary, not an observed dataset and not a realizable joint distribution of eight flags. That is precisely why the inequality is useful as a rejection screen. The counterexample establishes non-implication by the enumerated endpoint-marginal checks; it does **not** establish non-implication by every existing cross-endpoint 36-coordinate joint-count check or by any future stronger realizability screen.
+
+### Cross-endpoint necessary forms
+
+The row-wise cycle inequality can be multiplied by any opposite-endpoint binary feature q. For the earlier endpoint cycle and later feature q:
+\[
+\boxed{
+J(D_{12},q)+J(D_{23},q)+J(D_{34},q)
+-J(D_{45},q)-J(D_{51},q)
+\leq 2S_1(q),
+}
+\]
+where
+\[
+J(D_{ij},q)=J(A_i,q)+J(A_j,q)-2J(P_{ij},q).
+\]
+The mirrored form uses the cycle at the later endpoint and any earlier feature r, with right side 2S_0(r). These are exact necessary count inequalities on one aligned pair set. They are derived extensions; their incremental rejection power relative to the full existing cross-endpoint catalogue has not yet been established.
+
+### Scope and safeguards
+
+- The cycle uses five distinct base-flag indices; with eight flags, enumerate eligible five-cycles and odd edge subsets only after the flag mapping is fixed.
+- Preserve exact integer counts. The disagreement counts can be computed directly from base and pair-product counts; do not round covariance or correlation values.
+- Apply separately by asset, integrity segment, partition and lag/aligned pair set. For cross-endpoint forms, retain the correct earlier/later marginal S_0 or S_1.
+- A violation of the within-endpoint pentagonal inequality rejects the proposed first/second-moment summary as incompatible with any joint binary-flag distribution. Passing this family does not prove global realizability.
+- The fractional counterexample establishes that the endpoint-marginal pentagonal check is not redundant with the listed pairwise Fréchet, shared-anchor, disjoint-pair and product-subset screens. Full 36-coordinate cross-endpoint non-redundancy remains open.
+- No market data, backtest, Pine implementation, solver-backed empirical validation or indicator logic was changed. The mathematical counterexample is a constraint-feasibility witness only.
+
+**Research status:** retain the five-cycle pentagonal inequality as a candidate independent endpoint-marginal rejection screen for the 8-flag first/second-moment summary. Do not yet elevate its cross-endpoint extension to an independent check. No thresholds, lookbacks, pooling, statistical inference or forecast rules are selected. The original eight wick-flag definitions and common maximum feature lookback remain unresolved prerequisites. Progress remains 80%.
