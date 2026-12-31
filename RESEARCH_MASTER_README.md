@@ -16283,3 +16283,100 @@ The mirrored form places the combination at the later endpoint and uses any earl
 - No market data, backtest, Pine implementation or indicator logic was changed. No prior approved forecast or DATA-01 decision is altered.
 
 **Research status:** retain the five-flag coefficient pattern (1,1,1,-1,-1) as a candidate independent endpoint-marginal rejection screen, in addition to the specified seven-flag pattern and pentagonal odd-cycle checks. Record its cross-endpoint forms as valid but not yet shown independently non-redundant. The original eight wick-flag definitions and common maximum feature lookback remain unresolved prerequisites. Progress remains 80%.
+
+
+## 2026-12-31 — Six-flag hypermetric pattern with a coefficient of magnitude two
+
+### Research question
+
+The preceding five-flag coefficient pattern used only +1 and -1. The next question was whether a small, explicitly named integer coefficient vector containing a coefficient with magnitude greater than one adds endpoint-marginal rejection power after the current catalogue is imposed. This is a finite candidate test, not an exhaustive search over the infinite family of integer vectors.
+
+### Validity
+
+For six distinct binary flags and
+
+\[
+b=(2,1,1,-1,-1,-1),\qquad \sum_i b_i=1,
+\]
+
+let \(T=\sum_i b_i x_i\) for a binary row \(x\). Since T is integer,
+
+\[
+\sum_{i<j}b_i b_j|x_i-x_j|=T(1-T)\leq0.
+\]
+
+Summing over aligned rows gives the necessary endpoint-marginal inequality
+
+\[
+\boxed{\sum_{i<j}b_i b_jD_{ij}\leq0},
+\qquad D_{ij}=S(A_i)+S(A_j)-2S(P_{ij}).
+\]
+
+In the displayed order, this is
+
+\[
+\begin{aligned}
+&2D_{12}+2D_{13}+D_{23}+D_{45}+D_{46}+D_{56}\\
+&\quad-2(D_{14}+D_{15}+D_{16})\\
+&\quad-(D_{24}+D_{25}+D_{26}+D_{34}+D_{35}+D_{36})\leq0.
+\end{aligned}
+\]
+
+### Exact rational witness against the expanded catalogue
+
+An eight-flag fractional first-moment assignment is
+
+\[
+(p_1,\ldots,p_8)=
+\left(\frac13,\frac23,\frac23,0,\frac23,\frac23,0,0\right).
+\]
+
+The upper-triangular pair-product marginals, in row order and with omitted lower-triangular entries, are
+
+\[
+\begin{array}{c|rrrrrrr}
+1&0&0&0&\frac13&\frac13&0&0\\
+2&&\frac13&0&\frac13&\frac13&0&0\\
+3&&&0&\frac13&\frac13&0&0\\
+4&&&&0&0&0&0\\
+5&&&&&\frac13&0&0\\
+6&&&&&&0&0\\
+7&&&&&&&0
+\end{array}.
+\]
+
+For the six selected flags, the disagreement values are:
+\[
+\begin{array}{c|rrrrrr}
+D_{12}&1&D_{13}&1&D_{23}&\frac23&D_{45}&\frac23&D_{46}&\frac23&D_{56}&\frac23
+\end{array}
+\]
+and
+\[
+\begin{gathered}
+D_{14}=D_{15}=D_{16}=\frac13,\\
+D_{24}=D_{25}=D_{26}=D_{34}=D_{35}=D_{36}=\frac23.
+\end{gathered}
+\]
+The candidate inequality's left side is exactly
+\[
+2+2+\frac23+2
+-2\left(3\cdot\frac13\right)
+-6\cdot\frac23
+=\frac23>0.
+\]
+It is therefore violated.
+
+The witness was checked using exact rational arithmetic against the expanded endpoint-marginal catalogue: binary Fréchet bounds; pair-product nesting (each pair-product marginal no greater than either constituent base marginal); shared-anchor triple inequalities; four-distinct disjoint-pair inequalities; every five-cycle odd-subset inequality on every five-flag subset; every five-flag hypermetric placement with three +1 and two -1 coefficients on every five-flag subset; and every specified seven-flag placement with four +1 and three -1 coefficients on every seven-flag subset. The LP search was used to locate a witness; the displayed witness and its catalogue checks were then rationalized and verified exactly. No claim is made that the floating-point LP solver alone constitutes an exact optimality certificate.
+
+### Interpretation and limits
+
+- This demonstrates that the named six-flag pattern with coefficient magnitude two is not implied by the specifically enumerated endpoint-marginal catalogue. It adds a further candidate necessary rejection screen.
+- The witness is a fractional moment assignment. It is not observed market data, a finite sample, or proof that a joint distribution over eight binary flags realizes these moments.
+- The result does not classify all coefficient vectors with magnitude greater than one, prove a complete hypermetric catalogue, characterize the correlation-polytope facets, or establish integer-hull realizability.
+- The row-wise inequality can be multiplied by an opposite-endpoint binary feature to obtain valid cross-endpoint forms. Their incremental rejection power against the full cross-endpoint catalogue has not been tested for this coefficient vector.
+- Apply any future count check only to the exact same asset, integrity segment, chronological partition, lag and aligned pair set; preserve integer counts and exact arithmetic.
+- The eight original wick-flag definitions and common maximum feature lookback remain unresolved. Do not assign this abstract six-coordinate pattern to unnamed flags or use it to authorize feature construction.
+- No market data, backtest, Pine implementation or indicator logic was changed. No prior approved forecast or DATA-01 decision is altered.
+
+**Research status:** retain \(b=(2,1,1,-1,-1,-1)\) as an additional candidate endpoint-marginal necessary rejection screen, distinct from the previously recorded all-unit five- and seven-flag patterns. Its cross-endpoint non-redundancy remains untested. Progress remains 80%.
