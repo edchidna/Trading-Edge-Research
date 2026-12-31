@@ -15852,3 +15852,81 @@ These are exact necessary count inequalities derived from event containment and 
 Apply separately for each asset, integrity segment, chronological partition, lag and exact aligned pair set. Preserve integer counts. A failed check is a count/alignment/indexing/feature-construction inconsistency; passing is not proof of global realizability, independence or a population dependence condition. No empirical data, solver, exhaustive enumeration, implementation or indicator logic was run or changed.
 
 The next mathematical question is whether a compact nonredundant subset of these graph-derived inequalities can be characterized, or whether other valid inequalities not expressible by this simple event-containment construction are needed. The eight original wick-flag definitions and common maximum feature lookback remain unresolved prerequisites. Progress remains 80%.
+
+
+## 2026-12-31 — Reduction of mixed edge-family inequalities to two-edge checks
+
+### A two-edge reduction theorem
+
+The general graph-family inequality from the preceding section is valid, but it does not create a stronger constraint than the two-edge families already recorded.
+
+Let F be a set of m>=2 distinct unordered pair-products, and let {a,b} be a target pair in V(F) but not in F. Since a and b both occur among the edges of F, choose one edge e_a={a,x} in F incident to a and one edge e_b={b,y} in F incident to b. These are distinct because the target edge {a,b} is not in F.
+
+The general inequality is:
+
+\[
+\sum_{e\in F}S(P_e)-(m-1)n\leq S(P_{ab}).
+\]
+
+For every edge e, S(P_e)<=n. Removing all terms except e_a and e_b therefore weakly increases the left side:
+
+\[
+\sum_{e\in F}S(P_e)-(m-1)n
+\leq S(P_{ax})+S(P_{by})-n.
+\]
+
+There are exactly two cases:
+
+1. **Shared neighbour:** x=y. The two selected products share the anchor x. Their intersection forces A_a=A_b=A_x=1, so the sharper anchor-conditioned inequality applies:
+\[
+S(P_{ax})+S(P_{bx})-S(A_x)\leq S(P_{ab}).
+\]
+Since S(A_x)<=n, this is at least as strong as the two-edge full-universe bound.
+
+2. **Distinct neighbours:** x!=y. Because the target edge is excluded and there are no self-edges, a,b,x,y are four distinct indices. The selected products are disjoint pair-products, and the four-distinct inequality applies:
+\[
+S(P_{ax})+S(P_{by})-n\leq S(P_{ab}).
+\]
+
+Thus every mixed graph-family inequality is implied by either a shared-anchor inequality or a four-distinct disjoint-pair inequality. This proves redundancy of the larger-F family relative to those two families; no enumeration is needed.
+
+### Cross-endpoint reduction
+
+For a later feature q, the graph-family inequality is:
+
+\[
+\sum_{e\in F}J(P_e,q)-(m-1)S_1(q)\leq J(P_{ab},q).
+\]
+
+For every edge e, J(P_e,q)<=S_1(q), so retaining only e_a and e_b weakly increases the left side:
+
+\[
+\sum_{e\in F}J(P_e,q)-(m-1)S_1(q)
+\leq J(P_{ax},q)+J(P_{by},q)-S_1(q).
+\]
+
+If x=y, use the shared-anchor cross-endpoint inequality with containing-event count J(A_x,q). If x!=y, the four indices are distinct and the cross-endpoint disjoint-pair inequality applies. The mirrored argument holds for any earlier feature r with S_0(r).
+
+### Catalogue consequence
+
+The graph-family construction is useful as a proof generator, but it need not be implemented as a separate validation family. For this event-containment/Fréchet construction, the compact catalogue can retain:
+
+- shared-anchor inequalities, including all selected leaf subsets (the m=2 triple form is the strongest member for a fixed anchor and target pair; larger leaf sets are implied by an appropriate two-leaf subset);
+- four-distinct disjoint-pair inequalities;
+- their cross-endpoint versions;
+- the other independent necessary checks already documented, including binary Fréchet bounds, product-subset nesting and lag-zero transpose symmetry.
+
+For fixed anchor i, target pair {a,b}, and leaf set L containing a,b, the m-leaf shared-anchor left side is no greater than the two-leaf left side because each extra term S(P_ij)-S(A_i)<=0. The same reduction holds cross-endpoint because J(P_ij,q)<=J(A_i,q). Therefore larger shared-anchor subsets are also redundant once all two-leaf anchor checks are included.
+
+This is a reduction of this particular inequality family, not a proof that the retained catalogue is globally sufficient or that no other valid inequalities exist.
+
+### Safeguards and status
+
+- Keep the general graph-family inequality as a documented derivation, but do not require it as a separate implementation check.
+- Retain the two-edge shared-anchor and disjoint-pair forms and their cross-endpoint counterparts.
+- Use the exact same asset, segment, partition, lag and aligned pair set for all terms.
+- Preserve integer counts; no covariance rounding.
+- A failed check remains a count/alignment/indexing/feature-construction inconsistency. Passing remains only a necessary screen.
+- No solver, exhaustive enumeration, empirical count, implementation, or data processing was performed. No flag definition, threshold, lookback, forecast method or indicator decision changed.
+
+This establishes a provable reduction within the graph event-containment family. The full integer-realizability problem and possible non-Fréchet inequalities remain open. The original eight wick-flag definitions and common maximum feature lookback remain unresolved prerequisites. Progress remains 80%.
