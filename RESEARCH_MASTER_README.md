@@ -14172,3 +14172,20 @@ Thus the multivariate batch-means covariance matrix is a valid **conditional PSD
 ### Implication for the estimator comparison
 
 Batch means and Bartlett HAC are now both viable conditional covariance estimators for the fixed 36-dimensional score vector. Batch means has a particularly simple PSD sample-covariance form and its consistency uses the same double-lag covariance-row bound. HAC has the existing explicit finite-grid maximal-rate derivation and direct lag-window control. The two remain candidates; no choice or numerical tuning is made.
+
+
+## Fixed-grid Gaussian-max inference using batch-means LRV (2026-12-31)
+
+The multivariate batch-means result supports a concrete conditional finite-grid architecture:
+
+1. At each predeclared center/segment unit \(u_j\), obtain the pointwise local vector CLT for the \(d=36\) bounded moment scores, centered at the finite-sample local expectation.
+2. Estimate the frozen LRV matrix with the multivariate batch-means covariance matrix. If the local estimator uses a kernel, apply its known covariance factor (for a standard kernel normalization, \(\int K^2\)); do not silently omit or absorb this factor.
+3. Standardize by the estimated marginal standard deviations and calibrate the within-center maximum \(\max_{r\le d}|T_{j,r}|\) from the Gaussian vector with estimated correlation matrix.
+4. Allocate the family error across the finite set of center/segment units by an outer Bonferroni step. Cross-center dependence need not be estimated for this conservative construction.
+5. Separately control the difference between the finite-sample local expectation and the desired frozen/local target. The CLT and batch-means LRV do not remove smoothing bias.
+
+For fixed finite \(d\) and fixed finite number of center/segment units, pointwise vector CLTs plus consistent batch-means covariance matrices are sufficient ingredients for this centerwise Gaussian-max/outer-Bonferroni route, provided each studentized marginal variance is bounded away from zero and the Gaussian-max calibration is well-defined. Full positive definiteness is not required merely to form the maximum if all marginal variances are positive; procedures that invert/whiten the full covariance matrix would require stronger nonsingularity.
+
+This is a candidate route, not a completed coverage theorem for the market scores: the pointwise CLT, local bias, dependence envelope, score definitions and segment-level family must all be verified. If the number of centers grows with sample size, fixed-grid consistency is insufficient; a uniform batch-means concentration rate and an explicit growth condition for the grid are needed. The existing HAC finite-grid maximal-rate argument currently has a more developed growing-grid treatment.
+
+**Comparison:** fixed-grid scalar Bonferroni remains the simplest fallback and avoids full covariance estimation. Centerwise Gaussian max with batch-means LRV may be sharper within each center while using outer Bonferroni across centers. HAC can supply the same covariance matrix and retains the established growing-grid maximal lemma. No kernel factor, center grid, alpha allocation, variance floor or inference route is selected.
