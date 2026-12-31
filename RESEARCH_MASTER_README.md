@@ -17459,3 +17459,15 @@ The recorded five projected rows per triple therefore cannot be explained as fiv
 This facet result strengthens the mathematical conclusion but does not recover the historical 280-row generator. Preserve the recorded 280 count and the conditional nature of the 84-row mapping. Do not substitute 224 or invent a fifth formula.
 
 The calculation is a finite exact algebraic check on the eight binary assignments. No market data, research script, solver, workflow, Pine code, or indicator logic was run or changed. No approved methodology changed. Progress remains 80%.
+
+
+
+## 2026-12-31 — Historical terminology clue for the five projected rows
+
+An earlier exact-witness verification entry in the Decision Log states that the checked catalogue included “all ordered shared-anchor triple lower bounds and three-variable upper bounds.” This is a more specific historical label for the 280-row projected family than the later shorthand “shared-anchor lower/upper constraints.” It suggests the historical family may have been organized into an ordered lower-bound subset and a separate three-variable upper-bound subset.
+
+The wording does not state the number of lower versus upper rows, the actual coefficient vectors/RHS, whether upper rows are written in raw moments or disagreement coordinates, or how they relate to the 16 facets of the isolated three-flag raw-moment polytope. Therefore it does not yet identify the fifth row. Do not infer a 3+2 split solely from the total five, and do not equate “three-variable upper bounds” with the empty-atom facet without the missing formula.
+
+The exact facet audit remains valid for the generic raw-moment projection. The historical 280 count and the phrase above remain documentary facts; their row-level relationship is unresolved. Next evidence required: the original formula or a stored coefficient/RHS sample for one triple, including its ordered-index convention.
+
+No new empirical calculation, solver, workflow, script, market-data processing, Pine code, or indicator change was performed. No approved methodology changed. Progress remains 80%.
