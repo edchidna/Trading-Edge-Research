@@ -17334,3 +17334,51 @@ The count is not merely a plausible factorization: the cycle-parity derivation a
 
 No generator, script, workflow, data calculation, or Pine code was run or changed. This is a mathematical specification recovered from the existing documented parity derivation, not a claim that the original historical generator has been recovered.
 
+
+
+## 2026-12-31 — Three-variable moment projection: exact elimination audit
+
+### Scope
+
+The catalogue arithmetic records 280 projected three-variable rows, described as five rows for each of the 56 unordered triples. This entry derives the complete generic projection of the eight atom probabilities for one triple onto its six first- and second-order moments. It does not assume that the historical five-row subset is thereby identified.
+
+### Exact Fourier–Motzkin setup
+
+For three binary flags (A_1,A_2,A_3), write (p_i=E[A_i]), (p_{ij}=E[A_iA_j]), and (t=E[A_1A_2A_3]). Nonnegativity of the eight atoms is equivalent to the four lower bounds
+
+\[
+t\ge 0,\quad t\ge p_{12}+p_{13}-p_1,\quad
+ t\ge p_{12}+p_{23}-p_2,\quad
+ t\ge p_{13}+p_{23}-p_3,
+\]
+
+and the four upper bounds
+
+\[
+t\le p_{12},\quad t\le p_{13},\quad t\le p_{23},\quad
+ t\le 1-p_1-p_2-p_3+p_{12}+p_{13}+p_{23}.
+\]
+
+Eliminating (t) therefore requires every one of the 16 lower-bound/upper-bound comparisons. These split into the following exact groups:
+
+1. Three nonnegativity conditions (p_{12},p_{13},p_{23}\ge0), from the lower bound zero compared with the three pair-product upper bounds.
+2. One union/empty-atom condition (1-p_1-p_2-p_3+p_{12}+p_{13}+p_{23}\ge0), from zero compared with the final upper bound.
+3. Six pair-product nesting conditions, obtained by comparing each nonzero lower bound with either pair-product upper bound that shares one of its two pair terms. They reduce to (p_{ij}\le p_i) or (p_{ij}\le p_j).
+4. Three opposite-pair comparisons, one for each choice of anchor i and the other two indices j,k:
+\[
+p_{ij}+p_{ik}-p_i\le p_{jk}.
+\]
+5. Three comparisons between a nonzero lower bound and the final upper bound. For anchor i and remaining j,k they are
+\[
+2p_i+p_j+p_k-2p_{ij}-2p_{ik}-p_{jk}\le1.
+\]
+
+The 16 comparisons are the exact generic projection conditions before removing rows already represented elsewhere in the catalogue or testing cross-family redundancy. The last two groups contain six distinct three-variable inequalities per unordered triple, not five. The first three groups account for the remaining ten comparisons and overlap with familiar nonnegativity, union/atom, and pair-product nesting conditions; their precise mapping to the repository's 84-row pairwise family must be checked in the catalogue's stored coordinate convention.
+
+### Reconciliation finding
+
+This derivation establishes a complete elimination recipe for a single three-flag marginal in raw moment coordinates. It does **not** establish which five of the six nontrivial three-variable comparisons were historically retained, whether one is implied by the other 15,469-catalogue rows, or how the historical rows were normalized and ordered. In particular, the phrase “shared-anchor lower/upper constraints” is not enough to identify a unique five-row subset. The historical count of five per triple remains unreconciled with the generic six nontrivial comparisons until the exact stored rows or a documented redundancy reduction is recovered.
+
+The 336 ordered disagreement triangles remain a separate family on the three pairwise disagreement coordinates. Their count is consistent with six directed triangle inequalities per unordered triple; this does not by itself identify or replace any of the projected moment inequalities above.
+
+No generator, script, solver, empirical data, workflow, Pine code, or indicator logic was run or changed. No prior approved methodology changed. The original eight wick-flag definitions and common maximum lookback remain unresolved. Progress remains 80%.
