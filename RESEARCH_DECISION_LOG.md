@@ -9261,3 +9261,31 @@ This is useful provenance but must not be substituted for the missing research s
 The study-case PDF remains the governing conceptual foundation, but the archived V1.2 source is not a substitute for an explicit eight-flag score specification. Repository-wide targeted code searches for upper/lower wick, wick ratio, wick rejection, and shadow ratio did not surface a distinct definition. The exact eight flags, threshold inequalities, lookbacks, edge-case behavior, and product ordering therefore remain unresolved.
 
 **Conclusion:** record the V1.2 candle logic as historical provenance only; do not promote it, translate it into wick flags, or use it in the 36-coordinate diagnostic. The next source-recovery route is to inspect prior research discussions/notes for the actual eight-flag specification or obtain an explicit frozen definition before analysis. No data, code, scripts, workflows, estimates, bootstrap, simulation, or Pine implementation changed. No inference route selected; progress remains 80%.
+
+
+## 2026-12-31 — Prior-discussion source recovery and product-dependence implication
+
+A search of prior Trading Edge discussion context did not recover the exact eight wick-flag definitions. It independently confirms that the repository, governing study-case PDF, and saved Pine sources had not supplied them. The only additional recovered candle information is geometric notation:
+\[
+R_t=H_t-L_t,\quad U_t=H_t-\max(O_t,C_t),\quad D_t=\min(O_t,C_t)-L_t,\quad B_t=|C_t-O_t|.
+\]
+For \(R_t>0\), \(U_t/R_t+D_t/R_t+B_t/R_t=1\). This identity is descriptive OHLC geometry only. It defines no binary flags, threshold values, lookbacks, comparison rules, or product ordering. Previously mentioned 0.60/0.40 thresholds were examples from legacy candle logic, not approved wick thresholds; a separate 0.5-ATR experiment is also not a substitute.
+
+### Why the 28 product coordinates require their own dependence check
+
+Let base binary flags be \(A_{t,1},\ldots,A_{t,8}\), and a product coordinate be \(P_{t,ij}=A_{t,i}A_{t,j}\). Its lagged covariance with another product is
+\[
+\operatorname{Cov}(P_{t,ij},P_{t+h,kl})=
+E[A_{t,i}A_{t,j}A_{t+h,k}A_{t+h,l}]
+-E[A_{t,i}A_{t,j}]E[A_{t+h,k}A_{t+h,l}].
+\]
+This is a four-event dependence quantity. Pairwise base-flag covariances do not in general determine or bound it: pairwise independence does not imply joint independence, and higher-order dependence can remain even when all pairwise correlations vanish. Consequently, a diagnostic of only the eight base flags cannot certify the covariance rows for the 36-coordinate vector. The full 36×36 lagged covariance calculation remains necessary once the score definitions are frozen.
+
+### Research disposition
+
+- Do not infer eight flags from OHLC geometry or invent thresholds.
+- Do not substitute legacy V1.2 close-position conditions or the separate 0.5-ATR experiment.
+- Keep all 36 coordinates, including all 28 products, in the intended diagnostic.
+- Keep the exact definitions, edge-case rules, and product ordering as a blocking unresolved input. No empirical diagnostic can be meaningfully run before those are specified.
+
+This source-recovery pass is exhausted for currently available repository/PDF/Pine/prior-discussion context. The next valid action is to recover a separate original specification if one exists, or obtain a newly frozen and explicitly approved score definition before proceeding. No data, code, scripts, workflows, estimates, bootstrap, simulation, or Pine implementation changed. No inference route selected; progress remains 80%.
