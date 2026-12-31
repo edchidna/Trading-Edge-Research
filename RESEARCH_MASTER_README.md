@@ -14831,3 +14831,41 @@ References:
 - Doukhan, P. (1994). *Mixing: Properties and Examples*. Springer. The bounded-variable covariance inequality is used here with the alpha coefficient convention stated above.
 
 **Status:** mathematical sufficient-condition route only; not an approved assumption, empirical test, estimator, or pass/fail criterion. No mixing rate, finite-lookback length, lag cutoff, threshold, or inference method is selected. No data, scripts, workflows, estimates, bootstrap, simulation, model, or Pine code changed. The exact eight flags and maximum lookback remain unresolved; progress remains 80%.
+
+
+## 2026-12-31 — Finite-sample non-identifiability of uniform covariance-tail claims
+
+The direct covariance-row envelope is weaker than uniform alpha mixing, but weakening the population assumption does not make its infinite-horizon property empirically verifiable from one finite history without further structure.
+
+Define
+\[
+G=\sup_t\max_{1\leq r\leq36}
+\sum_{k=-\infty}^{\infty}\sum_{q=1}^{36}
+|\operatorname{Cov}(Z_{t,r},Z_{t+k,q})|.
+\]
+A finite sample observes only finitely many time points and finitely many lags. It cannot directly reveal the unobserved covariance tail or the supremum over unobserved future times.
+
+### Constructive indistinguishability argument
+
+Consider any finite binary vector sequence \(z_1,\ldots,z_n\) with at least one coordinate that varies over the observed block.
+
+- **Mixing extension:** an IID vector process with every observed vector assigned positive probability has positive probability of producing exactly this finite block. Its nonzero-lag covariances vanish.
+- **Non-mixing extension:** repeat the observed block periodically forever, and choose the origin by a uniformly random phase among the \(n\) shifts. This produces a strictly stationary process and gives the observed block positive probability. For any coordinate that varies within the block, its autocovariance at integer multiples of the period is its positive marginal variance. Its absolute covariance sum therefore diverges.
+
+The same finite observation is thus compatible with a process having finite covariance-row sums and a process having an infinite covariance-row sum. This is not a statement that either extension describes markets; it is a non-identifiability result showing that the finite block alone cannot decide the infinite-tail property. If every observed coordinate is constant, the finite block is even less informative about unobserved variation.
+
+### What finite history can legitimately support
+
+1. **Descriptive finite-lag quantities:** report observed lagged covariance estimates, pair counts, and prevalence without claiming they establish the infinite sum.
+2. **Conditional inference:** confidence statements about finite-lag covariance require an explicitly stated sampling/dependence model or a justified local-stationarity/regularity framework. The confidence procedure cannot be chosen independently of those assumptions.
+3. **Tail statements:** a finite maximum lag \(K\) yields only a truncated quantity. No observed small tail proves that all later lags are small or summable.
+4. **Uniform-in-time statements:** a finite chronological sample cannot establish a supremum over all future time without a structural assumption linking observed and unobserved periods.
+5. **Falsification:** a finite sample can contradict a particular fully specified model or bound under a valid test, but it cannot model-free certify the unrestricted infinite-horizon envelope.
+
+This limitation applies to both direct covariance-row summability and the stronger alpha-mixing sufficient route. The direct route is still conceptually closer to the intended condition, but it does not solve finite-sample identifiability by itself.
+
+### Research consequence
+
+Do not promise an empirical pass/fail test for infinite covariance-row summability from the current Binance history. Keep the observed finite-lag covariance analysis descriptive unless a defensible structural model and corresponding inferential procedure are selected. A future finite-lag inference target would be a different, explicitly truncated claim—not proof of the infinite-tail condition.
+
+**Status:** mathematical identifiability result; no estimator, structural model, confidence procedure, lag cutoff, threshold, or pass/fail criterion is approved. No data, scripts, workflows, estimates, bootstrap, simulation, model, or Pine code changed. The eight original wick flags and common maximum lookback remain unresolved; progress remains 80%.
