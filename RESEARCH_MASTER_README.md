@@ -14777,3 +14777,57 @@ References:
 - Dahlhaus, R. & Polonik, W. (2006). *Nonparametric Quasi-Maximum Likelihood Estimation for Gaussian Locally Stationary Processes*. Annals of Statistics, 34(6), 2790–2824. https://doi.org/10.1214/009053606000000867
 
 **Status:** literature review and estimator architecture only. No smoothing kernel, polynomial order, bandwidth, covariance target, correlation target, assumptions, cutoff, or pass/fail rule is approved. No data, scripts, workflows, estimates, bootstrap, simulation, model, or Pine code changed. Eight flag definitions and maximum lookback remain unresolved; progress remains 80%.
+
+
+## 2026-12-31 — A nonstationary past–future dependence envelope
+
+A possible alternative to estimating local mean and covariance curves is to state the dependence target directly through a uniform past–future mixing envelope. This avoids a smooth-mean assumption, but it replaces it with a strong population-level dependence assumption.
+
+Let \(Z_t\in\{0,1\}^{36}\) contain the eight base flags and 28 pairwise products. For integer \(k\geq1\), define the nonstationary strong-mixing coefficient
+\[
+\bar\alpha_Z(k)=
+\sup_t\ \sup_{\substack{B\in\sigma(Z_s:s\leq t)\\
+C\in\sigma(Z_s:s\geq t+k)}}
+|P(B\cap C)-P(B)P(C)|.
+\]
+The supremum over split time \(t\) makes this a uniform-in-time envelope; no stationarity or time-invariant marginal mean is built into the definition. Since \(Z_t\) is a measurable transformation of the joint base-flag vector \(A_t\), \(\bar\alpha_Z(k)\leq\bar\alpha_A(k)\).
+
+For bounded random variables measurable with respect to the separated past and future sigma-fields, the standard covariance inequality gives
+\[
+|\operatorname{Cov}(Z_{t,r},Z_{t+k,q})|
+\leq 4\bar\alpha_Z(k),\qquad k\geq1,
+\]
+under the stated alpha-coefficient convention and \(0\leq Z_{t,r},Z_{t+k,q}\leq1\). The same bound applies to negative lags after reversing which endpoint is earlier. At lag zero, each coordinate is binary, so
+\[
+|\operatorname{Cov}(Z_{t,r},Z_{t,q})|\leq\tfrac14.
+\]
+Consequently, a deliberately coarse bound for any coordinate row and any time \(t\) is
+\[
+\sum_{k=-\infty}^{\infty}\sum_{q=1}^{36}
+|\operatorname{Cov}(Z_{t,r},Z_{t+k,q})|
+\leq 9+288\sum_{k=1}^{\infty}\bar\alpha_Z(k).
+\]
+Thus summability of the uniform alpha envelope is sufficient for absolute covariance-row summability of the 36-vector, uniformly over time. This is a sufficient bound, not a sharp estimate; it may be very conservative.
+
+### What this route solves — and what it does not
+
+- It does not require a smooth time-varying mean curve. Arbitrary time variation in the one-time marginal distributions is compatible with the definition, provided the uniform past–future dependence envelope still decays as required.
+- It controls dependence between the full past and full future, not just pairwise covariance. It therefore also covers higher-order dependence relevant to the product coordinates.
+- It is stronger than the direct covariance-row summability condition. A process can have summable pairwise covariance rows without satisfying summable alpha mixing; the implication is one-way.
+- The bound does not establish that market-derived flags satisfy alpha mixing. No such assumption has been verified for BTC, ETH, BNB, or SOL OHLC-derived flags.
+- The coefficient is a supremum over all past and future events and all split times. It is not directly identified by a single finite observed path. Empirical lagged covariance summaries cannot be substituted for it or presented as proof of its decay.
+- If every flag uses a finite raw-data lookback \(L\), the flag process's separated past/future sigma-fields are separated in the raw process by a lag shifted by at most that finite lookback. A common \(L\) is needed to state one common shift; the original eight definitions and \(L\) remain unknown.
+- The 36-coordinate transformation inherits the base process's mixing bound. Products do not need a separate dependence assumption if a valid joint-vector alpha envelope is already established.
+
+### Decision implication
+
+This is a useful theorem-level sufficient route if a future research design can justify a uniform alpha-mixing envelope from an explicit data-generating model. It is not an empirical diagnostic that can be validated from the existing OHLC history alone. The direct covariance-row condition remains weaker and closer to the intended target, but its finite-sample assessment needs a separately justified local or time-varying estimation framework.
+
+No route is selected. In particular, do not describe an observed finite-lag covariance sum as an estimate or test of \(\sum_k\bar\alpha_Z(k)\), and do not claim that this bound proves the actual market process is mixing.
+
+References:
+- Zhao, Z. (2015). *Inference for Local Autocorrelations in Locally Stationary Models*. Journal of Business & Economic Statistics, 33(2), 296–306. This is a contrast: it obtains local autocorrelation inference under a specific locally stationary model, not a model-free mixing-envelope estimate. https://pmc.ncbi.nlm.nih.gov/articles/PMC4469395/
+- Bradley, R. C. (2005). *Basic Properties of Strong Mixing Conditions. A Survey and Some Open Questions*. Probability Surveys, 2, 107–144. https://doi.org/10.1214/154957805100000104
+- Doukhan, P. (1994). *Mixing: Properties and Examples*. Springer. The bounded-variable covariance inequality is used here with the alpha coefficient convention stated above.
+
+**Status:** mathematical sufficient-condition route only; not an approved assumption, empirical test, estimator, or pass/fail criterion. No mixing rate, finite-lookback length, lag cutoff, threshold, or inference method is selected. No data, scripts, workflows, estimates, bootstrap, simulation, model, or Pine code changed. The exact eight flags and maximum lookback remain unresolved; progress remains 80%.
