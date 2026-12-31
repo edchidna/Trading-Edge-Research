@@ -13812,3 +13812,66 @@ For the original local-association target, retain:
 The online AR method does not displace these routes. The paper's exact theorem assumptions remain an open literature-audit item because the full theorem text could not be inspected in this retrieval pass.
 
 **Status:** read-only public-paper/companion-code audit only. No code was copied or run, no experiment or bootstrap was executed, no parameters/weights/segments/alpha were selected, and no data, research scripts, workflows, models or Pine code changed. Progress remains 80%.
+
+
+## 2026-12-31 — Full theorem audit: Nagler, Brock & Palm (2026) online nonstationary AR bootstrap
+
+The full 28-page arXiv v2 paper (arXiv:2602.23911v2, 25 June 2026) was obtained and Theorem 5.1 and its assumptions were inspected directly. This supersedes the previous statement that the full theorem text was inaccessible.
+
+### 1. Estimand and algorithm
+
+The paper targets the smoothed mean
+\[
+\mu_\eta(t)=\sum_{i=1}^{t}w_{t,\eta}(i)\mu(i),\qquad
+\widehat\mu_\eta(t)=\sum_{i=1}^{t}w_{t,\eta}(i)X_i,
+\]
+not the instantaneous mean \(\mu(t)\). Its uniform-in-time band covers a contiguous monitoring interval, using an effective sample size \(\nu_\eta=(\sum_iw_{t,\eta}(i)^2)^{-1}\) as the asymptotic scale. The algorithm generates AR Gaussian multiplier states, applies a heavy-tailed transform, multiplies residuals \(X_t-\widehat\mu_\eta(t-1)\), and recalibrates maxima over geometrically expanding monitoring blocks.
+
+### 2. Theorem 5.1 assumptions
+
+For some \(\gamma>2\), the paper assumes:
+
+- (S1) \(\sup_i E|X_i|^\gamma<\infty\).
+- (S2) Uniform polynomial beta-mixing decay: \(\sup_n\max_{m\le n}m^b\beta_n(m)<\infty\) for \(b>\gamma/[\chi(\gamma-2)]\), where \(\chi\in(0,1/2)\) controls multiplier persistence.
+- (W1) Uniformly bounded scaled weights: \(\sup_{t,i,\eta}|\nu_\eta w_{t,\eta}(i)|<\infty\).
+- (W2) A continuity bound on the weight path in the stated \(L^\gamma\) pseudo-metric over the monitoring domain.
+
+The effective sample size tends to infinity, and the burn-in, initial calibration and monitoring endpoints are proportional to \(\nu_\eta\): \(t_j=c_j\nu_\eta\), with fixed integer constants \(c_0<c_1<c_2\).
+
+Theorem 5.1 then establishes asymptotic uniform coverage at most alpha for the smoothed-mean band if either:
+(i) the instantaneous mean is constant; or
+(ii) the maximum ratio of the true smoother standard deviation to the bootstrap standard deviation over the monitoring interval tends to zero.
+
+The second case is deliberately conservative: the bootstrap variance can be inflated by smoothing bias under nonstationarity. The paper explicitly cautions that intermediate regimes are more delicate and are not fully characterized.
+
+### 3. Mapping assumptions to the Trading Edge score moments
+
+The eight flag indicators and 28 pairwise products, once defined, are bounded in [0,1]. Thus (S1) holds for every finite \(\gamma\), without a tail-model assumption.
+
+The decisive unresolved assumption is (S2): the actual time series of score vectors must have a uniform polynomial beta-mixing envelope at a rate satisfying the theorem. The paper's theorem is for a real-valued series; a coordinatewise application to each of 36 bounded scores is a plausible finite-family construction, with an outer Bonferroni allocation across coordinates, center-units and segments. It is not a published joint 36-dimensional theorem. Running independent scalar bootstrap paths does not preserve cross-coordinate dependence and cannot be described as a joint maximum calibration. A shared multiplier sequence applied to the vector residual would be a proposed extension requiring its own proof.
+
+The weight conditions are estimator-specific. EWMA weights are verified in the paper's appendix. Other weights must be checked against W1/W2 rather than assumed covered. In particular, a rolling rectangular window may be analyzed through its weight-path pseudo-metric, but it is not interchangeable with the paper's EWMA implementation without that check.
+
+The variance-dominance branch (ii) is not guaranteed merely because crypto moments drift. It is a strong asymptotic condition, and if it holds, the bands may be too wide to support useful local decisions. The constant-mean branch is inappropriate if the research target is explicitly time-varying.
+
+### 4. DATA-01 boundary compatibility
+
+The theorem's monitoring interval is contiguous and its smoother/multiplier recursion uses prior observations. For DATA-01 integrity segments, all smoother state, AR multiplier state, bootstrap error state, variance state, running maximum and calibration history must be restarted at each segment boundary. Each restarted segment then needs its own burn-in and calibration interval. To claim family-wise coverage over all segment/asset/configuration units, alpha must be allocated over the predeclared family or a separate theorem for restarted streams established. The paper does not directly prove the project's multi-segment restart construction.
+
+Short segments that cannot support the effective sample size, burn-in, initial calibration and monitoring interval are ineligible; do not bridge them or pool them across integrity gaps.
+
+### 5. Suitability decision
+
+The full theorem confirms that the method is a legitimate candidate for a **smoothed trend/prevalence diagnostic**, but not a drop-in method for instantaneous/local wick association or the original per-candle projection target.
+
+Its practical attractions are online O(1) updates and adaptation to changing variance. Its project limitations are:
+- strong, unverified beta-mixing requirement;
+- only scalar theorem/implementation verified here, not a joint 36-coordinate maximum;
+- estimator-specific weight smoothness;
+- constant-mean or potentially very conservative variance-dominance condition;
+- unproved segment-restart and global family-wise construction;
+- smoothed estimand, whose pairwise correlation is temporal-mixture correlation.
+
+Therefore retain it as a secondary candidate for a separately approved smoothed-regime diagnostic. It does not displace centerwise Gaussian max + outer Bonferroni or fixed-grid scalar Bonferroni for the original local-association target.
+
+**Status:** theorem audit completed from arXiv v2. No score definitions, weight schedule, smoothing parameter, segment eligibility, alpha allocation or vector extension selected. No bootstrap, simulation, data analysis, scripts, workflows, models or Pine code executed/changed. Progress remains 80%.
