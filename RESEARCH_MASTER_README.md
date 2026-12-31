@@ -15646,3 +15646,83 @@ The inequalities are exact integer count checks; no probability estimate, indepe
 - No flag definition, threshold, lookback, inference rule or indicator decision changed.
 
 This establishes one additional provably valid family of inequalities exploiting shared-flag triple overlap. The eight original wick-flag definitions and common maximum feature lookback remain unresolved prerequisites. Progress remains 80%.
+
+
+## 2026-12-31 — Four-distinct-flag overlap inequalities
+
+### Disjoint pair-products force cross-pair lower bounds
+
+The triple-overlap inequalities use two products that share a base flag. A complementary necessary family uses two products built from four distinct base flags.
+
+For four distinct indices i,j,k,l, consider the two earlier-endpoint events represented by P_ij=A_iA_j and P_kl=A_kA_l. Their intersection is the four-way event A_iA_jA_kA_l. That event is a subset of every cross-pair product among the four flags, including P_ik, P_il, P_jk and P_jl.
+
+For any two events E,F on the same n-row pair set, the integer Fréchet lower bound is count(E∩F) >= count(E)+count(F)-n. Applying it to P_ij and P_kl, then using the subset relation, gives:
+
+\[
+S(P_{ij})+S(P_{kl})-n
+\leq S(P_{ik}),\quad
+S(P_{ij})+S(P_{kl})-n
+\leq S(P_{il}),
+\]
+\[
+S(P_{ij})+S(P_{kl})-n
+\leq S(P_{jk}),\quad
+S(P_{ij})+S(P_{kl})-n
+\leq S(P_{jl}).
+\]
+
+The bound may be negative and then is automatically satisfied for nonnegative counts. The same construction applies to any choice of two disjoint pair-products; all index choices must remain four-distinct.
+
+### Cross-endpoint inequalities
+
+The four-way subset relation can be intersected with any later-endpoint feature event q. The events P_ij AND q and P_kl AND q have intersection equal to the four-way earlier event AND q, which is contained in each cross-pair event AND q. Therefore, for every later coordinate q:
+
+\[
+J(P_{ij},q)+J(P_{kl},q)-S_1(q)
+\leq J(P_{ik},q),\quad
+J(P_{ij},q)+J(P_{kl},q)-S_1(q)
+\leq J(P_{il},q),
+\]
+\[
+J(P_{ij},q)+J(P_{kl},q)-S_1(q)
+\leq J(P_{jk},q),\quad
+J(P_{ij},q)+J(P_{kl},q)-S_1(q)
+\leq J(P_{jl},q).
+\]
+
+Here S_1(q) is the later-endpoint marginal count on the same aligned pair set. A mirrored family holds for any earlier coordinate r and four distinct later-endpoint base flags:
+
+\[
+J(r,P_{ij})+J(r,P_{kl})-S_0(r)
+\leq J(r,P_{ik}),\quad
+J(r,P_{ij})+J(r,P_{kl})-S_0(r)
+\leq J(r,P_{il}),
+\]
+\[
+J(r,P_{ij})+J(r,P_{kl})-S_0(r)
+\leq J(r,P_{jk}),\quad
+J(r,P_{ij})+J(r,P_{kl})-S_0(r)
+\leq J(r,P_{jl}).
+\]
+
+These statements hold for any binary feature q or r on the opposite endpoint, including a base flag or a pair-product coordinate. They are obtained from the same two-event Fréchet bound after intersecting both events with the opposite-endpoint event.
+
+### Why this adds a distinct check
+
+The constraint links counts for two disjoint pair-products to a cross-pair product. Individual product-subset checks only compare each product with its own two base flags. The shared-flag triple inequalities link products with one common flag. The four-distinct family instead tests whether two disjoint pair-products could have enough overlap to force a minimum count in a cross-pair product.
+
+For example, with n=10, two disjoint pair-products each counted 8 times must overlap at least 6 times. Every cross-pair product must therefore also be counted at least 6 times. A proposed cross-pair count of 3 is impossible even though the individual product-to-base subset checks alone need not reject it. This is an illustration of the inequality, not an empirical observation.
+
+### Scope and safeguards
+
+- Use four distinct base indices and the exact unordered-pair product mapping.
+- Apply each inequality only to one asset, segment, partition, lag and identical aligned pair set; all counts in a single inequality must share the same n.
+- Preserve integer counts. Do not validate rounded covariance values in place of counts.
+- Include all four cross-pair targets; do not infer a preferred pairing or flag ordering.
+- For cross-endpoint checks, use the matching endpoint marginal S_1(q) or S_0(r) from that exact pair set.
+- At lag zero, check mirrored forms against the joint-count transpose identity.
+- A failed inequality indicates a count, alignment, indexing or feature-construction inconsistency. Passing remains only a necessary screen, not proof of global integer realizability or statistical independence.
+- These inequalities do not reconstruct the unobserved four-flag intersection count and do not make the 36-coordinate summary a full joint-distribution representation.
+- No solver, exhaustive enumeration, empirical count, implementation, or data processing was performed. No flag definition, threshold, lookback, forecast method or indicator decision changed.
+
+This adds a second provable overlap family alongside the shared-flag triple inequalities. The complete summary-only integer-realizability problem remains open. The eight original wick-flag definitions and common maximum feature lookback remain unresolved prerequisites. Progress remains 80%.
