@@ -16856,3 +16856,60 @@ The coefficient-four-and-two endpoint inequality is now shown not to be implied 
 The earlier cross-endpoint non-redundancy claim for this coefficient pattern is withdrawn pending a new construction that passes the complete endpoint catalogue and the complete cross-endpoint catalogue. Do not use the prior cross-endpoint witness as evidence of that stronger claim. Preserve exact integer counts and identical asset, segment, partition, lag and aligned-pair restrictions for any future count construction.
 
 The original eight wick-flag definitions and common maximum feature lookback remain unresolved. No market data, backtest, Pine implementation, indicator logic or prior approved forecast/DATA-01 decision changed. Progress remains 80%.
+
+
+## 2026-12-31 — Full named-catalogue verification for the replacement coefficient-four-and-two witness
+
+The replacement rational witness from the preceding correction was further checked against the endpoint families that had not yet been explicitly verified there.
+
+### Additional exact checks
+
+- All 840 four-distinct disjoint-pair inequalities: satisfied.
+- All 10,752 five-cycle pentagonal inequalities across every five-flag subset, undirected five-cycle and odd subset of cycle edges: satisfied; the largest left-side-minus-bound residual is \(-1/8\).
+- Pairwise Fréchet, product-subset and all ordered shared-anchor triple checks remain satisfied.
+- All 336 coefficient-four-and-two placements: exactly the selected target is violated by \(1/2\); the other 335 hold, with maximum residual zero.
+- The previously enumerated 560 five-flag, 280 seven-flag, 1,680 coefficient-two six-flag and 840 coefficient-three-and-two six-flag placements all remain satisfied.
+
+All checks use the displayed rational moments and exact rational arithmetic. The pentagonal count is 56 five-flag subsets × 12 undirected cycles per subset × 16 odd edge subsets. The disjoint-pair count is 70 four-flag subsets × 3 pairings × 4 cross-pair targets.
+
+### Revised endpoint conclusion
+
+The replacement witness now establishes non-implication of the selected coefficient-four-and-two endpoint inequality by the full named finite endpoint catalogue listed in this research record: pairwise Fréchet/product-subset, shared-anchor, four-distinct disjoint-pair, five-cycle pentagonal, five-/seven-flag all-unit hypermetric, six-flag coefficient-two, six-flag coefficient-three-and-two, and all 336 coefficient-four-and-two placements. This is still not a complete characterization of the binary correlation polytope or a proof of joint realizability. No claim is made about any inequality family not explicitly enumerated above.
+
+### Earlier-oriented cross-endpoint integer aggregate witness
+
+Scale the replacement rational endpoint moments by \(n=176\), clearing every denominator. The earlier endpoint base counts are
+
+\[
+S_0(A_1,\ldots,A_8)=(32,144,16,54,54,54,54,8).
+\]
+
+The only nonzero earlier pair-product counts are
+
+\[
+\begin{aligned}
+&S_0(P_{13})=S_0(P_{14})=S_0(P_{15})=S_0(P_{16})=S_0(P_{17})=16,\
+&S_0(P_{18})=8,\
+&S_0(P_{23})=14,\
+&S_0(P_{24})=S_0(P_{25})=S_0(P_{26})=S_0(P_{27})=33,\
+&S_0(P_{28})=4.
+\end{aligned}
+\]
+
+All other earlier pair-product counts are zero. At the later endpoint, set all 36 base- and pair-product feature counts to 176. For every earlier feature coordinate r and later feature coordinate q, set
+
+\[
+J(r,q)=S_0(r).
+\]
+
+This is an integer aggregate-count table on 176 aligned pairs. Every later feature is constant one. For any later feature q, the earlier-oriented coefficient-four-and-two cross-endpoint expression on flags 1–7, with coefficient 4 on flag 1 and 2 on flag 2, reduces to the endpoint disagreement expression. Its integer value is
+
+\[
+176\times\frac12=88>0.
+\]
+
+All listed cross-endpoint Fréchet, product-subset, shared-anchor, four-distinct disjoint-pair, pentagonal and previously retained hypermetric checks reduce to their corresponding satisfied earlier-endpoint checks when q is constant one. Mirrored later-endpoint inequalities hold: later disagreement expressions are zero for hypermetric/pentagonal forms, while event-containment forms hold at equality because all later features are one. Thus the earlier-oriented cross-endpoint inequality adds rejection power beyond the named cross-endpoint catalogue.
+
+This is an integer aggregate-count non-implication witness, not a verified chronological sequence of paired eight-bit observations and not market data. It does not prove integer realizability or completeness of all cross-endpoint valid inequalities. It demonstrates the earlier-endpoint orientation only; the mirrored coefficient-combination orientation is valid but not independently shown non-redundant. Keep identical asset, integrity segment, chronological partition, lag and aligned pair-set restrictions for any actual data check.
+
+**Final status for this pattern:** retain the endpoint coefficient-four-and-two inequality and its earlier-oriented cross-endpoint form as candidate independent necessary rejection screens against the explicitly named finite catalogues above. The original flawed witness and its earlier cross-endpoint claim remain superseded by this replacement. The original eight wick-flag definitions and common maximum feature lookback remain unresolved. No market data, backtest, Pine implementation or indicator logic changed. Progress remains 80%.
