@@ -15930,3 +15930,76 @@ This is a reduction of this particular inequality family, not a proof that the r
 - No solver, exhaustive enumeration, empirical count, implementation, or data processing was performed. No flag definition, threshold, lookback, forecast method or indicator decision changed.
 
 This establishes a provable reduction within the graph event-containment family. The full integer-realizability problem and possible non-Fréchet inequalities remain open. The original eight wick-flag definitions and common maximum feature lookback remain unresolved prerequisites. Progress remains 80%.
+
+
+## 2026-12-31 — Clique lower bounds from simultaneous pair-products
+
+### Exact row-wise identity
+
+Let L be any selected set of m distinct base-flag indices, with 2<=m<=8. In one row, let s be the number of flags in L that equal one. The number of active pair-products within L is binomial(s,2). The following identity holds exactly:
+
+\[
+\sum_{\{i,j\}\subset L}P_{ij}
+-(m-1)\sum_{i\in L}A_i
++\binom{m}{2}
+=\binom{m-s}{2}\geq0.
+\]
+
+Summing over the n rows gives the clique lower bound:
+
+\[
+\boxed{
+\sum_{\{i,j\}\subset L}S(P_{ij})
+\geq (m-1)\sum_{i\in L}S(A_i)
+-\binom{m}{2}n.
+}
+\]
+
+For m=2 this is the ordinary binary Fréchet lower bound for one pair. For m>=3 it combines all pair-products inside a selected group and can reject summaries that pass every individual pairwise Fréchet check and the previously documented shared-anchor and disjoint-pair event-containment checks.
+
+### Cross-endpoint forms
+
+For any later-endpoint feature coordinate q, multiply the row-wise identity by q at the later endpoint. Since q is binary, the right side remains nonnegative. Summing over the same aligned pair set gives:
+
+\[
+\boxed{
+\sum_{\{i,j\}\subset L}J(P_{ij},q)
+\geq (m-1)\sum_{i\in L}J(A_i,q)
+-\binom{m}{2}S_1(q).
+}
+\]
+
+For any earlier-endpoint feature coordinate r, the mirrored inequality for the selected base flags at the later endpoint is:
+
+\[
+\boxed{
+\sum_{\{i,j\}\subset L}J(r,P_{ij})
+\geq (m-1)\sum_{i\in L}J(r,A_i)
+-\binom{m}{2}S_0(r).
+\]
+
+These hold for any of the 36 opposite-endpoint feature coordinates. At lag zero, the two forms must agree under the joint-count transpose identity.
+
+### Why this is a distinct constraint
+
+The bound uses a simultaneous identity across the complete set of pair-products in L. It is not merely one pair's Fréchet inequality, nor a two-product event-containment inequality.
+
+For a three-flag illustration with n=10, suppose each of the three base flags has count 6 and each of the three pair-products has count 2. Every individual pair satisfies its Fréchet lower bound 6+6-10=2, and the pair-products satisfy their individual subset upper bounds. The clique inequality nevertheless requires the three pair counts to sum to at least 6+6+6-3(10) = -12? That right side is negative and therefore gives no rejection. A stronger illustration is needed to assess incremental force: with n=10 and each base count 9, pairwise Fréchet requires each pair count at least 8, so the clique lower bound is 27-30=-3 and is again weaker. Thus the m=3 clique lower bound is actually implied by summing pairwise Fréchet inequalities in this simple equal-margin case. More generally, summing all pairwise Fréchet bounds yields:
+\[
+\sum_{\{i,j\}\subset L}S(P_{ij})
+\geq (m-1)\sum_{i\in L}S(A_i)-\binom{m}{2}n,
+\]
+which is exactly the clique inequality. Therefore this inequality is algebraically implied by the already retained pairwise Fréchet checks.
+
+**Important correction to the novelty assessment:** the clique lower bound is a useful aggregate identity and audit check, but it is not a new independent necessary condition when every pairwise Fréchet inequality is already enforced. It should not be described as additional rejection power. Its value is as a grouped checksum and a way to detect implementation omissions or aggregation mistakes.
+
+### Safeguards and status
+
+- Enumerate all selected subsets L of sizes 3 through 8 if the grouped checksum is used; m=2 duplicates pairwise Fréchet.
+- Use exact integer counts and one identical aligned pair set for every term.
+- Use the matching endpoint marginal S_1(q) or S_0(r) in cross-endpoint forms.
+- Do not describe this family as stronger than the complete pairwise Fréchet catalogue.
+- A grouped-check failure when all component pairwise checks pass indicates a likely implementation, indexing, or pair-set inconsistency, because the algebra says it cannot occur under exact consistent counts.
+- No empirical data, solver, exhaustive enumeration, implementation or indicator logic was changed.
+
+The clique identity is retained as a redundant aggregate audit check, not promoted as a new independent rejection screen. The search for valid inequalities beyond the current pairwise Fréchet and event-containment families remains open. The eight original wick-flag definitions and common maximum feature lookback remain unresolved prerequisites. Progress remains 80%.
