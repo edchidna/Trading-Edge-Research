@@ -10384,3 +10384,19 @@ p_2+p_3-p_5-p_{12}-p_{23}-p_{34}+p_{45}+p_{51}\leq1.
 A fractional eight-flag first/second-moment assignment passes all listed endpoint-marginal pairwise Fréchet, shared-anchor, four-distinct disjoint-pair and product-subset checks but violates this pentagonal inequality: all p_i=1/2; among first five, p12=p13=p23=p24=p25=p34=p35=0 and p14=p15=p45=1/2; all pairs involving flags 6-8 have p_ij=1/4. Its cycle disagreement values are (1,1,1,0,0), giving left side 3>2. This is a fractional non-realizable moment summary, not market data.
 
 **Decision:** retain the pentagonal odd-cycle inequality as a candidate independent necessary rejection screen for the eight-flag endpoint first/second-moment summary. The counterexample establishes non-implication by the enumerated endpoint-marginal screens only. The cross-endpoint versions follow by multiplying the row-wise inequality by an opposite-endpoint binary feature, but their non-redundancy against the complete existing 36-coordinate cross-endpoint check catalogue is not yet established; do not yet classify them as independent. Apply with exact integer counts and identical aligned pairs. No empirical data, implementation or forecast methodology changed. The original eight wick-flag definitions and common maximum feature lookback remain unresolved. Progress remains 80%.
+
+
+## 2026-12-31 — Seven-flag hypermetric inequality beyond pentagonal cycle checks
+
+For seven distinct base flags choose b=(1,1,1,1,-1,-1,-1), with sum b_i=1. Let D_ij=S(A_i)+S(A_j)-2S(P_ij), the count of rows where flags i and j disagree. For a binary row, if T is the sum of b_i over its active flags, then T is an integer and:
+\[
+\sum_{i<j}b_i b_j|A_i-A_j|=T(1-T)\leq0.
+\]
+Therefore the endpoint-marginal hypermetric inequality is:
+\[
+\sum_{i<j}b_i b_jD_{ij}\leq0.
+\]
+
+An exact rational witness sets every p_i=1/2; p_ij=0 within the first four flags; p_ij=0 within the last three; and p_ij=1/4 across the two groups. Its disagreement values are 1 within groups and 1/2 across groups, giving hypermetric left side 6+3-6=3>0. Exact checks confirm it passes every pairwise Fréchet, shared-anchor, four-distinct disjoint-pair, product-subset and all 4,032 five-cycle pentagonal inequalities on those seven flags.
+
+**Decision:** Retain this specified seven-flag hypermetric inequality as a candidate independent endpoint-marginal rejection screen. This witness demonstrates additional rejection power beyond the enumerated endpoint checks, not completeness of the correlation/cut polytope catalogue. The cross-endpoint forms follow by multiplying the row-wise nonpositive inequality by an opposite-endpoint binary feature, but their non-redundancy against the complete 36-coordinate cross-endpoint catalogue remains unproven. Use exact integer counts and the same aligned pair set. No market data, implementation or forecast methodology changed. The original eight wick-flag definitions and common maximum feature lookback remain unresolved. Progress remains 80%.
