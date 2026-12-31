@@ -15433,3 +15433,65 @@ This distinction is important: the 36-coordinate representation is an intentiona
 - No feature definitions, flag thresholds, empirical counts, covariance values, rank estimates, compression scheme, or implementation were created or changed.
 
 This resolves the algebraic distinction between same-time determinism, linear dependence, and cross-time information content. It does not recover the eight original wick-flag definitions or common maximum feature lookback; those remain prerequisites. No data processed, no scripts/workflows/estimates/simulations/models/CSVs/Pine code changed. Progress remains 80%.
+
+
+## 2026-12-31 — Necessary consistency checks for the 36-coordinate binary count representation
+
+### Why a separate consistency layer is needed
+
+The 1,369 integer sufficient statistics previously identified are sufficient to reconstruct the defined 36 by 36 empirical cross-covariance profile. However, not every arbitrary collection of integers in those dimensions can arise from paired observations of two valid eight-bit base states. The 36 coordinates at each endpoint must satisfy the deterministic feature-map constraints, and the cross-endpoint joint counts must be compatible with those constraints.
+
+This section specifies exact necessary checks that can be applied to the retained counts. It does not claim that the listed checks are jointly sufficient to prove that an entire collection of marginal and pairwise counts has a common underlying 256 by 256 state-pair table.
+
+### Endpoint-level checks
+
+For endpoint e (earlier or later), let S_e(r) be the positive count of coordinate r over the common aligned pair set of size n. For a product coordinate P_ij=A_iA_j, the following must hold:
+
+\[
+0\leq S_e(P_{ij})\leq \min\{S_e(A_i),S_e(A_j)\}.
+\]
+
+For each endpoint and each product, validate the product count against both constituent base-flag counts. These are necessary count consequences of P_ij≤A_i and P_ij≤A_j. Also require every count to be an integer in [0,n]. The direct row-level identity P_ij=A_iA_j should still be checked at feature construction time; aggregate count inequalities alone cannot prove that every row was correctly constructed.
+
+### Cross-endpoint checks
+
+Let J(r,q) be the joint-one count for earlier coordinate r and later coordinate q. Every entry must be an integer and satisfy the ordinary binary Fréchet bounds:
+
+\[
+\max(0,S_0(r)+S_1(q)-n)\leq J(r,q)\leq\min\{S_0(r),S_1(q)\}.
+\]
+
+The feature-map nesting supplies additional monotonicity checks. Since P_ij≤A_i and P_ij≤A_j at the earlier endpoint, for every later coordinate q:
+
+\[
+J(P_{ij},q)\leq J(A_i,q),\qquad
+J(P_{ij},q)\leq J(A_j,q).
+\]
+
+Likewise, because P_kl≤A_k and P_kl≤A_l at the later endpoint, for every earlier coordinate r:
+
+\[
+J(r,P_{kl})\leq J(r,A_k),\qquad
+J(r,P_{kl})\leq J(r,A_l).
+\]
+
+These inequalities apply to every base or product coordinate on the opposite endpoint. They provide direct tests that the cross-count matrix respects the event-subset relationships encoded by the feature map. The Fréchet bounds remain necessary as well; the nesting checks do not replace them.
+
+### What these checks do and do not establish
+
+A failed check proves that the supplied count summary cannot have come from correctly constructed paired feature vectors on the stated common pair set. It therefore indicates a counting, alignment, indexing, or feature-construction error that must be investigated before covariance values are trusted.
+
+Passing these checks is not a proof of global realizability. Additional constraints can arise because several products share base flags and all 36 coordinates must be generated from the same eight-bit state at each endpoint. Pairwise count inequalities do not necessarily capture every such joint compatibility condition. A full state-pair contingency table would make realizability explicit, but is not required for the current covariance profile and remains an unselected extension.
+
+The checks must be performed separately for each asset, integrity segment, chronological partition, lag, and aligned pair set. Counts from different pair sets must never be mixed to make a constraint appear to pass. At lag zero, the same endpoint observations are used on both sides, so the implementation should additionally verify the appropriate transpose symmetry of the joint-count matrix and the symmetry of the resulting covariance matrix. For nonzero lag, no same-matrix symmetry is implied.
+
+### Status and safeguards
+
+- Treat these as exact necessary validation checks, not a complete characterization of feasible summaries.
+- Keep integer counts as the audit source; derive covariance values only after validation.
+- A failed check is a data/feature/counting integrity failure, not evidence about market dependence.
+- Do not infer missing triple-flag counts or a full state-pair distribution from the 36-coordinate summary.
+- Do not use a passing validation result as statistical evidence, an independence claim, or a population-dependence guarantee.
+- No new feature, flag definition, threshold, data calculation, compression, inference method, or implementation was selected.
+
+This adds a deterministic integrity-validation layer around the existing sufficient statistics without changing the 36-coordinate research target. The eight original wick-flag definitions and common maximum feature lookback remain unresolved prerequisites. No data processed, no scripts, workflows, estimates, simulations, models, CSVs, or Pine code changed. Progress remains 80%.
