@@ -17550,3 +17550,18 @@ A targeted search of the Personal Library for wick flags, lookbacks, projected t
 ### Status and boundary
 
 This additional source-recovery pass did not recover either missing technical source. The original eight wick flags and the exact historical 280 projected rows remain unresolved. Preserve the qualitative terminology clue and the mathematical rejection checks only in their existing limited roles. Do not infer the five-row family from the isolated raw-moment projection, and do not reconstruct wick flags from V1.2. No methodology or implementation authorization changes. No market data, scripts, workflows, simulations, backtests, Pine code, or indicator logic were run or changed. Progress remains 80%.
+
+
+## 2027-01-01 — Provenance audit of the 280-row and eight-wick claims
+
+### Earliest retrievable conversation provenance
+
+A targeted search of older conversation context located the earliest currently retrievable appearance of the catalogue label “Projected three-variable marginal | 280” and its “5 rows per unordered triple” description in an assistant-authored count table dated 2026-12-31 16:14:55 UTC. The “five rows per triple” wording is therefore not presently traceable to a user-supplied original formula table or technical note. The next retrieved discussion (16:20:38 UTC) records a prior assistant's separate mathematical elimination, which produced 16 comparisons and, under an explicitly conditional pairwise-row convention, four additional triple constraints—not five. It explicitly left the historical fifth row unresolved.
+
+The earliest currently retrieved discussion of the original eight wick flags (2026-12-31 16:17:13 UTC) is also an assistant statement that their definitions and common maximum lookback were unresolved. No original user wording, image, attachment, or technical-file reference was returned by the retrieval. These are earliest retrieved records, not proof that no earlier source exists outside the searched conversation index.
+
+### Provenance correction and research treatment
+
+The 280 total and five-per-triple description must be treated as an unverified assistant-originated catalogue claim until an independent original source is found. Do not describe it as a user-supplied historical specification or as independently source-verified. Retain it only as a provisional research lead, with its provenance limitation visible. The eight-wick request remains a user requirement, but no flag definitions have been recovered; the current evidence only confirms prior assistant acknowledgement of that unresolved requirement.
+
+No formulas, row vectors, thresholds, or lookbacks are inferred from these conversation traces. No approved methodology or implementation authorization changes. No market data, scripts, workflows, simulations, backtests, Pine code, or indicator logic were run or changed. Progress remains 80%.
