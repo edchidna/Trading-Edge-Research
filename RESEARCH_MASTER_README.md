@@ -14013,3 +14013,74 @@ If a finite family of centres/segments is reported, the scalar Bonferroni alloca
 - If that proof requires stronger conditions than the recorded Bartlett HAC result, discard batch means as the preferred route rather than relaxing assumptions silently.
 
 **Status:** literature review and conditional rate derivation only. No data, code, scripts, workflows, bootstrap, simulation, estimates, model, bandwidth, batch length/count, detrending, alpha allocation or Pine code changed. No methodology adopted or implementation authorized. Progress remains 80%.
+
+
+## Local batch-means consistency audit under the existing local-array envelope (2026-12-31)
+
+### 1. Frozen stationary component
+
+Let the retained local window contain exactly \(m_n=k_nq_n\) observations (discard a terminal remainder smaller than \(q_n\), or handle it by a separately justified weighted construction). For batch \(j\), define
+\[
+Y_{n,j}=\sqrt{q_n}(\bar X_{n,j}-\mu_0),
+\qquad
+\widehat\Omega_{BM}=\frac{1}{k_n-1}\sum_{j=1}^{k_n}(Y_{n,j}-\bar Y_n)^2.
+\]
+For a frozen stationary process with autocovariance \(\gamma(h)\),
+\[
+E(Y_{n,j}^2)
+=\sum_{|h|<q_n}\left(1-\frac{|h|}{q_n}\right)\gamma(h)
+\longrightarrow \Omega=\sum_{h\in\mathbb Z}\gamma(h).
+\]
+The truncation/taper bias is bounded by a tail involving \(\sum_{|h|\ge q_n}|\gamma(h)|\) and \(q_n^{-1}\sum_{|h|<q_n}|h\gamma(h)|\). The existing geometric covariance envelope makes both vanish, with an \(O(q_n^{-1})\)-type bound when the lag-weighted covariance sum is finite.
+
+The stationary estimator's consistency still needs concentration of the empirical second moment of the batch sums and control of grand-mean subtraction. Under bounded scores and a uniform geometric beta-mixing envelope, a fourth-order cumulant/mixing bound supplies this concentration as \(q_n\to\infty\) and \(k_n\to\infty\). This is consistent with established batch-means results, which require both batch size and batch count to grow; fixed batch count is insufficient (Glynn & Whitt, 1991; Flegal/Jones literature). This paragraph is a proof route under the project's envelope, not a claim that a cited stationary theorem directly covers our nonstationary triangular array.
+
+### 2. Local-array approximation without whole-path coupling
+
+Do not attempt to couple the entire \(m_n\)-observation local path to one frozen path: a per-step transition discrepancy of order \(b_n\) can accumulate over the full window. Instead compare the batch quadratic functional through its covariance and fourth-order concentration terms.
+
+The existing local-array result gives, for local support and burn-in satisfying the recorded conditions, a lag-covariance discrepancy bounded by
+\[
+C(b_n+\rho_*^{g_n})(h+1)\rho_*^{\lfloor(h-1)_+/m\rfloor}.
+\]
+This is summable over lags, including the lag-weighted sum. Consequently, the expectation of the scaled within-batch variance differs from its frozen counterpart by \(O(b_n+\rho_*^{g_n})\), uniformly over batches. The finite-batch Bartlett taper contributes an additional vanishing \(O(q_n^{-1})\)-type term under the same weighted covariance envelope.
+
+This expectation comparison does not alone prove estimator consistency. Concentration of the average of \(Y_{n,j}^2\) also needs a uniform fourth-order covariance/cumulant-row bound for the triangular array. The existing HAC stochastic-rate derivation already invokes a double-lag covariance-row bound for products of bounded scores. If that same bound is uniform over the batch-sum expansion, it is the natural concentration input here; no full-path total-variation coupling is needed. The transfer has not been promoted to a theorem until the indices and constants in that expansion are written out.
+
+### 3. Deterministic mean-drift term
+
+Let the local mean be Lipschitz in rescaled time and let the full local window span width \(O(b_n)\). Then the deterministic batch means vary by at most \(O(b_n)\). Their contribution to the scaled sample variance across batches is bounded by
+\[
+\frac{q_n}{k_n-1}\sum_{j=1}^{k_n}
+(\mu_{n,j}-\bar\mu_n)^2
+=O(q_nb_n^2).
+\]
+The random component is centered at the batch-specific means, so its cross term with this deterministic component has mean zero; its stochastic contribution must still be controlled by the same fourth-order bound. Grand-mean estimation introduces the usual finite-\(k_n\) correction, which vanishes as \(k_n\to\infty\).
+
+Thus a sufficient raw-batch drift condition under only Lipschitz mean regularity is
+\[
+q_nb_n^2\to0.
+\]
+This is not a universal necessary condition. A proved local-linear detrend could alter it, but that would be a different estimator with additional estimation-error terms and is not adopted.
+
+### 4. Conditional consistency statement and comparison
+
+A defensible conditional route is:
+- \(q_n\to\infty\), \(k_n\to\infty\), and \(q_n/m_n\to0\);
+- the existing local covariance approximation and summable lag envelope hold uniformly over the local support;
+- the existing geometric beta-mixing/bounded-score envelope supplies a uniform fourth-order batch-product concentration bound;
+- \(q_nb_n^2\to0\);
+- initialization/burn-in error is \(o(1)\), using the previously recorded \(g_n\asymp\log(1/b_n)\) route or a separately established \(O(b_n)\) initialization bound;
+- all retained observations and batches remain inside one DATA-01 segment.
+
+Under these premises, the frozen-LRV bias components vanish: local covariance approximation, finite-batch truncation, and deterministic mean drift. The batch-product concentration and grand-mean correction then vanish as both batch dimensions grow. This supplies a credible consistency proof programme for the scalar frozen local LRV.
+
+The key comparison is that \(q_n\) plays a role analogous to HAC lag cutoff \(L_n\): both must grow while remaining small relative to local sample size, and both have a finite-truncation term. The batch-means route adds the explicit raw-mean drift term \(q_nb_n^2\). The HAC route has its own local-centering and lag-window stochastic/bias terms. Neither is assumption-free. Under the currently recorded HAC premises, the batch-means route does not yet demonstrate a strictly weaker assumption set; the missing fourth-order batch expansion must be checked against the already-used HAC double-lag bound.
+
+### 5. Audit conclusion / next proof obligation
+
+Batch means is **not rejected**: under the existing geometric-mixing, bounded-score and local-array framework, consistency is plausible with growing batch size/count and \(q_nb_n^2\to0\). It is also **not promoted**: the batch-sum fourth-order covariance expansion has not yet been fully bounded from the precise double-lag assumption recorded for HAC. Until that algebra is completed, the existing Bartlett HAC candidate remains the leading worked-out route and batch means remains unranked.
+
+Next theoretical step: expand \(\operatorname{Cov}(Y_{n,j}^2,Y_{n,\ell}^2)\) into its three covariance-pairing terms plus the fourth cumulant, sum over batch indices, and verify that the existing geometric envelope makes the variance of \(k_n^{-1}\sum_jY_{n,j}^2\) vanish without a stronger mixing or moment premise. If it does, compare the resulting explicit stochastic rate with HAC; if it does not, retain HAC as preferred.
+
+**Status:** read-only derivation and literature audit. No data, code, scripts, workflows, bootstrap, simulation, estimates, batch parameters, detrending, model, or Pine code changed. No estimator or methodology adopted. Progress remains 80%.
