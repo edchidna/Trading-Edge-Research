@@ -8989,3 +8989,29 @@ For the nonstationary local array, do not use a whole-window path-coupling argum
 A conditional consistency route requires \(q_n\to\infty\), \(k_n\to\infty\), \(q_n/m_n\to0\), the recorded local covariance/burn-in approximation, a uniform fourth-order covariance/cumulant bound for batch-sum squares, \(q_nb_n^2\to0\), and strict DATA-01 segment confinement. The fourth-order batch expansion is not yet fully derived from the exact double-lag bound already used for HAC. Do not claim a completed theorem or a proven rate until the covariance-pairing and fourth-cumulant sums are explicitly bounded.
 
 **Conclusion:** batch means remains viable but unranked, not rejected or promoted. Its drift condition is explicit; whether it needs stronger stochastic concentration assumptions than the existing HAC route remains unresolved. Bartlett HAC remains the leading worked-out conditional candidate. No tuning, estimator switch, data analysis, detrending or implementation approved. No data, code, scripts, workflows, estimates, bootstrap, simulation, models or Pine code changed; progress remains 80%.
+
+
+## 2026-12-31 — Batch-means concentration derived from the existing HAC covariance-row bound
+
+The outstanding batch-product concentration step is now derived from the exact double-lag covariance-row condition already used in the Bartlett HAC maximal-rate argument.
+
+For true-mean-centred bounded scores \(Z_t\), define the scaled within-batch quadratic term
+\[
+U_j=q_n^{-1}\sum_{s,t\in B_j}Z_sZ_t.
+\]
+For a fixed batch \(j\), expand \(\sum_\ell|\operatorname{Cov}(U_j,U_\ell)|\) over \(s,t\in B_j\) and all retained \(u,v\). Re-index by \(h=t-s\), \(r=u-s\), and \(k=v-u\). For every fixed \(s,h\), the sum over \(r,k\) is bounded by the already-recorded condition
+\[
+\sup_h\max_{a,b,c,d}\sum_{r,k}
+|\operatorname{Cov}(Q_{0,h}^{ab},Q_{r,k}^{cd})|\le C_Q.
+\]
+There are \(O(q_n^2)\) choices of \((s,h)\), exactly offset by the \(q_n^{-2}\) normalization. Hence \(\sup_j\sum_\ell|\operatorname{Cov}(U_j,U_\ell)|\le C\), and
+\[
+\operatorname{Var}(k_n^{-1}\sum_jU_j)\le C/k_n.
+\]
+The stochastic batch-quadratic average is therefore \(O_p(k_n^{-1/2})\). This uses the same product-covariance row bound as HAC; it does not require independent adjacent batches or an additional fourth-cumulant assumption.
+
+After subtracting the grand scaled mean, the stochastic centering correction vanishes under the same summable covariance envelope. The deterministic batch-mean variation contributes \(O(q_nb_n^2)\), with a negligible cross term when this drift term vanishes and the stochastic quadratic average is tight. Together with the existing local covariance approximation, the finite-batch taper error is \(O(q_n^{-1})\) and local-array/initialization error is \(O(b_n+\rho_*^{g_n})\).
+
+**Conditional conclusion:** local batch means is consistent for the frozen scalar LRV under \(q_n\to\infty\), \(k_n\to\infty\), \(q_n/m_n\to0\), the existing local covariance/burn-in conditions, the same double-lag covariance-row bound used by HAC, \(q_nb_n^2\to0\), and DATA-01 segment confinement. Its stochastic order is \(O_p(k_n^{-1/2})=O_p(\sqrt{q_n/m_n})\). With \(q_n\asymp L_n\), this matches the leading HAC stochastic and finite-truncation orders; the drift restriction is analogous to the recorded HAC \(L_nb_n^2\) condition.
+
+**Decision:** promote batch means from unranked alternative to a viable conditional consistency candidate on equal theoretical footing with Bartlett HAC under the same high-level covariance-row/local-array premises. Do not claim it is statistically superior; HAC retains the already-derived finite-grid maximal-rate result and natural multivariate PSD form, while batch means is simpler. Both remain candidates; no estimator selected and no tuning chosen. No data, code, scripts, workflows, estimates, bootstrap, simulation, models or Pine code changed; progress remains 80%.
