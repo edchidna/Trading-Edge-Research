@@ -8911,3 +8911,29 @@ Project implications:
 - The method is more naturally a separate online smoothed-regime trend diagnostic than an inference solution for the original local/instantaneous association target.
 
 **Decision/status:** retain as an unranked/secondary candidate for a separately approved smoothed-regime diagnostic. It does not displace centerwise Gaussian max + outer Bonferroni or fixed-grid scalar Bonferroni for the original local target. Exact paper theorem conditions remain open because the full theorem text was inaccessible. No code, simulation, bootstrap, data, weights, alpha, segments, scripts, workflows, models or Pine code changed; progress remains 80%.
+
+
+## 2026-12-31 — Full theorem audit completed: Nagler, Brock & Palm (2026)
+
+The full paper, arXiv:2602.23911v2 (25 June 2026), was retrieved. This supersedes the earlier note that the theorem text was inaccessible.
+
+**Theorem 5.1** concerns uniform-in-time inference for the smoothed mean
+\(\mu_\eta(t)=\sum_iw_{t,\eta}(i)\mu(i)\), not the instantaneous mean. It uses effective sample size \(\nu_\eta=(\sum_iw_{t,\eta}(i)^2)^{-1}\), with burn-in, initial calibration and monitoring endpoints proportional to \(\nu_\eta\).
+
+For some \(\gamma>2\), assumptions are:
+- (S1) \(\sup_iE|X_i|^\gamma<\infty\).
+- (S2) \(\sup_n\max_{m\le n}m^b\beta_n(m)<\infty\) for \(b>\gamma/[\chi(\gamma-2)]\), \(\chi\in(0,1/2)\).
+- (W1) \(\sup_{t,i,\eta}|\nu_\eta w_{t,\eta}(i)|<\infty\).
+- (W2) a stated continuity bound for the weight path in an \(L^\gamma\) pseudo-metric over the monitoring domain.
+
+Theorem 5.1 gives asymptotic uniform coverage at most alpha if either the instantaneous mean is constant, or the maximum ratio of true smoother standard deviation to bootstrap standard deviation tends to zero. The second route is intentionally conservative because the bootstrap variance can inflate with nonstationary smoothing bias. Intermediate regimes are not fully characterized.
+
+**Project mapping:**
+- The 36 wick moments (8 indicators + 28 pairwise products) are bounded, so (S1) holds for any finite \(\gamma\).
+- (S2) is the key unresolved assumption: actual score vectors need a uniform polynomial beta-mixing envelope fast enough for the theorem.
+- The published theorem and inspected companion implementation are scalar. Applying it coordinatewise with Bonferroni is a possible conservative finite-family route if all scalar premises hold. Independent scalar runs do not preserve cross-coordinate dependence; a shared multiplier/vector maximum extension would need its own proof.
+- EWMA weights are verified in the paper appendix. Other weight schedules must be checked against W1/W2; do not assume a rectangular rolling window or arbitrary local kernel is covered.
+- The constant-mean branch is not suitable for an explicitly time-varying target. The variance-dominance branch is not automatic and may produce uninformatively wide bands.
+- At every DATA-01 boundary, smoother, AR multiplier, bootstrap error, variance, running maximum and calibration states must restart. Each segment needs sufficient burn-in/calibration length. Global family-wise coverage across restarted segments needs predeclared alpha allocation or a separate theorem; this construction is not established by the paper.
+
+**Decision/status:** retain the method only as a secondary candidate for a separately approved smoothed-regime prevalence/trend diagnostic. It does not replace the local-association Gaussian-max/HAC or scalar-Bonferroni routes. No weights, smoothing parameters, segment eligibility, alpha allocation, vector extension or target change selected. No bootstrap, simulation, data, scripts, workflows, models or Pine code changed; progress remains 80%.
