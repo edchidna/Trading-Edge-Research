@@ -14465,3 +14465,45 @@ If OHLC values are tick-discrete, the threshold statistic has atoms, or a flag i
 The argument is valid for stationary or triangular-array causal Bernoulli shifts with independent innovations and the displayed uniform score-level coefficient envelope. It does not apply merely because candles are chronological or because each flag uses a finite lookback. It does not establish independent innovations for Binance OHLC, and the score definitions/lookbacks are still unavailable. If the actual market process has conditional heteroskedasticity, dependence in innovations, regime jumps, or DATA-01 segment resets, those features must be represented in the causal array and the coefficient bound must hold uniformly within each admissible segment. Do not extend dependence across integrity boundaries.
 
 **Conclusion:** add score-level physical dependence as a non-Markov route to the covariance-row envelope. It is potentially weaker than uniform beta mixing and directly sufficient for covariance-only Chebyshev and covariance-estimator consistency, but it still needs a causal independent-innovation representation and summable score-level replacement coefficients. Thresholded wick flags require special care; raw OHLC regularity alone is insufficient. No score definitions, innovation model, coefficients, constants, data, estimates, or implementation selected. No data, code, scripts, workflows, bootstrap, simulation or Pine code changed; progress remains 80%.
+
+
+## Strong-mixing alpha route: covariance rows without beta coupling or innovations (2026-12-31)
+
+There is an even more direct dependence route for the bounded 36 score coordinates. Let \(Z_{n,t,r}\) be centered and uniformly bounded by M. Define the strong-mixing coefficient of the score array by
+\[
+\alpha_n(k)=\sup_t\sup_{A\in\sigma(Z_{n,s}:s\le t),\,B\in\sigma(Z_{n,s}:s\ge t+k)}
+|P(A\cap B)-P(A)P(B)|,
+\]
+with the supremum also taken over admissible n/segments. The bounded-variable covariance inequality gives
+\[
+|\operatorname{Cov}(Z_{n,t,r},Z_{n,t+k,q})|
+\le4M^2\alpha_n(k).
+\]
+Thus
+\[
+\sup_{n,t,r}\sum_{k\in\mathbb Z}\sum_{q=1}^{36}
+|\operatorname{Cov}(Z_{n,t,r},Z_{n,t+k,q})|
+\le C M^2d\left(1+2\sum_{k\ge1}\sup_n\alpha_n(k)\right).
+\]
+A uniformly summable alpha envelope therefore directly supplies the covariance-row condition. No beta-mixing coupling, Markov representation, independent innovations, or LRV lower bound is needed.
+
+A polynomial envelope \(\alpha_n(k)\le C(1+k)^{-a}\) is sufficient when a>1. For a≤1, this covariance inequality alone does not give an absolutely summable row; a sharper score-specific covariance argument may still do so, but it must be established separately. This is a covariance result, not a Bernstein concentration result: alpha mixing alone with summable coefficients gives Chebyshev-type finite-grid rectangles through the covariance-row bound, not automatically the logarithmic Bernstein rate derived under beta mixing.
+
+### Passing from raw OHLC to finite-window flags
+
+If each score at time t is a measurable function of a raw OHLC window ending at t with maximum lookback r*, then for k>r* the score past/future sigma-fields are separated by at least k-r* raw observations. Hence
+\[
+\alpha_{F,n}(k)\le\alpha_{X,n}(k-r_*),
+\]
+up to the chosen indexing convention. A finite lookback only shifts the dependence envelope; it does not create mixing. If the raw OHLC triangular array has a uniform summable alpha envelope within each valid DATA-01 segment, all bounded flag and product coordinates inherit a covariance-row bound. Product coordinates are already measurable functions of the same score history, so no separate mixing proof is needed.
+
+The key assumption is uniform alpha mixing of the raw process/score array. Chronological ordering, finite lookback, stationarity labels, or a long observed sample do not establish it. Time-varying regimes and segment boundaries require the uniform coefficient to be defined and bounded over the relevant local arrays; no covariance is pooled across integrity segments.
+
+### Hierarchy of dependence requirements
+
+- **Uniform summable alpha mixing:** enough for absolute covariance-row summability and Chebyshev; weaker than beta mixing, but no general separated-block Bernstein coupling is obtained from this result.
+- **Uniform summable score-level physical dependence:** also supplies covariance rows under an independent-innovation representation; more structural, potentially easier to verify from a causal model.
+- **Uniform geometric/polynomial beta mixing:** supports the stronger Berbee block-coupling concentration route, with the rate depending on the tail.
+- **Covariance-row envelope stated directly:** weakest at the score level, but it is a high-level condition and needs independent theoretical justification; it is not itself explained by the raw OHLC process.
+
+**Conclusion:** add uniform summable alpha mixing as a non-Markov, non-innovation route to the covariance-row envelope. For bounded finite-window wick flags, a raw-process alpha envelope transfers with only a finite lookback shift. This is weaker than beta mixing and enough for covariance-only inference, but not enough by itself for the sharper beta-block Bernstein radius. No alpha envelope, exponent, score lookback, estimator, or implementation is verified/selected. No data, code, scripts, workflows, estimates, bootstrap, simulation or Pine code changed; progress remains 80%.
