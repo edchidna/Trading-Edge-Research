@@ -16436,3 +16436,101 @@ Thus the coefficient-two cross-endpoint form is not implied by the specifically 
 This is an integer aggregate-count non-implication witness for the stated cross-endpoint catalogue. It is not a claim that a chronological sequence of paired eight-flag observations realizes every aggregate count, nor is it market data. It does not prove completeness of all cross-endpoint valid inequalities or integer realizability of arbitrary aggregate summaries. The construction deliberately makes the later endpoint constant, so it demonstrates non-redundancy in the earlier-endpoint orientation only; the mirrored orientation is valid but not independently shown to add rejection power.
 
 **Research status:** retain the coefficient-two cross-endpoint inequality as an additional candidate necessary rejection screen for the earlier-endpoint orientation. Do not promote the mirrored orientation as independently non-redundant. Apply only to identical asset, integrity segment, partition, lag and aligned pair set; retain integer counts. The original eight wick-flag definitions and common maximum feature lookback remain unresolved. No market data, backtest, Pine implementation or indicator logic changed. Progress remains 80%.
+
+
+## 2026-12-31 — Six-flag hypermetric pattern with coefficients three and two
+
+### Research question
+
+Test another explicit integer coefficient vector with magnitude greater than one, after expanding the endpoint-marginal catalogue to include every placement of the previously retained coefficient-two vector \((2,1,1,-1,-1,-1)\) across every six-flag subset.
+
+### Candidate inequality
+
+Choose six distinct binary flags with
+
+\[
+b=(3,2,-1,-1,-1,-1),\qquad \sum_i b_i=1.
+\]
+
+For a binary row, \(T=\sum_i b_ix_i\) is integer and
+
+\[
+\sum_{i<j}b_ib_j|x_i-x_j|=T(1-T)\leq0.
+\]
+
+Therefore the candidate necessary disagreement-count inequality is
+
+\[
+\boxed{
+6D_{12}
++D_{34}+D_{35}+D_{36}+D_{45}+D_{46}+D_{56}
+-3(D_{13}+D_{14}+D_{15}+D_{16})
+-2(D_{23}+D_{24}+D_{25}+D_{26})
+\leq0.}
+\]
+
+### Exact rational witness
+
+An eight-flag fractional moment assignment is
+
+\[
+(p_1,\ldots,p_8)=
+\left(0,1,\frac13,\frac13,\frac13,\frac13,\frac16,\frac16\right).
+\]
+
+Its nonzero upper-triangular pair-product marginals are exactly
+
+\[
+p_{23}=p_{24}=p_{25}=p_{26}=\frac13,\qquad
+p_{27}=p_{28}=\frac16.
+\]
+
+All other pair-product marginals are zero.
+
+For the selected first six flags:
+
+\[
+D_{12}=1,\quad
+D_{34}=D_{35}=D_{36}=D_{45}=D_{46}=D_{56}=\frac23,
+\]
+
+\[
+D_{13}=D_{14}=D_{15}=D_{16}=\frac13,
+\qquad
+D_{23}=D_{24}=D_{25}=D_{26}=\frac23.
+\]
+
+The candidate left side is
+
+\[
+6+6\left(\frac23\right)
+-3\left(4\cdot\frac13\right)
+-2\left(4\cdot\frac23\right)
+=\frac23>0.
+\]
+
+### Expanded-catalogue verification
+
+The candidate was tested against 15,372 linear necessary-check inequalities over the 36 first/second-moment coordinates. The catalogue included:
+
+- binary pairwise Fréchet bounds and pair-product nesting;
+- all ordered shared-anchor triple checks;
+- all ordered four-distinct disjoint-pair checks;
+- every five-cycle odd-subset inequality on every five-flag subset;
+- every three-positive/two-negative five-flag hypermetric placement on every five-flag subset;
+- every four-positive/three-negative seven-flag hypermetric placement on every seven-flag subset; and
+- every placement of the previously retained \((2,1,1,-1,-1,-1)\) coefficient pattern, across every six-flag subset.
+
+The displayed rational witness was checked against every catalogue row using exact rational arithmetic; none was violated. The candidate inequality itself is violated by exactly \(2/3\). The numerical LP was used to locate the witness, not to claim an exact optimum or a complete facet description.
+
+### Interpretation and limits
+
+- This is an explicit non-implication witness: the new six-flag \((3,2,-1,-1,-1,-1)\) inequality adds rejection power beyond the expanded, specifically enumerated endpoint-marginal catalogue, including all placements of the previously retained coefficient-two pattern.
+- The witness is a fractional moment assignment, not a realizable joint distribution or observed market sample. In particular, pairwise-feasible moments need not be jointly realizable.
+- The row-wise inequality also yields valid cross-endpoint forms by multiplication by an opposite-endpoint binary feature. Their independent rejection power against the full cross-endpoint catalogue has not been tested for this coefficient vector.
+- This is not an exhaustive search over integer coefficient vectors, a complete hypermetric/correlation-polytope characterization, or an integer-hull proof.
+- Apply checks only to the same asset, integrity segment, chronological partition, lag and aligned pair set, preserving exact integer counts.
+- The original eight wick-flag definitions and common maximum feature lookback remain unresolved. Do not map this abstract pattern to unnamed flags.
+- No market data, backtest, Pine implementation or indicator logic changed. No prior approved forecast or DATA-01 decision is altered.
+
+**Research status:** retain \(b=(3,2,-1,-1,-1,-1)\) as another candidate independent endpoint-marginal necessary rejection screen. Its cross-endpoint non-redundancy remains untested. Progress remains 80%.
