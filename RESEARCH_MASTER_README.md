@@ -15279,3 +15279,45 @@ The 36-coordinate ordering, including all 28 product coordinates, must remain fi
 ### Status and limits
 
 This completes the algebraic extension of nested-partition refinement and non-nested boundary-phase comparison to the 36-coordinate signed matrix. It does not select m, phases, group duration, a preferred partition, a lag cutoff, minimum pair count, pooling rule, uncertainty method, threshold, or pass/fail criterion. It is a mathematical specification only. No data processed, no covariance values calculated, and no scripts, workflows, estimates, bootstrap, simulation, model, CSVs, or Pine code changed. Progress remains 80%.
+
+
+## 2026-12-31 — Prevalence-aware interpretation of the 36-coordinate covariance profile
+
+### Why covariance magnitude cannot be interpreted alone
+
+For binary endpoint coordinates X and Y with marginal prevalences p_X and p_Y, the population covariance obeys Cauchy-Schwarz:
+
+|Cov(X,Y)| <= sqrt(p_X(1-p_X) p_Y(1-p_Y)).
+
+The same inequality holds for empirical covariance when p_X and p_Y are the empirical endpoint means on the exact same aligned-pair set. Therefore, the attainable absolute covariance scale depends on both marginal prevalences. A small absolute covariance for a rare coordinate can reflect its limited variance, not necessarily weak dependence. A large covariance is also constrained by the marginals.
+
+For the 36-coordinate sequence, this matters especially for the 28 product coordinates. If P_ij=A_i A_j, then its prevalence satisfies P(P_ij=1) <= min(P(A_i=1),P(A_j=1)). Product coordinates can consequently be rarer than either constituent flag. Their prevalence must be displayed rather than treated as comparable to base-flag prevalence by default.
+
+### Why automatic correlation normalization is not a complete solution
+
+The binary correlation (phi coefficient) divides covariance by the square root of the two marginal variances. It is undefined when either endpoint coordinate has zero empirical variance on the aligned-pair set. For rare nonconstant coordinates, it can be highly sensitive to a small number of joint events and has coarse finite-sample support. It removes the direct covariance scale constraint but does not remove sparse-count uncertainty or establish stable population dependence.
+
+Accordingly, do not replace the covariance matrix with a correlation matrix as the sole diagnostic. If a correlation is ever displayed as a supplementary descriptive quantity, it must be accompanied by both endpoint prevalences, the exact pair count, and the four binary counts; undefined values remain unavailable, not zero. No minimum count or rare-coordinate cutoff is selected here.
+
+### Prevalence-aware reporting without arbitrary weights
+
+For each fixed asset, integrity segment, chronological partition, lag, and aligned-pair set, retain:
+- The signed 36 by 36 covariance matrix and its signed within-group and prevalence co-drift components where grouping is being examined.
+- The 36 earlier-endpoint and 36 later-endpoint marginal prevalences, calculated on exactly the same aligned pairs.
+- The pair count and, for each ordered coordinate pair, the four binary counts N00, N01, N10, N11 (or the exact integer sufficient statistics that reconstruct them).
+- The corresponding attainable covariance bound sqrt(p_X(1-p_X)p_Y(1-p_Y)), so observed magnitude is interpreted against its marginal scale.
+- Coordinate identity and type: one of the eight base flags or one of the 28 explicitly defined product coordinates.
+
+This is a paired descriptive record, not a new score. Keep each coordinate pair and lag visible or retrievable. Do not average, rank, weight, standardize, or collapse the 36 coordinates into one scalar unless a separate scientifically justified aggregation is proposed and approved. In particular, do not assign inverse-prevalence weights: such weights would amplify sparse coordinates and introduce an arbitrary design choice.
+
+For a fixed row r and lag k, an absolute covariance row sum may still be reported as the previously defined finite-history descriptive profile, but it must be accompanied by that row coordinate's prevalence and the column-coordinate prevalence/covariance contributions. It remains a scale-dependent summary, not a prevalence-invariant dependence measure. Do not decompose an absolute row sum into within-group and co-drift contributions by addition; the signed matrix decomposition must precede absolute-value calculations.
+
+### Product-coordinate interpretation
+
+A product coordinate records a joint flag occurrence, not an independent new primitive observation. Its prevalence is structurally constrained by its constituent flags, and product-product covariance can reflect higher-order event structure. Do not infer independence, redundancy, or incremental predictive value from prevalence or covariance magnitude alone. The complete product-coordinate definitions and ordering must be fixed before any empirical calculation.
+
+### Status and limits
+
+This establishes a prevalence-aware interpretation and reporting design for the finite-history 36-coordinate covariance profile. It does not select a correlation-based replacement, normalization, coordinate weight, rare-feature threshold, pooling rule, lag cutoff, uncertainty procedure, or pass/fail criterion. It does not turn finite sample covariance into population dependence or certify infinite covariance-row summability. The original eight wick-flag definitions and common maximum lookback remain prerequisites.
+
+No data processed, no covariance values calculated, and no scripts, workflows, estimates, bootstrap, simulation, model, CSVs, or Pine code changed. Progress remains 80%.
