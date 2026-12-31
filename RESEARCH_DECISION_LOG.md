@@ -10325,3 +10325,19 @@ The mirrored earlier-feature version for products at the later endpoint is:
 \]
 
 **Decision:** Add the general edge-family event-containment inequalities to the necessary aggregate-only rejection screens. Keep the sharper shared-anchor form separately, and retain the disjoint-pair inequality as a useful special case. Use only distinct edges, target pairs within V(F), exact product mapping, the matching endpoint marginal, and identical aligned pair sets. Preserve integer counts. These are necessary screens, not a complete realizability certificate; redundancy has not been exhaustively classified. No enumeration, solver, empirical data processing or implementation was performed. No prior approved methodology changes. The eight original wick-flag definitions and common maximum feature lookback remain unresolved. Progress remains 80%.
+
+
+## 2026-12-31 — Reduction of mixed edge-family inequalities to two-edge checks
+
+The mixed graph-edge family is redundant relative to the two-edge checks already recorded. For any edge set F and target pair {a,b} in V(F) but not in F, choose one edge {a,x} incident to a and one distinct edge {b,y} incident to b. Every additional edge count is at most n, so dropping the additional terms weakly increases the general Fréchet lower bound:
+
+\[
+\sum_{e\in F}S(P_e)-(m-1)n
+\leq S(P_{ax})+S(P_{by})-n.
+\]
+
+If x=y, the selected products share anchor x and the sharper shared-anchor inequality applies. If x!=y, a,b,x,y are four distinct indices and the disjoint-pair inequality applies. The cross-endpoint proof is identical after intersecting with q or r: every J(P_e,q)<=S_1(q), and every J(r,P_e)<=S_0(r).
+
+Larger shared-anchor leaf subsets are also implied by their two-leaf subset: each added term S(P_ij)-S(A_i) is nonpositive; in the cross-endpoint form J(P_ij,q)-J(A_i,q) is nonpositive.
+
+**Decision:** Keep the general graph-edge derivation documented as a proof generator, but do not require it as a separate implementation check. Retain the two-edge shared-anchor and four-distinct disjoint-pair families, plus their cross-endpoint forms. The retained set is still only a necessary validation catalogue, not a complete integer-realizability characterization. This reduction does not rule out other inequalities beyond this event-containment/Fréchet construction. No solver, enumeration, empirical data processing or implementation was performed. No prior approved methodology changes. The eight original wick-flag definitions and common maximum feature lookback remain unresolved. Progress remains 80%.
