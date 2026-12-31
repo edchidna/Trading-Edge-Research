@@ -14734,3 +14734,46 @@ Therefore, local demeaning is a localization device, not a general cure for mean
 5. Retain the current same-pair-set estimator only as a descriptive diagnostic candidate unless a more precise target and assumptions are approved.
 
 **Status:** mathematical correction to the proposal; no estimator, window width, mean smoother, lag cutoff, threshold, or inference method is approved. No data, scripts, workflows, estimates, bootstrap, simulation, model, or Pine code changed. The eight flag definitions and maximum lookback remain unresolved; progress remains 80%.
+
+
+## 2026-12-31 — Mean-adjusted local covariance: literature route and assumption gap
+
+The literature confirms that time-varying mean and time-varying covariance can be estimated separately, but it does not supply a plug-in method that is automatically valid for this project.
+
+### Established approaches found
+
+- Hyndman & Wand (1997), *Nonparametric Autocovariance Function Estimation*, Australian Journal of Statistics 39(3), 313–324, develop a two-stage linear-smoother construction. First estimate a time-varying mean \(m(t)\), form residuals \(r=(I-S_1)Y\), then smooth lagged residual products:
+  \[
+  \widehat\gamma_j=S_2\{r\odot(B_jr)\}.
+  \]
+  Their analysis explicitly derives residual-smoother bias and covariance; it does not treat residual products as automatically unbiased. Their stated model uses a \(\nu\)-dependent error sequence, and their asymptotic discussion requires the initial smoother's mean bias and its interaction with the error covariance to vanish. They also warn that the resulting time-varying covariance matrices are not guaranteed positive semidefinite. This is a useful estimator architecture, not a directly transferable theorem for our setting.
+- Zhao (2015), *Inference for Local Autocorrelations in Locally Stationary Models*, Journal of Business & Economic Statistics 33(2), 296–306, defines local autocorrelation from a locally stationary process and uses kernel smoothing to estimate its time-varying dependence curve, with simultaneous bands under the paper's specific locally stationary and dependence assumptions. It targets local autocorrelation, not the full 36-coordinate absolute covariance-row sum, and its assumptions cannot be presumed for thresholded flag/product coordinates.
+- Dahlhaus & Polonik (2006), *Nonparametric Quasi-Maximum Likelihood Estimation for Gaussian Locally Stationary Processes*, Annals of Statistics 34(6), 2790–2824, provide a broader time-varying spectral/covariance framework, but specifically assume a Gaussian locally stationary process. The 36 binary/product coordinates are not Gaussian.
+
+### Candidate two-stage estimator (proposal only)
+
+If the future target is the local covariance of the 36-vector net of its time-varying marginal means, a coherent candidate is:
+
+1. For each coordinate \(r\), estimate its mean curve \(m_r(t)=E[Z_{t,r}]\) within each valid DATA-01 segment/partition using a declared local smoother; never smooth across boundaries.
+2. Form residuals \(\hat e_{t,r}=Z_{t,r}-\hat m_r(t)\).
+3. For each ordered coordinate pair \((r,q)\) and signed lag \(k\), smooth the paired residual products \(\hat e_{t,r}\hat e_{t+k,q}\) over time, using only valid pairs in the same segment/partition.
+4. Retain the mean-curve estimates, residual products, pair counts, signed covariance curves, and smoothing diagnostics. Do not collapse to a single row sum until the covariance curves have been inspected.
+
+This follows the broad Hyndman–Wand architecture, generalized to cross-covariances. That generalization is a project proposal, not a theorem established by their paper. It introduces two smoothing stages and therefore two sources of bias/variance and bandwidth choice. The residual-product smoother can also produce a covariance matrix that is not positive semidefinite; absolute row sums do not require positive semidefiniteness, but any later interpretation as a valid joint covariance matrix would.
+
+### What assumptions are missing here
+
+A pointwise/local covariance curve cannot be estimated consistently from one observed path under completely unrestricted time variation. Some regularity or structural restriction is necessary to separate slow mean movement from stochastic dependence. Candidate assumptions include smooth mean curves and locally stable dependence, piecewise-smooth curves with change-point handling, or a justified finite-state/local Markov model. None is established for these binary flags or their products.
+
+The eight flags are thresholded functions of market data. Even if the underlying price process varies smoothly, a thresholded coordinate's expectation can change sharply near a threshold; the smoothness conditions needed by standard local-polynomial theory cannot simply be inherited from the price process. Rare or nearly constant flags also make local correlation normalization unstable or undefined. For that reason, covariance and correlation must remain distinct targets; no switch to correlation is implied.
+
+### Current conclusion
+
+The evidence supports a two-stage mean/residual-product estimator as a candidate architecture, but not a selected estimator or inferential method. Before choosing it, the research must state the target precisely (local covariance of \(Z\), local correlation of \(Z\), or a dependence envelope), and justify a regularity class for the mean and dependence curves. If that cannot be justified, retain prevalence plus descriptive within-window covariance summaries and avoid population-level pass/fail claims.
+
+References:
+- Hyndman, R. J. & Wand, M. P. (1997). *Nonparametric Autocovariance Function Estimation*. Australian Journal of Statistics, 39(3), 313–324. https://matt-p-wand.net/publicns/Hyndman97.pdf
+- Zhao, Z. (2015). *Inference for Local Autocorrelations in Locally Stationary Models*. Journal of Business & Economic Statistics, 33(2), 296–306. https://doi.org/10.1080/07350015.2014.948177
+- Dahlhaus, R. & Polonik, W. (2006). *Nonparametric Quasi-Maximum Likelihood Estimation for Gaussian Locally Stationary Processes*. Annals of Statistics, 34(6), 2790–2824. https://doi.org/10.1214/009053606000000867
+
+**Status:** literature review and estimator architecture only. No smoothing kernel, polynomial order, bandwidth, covariance target, correlation target, assumptions, cutoff, or pass/fail rule is approved. No data, scripts, workflows, estimates, bootstrap, simulation, model, or Pine code changed. Eight flag definitions and maximum lookback remain unresolved; progress remains 80%.
