@@ -14507,3 +14507,51 @@ The key assumption is uniform alpha mixing of the raw process/score array. Chron
 - **Covariance-row envelope stated directly:** weakest at the score level, but it is a high-level condition and needs independent theoretical justification; it is not itself explained by the raw OHLC process.
 
 **Conclusion:** add uniform summable alpha mixing as a non-Markov, non-innovation route to the covariance-row envelope. For bounded finite-window wick flags, a raw-process alpha envelope transfers with only a finite lookback shift. This is weaker than beta mixing and enough for covariance-only inference, but not enough by itself for the sharper beta-block Bernstein radius. No alpha envelope, exponent, score lookback, estimator, or implementation is verified/selected. No data, code, scripts, workflows, estimates, bootstrap, simulation or Pine code changed; progress remains 80%.
+
+
+## Score-specific event-covariance decay: a weaker direct route (2026-12-31)
+
+The uniform alpha-mixing condition controls dependence between **all** events in the past and future sigma-fields. That is more than the covariance-row variance bound needs. For a fixed finite family of 36 binary score coordinates, define only the event discrepancies actually used:
+\[
+\eta_{n,rq}(t,k)=
+\left|P(E_{n,t,r}\cap E_{n,t+k,q})
+-P(E_{n,t,r})P(E_{n,t+k,q})\right|,
+\]
+where \(Z_{n,t,r}=1\{E_{n,t,r}\}-P(E_{n,t,r})\). Require the uniform row-summability condition
+\[
+\sup_{n,t,r}\sum_{k\in\mathbb Z}\sum_{q=1}^{36}
+\eta_{n,rq}(t,k)\le C_E<\infty.
+\]
+This is exactly the absolute covariance-row envelope for the 36 binary coordinates, expressed in terms of their defining events. It is weaker than uniform alpha mixing: it controls only this finite collection of score-event pairs, not arbitrary events in the raw OHLC past/future sigma-fields. It is also weaker in scope than a beta-coupling premise and does not imply a block-coupling concentration inequality.
+
+For bounded non-binary scores, replace event discrepancies by the direct pairwise covariance envelope
+\[
+\sup_{n,t,r}\sum_{s}\sum_{q=1}^{36}
+|\operatorname{Cov}(Z_{n,t,r},Z_{n,s,q})|\le C_E.
+\]
+This is the same required condition at the score level, not an independent derivation from OHLC.
+
+### Why it is sufficient for weighted moment means
+
+For deterministic local weights with \(\max_t|w_{n,t}(u)|\le C_w/m_n\) and \(\sum_t|w_{n,t}(u)|\le C_w'\), the covariance-row bound gives, coordinatewise,
+\[
+\operatorname{Var}\left(\sum_tw_{n,t}(u)Z_{n,t,r}\right)
+\le \max_t|w_{n,t}(u)|\sum_t|w_{n,t}(u)|
+\sup_{n,t,r}\sum_{s,q}|\operatorname{Cov}(Z_{n,t,r},Z_{n,s,q})|
+\le \frac{C}{m_n}.
+\]
+Chebyshev plus a union bound over 36J predeclared coordinate/centre pairs gives the already recorded \(O(\sqrt{36J/(m_n\delta)})\) stochastic radius, with the local smoothing bias handled separately. No LRV estimate or positivity floor is needed for these moment means.
+
+### Product coordinates and the exact scope of the condition
+
+For binary base flags A and B, a product coordinate AB is itself the indicator of the intersection event \(E_A\cap E_B\). The event-discrepancy condition must therefore include all 36 score events, including the 28 pairwise-intersection events. Pairwise covariance control among the eight base flags alone does **not** automatically control covariance of their products; that would require additional joint-event or higher-order assumptions. This prevents silently treating 8 marginal dependence checks as proof for all 36 coordinates.
+
+### What this condition does and does not buy
+
+- It is the least structural sufficient route identified so far for the covariance-row/Chebyshev argument: directly control only the 36 score events and their lagged pairwise discrepancies.
+- It can hold even when global alpha mixing is unavailable or difficult to establish, because dependence in unrelated OHLC events is irrelevant to this finite score family.
+- It is not a testable guarantee from a finite sample. Empirical sample autocovariances cannot prove the infinite-lag uniform bound, especially across changing regimes and short DATA-01 segments.
+- It does not justify Gaussian studentization, HAC consistency by itself under every nonstationary array, or the stronger beta-block Bernstein rate.
+- It does not establish covariance decay for a changed score definition; any revised flag or lookback changes the event family and requires a fresh argument.
+
+**Conclusion:** retain score-specific event-covariance summability as the weakest direct sufficient assumption for the existing covariance-only moment-rectangle route. It avoids global mixing, Markov, and innovation assumptions, but is a high-level condition close to the target covariance-row bound itself. It must cover all 36 events, uniformly over local arrays/segments, and cannot be inferred from eight base-flag autocovariances or finite data alone. No assumption is empirically verified, and no estimator or implementation is selected. No data, code, scripts, workflows, estimates, bootstrap, simulation or Pine code changed; progress remains 80%.
