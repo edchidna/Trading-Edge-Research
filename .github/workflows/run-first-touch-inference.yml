@@ -1,0 +1,98 @@
+name: First-Touch Conditional Inference (Frozen Verified Ledger)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/master-notes-and-decision-log]
+    paths:
+      - 'scripts/run-first-touch-inference.py'
+      - '.github/workflows/run-first-touch-inference.yml'
+
+concurrency:
+  group: first-touch-inference-${{ github.ref_name }}
+  cancel-in-progress: true
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  inference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out research branch
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: research/master-notes-and-decision-log
+
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+
+      - name: Install pinned numerical package
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy==2.2.6
+
+      - name: Download the frozen DATA-01-verified descriptive artifact
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: first-touch-pattern-comparison
+          github-token: ${{ github.token }}
+          repository: edchidna/Trading-Edge-Research
+          run-id: 52484901101
+          path: .
+
+      - name: Verify frozen artifact identity and DATA-01 receipts
+        run: |
+          python - <<'PY'
+          import csv, hashlib, json
+          from pathlib import Path
+          root = Path("research-results/first-touch-pattern-comparison")
+          expected = {
+              "first-touch-event-ledger.csv": "f71438946fff92199ef01c4be43b587eebd6be48354e71b7a0ff8d56ec727709",
+              "first-touch-summary.csv": "d64d95d33de5b2f09837d3237d35b94ed5a2d23f92291c43c1b5ccfe89b1a2a6",
+          }
+          for name, digest in expected.items():
+              actual = hashlib.sha256((root / name).read_bytes()).hexdigest()
+              assert actual == digest, f"{name}: frozen artifact SHA-256 mismatch"
+          report = json.loads((root / "report.json").read_text())
+          assert report["status"] == "completed_descriptive_only"
+          assert report["source_verification"] == "passed"
+          assert report["structural_events"] == 10900
+          assert report["event_distance_horizon_rows"] == 87144
+          assert report["summary_rows"] == 1536
+          gate = json.loads(Path("verification-output/data01-full-history-daily-archive-gate.json").read_text())
+          assert gate["status"] == "passed"
+          assert gate["eligible_project_rows"] == gate["matched_rows"] == 62360
+          assert gate["daily_archive_symbol_days_expected"] == gate["daily_archive_symbol_days_verified"] == 10405
+          assert gate["mismatch_count"] == gate["missing_daily_reference_count"] == 0
+          assert gate["retrieval_or_checksum_failures"] == gate["eligible_rows_blocked_by_unavailable_archives"] == 0
+          reconciliation = json.loads(Path("verification-output/data01-daily-rest-reconciliation.json").read_text())
+          assert reconciliation["counts"]["daily_archive:matching"] == 28
+          assert reconciliation["counts"]["current_rest_api:matching"] == 28
+          assert reconciliation["counts"]["daily_1h_child_aggregate:matching"] == 2
+          assert reconciliation["counts"]["rest_1h_child_aggregate:matching"] == 2
+          assert not reconciliation["retrievalErrors"]
+          print("Frozen artifact hashes, descriptive ledger, full-history DATA-01 gate and REST reconciliation verified.")
+          PY
+
+      - name: Compile and validate inference implementation
+        run: |
+          python -m py_compile scripts/run-first-touch-inference.py
+          python scripts/run-first-touch-inference.py --self-test
+
+      - name: Run approved dependence-aware conditional inference
+        run: python scripts/run-first-touch-inference.py
+
+      - name: Upload conditional inference outputs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: first-touch-conditional-inference
+          path: |
+            research-results/first-touch-pattern-comparison/
+          if-no-files-found: error
+          retention-days: 90

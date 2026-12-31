@@ -1,0 +1,54 @@
+{
+  "purpose": "Preserve the exact pre-correction row and provenance for the approved DATA-01 correction.",
+  "approval": "User explicitly approved correction of this single BTCUSDT row on 2026-12-29.",
+  "symbol": "BTCUSDT",
+  "interval": "4h",
+  "openTime": "2026-12-21T00:00:00Z",
+  "originalFileGitBlobSha": "794d015f034d7a49ac23437322a5a3bbe0dc9683",
+  "originalRow": "\"2026-12-21T00:00:00.0000000+00:00\",\"46442.96000000\",\"46472.66000000\",\"45775.00000000\",\"45906.50000000\",\"1430.19296000\",\"2026-12-21T03:59:59.9990000+00:00\",\"65895885.59851500\",\"324507\"",
+  "replacementRow": "\"2026-12-21T00:00:00.0000000+00:00\",\"46442.96000000\",\"46472.66000000\",\"45510.72000000\",\"45580.63000000\",\"3233.01714000\",\"2026-12-21T03:59:59.9990000+00:00\",\"148505056.01912750\",\"768429\"",
+  "replacementSources": [
+    {
+      "name": "Binance Spot daily archive",
+      "sha256": "0df56041aeeeef0f343640ca276f38b9e893150e82d29948cefeefa9d5371725"
+    },
+    {
+      "name": "Binance Spot REST API",
+      "endpoint": "https://data-api.binance.vision/api/v3/klines",
+      "params": {
+        "symbol": "BTCUSDT",
+        "interval": "4h",
+        "startTime": 1797811200000,
+        "limit": 1
+      }
+    }
+  ],
+  "fieldsReplaced": [
+    "Low",
+    "Close",
+    "Volume",
+    "QuoteVolume",
+    "Trades"
+  ],
+  "fieldsUnchanged": [
+    "Open",
+    "High",
+    "OpenTime",
+    "CloseTime"
+  ],
+  "values": {
+    "open": "46442.96000000",
+    "high": "46472.66000000",
+    "low": "45510.72000000",
+    "close": "45580.63000000",
+    "volume": "3233.01714000",
+    "quoteVolume": "148505056.01912750",
+    "trades": "768429"
+  },
+  "controls": [
+    "Original full CSV remains recoverable from Git blob and original row is preserved in this evidence record.",
+    "Only the exact matching row is changed; no other rows or assets are modified.",
+    "The source archive SHA-256 was verified before the row was accepted.",
+    "Research calculations remain gated pending resolution of monthly archive disagreements."
+  ]
+}

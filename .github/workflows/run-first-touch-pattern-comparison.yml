@@ -1,0 +1,78 @@
+name: First-Touch Pattern Comparison (Binance Verified)
+# Source-gate diagnostics enabled after initial retrieval failure.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/master-notes-and-decision-log]
+    paths:
+      - 'scripts/run-first-touch-pattern-comparison.py'
+      - 'scripts/reconcile-binance-4h-mismatches.py'
+      - 'scripts/verify-binance-4h-daily-full-history.py'
+      - '.github/workflows/run-first-touch-pattern-comparison.yml'
+      - 'market-data/**'
+
+concurrency:
+  group: first-touch-${{ github.event.pull_request.head.ref || github.ref_name }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Check out research branch
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: research/master-notes-and-decision-log
+
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+
+      - name: Install pinned numerical and TA-Lib packages
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy==2.2.6 TA-Lib==0.6.8
+
+      - name: Verify TA-Lib runtime
+        run: |
+          python -c "import talib, numpy; print('TA-Lib wrapper:', talib.__version__); print('TA-Lib C runtime:', getattr(talib, '__ta_version__', 'not exposed')); print('NumPy:', numpy.__version__); assert talib.__version__ == '0.6.8'"
+
+      - name: Compile research and DATA-01 verification scripts
+        run: |
+          python -m py_compile scripts/run-first-touch-pattern-comparison.py
+          python -m py_compile scripts/run-first-touch-inference.py
+          python -m py_compile scripts/reconcile-binance-4h-mismatches.py
+          python -m py_compile scripts/verify-binance-4h-daily-full-history.py
+          python -m py_compile scripts/apply-approved-btc-2026-correction.py
+
+      - name: Verify every eligible project candle against checksummed daily archives
+        run: python scripts/verify-binance-4h-daily-full-history.py
+
+      - name: Reconcile all DATA-01 mismatch rows against daily archives and REST
+        run: python scripts/reconcile-binance-4h-mismatches.py
+
+      - name: Run approved first-touch comparison after mandatory daily/REST gates; monthly checks are secondary
+        run: python scripts/run-first-touch-pattern-comparison.py
+
+      - name: Validate inference implementation on deterministic fixtures
+        run: python scripts/run-first-touch-inference.py --self-test
+
+      - name: Run approved dependence-aware conditional inference
+        run: python scripts/run-first-touch-inference.py
+
+      - name: Upload verification and research artifacts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: first-touch-pattern-comparison
+          path: |
+            research-results/first-touch-pattern-comparison/
+            verification-output/
+          if-no-files-found: warn
+          retention-days: 90
