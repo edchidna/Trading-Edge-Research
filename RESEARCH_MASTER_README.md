@@ -17430,3 +17430,32 @@ Even under the natural convention above, the documented 280 projected rows (five
 The next evidence needed is an actual stored coefficient/RHS row sample or an explicit historical definition of the three pairwise rows and five projected rows. Until then, the mapping above is a conditional reconstruction, not a recovered historical fact.
 
 No generator, script, solver, empirical data, workflow, Pine code, or indicator logic was run or changed. No approved methodology changed. Original wick-flag definitions/lookbacks and coefficient-six-and-one remain unresolved. Progress remains 80%.
+
+
+
+## 2026-12-31 — Exact facet audit of the three-flag binary-moment projection
+
+### Polytope and exact facet test
+
+For one triple, use the six raw-moment coordinates
+\[
+v(a,b,c)=(a,b,c,ab,ac,bc),\qquad (a,b,c)\in\{0,1\}^3.
+\]
+Their convex hull is six-dimensional. The 16 inequalities obtained by eliminating the triple moment are:
+- three pair-product nonnegativity bounds;
+- six pair-product nesting bounds;
+- three pairwise union bounds;
+- three shared-anchor/opposite-pair bounds;
+- one empty-atom bound.
+
+The irredundancy check was made directly on the eight binary vertices, without numerical optimization. For each inequality, retain the vertices where its slack is exactly zero and form the matrix whose rows are (1,v). Its exact rational rank is 6 for each of the 16 inequalities. Since the ambient polytope has dimension 6, each equality face has affine dimension 5 and is therefore a facet. Thus all 16 inequalities are genuine, distinct facets of the three-flag binary-moment polytope; none can be dropped as redundant within this single-triple projection.
+
+### Consequence for the five-row discrepancy
+
+Under the conditional pairwise convention recorded above (two nesting inequalities and one union inequality per pair, with p_ij >= 0 treated as the nonnegative coordinate-domain bound), the three pairwise rows per pair account for nine facets across a triple. The three pair-product nonnegativity facets are coordinate-domain bounds. Four additional facets remain: the three shared-anchor/opposite-pair inequalities and the empty-atom inequality.
+
+The recorded five projected rows per triple therefore cannot be explained as five nonredundant additional facets of this same raw-moment projection under that convention. The fifth row must reflect a different coordinate convention, a different definition of the historical projected family, or an additional condition not belonging to the isolated three-flag projection (for example, a cross-triple/global condition). The current evidence does not identify which explanation is historical.
+
+This facet result strengthens the mathematical conclusion but does not recover the historical 280-row generator. Preserve the recorded 280 count and the conditional nature of the 84-row mapping. Do not substitute 224 or invent a fifth formula.
+
+The calculation is a finite exact algebraic check on the eight binary assignments. No market data, research script, solver, workflow, Pine code, or indicator logic was run or changed. No approved methodology changed. Progress remains 80%.
