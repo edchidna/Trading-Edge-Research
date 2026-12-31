@@ -10828,3 +10828,13 @@ This closes the count-only discrepancy. It does **not** by itself recover the ro
 - Recorded the remaining reproducibility requirements: ordered variable schema, exact rational coefficients and RHS, deterministic placement/sign convention, duplicate policy, and deterministic serialization/checksum.
 - No generator, script, workflow, data, Pine code, or empirical calculation was run or changed. The 15,469 arithmetic total remains reconciled; row-by-row reproducibility and coefficient-six-and-one remain unresolved. Progress remains 80%.
 
+
+
+## 2026-12-31 — Pentagonal catalogue row formula recovered from the existing parity derivation
+
+- Re-examined the existing five-flag cycle-parity derivation and found it does specify the pentagonal family row-by-row mathematically. This supersedes the previous note's statement that the 10,752 count did not identify its 192 instances per five-subset.
+- For each of 56 five-index subsets, enumerate 12 undirected Hamiltonian cycles (rotations/reversal identified) and 16 odd edge subsets (sizes 1, 3, 5). Emit \(\sum_{e\in F}D_e-\sum_{e\notin F}D_e\le |F|-1\), with \(D_{ij}=p_i+p_j-2p_{ij}\). Thus \(56\times12\times16=10,752\).
+- Within this family, cycle edge support identifies the undirected cycle and edge signs identify the odd subset, so canonicalized instances are distinct. A deterministic ordering/serialization is still needed for a reproducible byte-level matrix.
+- This resolves the mathematical row formula for the pentagonal family only. Exact stored forms for Fréchet, ordered triangles, projected three-variable and four-point families, cross-family duplicate policy, and historical generator provenance remain open. Coefficient-six-and-one and original wick flags remain unresolved.
+- No generator, script, workflow, data calculation, or Pine code was run or changed. Progress remains 80%.
+
