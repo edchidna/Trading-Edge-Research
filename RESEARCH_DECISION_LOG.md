@@ -10977,3 +10977,20 @@ The earliest currently retrieved discussion of the original eight wick flags (20
 The 280 total and five-per-triple description must be treated as an unverified assistant-originated catalogue claim until an independent original source is found. Do not describe it as a user-supplied historical specification or as independently source-verified. Retain it only as a provisional research lead, with its provenance limitation visible. The eight-wick request remains a user requirement, but no flag definitions have been recovered; the current evidence only confirms prior assistant acknowledgement of that unresolved requirement.
 
 No formulas, row vectors, thresholds, or lookbacks are inferred from these conversation traces. No approved methodology or implementation authorization changes. No market data, scripts, workflows, simulations, backtests, Pine code, or indicator logic were run or changed. Progress remains 80%.
+
+
+## 2027-01-01 — Provenance check of the 28 pair-products and clique-bound material
+
+### Retrieved source and provenance
+
+A targeted search of older Trading Edge conversation context found the clique-bound expression
+
+\\[\\sum_{i<j}S(P_{ij})\\ge (m-1)\\sum_iS(A_i)-\\binom m2n,\\qquad m\\ge3.\\]
+
+The earliest retrieved record is an assistant-authored derivation dated 2026-12-31 14:05:42 UTC. The surrounding assistant text describes the 28 pair-products as edges among eight base flags and derives the bound from a binary identity, then classifies it as redundant under the pairwise Fréchet bounds. The retrieved context contains no user-authored original wording, no definitions of \\(S(A_i)\\) or \\(S(P_{ij})\\), and no attached technical note or source-table reference. A nearby earlier assistant record (14:02:47 UTC) likewise describes the 28 pair-products without supplying original definitions.
+
+### Research treatment
+
+Treat both the 28-pair-products description and the clique-bound derivation as assistant-originated research material, not as a recovered user-provided specification. Its redundancy conclusion is limited to the stated binary interpretation and the pairwise Fréchet constraints used in that derivation; it does not establish the missing original eight wick flags or the historical 280 projected-three-variable rows. Keep the provenance of these three topics distinct: (1) the user requirement for eight wick flags, whose definitions remain unrecovered; (2) the assistant-originated 28-pair-products/clique-bound material, whose source definitions remain unrecovered; and (3) the assistant-originated 280/five-per-triple catalogue claim, whose exact rows remain unrecovered.
+
+No missing definitions, formulas, row vectors, thresholds, lookbacks, or source references are inferred. No approved methodology or implementation authorization changes. No market data, scripts, workflows, simulations, backtests, Pine code, or indicator logic were run or changed. Progress remains 80%.
