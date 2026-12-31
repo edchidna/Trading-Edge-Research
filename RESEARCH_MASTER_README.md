@@ -16779,3 +16779,80 @@ Thus the earlier-oriented coefficient-four-and-two cross-endpoint form adds reje
 This is an integer aggregate-count non-implication witness, not a verified chronological sequence of paired eight-bit observations, observed market data, or proof of integer realizability. It does not establish completeness of the cross-endpoint valid-inequality catalogue. The constant later endpoint deliberately demonstrates only the earlier-endpoint orientation; the mirrored orientation is valid but not independently shown non-redundant. Apply only to identical asset, integrity segment, chronological partition, lag and aligned pair set, preserving exact integer counts. The original eight wick-flag definitions and common maximum feature lookback remain unresolved. No market data, backtest, Pine implementation or indicator logic changed.
 
 **Research status:** retain the earlier-endpoint cross-endpoint form for \(b=(4,2,-1,-1,-1,-1,-1)\) as an additional candidate necessary rejection screen beyond the specifically enumerated cross-endpoint catalogue. Do not claim independent non-redundancy for the mirrored orientation. Progress remains 80%.
+
+
+## 2026-12-31 — Correction and complete placement audit for the coefficients-four-and-two family
+
+### Correction to the preceding coefficient-four-and-two claims
+
+The preceding endpoint and cross-endpoint sections tested the coefficient vector \((4,2,-1,-1,-1,-1,-1)\) in one selected placement, but did not enumerate all placements across the eight available flag coordinates. There are
+
+\[
+8\times7\times6=336
+\]
+
+distinct placements: choose the omitted flag, then assign the coefficients 4 and 2 to two distinct positions among the remaining seven.
+
+Auditing the earlier rational witness
+
+\[
+(p_1,\ldots,p_8)=
+\left(0,1,\frac13,\frac13,\frac13,\frac13,\frac16,\frac16\right)
+\]
+
+against all 336 placements found six violations, not one. In one-based flag labels, the violating placements all assign coefficient 4 to flag 1 and coefficient 2 to flag 2, while omitting one of flags 3 through 8. The violation is \(2/3\) when omitting flags 3, 4, 5 or 6, and 1 when omitting flags 7 or 8. The other 330 placements are satisfied. Thus the earlier witness did not pass the complete coefficient-four-and-two placement family.
+
+Because the earlier cross-endpoint construction used this same endpoint witness, its claimed non-redundancy against a catalogue containing every coefficient-four-and-two placement is also withdrawn. The cross-endpoint inequality remains mathematically valid, but its incremental rejection power against the expanded catalogue is not established by that construction.
+
+### Replacement exact rational witness
+
+A new fractional moment assignment was located with the selected target placement on flags 1–7, omitting flag 8, and coefficients 4 on flag 1 and 2 on flag 2:
+
+\[
+(p_1,\ldots,p_8)=
+\left(
+\frac{2}{11},\frac{9}{11},\frac{1}{11},
+\frac{27}{88},\frac{27}{88},\frac{27}{88},\frac{27}{88},
+\frac{1}{22}
+\right).
+\]
+
+The only nonzero pair-product marginals are
+
+\[
+\begin{aligned}
+&p_{13}=p_{14}=p_{15}=p_{16}=p_{17}=\frac1{11},
+\qquad p_{18}=\frac1{22},\\
+&p_{23}=\frac7{88},
+\qquad p_{24}=p_{25}=p_{26}=p_{27}=\frac3{16},
+\qquad p_{28}=\frac1{44}.
+\end{aligned}
+\]
+
+All other \(p_{ij}\) are zero. For the selected target placement, the disagreement-count inequality has exact left side
+
+\[
+\boxed{\frac12>0.}
+\]
+
+### Exact placement and family checks
+
+The replacement witness was checked with exact rational arithmetic against:
+
+- all 336 placements of \((4,2,-1,-1,-1,-1,-1)\): exactly one violation, the selected target placement; the other 335 hold, with maximum value zero;
+- all 560 distinct placements of the five-flag \((1,1,1,-1,-1)\) family;
+- all 280 distinct placements of the seven-flag \((1,1,1,1,-1,-1,-1)\) family;
+- all 1,680 distinct placements of the six-flag \((2,1,1,-1,-1,-1)\) family;
+- all 840 distinct placements of the six-flag \((3,2,-1,-1,-1,-1)\) family;
+- all pairwise binary Fréchet bounds; and
+- all ordered shared-anchor triple lower bounds and three-variable upper bounds.
+
+Every listed non-target inequality is satisfied exactly. The LP was used to locate the witness; the rational assignment and listed checks were verified exactly afterward. This is not a claim that the witness satisfies every other row of the earlier 15,372-check catalogue: the four-distinct disjoint-pair family and any catalogue rows not listed above still require explicit verification before making that broader claim.
+
+### Revised status and safeguards
+
+The coefficient-four-and-two endpoint inequality is now shown not to be implied by the listed pairwise, triple and previously retained hypermetric families, when all 336 placements of its own family are included. This is a finite-catalogue result, not a complete endpoint-marginal characterization. The witness is fractional, not observed market data and not proof of a jointly realizable distribution or integer-hull result.
+
+The earlier cross-endpoint non-redundancy claim for this coefficient pattern is withdrawn pending a new construction that passes the complete endpoint catalogue and the complete cross-endpoint catalogue. Do not use the prior cross-endpoint witness as evidence of that stronger claim. Preserve exact integer counts and identical asset, segment, partition, lag and aligned-pair restrictions for any future count construction.
+
+The original eight wick-flag definitions and common maximum feature lookback remain unresolved. No market data, backtest, Pine implementation, indicator logic or prior approved forecast/DATA-01 decision changed. Progress remains 80%.
