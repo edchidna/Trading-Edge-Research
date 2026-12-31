@@ -9060,3 +9060,16 @@ For a known Gaussian correlation matrix, the joint max critical value is no grea
 If the number of centre/segment units grows, pointwise fixed-family CLTs are insufficient. A uniform-in-centre approximation and covariance-estimation bound are required; the HAC growing-grid argument is currently more developed than batch means.
 
 **Conclusion:** scalar Bonferroni remains the simpler fallback; centrewise Gaussian max is potentially more efficient for a fixed grid if the vector CLT and correlation estimation are defensible. No method is selected. The complete unit family, variance-failure policy and alpha allocation remain unresolved. No alpha value, centre list, segment eligibility, variance threshold, estimator or implementation selected. No data, code, scripts, workflows, estimates, bootstrap, simulation, models or Pine code changed; progress remains 80%.
+
+
+## 2026-12-31 — Gaussian-max covariance plug-in: singular matrices and marginal variance gate
+
+The fixed-dimensional batch-means covariance estimate is PSD but has rank at most \(k_n-1\), so it may be singular. Singularity is acceptable for a Gaussian maximum because the procedure needs only marginal standardization and the distribution of \(\max_r|G_r|\); it does not invert or whiten the covariance matrix. A singular Gaussian vector is valid. Bartlett HAC's PSD covariance estimate has the same property.
+
+If the true marginal variances are uniformly bounded away from zero, fixed-dimensional covariance consistency yields consistent estimated standard deviations and correlation matrix. The required variance floor is not verified for the wick scores. Without it, standardization may be unstable or undefined. Do not drop coordinates after inspecting estimates. A predeclared non-estimability policy must either fail closed for the family or use a separately valid conservative fallback covering the coordinate. No threshold/fallback chosen.
+
+No ridge is needed for this max calibration and can distort the estimated correlation/critical value. Numerical symmetry/PSD repairs, if any, must be explicit and limited to numerical tolerance.
+
+For fixed dimension, consistent correlation plug-in gives convergence of the Gaussian vector; continuity of the maximum map and the continuous distribution of the max when all marginal variances are positive give plug-in critical-value consistency at regular quantiles. This is asymptotic only, not finite-sample coverage and not a growing-dimension result.
+
+**Conclusion:** singularity does not disqualify batch means or Gaussian max. The material gate is non-degenerate marginal variances, alongside vector-CLT and local-bias validity. Avoid inversion, arbitrary ridge and post-hoc coordinate deletion. Variance floor and fail-closed policy remain unresolved. No estimator, threshold, fallback or implementation selected; no data, code, scripts, workflows, estimates, bootstrap, simulation, model or Pine code changed; progress remains 80%.
