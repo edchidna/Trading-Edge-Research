@@ -10341,3 +10341,25 @@ If x=y, the selected products share anchor x and the sharper shared-anchor inequ
 Larger shared-anchor leaf subsets are also implied by their two-leaf subset: each added term S(P_ij)-S(A_i) is nonpositive; in the cross-endpoint form J(P_ij,q)-J(A_i,q) is nonpositive.
 
 **Decision:** Keep the general graph-edge derivation documented as a proof generator, but do not require it as a separate implementation check. Retain the two-edge shared-anchor and four-distinct disjoint-pair families, plus their cross-endpoint forms. The retained set is still only a necessary validation catalogue, not a complete integer-realizability characterization. This reduction does not rule out other inequalities beyond this event-containment/Fréchet construction. No solver, enumeration, empirical data processing or implementation was performed. No prior approved methodology changes. The eight original wick-flag definitions and common maximum feature lookback remain unresolved. Progress remains 80%.
+
+
+## 2026-12-31 — Clique lower bounds from simultaneous pair-products
+
+For any selected set L of m distinct base flags, the exact row-wise identity is:
+
+\[
+\sum_{\{i,j\}\subset L}P_{ij}
+-(m-1)\sum_{i\in L}A_i
++\binom{m}{2}
+=\binom{m-s}{2}\geq0,
+\]
+where s is the number of selected flags equal to one in that row. Summing gives the clique lower bound
+\[
+\sum_{\{i,j\}\subset L}S(P_{ij})
+\geq (m-1)\sum_{i\in L}S(A_i)-\binom{m}{2}n.
+\]
+Multiplying the identity by any opposite-endpoint binary feature q or r gives the corresponding cross-endpoint forms with S_1(q) or S_0(r).
+
+**Novelty correction:** Summing the already-retained pairwise binary Fréchet lower bounds over all pairs in L produces exactly this clique inequality. It therefore adds no independent rejection power if every pairwise Fréchet check is already enforced. It is retained as a grouped arithmetic/audit checksum only, not a new independent validation family.
+
+**Decision:** Record the exact clique identity and its cross-endpoint forms as redundant aggregate audit checks. Do not claim they strengthen the current necessary rejection catalogue. Use exact integer counts and identical aligned pair sets. A failure despite all component pairwise checks passing signals an implementation, indexing or aggregation inconsistency. No empirical data, solver, exhaustive enumeration or implementation was run. No prior approved methodology changes. The eight original wick-flag definitions and common maximum feature lookback remain unresolved. Progress remains 80%.
