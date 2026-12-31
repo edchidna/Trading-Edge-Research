@@ -14585,3 +14585,19 @@ For each asset × DATA-01 segment × predeclared chronological partition, constr
 - No pass/fail threshold, maximum lag, minimum event count, pooling rule, or estimator is selected here. Such choices would need to be predeclared and justified before execution.
 
 **Status:** retain this as a proposed descriptive/falsification diagnostic, not a verification of the covariance-row assumption. Exact score definitions remain a blocking prerequisite. No data, scripts, workflows, estimates, bootstrap, simulation, models, or Pine code were run or changed. No inference route is selected; progress remains 80%.
+
+
+## 2026-12-31 — Archived V1.2 candle logic audited; not the missing eight wick flags
+
+A targeted Library search recovered the archived TradingView V1.2 Pine source. Its candle-related calculations are:
+\[
+R_t=\max(H_t-L_t,\text{mintick}),\qquad
+CP_t=(C_t-L_t)/R_t,
+\]
+with bullish candle evidence defined as \(C_t>O_t\) and \(CP_t>0.60\), and bearish candle evidence as \(C_t<O_t\) and \(CP_t<0.40\). The legacy directional score also includes recent Donchian breakout, ROC sign, and relative-volume confirmation. These are candle-body/close-location conditions in a directional score, not explicit upper-wick/lower-wick flags. The source does not define eight wick indicators or their 28 pairwise products.
+
+This is useful provenance but must not be substituted for the missing research score specification. In particular, the mintick floor for a zero-range candle and the close-position thresholds belong to the old V1.2 implementation; they are not authorized definitions for the new research score family. Reusing them would violate the requirement not to inherit V1.2 methodology merely because it exists.
+
+The study-case PDF remains the governing conceptual foundation, but the archived V1.2 source is not a substitute for an explicit eight-flag score specification. Repository-wide targeted code searches for upper/lower wick, wick ratio, wick rejection, and shadow ratio did not surface a distinct definition. The exact eight flags, threshold inequalities, lookbacks, edge-case behavior, and product ordering therefore remain unresolved.
+
+**Conclusion:** record the V1.2 candle logic as historical provenance only; do not promote it, translate it into wick flags, or use it in the 36-coordinate diagnostic. The next source-recovery route is to inspect prior research discussions/notes for the actual eight-flag specification or obtain an explicit frozen definition before analysis. No data, code, scripts, workflows, estimates, bootstrap, simulation, or Pine implementation changed. No inference route selected; progress remains 80%.
