@@ -15554,3 +15554,39 @@ A possible future mathematical route is to derive additional valid inequalities 
 - No solver, implementation, data processing, empirical count, or additional inequality system was selected or run.
 
 This resolves the exact mathematical form of the summary-only question while leaving open whether a useful complete compact characterization exists. The eight original wick-flag definitions and their common maximum feature lookback remain unresolved prerequisites. No scripts, workflows, estimates, simulations, models, CSVs, or Pine code changed. Progress remains 80%.
+
+
+## 2026-12-31 — Convex-hull versus integer-hull realizability of the paired-state summary
+
+### Finite-state moment-polytope formulation
+
+The previous section expresses summary-only realizability through integer state-pair counts x(u,v). A useful refinement is to separate the real convex-geometric question from the finite-sample integer question.
+
+For each ordered pair of eight-bit states (u,v), define a column vector containing:
+- one total-count coordinate equal to 1;
+- 36 earlier feature values f_r(u);
+- 36 later feature values f_q(v);
+- 1,296 cross-endpoint products f_r(u)f_q(v).
+
+There are 1 + 36 + 36 + 1,296 = 1,369 coordinates. Let these 65,536 possible columns be the generators of a finite convex hull Q. The normalized aggregate summary belongs to Q if and only if it can be represented by some real-valued probability distribution over paired base states. Equivalently, the unnormalized summary belongs to nQ if and only if it has a real nonnegative state-pair representation with total mass n.
+
+This convex-hull membership question is weaker than exact finite-sample realizability. Exact realizability requires the generator weights to be nonnegative integers summing to n. A point can lie in nQ while having no representation as a sum of exactly n generator columns. Thus even a complete facet description of Q would characterize real-valued feasibility, not automatically the integer-hull condition for a particular sample size.
+
+### What geometry can and cannot provide
+
+A complete set of valid linear inequalities for Q would reject every summary outside the real moment polytope. However, no compact complete facet description has been derived here, and no claim is made that such a description is computationally practical. The integer-feasibility problem additionally concerns the n-fold integer sum of the 65,536 generators; it cannot be replaced by the convex hull alone.
+
+Carathéodory's theorem gives a limited structural fact: any point in Q can be expressed as a convex combination of at most 1,370 generator columns in a 1,369-dimensional ambient space (or fewer if the affine dimension is lower). This is a statement about a real convex representation only. The weights need not be multiples of 1/n, so it does not bound the support of an exact n-observation integer representation in the way needed to certify finite-sample counts.
+
+The feature construction is a projection of paired-state information into selected moments. Consequently, distinct state-pair distributions can map to the same 1,369-coordinate summary. The summary is sufficient for the specified 36 by 36 covariance profile, but not for reconstructing the full joint distribution.
+
+### Practical implications
+
+- The existing row-backed reconstruction remains the simplest exact certificate when paired rows are available.
+- With aggregate-only input, existing integer/range, Fréchet, product-subset and lag-zero symmetry checks remain necessary screens.
+- A future linear-inequality system could at most be called a real-polytope feasibility screen unless integer realizability is separately established.
+- Do not treat convex-hull membership, a fractional LP solution, or a Carathéodory representation as proof of an n-row integer realization.
+- Do not claim that a compact complete facet description exists or has been found.
+- No convex-hull facets were enumerated, no LP or integer solver was run, and no data or implementation was changed.
+
+This sharpens the open problem into two separate targets: real moment-polytope membership and exact n-fold integer realizability. It does not solve either computationally. The eight original wick-flag definitions and common maximum feature lookback remain unresolved prerequisites. Progress remains 80%.
