@@ -17582,3 +17582,24 @@ The earliest retrieved record is an assistant-authored derivation dated 2026-12-
 Treat both the 28-pair-products description and the clique-bound derivation as assistant-originated research material, not as a recovered user-provided specification. Its redundancy conclusion is limited to the stated binary interpretation and the pairwise Fréchet constraints used in that derivation; it does not establish the missing original eight wick flags or the historical 280 projected-three-variable rows. Keep the provenance of these three topics distinct: (1) the user requirement for eight wick flags, whose definitions remain unrecovered; (2) the assistant-originated 28-pair-products/clique-bound material, whose source definitions remain unrecovered; and (3) the assistant-originated 280/five-per-triple catalogue claim, whose exact rows remain unrecovered.
 
 No missing definitions, formulas, row vectors, thresholds, lookbacks, or source references are inferred. No approved methodology or implementation authorization changes. No market data, scripts, workflows, simulations, backtests, Pine code, or indicator logic were run or changed. Progress remains 80%.
+
+
+## 2027-01-01 — Exact redundancy proof for the clique lower bound
+
+### Algebraic derivation
+
+Under the binary-feature interpretation, let \\(S(A_i)\\) be the number of the \\(n\\) observations with feature \\(i\\) present, and let \\(S(P_{ij})\\) be the number with both features \\(i\\) and \\(j\\) present. For every pair, the pointwise binary inequality \\(A_iA_j\\ge A_i+A_j-1\\) gives the pairwise Fréchet lower bound
+
+\\[S(P_{ij})\\ge S(A_i)+S(A_j)-n.\\]
+
+Summing over all unordered pairs in a set of \\(m\\) features yields
+
+\\[\\sum_{i<j}S(P_{ij})\\ge (m-1)\\sum_iS(A_i)-\\binom m2n.\\]
+
+The coefficient \\(m-1\\) occurs because each feature appears in exactly \\(m-1\\) pairs. Equivalently, for one observation with \\(k\\) active features, the aggregate slack is \\(\\binom{m-k}{2}\\ge0\\). Thus the clique inequality is exactly the sum of the pairwise Fréchet lower bounds, not an additional independent constraint, whenever those pairwise bounds are already included for the same feature set and sample universe.
+
+### Scope and limitations
+
+This proof establishes the algebraic redundancy of the assistant-derived clique expression under the stated binary-count interpretation. It does not establish that the historical catalogue actually used these definitions, nor does it recover the original eight wick flags, their lookbacks, or any historical projected-three-variable rows. If \\(S\\) denotes a different statistic, if pairwise rows use different observation subsets, or if the pair variables are not joint binary counts, the derivation cannot be transferred without checking those definitions. No historical source claim is upgraded.
+
+No approved methodology or implementation authorization changes. No market data, scripts, workflows, simulations, backtests, Pine code, or indicator logic were run or changed. Progress remains 80%.
