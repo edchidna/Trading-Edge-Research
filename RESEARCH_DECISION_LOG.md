@@ -10787,3 +10787,16 @@ The constants follow from 36 coordinates, the lag-zero binary covariance bound \
 - This result does not establish raw OHLC alpha mixing, identify its rate, validate the flags, prove a finite sample diagnostic, or certify an infinite covariance sum from observed data.
 
 **Status.** This is an exact conditional dependence-transfer bound and a sufficient theorem route only. It selects no mixing assumption for the market, no estimator, no pass/fail threshold, and no numeric lookback. The original eight flag formulas, their edge rules, and their common maximum lookback remain unresolved and block empirical construction. No data, code, scripts, workflows, estimates, bootstrap, simulation, or Pine implementation changed. Progress remains 80%.
+
+
+## 2026-12-31 — Arithmetic audit of the 15,469-row endpoint catalogue
+
+A count-only audit was performed on the named inequality families in the documented coefficient-four-and-three catalogue. The listed family counts are: 10,752 five-cycle pentagonal rows; 560 five-flag all-unit placements; 280 seven-flag all-unit placements; 1,680 six-flag coefficient-two placements; 840 six-flag coefficient-three-and-two placements; 336 seven-flag coefficient-four-and-two placements; 56 eight-flag coefficient-five-and-two placements; and 55 non-target eight-flag coefficient-four-and-three placements. Their arithmetic subtotal is
+\[
+10,752+560+280+1,680+840+336+56+55=14,559.
+\]
+The same passage states a total of 15,469 listed inequalities, a difference of 910 rows.
+
+**Reproducibility finding.** The difference must not be silently labelled as 910 unique baseline rows: the current record does not provide a complete row-by-row count for pairwise Fréchet/product-subset, shared-anchor, four-distinct disjoint-pair, and three-/four-variable marginal families, nor does it specify whether any family counts overlap before deduplication. The 910 is therefore an arithmetic reconciliation gap, not an established count or identity for a missing family. The earlier five-cycle and disjoint-pair formulas do independently reproduce 10,752 and 840 respectively, but that does not close the total-row accounting.
+
+**Consequence.** The phrase “15,469-row catalogue” remains a documented historical claim, not a presently reproducible matrix specification. Before an exact dual search or a claim that a witness passes all 15,469 rows, recover or define every baseline row, state the variable order and inequality orientation, specify duplicate handling, and publish per-family raw and deduplicated counts plus a deterministic matrix checksum. Until then, retain the coefficient-six-and-one family as **unresolved**; do not treat the floating-point LP optimum of zero as a certificate. No market data, scripts, workflows, simulations, backtests, Pine code, indicator logic, or approved methodology changed. Progress remains 80%.
