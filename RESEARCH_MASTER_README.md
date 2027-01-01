@@ -17789,3 +17789,26 @@ A decisive reconstruction requires at least one complete historical triple block
 Keep the historical 280-row count unchanged and its formula unresolved. Retain the exact generic 16-facet projection and the exact triangle/shared-anchor correspondence as separate mathematical results, with the pairwise-row convention explicitly conditional. No catalogue row is added, removed, or reclassified as historical. No approved methodology or implementation decision changes.
 
 No market data, scripts, workflows, simulations, backtests, Pine code, or indicator logic were run or changed. Progress remains 80%.
+
+
+## 2027-01-01 — Expanded tracked-repository source recovery for the five-row projection family
+
+### Additional repository scope inspected
+
+The previous source-recovery boundary was extended beyond the two master notes. The current research branch's recursive Git tree was inspected. Relevant tracked documents included the analytical specification, the earlier decision log, the research protocols, the interim research interpretations, and the repository README. The older main-branch copies of research-notes/decision-log-v1.md, README.md, and research-results/shared-capital-portfolio/README.md were also fetched and searched for the distinctive terminology and formulas.
+
+The other visible research branches were enumerated: main, research/candlestick-six-bar-breakout-test, research/regime-null-100k-precision-audit, and research/unconditional-null-100k-audit. Their top-level tracked trees were checked for additional source-like file names; these branches contain the market-data and current research-document/script structure, not a separately named wick-flag or moment-catalogue source file. GitHub file/code search in the repository was queried for “shared-anchor triple lower bounds”, “three-variable upper bounds”, “projected three-variable marginal inequalities”, “wick flags pairwise Frechet”, and “15,469 inequalities”; it returned no matching files.
+
+### Findings from the inspected documents
+
+The tracked research-protocols/ai-trading-edge-analytical-specification-v1.md discusses projection as a planned indicator output and sets evidence/implementation standards. It does not define the eight binary wick flags, the five projected rows per triple, the raw-moment coordinate order, or any coefficient/right-hand-side vectors for this catalogue. The older decision log and the two additional older README/interpretation documents searched likewise did not expose the missing row block or flag definitions.
+
+This is a bounded negative search result: no source was located in the inspected tracked documents or named branch trees. It is not proof that no source exists in uninspected historical commits, deleted blobs, local files, attachments, or external records. The branch-tree filename check is not a full content audit of every historical version of every script.
+
+### Updated evidence boundary and next step
+
+The historical 280-row count and the qualitative phrase “ordered shared-anchor triple lower bounds and three-variable upper bounds” remain supported by the existing decision-log record. The five exact row formulas, their index/orientation convention, and the original eight wick-flag definitions remain unrecovered. The generic 16-facet derivation and its conditional four-additional-facet count remain mathematical reconstructions, not historical replacements.
+
+The most useful next source is a user-held original catalogue/export or a complete historical triple block with five coefficient/RHS rows and its coordinate/index convention. If such a source becomes available, compare it exactly against the generic projection facets and triangle family before revising any classification. Do not infer missing rows from counts, branch names, or the indicator's prose specification.
+
+No market data, scripts, workflows, simulations, backtests, Pine code, or indicator logic were run or changed. No approved methodology changed. Progress remains 80%.
