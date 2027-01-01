@@ -18139,3 +18139,27 @@ This adds a user-held Library cross-check to the bounded repository and governin
 The required evidence is unchanged: a separate primary document defining the eight flags and/or one complete historical triple block with coefficient vectors, right-hand sides, coordinate ordering, and index convention. If the user supplies it, transcribe before deriving or normalizing anything. Otherwise, a new definition would have to be presented explicitly as a non-PDF proposal and receive approval before use.
 
 No market data, scripts, solvers, workflows, simulations, backtests, Pine code, or indicator logic were run or changed. No approved methodology changed. Overall research progress remains 80%.
+
+
+## 2027-01-02 — Exact metric-family separation by the coefficient-four-and-three target witness
+
+### Exact witness and checks
+
+Re-use the previously recorded rational first/second-moment assignment: p=(1/7, 19/21, 1/3, 1/3, 1/3, 1/3, 1/3, 1/3), with p_12=1/21, p_1j=1/42 and p_2j=1/3 for j=3,...,8; all other pair moments are zero. Define d_ij=p_i+p_j-2p_ij. An exact Fraction-arithmetic audit gives:
+
+- All 84 pairwise Fréchet inequalities hold (minimum slack 0).
+- All 168 distinct standard disagreement-triangle inequalities hold (minimum slack 1/21).
+- All 210 four-point metric inequalities hold (minimum slack 8/21), where each four-set contributes the three partition inequalities d_ab+d_cd <= d_ac+d_ad+d_bc+d_bd and its two permutations.
+- The coefficient-four-and-three hypermetric row with coefficient 4 on flag 1, coefficient 3 on flag 2, and -1 on flags 3,...,8 has exact left-hand side 6/7>0, so it is violated.
+
+The strict positive minimum slacks for the triangle and four-point families show that this is not a boundary/tie artefact. The arithmetic is exact rational arithmetic, not floating-point tolerance.
+
+### What this establishes
+
+The target coefficient-four-and-three inequality is not implied by the combined pairwise Fréchet, complete standard triangle, and four-point metric families alone: the witness satisfies every row in those families but violates the target row. This gives an exact separation certificate against that specified base family and clarifies why validity on binary vertices is distinct from redundancy relative to a weaker metric catalogue.
+
+### Limits
+
+The witness is a fractional first/second-moment assignment. It is not claimed to arise from a joint distribution of eight binary flags or from market data. This calculation does not test the pentagonal, clique, other hypermetric, endpoint-marginal, or full historical catalogue families; it therefore does not establish non-redundancy against the complete 15,469-row catalogue, nor does it recover the historical five-row triple block or the original wick definitions. No historical row is added, removed, or reclassified.
+
+No market data, DATA-01 files, scripts, solvers, workflows, simulations, backtests, Pine code, or indicator logic were run or changed. No approved methodology changed. Overall research progress remains 80%.
