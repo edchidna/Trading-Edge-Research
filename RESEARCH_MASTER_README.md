@@ -17812,3 +17812,71 @@ The historical 280-row count and the qualitative phrase “ordered shared-anchor
 The most useful next source is a user-held original catalogue/export or a complete historical triple block with five coefficient/RHS rows and its coordinate/index convention. If such a source becomes available, compare it exactly against the generic projection facets and triangle family before revising any classification. Do not infer missing rows from counts, branch names, or the indicator's prose specification.
 
 No market data, scripts, workflows, simulations, backtests, Pine code, or indicator logic were run or changed. No approved methodology changed. Progress remains 80%.
+
+
+## 2027-01-01 — Exact facet classification for the three-flag projection
+
+### Result
+
+The generic three-binary-flag raw-moment projection has 16 distinct facets. Under the stated coordinate-domain convention, these divide exactly into:
+
+- 12 pairwise Fréchet facets: for each of the three unordered pairs, one nonnegative pair-product bound, one union/empty-complement bound, and two nesting bounds;
+- 4 additional triple-level facets: three shared-anchor lower bounds and one all-three-empty-atom lower bound.
+
+This is an exact mathematical classification of the generic three-flag projection. It does **not** identify the unrecovered historical five-row-per-triple block or explain the historical 280-row catalogue.
+
+### Exact derivation by eliminating the triple moment
+
+For three distinct binary flags \(A_i,A_j,A_k\), write \(p_r=E[A_r]\), \(p_{rs}=E[A_rA_s]\), and \(t=E[A_iA_jA_k]\). Nonnegative atom probabilities give the following lower and upper bounds on \(t\):
+
+\[
+L=\max\{0,\ p_{ij}+p_{ik}-p_i,\ p_{ij}+p_{jk}-p_j,\ p_{ik}+p_{jk}-p_k\},
+\]
+\[
+U=\min\{p_{ij},\ p_{ik},\ p_{jk},\ 1-p_i-p_j-p_k+p_{ij}+p_{ik}+p_{jk}\}.
+\]
+
+A feasible triple moment exists exactly when every member of the four lower-bound expressions is no greater than every member of the four upper-bound expressions. The 16 pairwise comparisons yield the 16 facets below.
+
+### Classification of the 16 distinct facets
+
+Let \(L_0=0\), \(L_i=p_{ij}+p_{ik}-p_i\), \(L_j=p_{ij}+p_{jk}-p_j\), and \(L_k=p_{ik}+p_{jk}-p_k\). Let the four upper expressions be \(U_{ij}=p_{ij}\), \(U_{ik}=p_{ik}\), \(U_{jk}=p_{jk}\), and \(U_0=1-p_i-p_j-p_k+p_{ij}+p_{ik}+p_{jk}\).
+
+| Facet class | Distinct inequalities per triple | Source comparison |
+|---|---:|---|
+| Pair-product nonnegativity | 3 | \(L_0\le U_{ij},U_{ik},U_{jk}\) |
+| Pairwise union bounds | 3 | \(L_0\le U_0\), plus the same three pair-union inequalities repeated by the other lower-bound comparisons |
+| Nesting bounds | 6 | Each of \(L_i,L_j,L_k\) compared with the two pair-product upper bounds sharing its anchor |
+| Shared-anchor bounds | 3 | \(L_i\le U_{jk}\), \(L_j\le U_{ik}\), and \(L_k\le U_{ij}\) |
+| All-three-empty-atom bound | 1 | \(L_0\le U_0\) |
+
+The pairwise union row in the table is counted only once per unordered pair. More explicitly, the four comparisons from \(L_0\) give three pair-product nonnegativity bounds and the single all-three-empty-atom bound. The remaining twelve comparisons give six nesting bounds, three shared-anchor bounds, and three pairwise union bounds; each pairwise union bound appears twice among those comparisons, so it contributes only three distinct rows.
+
+Equivalently, the shared-anchor constraints are:
+\[
+p_{ij}+p_{ik}-p_i\le p_{jk},\quad
+p_{ij}+p_{jk}-p_j\le p_{ik},\quad
+p_{ik}+p_{jk}-p_k\le p_{ij}.
+\]
+Each is exactly one standard disagreement triangle after using \(d_{rs}=p_r+p_s-2p_{rs}\). For example,
+\[
+d_{ji}+d_{ik}-d_{jk}=2(p_i-p_{ij}-p_{ik}+p_{jk})\ge0.
+\]
+
+The one remaining triple-level facet is:
+\[
+1-p_i-p_j-p_k+p_{ij}+p_{ik}+p_{jk}\ge0,
+\]
+which is the nonnegative probability of the atom \((A_i,A_j,A_k)=(0,0,0)\) when the triple intersection is eliminated at its lower endpoint \(t=0\).
+
+### Count implication and limits
+
+For eight flags, the generic projection therefore contributes \(4\binom{8}{3}=224\) distinct additional triple-level facets beyond the pairwise Fréchet family, if the pairwise family is represented with the three pair-product nonnegativity, three pairwise union, and six nesting bounds per triple's pair set (with each pair row counted globally only once). The separate shared-anchor triangle family has \(3\binom{8}{3}=168\) distinct rows. These 168 are a subset of the 224 additional triple-level facets, not a separate disjoint family. The other 56 are the one all-three-empty-atom facet per triple.
+
+Care is required in the global accounting: pairwise Fréchet rows are attached to unordered pairs and are shared by multiple triples. Thus \(224\) is the count of triple-indexed additional facets, not a claim that 224 rows are disjoint from every other catalogue family in an unknown historical list. In particular, this generic derivation does not justify changing the historical catalogue's 280 projected rows (five per triple), nor does it identify which five historical rows were intended. The remaining difference of 56 between 280 and 224 is only arithmetic; it is not evidence that the historical block contains a particular extra family or duplicate pattern.
+
+### Decision and evidence boundary
+
+Record this 16-facet classification as an exact generic mathematical result. Keep the historical five-row-per-triple formula, the original eight wick-flag definitions, coordinate ordering, and index/orientation convention unresolved until the source row block is recovered. Do not replace the historical 280 count with 224, and do not infer that the historical five rows equal any selected subset of these 16 facets.
+
+No market data, scripts, workflows, simulations, backtests, Pine code, or indicator logic were run or changed. No approved methodology changed. Progress remains 80%.
