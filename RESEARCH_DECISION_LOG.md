@@ -11513,3 +11513,24 @@ This is a bounded negative finding, not proof that the material never existed. I
 Do not infer the eight wick flags from generic candle geometry, recreate the historical 280 rows from the count, or promote a reconstructed formula to approved methodology. If a primary source becomes available, first transcribe its definitions and one complete triple block exactly, then independently verify coefficients, RHSs, index order, and row counts against the generic 16-facet projection. Until then, the source/provenance task remains open.
 
 No market data, scripts, solvers, workflows, simulations, backtests, Pine code, or indicator logic were run or changed. No approved methodology changed. Overall research progress remains 80%.
+
+
+## 2027-01-02 — Governing study-case audit against the missing wick specification
+
+### Primary document located and inspected
+
+The user-provided `study case.pdf` was located in the Library and inspected across all seven rendered pages. The PDF is image-based, so text extraction returned no parsed text; the page images were inspected directly. It presents a 20-rule framework for AI-assisted trading, including: define the trading chain as data → signal → control → risk → order; turn text into fixed numerical inputs; calculate break-even after fees, spread, and slippage; separate time-based training and testing; avoid random train/test splits; compare against a simple baseline; account for volatility in sizing; keep risk controls outside the model; and test in stages before real size.
+
+These principles are relevant to the research process and the future system architecture. However, the inspected document does not define eight binary wick flags, their thresholds or mutually exclusive states, a raw-moment coordinate system, the five coefficient/RHS rows per triple, or the historical 280-row catalogue. The document therefore cannot be used to reconstruct those missing mathematical definitions.
+
+### Cross-check against the archived V1.2 code paste
+
+The Library also contains the archived `Pasted text.txt` V1.2 Pine source. Exact text searches for `wick`, `upperWick`, `lowerWick`, and related wick-length expressions returned no matches. This source records the earlier indicator implementation and its fixed constants, but it is not evidence for the missing eight-flag specification or moment catalogue. The absence of those terms in this one archived code paste does not establish that no separate wick research artifact ever existed.
+
+### Consequence for the source-recovery task
+
+The governing PDF is now confirmed as an available primary project source, but its scope is methodological rather than a detailed wick/moment specification. The earlier repository-history audit and this document audit agree: the eight wick flags and historical 280-row coefficient block remain unverified. Do not substitute generic candle-wick definitions or reverse-engineer the catalogue from its row count.
+
+The next valid evidence would be a separate source that explicitly defines the eight flags and/or supplies a complete historical triple block with all coefficient vectors, right-hand sides, coordinate order, and indexing convention. If that source cannot be recovered, the missing definitions must remain an explicit research gap until the user approves a separately labelled, non-PDF proposal.
+
+No market data, scripts, solvers, workflows, simulations, backtests, Pine code, or indicator logic were run or changed. No approved methodology changed. Overall research progress remains 80%.
