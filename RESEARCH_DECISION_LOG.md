@@ -11461,3 +11461,32 @@ Each of the 21 triangle inequalities has multiplier exactly 1. This is an explic
 The coefficient-six-and-one redundancy question is therefore **resolved conditionally and mathematically**: the family is redundant whenever the complete standard triangle family is included in the base system. This does not by itself establish that the historical catalogue actually included every required triangle inequality under the same disagreement-variable convention, nor does it reconstruct historical row order, duplicate handling, or the full 15,469-row matrix. The historical catalogue provenance and original eight wick-flag definitions/lookbacks remain unresolved. The result also does not resolve the historical 280-row projected three-variable block.
 
 No market data, scripts, solvers, workflows, simulations, backtests, Pine code, or indicator logic were run or changed. No previously approved methodology or decision was changed. Overall research progress remains 80%; this mathematical subtask is closed, but the unresolved historical-source and data-validation work remains outstanding.
+
+
+## 2027-01-01 — Structural reconciliation boundary for the historical 280-row triple block
+
+### Rechecked source inventory
+
+The current research-branch recursive Git tree was re-inspected after fetching the latest master README and decision log. The visible tree contains the two consolidated documents, the analytical specification, other research protocols and notes, market-data files, and research scripts/workflows. It contains no separately identifiable source file for the original eight-flag moment catalogue, no triple-projection row generator, and no coefficient/RHS export for the historical five-row-per-triple block. This is a bounded inventory of the current branch tree, not proof that such material never existed in other commits, deleted blobs, local files, attachments, or external records.
+
+### Generic three-flag facet accounting
+
+Under the documented raw-moment coordinates \((p_i,p_j,p_k,p_{ij},p_{ik},p_{jk})\), the exact three-binary-variable marginal polytope has 16 facets, grouped as follows:
+
+- 3 pair-product nonnegativity facets: \(p_{ij},p_{ik},p_{jk}\ge0\);
+- 3 pairwise union upper bounds;
+- 6 pairwise nesting upper bounds;
+- 3 shared-anchor inequalities;
+- 1 all-three-empty-atom inequality.
+
+Thus 12 facets are pairwise-indexed and 4 are genuinely triple-indexed. When the pairwise family is counted globally across eight flags, each pair is counted once rather than once for every triple containing it. Under the existing convention that treats \(p_{ij}\ge0\) as coordinate-domain bounds rather than explicit catalogue rows, the explicit pairwise count is \(3\binom82=84\). The genuinely triple-indexed count is \(4\binom83=224\). If coordinate-domain nonnegativity is written explicitly, its 28 pair constraints are added once globally.
+
+### What the historical count establishes—and what it does not
+
+The historical count \(280=5\binom83\) exceeds the generic genuinely triple-indexed facet count \(224=4\binom83\) by exactly 56, or one row per unordered triple. The arithmetic is exact. It does not identify the additional row or prove that the historical five rows are all distinct facets. Possible explanations include a redundant or non-facet inequality, a repeated/alternate representation, or a different historical constraint system. These remain possibilities, not findings.
+
+The historical five-row block cannot be reconstructed from its count alone. Required evidence remains the five coefficient vectors and right-hand sides for at least one complete triple block, together with the six-coordinate order, triple-index convention, and any separately imposed pairwise bounds. Once recovered, the rows can be normalized and compared against the 16 generic facets and their global pairwise duplicates. Until then, no row is added, removed, relabelled, or classified as redundant.
+
+### Status
+
+The generic facet structure and the 56-row arithmetic discrepancy are now explicitly reconciled. The historical 280-row formula/provenance remains unresolved. The coefficient-six-and-one family remains mathematically implied by the complete standard triangle family, as established in the preceding exact certificate; this does not settle the historical catalogue's exact contents. No market data, scripts, solvers, workflows, simulations, backtests, Pine code, or indicator logic were run or changed. No approved methodology changed. Overall research progress remains 80%.
