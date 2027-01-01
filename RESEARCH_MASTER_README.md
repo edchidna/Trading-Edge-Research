@@ -18163,3 +18163,32 @@ The target coefficient-four-and-three inequality is not implied by the combined 
 The witness is a fractional first/second-moment assignment. It is not claimed to arise from a joint distribution of eight binary flags or from market data. This calculation does not test the pentagonal, clique, other hypermetric, endpoint-marginal, or full historical catalogue families; it therefore does not establish non-redundancy against the complete 15,469-row catalogue, nor does it recover the historical five-row triple block or the original wick definitions. No historical row is added, removed, or reclassified.
 
 No market data, DATA-01 files, scripts, solvers, workflows, simulations, backtests, Pine code, or indicator logic were run or changed. No approved methodology changed. Overall research progress remains 80%.
+
+
+## 2027-01-02 — Pentagonal-cycle and coefficient-five-and-two checks on the separation witness
+
+### Pentagonal cycle-family reconstruction and exact witness test
+
+Continue with the same eight-flag fractional first/second-moment witness recorded above, and define disagreement coordinates \(d_{ij}=p_i+p_j-2p_{ij}\). For this check, use the standard five-cycle (pentagonal) inequalities in the cut/disagreement convention. For a five-vertex set and an undirected Hamiltonian cycle with edge set \(C\), each odd-cardinality subset \(F\subseteq C\) gives
+\[
+\sum_{e\in F}d_e-\sum_{e\in C\setminus F}d_e\le |F|-1.
+\]
+There are \(\binom85=56\) five-vertex sets, 12 distinct undirected Hamiltonian cycles per set, and 16 odd subsets of the five cycle edges, giving \(56\cdot12\cdot16=10,752\) inequalities under this convention.
+
+An exact rational-arithmetic evaluation of all 10,752 rows found **zero violations**. The minimum slack (right-hand side minus left-hand side) is \(2/3\), and the maximum is \(17/7\). Thus the witness also satisfies this explicitly reconstructed standard pentagonal-cycle family, with a strictly positive minimum slack. This calculation does not establish that the historical catalogue used this exact cycle orientation, row normalization, or indexing convention; the count and formula are a convention-specific reconstruction, not recovered historical source material.
+
+### Eight-flag coefficient-five-and-two hypermetric family
+
+Also evaluate the standard hypermetric inequality
+\[
+\sum_{i<j}b_ib_jd_{ij}\le0
+\]
+for every ordered placement of coefficients \((5,2)\) on two distinct flags and coefficient \(-1\) on the remaining six flags. The coefficient sum is one, so this is a valid binary-disagreement hypermetric family. There are \(8\cdot7=56\) placements.
+
+Exact rational arithmetic found **zero violations** across all 56 placements. The smallest slack \((-Q)\) is \(4/21\), and the largest is \(253/21\). This is a direct witness check, not a redundancy certificate: it does not show that these rows are implied by the previously checked base families, nor does it establish their historical catalogue provenance.
+
+### Updated separation boundary
+
+The same fractional witness now satisfies the checked pairwise Fréchet, standard triangle, four-point metric, pentagonal-cycle, and eight-flag coefficient-five-and-two families, while violating the designated coefficient-four-and-three target row by \(6/7\). It therefore separates that target from the **combined set of these specifically stated and tested families**. It still does not establish feasibility against every clique, endpoint-marginal, other hypermetric, or historical catalogue constraint, and it is not claimed to be a jointly realizable distribution of eight binary flags or a market observation. The complete-catalogue redundancy question remains open.
+
+No market data, DATA-01 files, scripts, solvers, workflows, simulations, backtests, Pine code, or indicator logic were run or changed. No approved methodology changed. Overall research progress remains 80%.
