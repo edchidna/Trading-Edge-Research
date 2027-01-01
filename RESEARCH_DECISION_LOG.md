@@ -11131,3 +11131,43 @@ The preceding four-point redundancy proof uses the three distinct triangle side-
 Record the standard disagreement-triangle family as necessary beyond pairwise Fréchet constraints, with a conditional duplicate factor of two in the ordered 336-instance count. Do not claim the historical 336-row encoding or duplicate policy is recovered. The 210 four-point family remains conditionally implied by the complete standard triangle family. The historical 280 projected-three-variable rows and original eight wick-flag definitions remain unresolved.
 
 No approved forecast methodology or implementation decision changes. No market data, scripts, workflows, simulations, backtests, Pine code, or indicator logic were run or changed. Progress remains 80%.
+
+
+## 2027-01-01 — Exact relation between disagreement triangles and three-variable projection facets
+
+### Raw-moment identity
+
+For three distinct binary flags \(A_i,A_j,A_k\), write \(p_r=\mathbb E[A_r]\) and \(p_{rs}=\mathbb E[A_rA_s]\). The triangle slack for the side \(d_{jk}\) is
+
+\[
+\begin{aligned}
+d_{ji}+d_{ik}-d_{jk}
+&=(p_j+p_i-2p_{ij})+(p_i+p_k-2p_{ik})\\
+&\quad -(p_j+p_k-2p_{jk})\\
+&=2(p_i-p_{ij}-p_{ik}+p_{jk}).
+\end{aligned}
+\]
+
+Thus \(d_{jk}\le d_{ji}+d_{ik}\) is exactly the shared-anchor moment inequality
+
+\[
+p_{ij}+p_{ik}-p_i\le p_{jk}.
+\]
+
+There is one such inequality for each choice of anchor \(i\) in the unordered triple. Reversing the two endpoints of the left-hand-side distance does not create another inequality.
+
+### Relation to the full three-variable projection
+
+The previously derived three-variable pair-moment projection has 16 facet inequalities: 3 pair-product lower bounds, 3 pairwise union upper bounds, 6 nesting bounds, 3 shared-anchor bounds, and 1 empty-atom bound. The three distinct standard disagreement triangles are exactly the 3 shared-anchor bounds in that list. They are therefore genuine members of the projected family, but they are not the whole family: the other 13 facets are not supplied by the three triangle inequalities.
+
+This classification prevents two opposite errors. First, the triangle rows are not merely duplicates of the pairwise Fréchet constraints: the exact counterexample in the preceding section already shows that pairwise constraints do not imply them. Second, satisfying the triangle rows alone must not be treated as proof that all three-variable pair moments have a common joint distribution; the remaining projected facets still matter.
+
+### Exact bound-compatibility interpretation
+
+If \(t=\mathbb E[A_iA_jA_k]\), nonnegativity of the atom \((A_i,A_j,A_k)=(1,0,0)\) gives the lower bound \(t\ge p_{ij}+p_{ik}-p_i\). Nonnegativity of the atom \((0,1,1)\) gives the upper bound \(t\le p_{jk}\). The shared-anchor inequality is precisely the condition that this particular lower bound does not exceed this particular upper bound. The other projected facets enforce the other lower/upper-bound comparisons and pairwise conditions.
+
+### Scope and decision
+
+Record the exact correspondence: under the standard binary disagreement definition, the three distinct triangle inequalities on each triple equal the three shared-anchor facets of the 16-facet three-variable projection. Do not infer that triangles alone characterize the full three-variable projection, or that the historical 280-row family uses this exact 16-facet construction. The historical row vectors and original eight wick-flag definitions remain unresolved. No approved forecast methodology or implementation decision changes.
+
+No market data, scripts, workflows, simulations, backtests, Pine code, or indicator logic were run or changed. Progress remains 80%.
