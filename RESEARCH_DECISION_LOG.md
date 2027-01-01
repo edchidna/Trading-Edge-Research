@@ -11171,3 +11171,33 @@ If \(t=\mathbb E[A_iA_jA_k]\), nonnegativity of the atom \((A_i,A_j,A_k)=(1,0,0)
 Record the exact correspondence: under the standard binary disagreement definition, the three distinct triangle inequalities on each triple equal the three shared-anchor facets of the 16-facet three-variable projection. Do not infer that triangles alone characterize the full three-variable projection, or that the historical 280-row family uses this exact 16-facet construction. The historical row vectors and original eight wick-flag definitions remain unresolved. No approved forecast methodology or implementation decision changes.
 
 No market data, scripts, workflows, simulations, backtests, Pine code, or indicator logic were run or changed. Progress remains 80%.
+
+
+## 2027-01-01 — Quantitative boundary between the triangle, projection, and historical 280-row families
+
+### Per-triple count reconciliation
+
+The exact three-flag raw-moment projection has 16 facets. Under the explicitly conditional convention that the 84-row pairwise family supplies two nesting bounds and one union bound per pair, with \(p_{ij}\ge0\) treated as a coordinate-domain condition, the projection leaves four additional facets per unordered triple: three shared-anchor/opposite-pair bounds and one empty-atom bound. Across eight flags this gives \(4\binom83=224\) additional projection facets.
+
+The standard disagreement triangle family contributes exactly the three shared-anchor bounds per triple. Its distinct-inequality count is therefore \(3\binom83=168\), while its ordered-instance count is \(6\binom83=336\) because endpoint reversal repeats each side-bounded inequality. This is an exact identity for the standard disagreement definition, not a recovered statement about the historical row encoding.
+
+The historical catalogue separately records \(5\binom83=280\) projected three-variable rows. Thus the historical count exceeds the four-additional-facet reconstruction by 56 rows (one per triple), and exceeds the distinct shared-anchor count by 112 rows (two per triple). These differences are arithmetic comparisons, not evidence that the families are disjoint: the standard triangle constraints coincide with the three shared-anchor facets and may overlap any historically named projected family.
+
+### What the counts do and do not identify
+
+The historical description “ordered shared-anchor triple lower bounds and three-variable upper bounds” is compatible with several possible row organizations. The count five alone does not establish a split between those labels, the formulas, whether some rows are written in disagreement rather than raw-moment coordinates, or whether the historical family includes conditions outside the isolated three-variable projection. In particular:
+
+- Do not identify the 280 rows with the 168 distinct triangle/shared-anchor inequalities; the counts differ.
+- Do not identify the 280 rows with the 224 additional facets under the conditional pairwise convention; the counts differ by 56.
+- Do not infer that the extra 56 are empty-atom rows, duplicates, or cross-triple constraints. No row-level evidence supports any of those assignments.
+- Do not add 168, 224 and 280 as if they were disjoint families. Their possible overlap is exactly what the missing coefficient rows must resolve.
+
+### Next evidence required
+
+A decisive reconstruction requires at least one complete historical triple block: the five coefficient vectors and right-hand sides, the six-coordinate ordering (or alternative variables), ordered-index convention, and the rule for mapping each row to a triple. With that sample, compare exact rational rows against the 16 generic projection facets and the standard triangle forms, then test whether the same pattern is used for all 56 triples. A family count or qualitative label is not a substitute for this evidence.
+
+### Scope and decision
+
+Keep the historical 280-row count unchanged and its formula unresolved. Retain the exact generic 16-facet projection and the exact triangle/shared-anchor correspondence as separate mathematical results, with the pairwise-row convention explicitly conditional. No catalogue row is added, removed, or reclassified as historical. No approved methodology or implementation decision changes.
+
+No market data, scripts, workflows, simulations, backtests, Pine code, or indicator logic were run or changed. Progress remains 80%.
