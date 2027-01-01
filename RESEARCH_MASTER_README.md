@@ -17999,3 +17999,22 @@ The witness is a fractional first/second-moment assignment, not a claimed joint 
 ### Decision and limits
 
 Record the exact row formula and the unique target-placement identification as a mathematical reconstruction supported by exact rational evaluation. Keep the full 15,469-row matrix, historical variable order and provenance, original eight wick-flag definitions/lookbacks, and coefficient-six-and-one redundancy question unresolved. No market data, scripts, solvers, workflows, simulations, backtests, Pine code, or indicator logic were run or changed. No approved methodology changed. Progress remains 80%.
+
+
+## 2027-01-01 — Binary-vertex proof for the odd-sum hypermetric rows
+
+### Pointwise validity proof
+
+The validity of the coefficient-six-and-one and coefficient-four-and-three inequalities can be established directly on every binary vertex, without relying on a numerical solver. Let \(x_i\in\{0,1\}\), let \(b_i\) be integer coefficients, let \(B=\sum_i b_i=1\), and define \(S=\sum_i b_i x_i\). Since the coefficients and binary coordinates are integers, \(S\in\mathbb Z\). The disagreement sum can be regrouped into the pairs crossing the cut \(\{i:x_i=1\}\):
+\[
+\sum_{i<j}b_i b_j|x_i-x_j|=S(B-S)=S(1-S).
+\]
+For every integer \(S\), \(S(1-S)\le0\): it is zero for \(S=0,1\), negative for \(S\le-1\) or \(S\ge2\). Therefore each stated row is valid for every binary assignment. Taking expectations proves validity for every genuinely jointly realizable binary distribution and its first/second moments.
+
+### What this proof does and does not establish
+
+This closes the validity proof for the two specified coefficient vectors, including all their index placements. It does **not** establish that either family is redundant relative to the other historical catalogue rows: validity on binary vertices is a property of the inequality itself, whereas redundancy requires proving that the inequality follows from the particular base system. It also does not establish that a fractional first/second-moment witness is jointly realizable. The coefficient-six-and-one redundancy question, the historical 280-row projected family, the complete historical matrix and variable ordering, and the original wick-flag definitions remain unresolved.
+
+A targeted GitHub commit-message search for “coefficient-six-and-one”, “coefficient-four-and-three”, “wick flags”, “15,469”, and “hypermetric” returned no matching commits. This is only a bounded search of commit messages; it is not evidence that the source never existed in repository history or elsewhere.
+
+No market data, scripts, solvers, workflows, simulations, backtests, Pine code, or indicator logic were run or changed. No approved methodology changed. Progress remains 80%.
