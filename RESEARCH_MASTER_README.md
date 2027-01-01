@@ -18078,3 +18078,26 @@ The historical five-row block cannot be reconstructed from its count alone. Requ
 ### Status
 
 The generic facet structure and the 56-row arithmetic discrepancy are now explicitly reconciled. The historical 280-row formula/provenance remains unresolved. The coefficient-six-and-one family remains mathematically implied by the complete standard triangle family, as established in the preceding exact certificate; this does not settle the historical catalogue's exact contents. No market data, scripts, solvers, workflows, simulations, backtests, Pine code, or indicator logic were run or changed. No approved methodology changed. Overall research progress remains 80%.
+
+
+## 2027-01-02 — Reachable commit-history audit of the missing wick and triple-row source
+
+### Historical scope checked
+
+The GitHub commit listing for `research/master-notes-and-decision-log` was paginated through its final page: 1,155 reachable commits across 12 pages, spanning the repository's initial commit on 2026-12-21 through the current 2027-01-01 head. This extends the earlier current-tree and selected-file audit into the repository's reachable commit history.
+
+The initial commit (`a0d166385ab28161fed2b8aef97ba9889e650e58`) contains only `README.md`. The next upload commit (`1fd0fe50bfd081bcac6bf2cc14fcac747ad27c6e`) adds the four Binance 4H CSV datasets and README; its tree contains no indicator source, wick-flag definition, or moment-constraint catalogue. The later consolidated research tree contains research protocols, notes, scripts, workflows, datasets, and the two consolidated documents, but no separately named original wick-flag specification or triple-row coefficient export.
+
+The reachable history also contains explicit source-gap audits, including the 2026-12-30 commits titled `Record wick flag definition gap and conditional dependence bound`, `Record wick flag specification repository audit`, and `Record study-case and legacy-source wick audit`, as well as the 2026-12-31 source-recovery and commit-history audit commits. Their existence corroborates that the missing formula was previously recognized as a provenance gap; it does not itself supply the absent formula.
+
+### Finding and limitation
+
+No original eight-flag wick-definition source or complete five-row-per-triple coefficient block has been identified in the repository's reachable history reviewed here. The repository's earliest commits establish that the original repository began with a README and then market-data CSVs, rather than a hidden indicator implementation. The later history records repeated audits and derived mathematical work, but the historical 280-row block remains without its coefficient vectors, right-hand sides, and coordinate/index convention.
+
+This is a bounded negative finding, not proof that the material never existed. It does not inspect uncommitted local files, deleted Git objects no longer reachable from the branch, user-held attachments, external repositories, or private records. Nor does enumerating commit metadata alone prove that every historical file version has been exhaustively content-searched. The earlier identified source requirements therefore remain unchanged: recover a primary source or one complete historical triple block before attempting a row-by-row reconstruction.
+
+### Next research boundary
+
+Do not infer the eight wick flags from generic candle geometry, recreate the historical 280 rows from the count, or promote a reconstructed formula to approved methodology. If a primary source becomes available, first transcribe its definitions and one complete triple block exactly, then independently verify coefficients, RHSs, index order, and row counts against the generic 16-facet projection. Until then, the source/provenance task remains open.
+
+No market data, scripts, solvers, workflows, simulations, backtests, Pine code, or indicator logic were run or changed. No approved methodology changed. Overall research progress remains 80%.
