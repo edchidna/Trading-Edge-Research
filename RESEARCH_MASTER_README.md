@@ -17908,3 +17908,49 @@ The local count \(12\binom{8}{3}\) is not a valid global pairwise-row count: it 
 This 308-row count describes the generic pairwise-plus-triple feasibility constraints under the stated raw-moment convention. It is not a reconstruction of the historical 280-row projected family, nor a claim that the historical catalogue included all 224 generic triple-level facets. The five-row-per-triple historical block remains unrecovered. The difference between the historical 280 and the generic 224 triple-level rows remains an unresolved arithmetic discrepancy, not a basis for selecting or deleting rows.
 
 No prior approved decision is changed. No market data, scripts, workflows, simulations, backtests, Pine code, or indicator logic were run or changed. Progress remains 80%.
+
+
+## 2027-01-01 — Exact raw-moment specialization of the coefficient-six-and-one hypermetric family
+
+### Exact specialization
+
+For an integer vector \(b\) with odd coordinate sum \(B=\sum_i b_i\), the cut-metric (binary disagreement) hypermetric inequality is
+\[
+\sum_{i<j}b_i b_j d_{ij}\le0,
+\qquad d_{ij}=p_i+p_j-2p_{ij}.
+\]
+For the unresolved eight-flag family \(b=(6,1,-1,-1,-1,-1,-1,-1)\), the coordinate sum is \(B=1\), so the hypermetric parity condition is met. Expanding the general row gives the exact raw-moment form
+\[
+-30p_a-2\sum_{r\in R}p_r
+-12p_{ac}
++12\sum_{r\in R}p_{ar}
++2\sum_{r\in R}p_{cr}
+-2\sum_{\{r,s\}\subset R}p_{rs}\le0,
+\]
+where \(a\) is the index assigned coefficient 6, \(c\) is the distinct index assigned coefficient 1, and \(R\) is the remaining six indices. The coefficient of \(p_c\) is zero. The raw-moment coefficients follow from the identity
+\[
+\sum_{i<j}b_i b_j(p_i+p_j-2p_{ij})
+=\sum_i b_i(B-b_i)p_i-2\sum_{i<j}b_i b_jp_{ij}.
+\]
+
+The 56 placements are exactly \(8\times7\): choose the location \(a\) for coefficient 6, then one of the seven remaining locations \(c\) for coefficient 1. The six residual locations receive -1. This establishes the mathematical row formula and placement count for the stated hypermetric family; it does not establish whether these rows are implied by the rest of the historical finite catalogue.
+
+### Exact check against the recorded rational witness
+
+Use the previously recorded witness
+\[
+p=(1/7,19/21,1/3,1/3,1/3,1/3,1/3,1/3),
+\]
+with nonzero pair moments \(p_{12}=1/21\), \(p_{1j}=1/42\) and \(p_{2j}=1/3\) for \(j=3,\ldots,8\), and all other pair moments zero. For the placement \(a=1,c=2\), substitution into the specialized row gives:
+
+- linear terms: \(-30(1/7)-2(6/3)=-58/7\);
+- pair terms: \(-12(1/21)+12(6/42)+2(6/3)-2(0)=36/7\);
+- total: \(-22/7\).
+
+This reproduces the previously recorded maximum value for the 56 placements. The earlier exact enumeration states that all 56 placements satisfy the inequality for this witness; the calculation above independently verifies the reported maximizing placement's value, not all 56 evaluations anew.
+
+### Status and boundary
+
+The coefficient-six-and-one family is now specified as an exact 56-row mathematical family in raw-moment coordinates. Its redundancy/implication status remains **unresolved**: the witness is feasible for this family and therefore does not separate it, while the prior numerical LP optimum is not an exact dual certificate. A proof of redundancy still requires an exact dual certificate against a fully specified and independently verified base constraint matrix; a proof of non-redundancy requires a valid exact rational separating witness.
+
+The original eight wick-flag definitions/lookbacks, exact historical row ordering, full 15,469-row matrix, and cross-family duplicate policy remain unrecovered. No generator, solver, empirical data, workflow, Pine code, or indicator logic was run or changed. No approved methodology changed. Progress remains 80%.
