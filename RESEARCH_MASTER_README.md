@@ -18018,3 +18018,34 @@ This closes the validity proof for the two specified coefficient vectors, includ
 A targeted GitHub commit-message search for “coefficient-six-and-one”, “coefficient-four-and-three”, “wick flags”, “15,469”, and “hypermetric” returned no matching commits. This is only a bounded search of commit messages; it is not evidence that the source never existed in repository history or elsewhere.
 
 No market data, scripts, solvers, workflows, simulations, backtests, Pine code, or indicator logic were run or changed. No approved methodology changed. Progress remains 80%.
+
+
+## 2027-01-01 — Exact triangle-slack certificate for coefficient-six-and-one redundancy
+
+### Result
+
+The eight-flag coefficient-six-and-one hypermetric family is implied by the complete standard triangle-inequality family. This resolves its mathematical redundancy status under the explicit base-system assumption that all standard disagreement triangles are present.
+
+Let \(a\) carry coefficient 6, let \(c\) carry coefficient 1, and let \(R\) be the remaining six indices. The hypermetric expression is
+\[
+Q=6d_{ac}-6\sum_{r\in R}d_{ar}-\sum_{r\in R}d_{cr}+\sum_{\{r,s\}\subset R}d_{rs}.
+\]
+For each unordered pair \(\{r,s\}\subset R\), define the standard triangle slack
+\[
+T_{rs}=d_{ar}+d_{as}-d_{rs}\ge0.
+\]
+There are \(\binom62=15\) such slacks. For each \(r\in R\), define
+\[
+U_r=d_{ar}+d_{cr}-d_{ac}\ge0,
+\]
+which gives six more standard triangle slacks. Summing and collecting terms yields the exact identity
+\[
+\boxed{Q=-\sum_{\{r,s\}\subset R}T_{rs}-\sum_{r\in R}U_r\le0.}
+\]
+Each of the 21 triangle inequalities has multiplier exactly 1. This is an explicit nonnegative linear-combination certificate (with the sign written as the negative sum of nonnegative slacks), not a numerical LP result or a witness-based inference. It holds for every placement \((a,c)\), so all 56 coefficient-six-and-one placements are implied by the complete standard triangle family.
+
+### Scope and catalogue implications
+
+The coefficient-six-and-one redundancy question is therefore **resolved conditionally and mathematically**: the family is redundant whenever the complete standard triangle family is included in the base system. This does not by itself establish that the historical catalogue actually included every required triangle inequality under the same disagreement-variable convention, nor does it reconstruct historical row order, duplicate handling, or the full 15,469-row matrix. The historical catalogue provenance and original eight wick-flag definitions/lookbacks remain unresolved. The result also does not resolve the historical 280-row projected three-variable block.
+
+No market data, scripts, solvers, workflows, simulations, backtests, Pine code, or indicator logic were run or changed. No previously approved methodology or decision was changed. Overall research progress remains 80%; this mathematical subtask is closed, but the unresolved historical-source and data-validation work remains outstanding.
