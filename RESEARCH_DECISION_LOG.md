@@ -11057,7 +11057,7 @@ Its exact slack is the average of four directed triangle slacks:
 \end{aligned}
 \]
 
-Every term in brackets is one of the ordinary triangle inequalities on a three-index subset. Therefore, if the 336 ordered-triangle rows comprise all six directed triangle inequalities for each unordered triple, each of the three four-point partition rows on every four-index set is an exact nonnegative linear combination of those triangle rows. The four-point family then adds no independent inequality: all 210 rows are redundant relative to that complete triangle family. The result also holds for disagreement counts over a common observation set.
+Every term in brackets is one of the ordinary triangle inequalities on a three-index subset. Therefore, if the 336 ordered-triangle rows use the standard formula for every ordered triple of distinct indices, the six index orderings on each unordered triple cover its three distinct side-bounded triangle inequalities (with each inequality repeated under endpoint reversal), and each of the three four-point partition rows on every four-index set is an exact nonnegative linear combination of those triangle rows. The four-point family then adds no independent inequality: all 210 rows are redundant relative to that complete triangle family. The result also holds for disagreement counts over a common observation set.
 
 ### Count and historical-convention boundary
 
