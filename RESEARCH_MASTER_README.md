@@ -18253,3 +18253,52 @@ The target coefficient-four-and-three row remains violated by \(6/7\), while the
 The conclusion remains a finite-family separation certificate only. The witness is a fractional moment assignment, not a demonstrated joint distribution; other baseline, endpoint-marginal, or historical rows not explicitly reconstructed and tested remain outside the claim. The original wick-flag definitions and historical catalogue provenance remain unresolved.
 
 No market data, DATA-01 files, scripts, solvers, workflows, simulations, backtests, Pine code, or indicator logic were run or changed. No approved methodology changed. Overall research progress remains 80%.
+
+
+## 2027-01-02 — Reconciliation of the 15,372-check and 15,469-row endpoint catalogues
+
+### Exact count reconstruction
+
+The earlier coefficient-four-and-three record cites a 15,469-row finite catalogue with this family decomposition:
+
+- 84 pairwise Fréchet rows;
+- 336 ordered disagreement-triangle rows;
+- 280 projected three-variable rows;
+- 210 four-point metric rows;
+- 10,752 five-cycle pentagonal rows;
+- 560 five-flag all-unit hypermetric placements;
+- 280 seven-flag all-unit placements;
+- 1,680 six-flag coefficient-two placements;
+- 840 six-flag coefficient-three-and-two placements;
+- 336 seven-flag coefficient-four-and-two placements;
+- 56 eight-flag coefficient-five-and-two placements; and
+- 55 non-target eight-flag coefficient-four-and-three placements.
+
+These sum exactly to 15,469.
+
+A separate earlier witness record calls its checked endpoint-marginal catalogue 15,372 rows. Its explicitly listed decomposition is:
+
+- 84 pairwise Fréchet and pair-product nesting rows;
+- 336 ordered shared-anchor triple rows;
+- 840 four-distinct disjoint-pair rows;
+- 10,752 five-cycle pentagonal rows;
+- 560 five-flag three-positive/two-negative placements;
+- 280 seven-flag four-positive/three-negative placements;
+- 1,680 six-flag coefficient-two placements; and
+- 840 six-flag coefficient-three-and-two placements.
+
+These also sum exactly to 15,372.
+
+### Why the totals are not interchangeable
+
+The two totals are not two versions of the same catalogue differing by a small omitted block. Their listed family compositions differ in both directions. The 15,372 list contains the 840 four-distinct disjoint-pair family, which is not in the stated 15,469 decomposition. The 15,469 list instead contains the 280 projected-three-variable and 210 four-point families, plus the 336 coefficient-four-and-two, 56 coefficient-five-and-two, and 55 non-target coefficient-four-and-three rows, which are not in the stated 15,372 decomposition. The 336 triple rows are also described differently: “ordered shared-anchor” in the 15,372 record versus “ordered disagreement triangles” in the 15,469 record. Their equivalence is conditional on the standard disagreement formula, not established by the labels alone.
+
+The net arithmetic difference is only 97 (15,469−15,372), but this is not a 97-row missing-family explanation: the family substitutions above include large offsets. In particular, do not say that the 15,372 witness automatically passes the 15,469 catalogue, or vice versa. A row-level map is required to identify overlaps, equivalent inequalities, and genuinely different constraints.
+
+### Consequence for existing witness claims
+
+The recorded 15,372-check witnesses support claims only against the exact family list attached to that count. The coefficient-four-and-three witness's 15,469-row claim is a separate finite-catalogue result with its own stated family list. The recent 840-row four-distinct audit verifies that family for the current coefficient-four-and-three witness, but it does not retroactively transform the 15,372 list into the 15,469 list or establish all cross-catalogue row equivalences.
+
+The next reproducible step is a family-level crosswalk with one canonical formula, index domain, orientation and raw count for each family, followed by exact row normalization and duplicate/equivalence checks. Do not infer equivalence from matching counts or names. The original eight wick-flag definitions and historical coefficient matrix remain unrecovered; no historical rows are reclassified by this reconciliation.
+
+No market data, DATA-01 files, scripts, solvers, workflows, simulations, backtests, Pine code, or indicator logic were run or changed. No approved methodology changed. Overall research progress remains 80%.
