@@ -17880,3 +17880,31 @@ Care is required in the global accounting: pairwise Fréchet rows are attached t
 Record this 16-facet classification as an exact generic mathematical result. Keep the historical five-row-per-triple formula, the original eight wick-flag definitions, coordinate ordering, and index/orientation convention unresolved until the source row block is recovered. Do not replace the historical 280 count with 224, and do not infer that the historical five rows equal any selected subset of these 16 facets.
 
 No market data, scripts, workflows, simulations, backtests, Pine code, or indicator logic were run or changed. No approved methodology changed. Progress remains 80%.
+
+
+## 2027-01-01 — Global de-duplication of pairwise facets across triple projections
+
+### Why local facet counts cannot be summed naively
+
+The preceding 16-facet classification is local to one chosen triple \(\{i,j,k\}\). It contains 12 inequalities that are pairwise constraints (three pair-product nonnegativity bounds, three pairwise union bounds, and six nesting bounds), plus four genuinely triple-indexed constraints (three shared-anchor bounds and one all-three-empty-atom bound).
+
+When the eight-flag system is assembled, the same pairwise inequality appears in every triple containing that pair. It must be counted once globally, not once per containing triple. There are \(\binom{8}{2}=28\) unordered pairs. Under the catalogue convention where pair-product nonnegativity is a coordinate-domain bound rather than an explicit catalogue row, each pair contributes three explicit pairwise rows: two nesting bounds and one union bound. This gives \(3\binom{8}{2}=84\) globally distinct pairwise rows. The 28 constraints \(p_{ij}\ge0\) are coordinate-domain bounds and are not an additional 84-row family.
+
+The genuinely triple-indexed contribution is four per unordered triple, hence \(4\binom{8}{3}=224\) distinct rows: 168 shared-anchor inequalities and 56 all-three-empty-atom inequalities. These are not duplicated across different triples because each row refers to its specific triple.
+
+Therefore, under this convention, the explicit globally distinct rows represented by the generic pairwise-plus-triple projection are:
+
+| Global family | Distinct rows |
+|---|---:|
+| Pairwise Fréchet rows excluding coordinate-domain \(p_{ij}\ge0\) | \(3\binom{8}{2}=84\) |
+| Shared-anchor triple rows | \(3\binom{8}{3}=168\) |
+| All-three-empty-atom triple rows | \(\binom{8}{3}=56\) |
+| **Total explicit rows** | **308** |
+
+The local count \(12\binom{8}{3}\) is not a valid global pairwise-row count: it repeats pairwise facets across the six triples containing each pair. The correct global count is 84 for the explicit pairwise family under the stated convention. If coordinate-domain nonnegativity is instead written as explicit inequalities, add 28 once, not 168 or 336.
+
+### Reconciliation limit
+
+This 308-row count describes the generic pairwise-plus-triple feasibility constraints under the stated raw-moment convention. It is not a reconstruction of the historical 280-row projected family, nor a claim that the historical catalogue included all 224 generic triple-level facets. The five-row-per-triple historical block remains unrecovered. The difference between the historical 280 and the generic 224 triple-level rows remains an unresolved arithmetic discrepancy, not a basis for selecting or deleting rows.
+
+No prior approved decision is changed. No market data, scripts, workflows, simulations, backtests, Pine code, or indicator logic were run or changed. Progress remains 80%.
