@@ -18122,3 +18122,20 @@ The governing PDF is now confirmed as an available primary project source, but i
 The next valid evidence would be a separate source that explicitly defines the eight flags and/or supplies a complete historical triple block with all coefficient vectors, right-hand sides, coordinate order, and indexing convention. If that source cannot be recovered, the missing definitions must remain an explicit research gap until the user approves a separately labelled, non-PDF proposal.
 
 No market data, scripts, solvers, workflows, simulations, backtests, Pine code, or indicator logic were run or changed. No approved methodology changed. Overall research progress remains 80%.
+
+
+## 2027-01-02 — Library-source cross-check for the missing wick and moment specification
+
+### Additional user-held source check
+
+A targeted Library search was run for the eight wick flags, raw-moment/triple-projection terminology, coefficient/RHS rows, and the archived Pine source. The search surfaced the archived 2026-12-21 V1.2 Pine paste (Pasted text.txt) and the already-audited study case.pdf; it did not surface a separate wick-flag specification, moment-catalogue export, or five-row triple-block document. The Library's visible /trading indicator folder listing currently contains no files. The V1.2 paste is an implementation snapshot, not the missing research specification; its previously recorded exact wick-term search remains negative.
+
+### Provenance conclusion
+
+This adds a user-held Library cross-check to the bounded repository and governing-PDF audits. It narrows the currently accessible source set but does not prove that no source exists in another Library location, prior conversation attachment, local device, external repository, or unindexed record. No eight-flag definitions, thresholds, mutual-exclusivity rules, moment coordinates, or historical triple-row coefficients can be responsibly inferred from the available files. The source-recovery task therefore remains open and the existing no-reconstruction boundary remains in force.
+
+### Next valid step
+
+The required evidence is unchanged: a separate primary document defining the eight flags and/or one complete historical triple block with coefficient vectors, right-hand sides, coordinate ordering, and index convention. If the user supplies it, transcribe before deriving or normalizing anything. Otherwise, a new definition would have to be presented explicitly as a non-PDF proposal and receive approval before use.
+
+No market data, scripts, solvers, workflows, simulations, backtests, Pine code, or indicator logic were run or changed. No approved methodology changed. Overall research progress remains 80%.
