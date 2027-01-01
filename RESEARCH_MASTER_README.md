@@ -17954,3 +17954,48 @@ This reproduces the previously recorded maximum value for the 56 placements. The
 The coefficient-six-and-one family is now specified as an exact 56-row mathematical family in raw-moment coordinates. Its redundancy/implication status remains **unresolved**: the witness is feasible for this family and therefore does not separate it, while the prior numerical LP optimum is not an exact dual certificate. A proof of redundancy still requires an exact dual certificate against a fully specified and independently verified base constraint matrix; a proof of non-redundancy requires a valid exact rational separating witness.
 
 The original eight wick-flag definitions/lookbacks, exact historical row ordering, full 15,469-row matrix, and cross-family duplicate policy remain unrecovered. No generator, solver, empirical data, workflow, Pine code, or indicator logic was run or changed. No approved methodology changed. Progress remains 80%.
+
+
+## 2027-01-01 — Exact identification of the excluded coefficient-four-and-three target placement
+
+### Exact row specialization
+
+For the eight-flag hypermetric vector with coefficient 4 at index \(a\), coefficient 3 at index \(c\), and coefficient -1 at the six indices in \(R=\{1,\ldots,8\}\setminus\{a,c\}\), the coefficient sum is 1. Its valid disagreement inequality is
+\[
+\sum_{i<j}b_i b_jd_{ij}\le0,
+\qquad d_{ij}=p_i+p_j-2p_{ij}.
+\]
+Expanding into first- and second-order moments gives
+\[
+-12p_a-6p_c-2\sum_{r\in R}p_r
+-24p_{ac}+8\sum_{r\in R}p_{ar}
++6\sum_{r\in R}p_{cr}
+-2\sum_{\{r,s\}\subset R}p_{rs}\le0.
+\]
+The coefficient of \(p_c\) in the general linear expansion is -6; all pair terms have the displayed signs. There are \(8\times7=56\) placements.
+
+### Exact rational witness identifies one unique violating placement
+
+Use the previously recorded rational moment assignment:
+\[
+p=(1/7,19/21,1/3,1/3,1/3,1/3,1/3,1/3),
+\]
+with nonzero pair moments \(p_{12}=1/21\), \(p_{1j}=1/42\), and \(p_{2j}=1/3\) for \(j=3,\ldots,8\); all other pair moments are zero.
+
+Direct evaluation of \(\sum_{i<j}b_ib_jd_{ij}\) and independent evaluation of the expanded raw-moment expression agree exactly for all 56 placements. Results:
+
+- Placement \((a,c)=(1,2)\): exact left-hand side \(6/7>0\), so this row is violated.
+- The other 55 placements: zero violations; their maximum left-hand side is exactly 0 and their minimum is \(-76/7\).
+- Exactly one of those 55 non-target placements is tight at zero: \((a,c)=(2,1)\).
+
+For the candidate target placement \((1,2)\), the linear terms sum to \(-78/7\), and the pair-product terms sum to \(84/7\), giving \(6/7\) exactly.
+
+### Interpretation of the historical 55-row count
+
+The catalogue's phrase/count “55 non-target eight-flag coefficient-four-and-three placements” is now mathematically consistent with excluding the single placement \((a,c)=(1,2)\): the existing witness violates exactly that placement and satisfies every other placement. This is strong exact corroboration that \((4\text{ on flag }1,3\text{ on flag }2)\) is the intended target and the remaining 55 are the non-target rows. However, absent the original catalogue's explicit target-index declaration, record this as a witness-supported identification rather than proof of historical source provenance.
+
+The witness is a fractional first/second-moment assignment, not a claimed joint distribution or market sample. The existing documented checks against the other named endpoint-marginal families remain subject to their stated scope; this new calculation independently verifies all 56 coefficient-four-and-three placements only. It does not prove integer realizability or a complete integer-hull characterization.
+
+### Decision and limits
+
+Record the exact row formula and the unique target-placement identification as a mathematical reconstruction supported by exact rational evaluation. Keep the full 15,469-row matrix, historical variable order and provenance, original eight wick-flag definitions/lookbacks, and coefficient-six-and-one redundancy question unresolved. No market data, scripts, solvers, workflows, simulations, backtests, Pine code, or indicator logic were run or changed. No approved methodology changed. Progress remains 80%.
