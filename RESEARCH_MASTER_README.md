@@ -18224,3 +18224,32 @@ This closes the direct witness-evaluation task for every named hypermetric coeff
 This is a witness-satisfaction audit, not a redundancy proof for the other families and not proof that the witness is a jointly realizable eight-flag distribution. It also does not validate the historical catalogue's exact row conventions or close the separate count/provenance gap. The four-distinct disjoint-pair family and any unenumerated baseline or endpoint-marginal rows remain outside this latest audit.
 
 No market data, DATA-01 files, scripts, solvers, workflows, simulations, backtests, Pine code, or indicator logic were run or changed. No approved methodology changed. Overall research progress remains 80%.
+
+
+## 2027-01-02 — Exact four-distinct disjoint-pair audit of the coefficient-four-and-three witness
+
+### Reconstructed inequality and enumeration convention
+
+Use the documented four-distinct event-containment inequality. For four distinct indices \(a,b,x,y\), the events \(P_{ax}=A_aA_x\) and \(P_{by}=A_bA_y\) are disjoint pair-products. Their intersection forces all four flags to equal one and is therefore contained in the target event \(P_{ab}=A_aA_b\). The two-event Fréchet lower bound gives
+\[
+\boxed{p_{ax}+p_{by}-1\le p_{ab}.}
+\]
+Equivalently, its nonnegative slack is \(1+p_{ab}-p_{ax}-p_{by}\).
+
+For each four-element index set, there are three partitions into two disjoint unordered pairs and four cross-pair choices for the target pair, yielding 12 inequalities per four-set and
+\[
+\binom84\cdot3\cdot4=70\cdot12=840
+\]
+distinct rows. This matches the documented count and formula convention; it is not by itself proof that every historical implementation used this exact ordering.
+
+### Exact witness result
+
+The coefficient-four-and-three rational witness was evaluated against all 840 rows using exact fractions. **Zero violations** were found. The minimum slack is \(9/14\), and the maximum slack is \(9/7\); no row is tight. Therefore the witness passes the complete four-distinct disjoint-pair family under the reconstructed convention, with a strictly positive margin.
+
+### Updated finite-family separation statement
+
+The target coefficient-four-and-three row remains violated by \(6/7\), while the witness satisfies the explicitly checked pairwise Fréchet, standard triangle, four-point metric, pentagonal-cycle, named hypermetric, and four-distinct disjoint-pair families. This closes the direct witness-evaluation gap for the named 840-row disjoint-pair family.
+
+The conclusion remains a finite-family separation certificate only. The witness is a fractional moment assignment, not a demonstrated joint distribution; other baseline, endpoint-marginal, or historical rows not explicitly reconstructed and tested remain outside the claim. The original wick-flag definitions and historical catalogue provenance remain unresolved.
+
+No market data, DATA-01 files, scripts, solvers, workflows, simulations, backtests, Pine code, or indicator logic were run or changed. No approved methodology changed. Overall research progress remains 80%.
