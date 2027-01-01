@@ -17658,3 +17658,64 @@ This distinction matters for catalogue accounting. If both families were include
 Record the standard four-point family as mathematically redundant under the complete standard disagreement-triangle family. Do not delete or rewrite the historical 210-row count, infer the historical row encoding, or claim the full catalogue is reconstructed. The 280 projected three-variable rows and original eight wick-flag definitions remain unresolved. No approved forecast methodology or implementation decision changes.
 
 No market data, scripts, workflows, simulations, backtests, Pine code, or indicator logic were run or changed. Progress remains 80%.
+
+
+## 2027-01-01 — Pairwise-bound non-implication and duplicate audit for disagreement triangles
+
+### Conditional standard-family definition
+
+This audit tests the standard binary disagreement triangle in the same moment coordinates used in the preceding conditional four-point analysis. Let
+
+\[
+d_{ij}=\mathbb E[|A_i-A_j|]=p_i+p_j-2p_{ij},
+\]
+
+where \(p_i=\mathbb E[A_i]\) and \(p_{ij}=\mathbb E[A_iA_j]\). For distinct \(i,j,k\), the side-bounded triangle inequality is
+
+\[
+d_{ij}\le d_{ik}+d_{kj}.
+\]
+
+It is valid pointwise because \(|A_i-A_j|\le |A_i-A_k|+|A_k-A_j|\), and therefore remains valid for common-sample disagreement counts.
+
+### Exact counterexample to pairwise sufficiency
+
+The pairwise Fréchet constraints alone do not imply these three-variable triangle inequalities. Take three binary marginals and pair moments
+
+\[
+p_1=p_2=p_3=\frac12,\qquad
+p_{12}=0,\quad p_{13}=p_{23}=\frac12.
+\]
+
+Each pair separately satisfies all four two-variable atom nonnegativity conditions:
+\[
+0\le p_{ij}\le \min(p_i,p_j),\qquad
+p_i+p_j-p_{ij}\le1.
+\]
+The induced disagreement values are
+\[
+d_{12}=1,\qquad d_{13}=0,\qquad d_{23}=0.
+\]
+Consequently the triangle inequality \(d_{12}\le d_{13}+d_{32}\) would require \(1\le0\), which is false. This is an exact rational counterexample: all pairwise marginals are individually feasible, but they cannot all arise from one common joint distribution. The triangle family therefore contributes a genuinely stronger joint-consistency condition than pairwise Fréchet bounds alone.
+
+The same witness embeds in the eight-flag pairwise catalogue by assigning each remaining marginal \(p_r=1/2\), setting its pair moments with flags 1, 2 and 3 to \(1/4\), and setting all remaining pair moments to \(1/4\). Every pair still satisfies its own Fréchet constraints, while the 1-2-3 triangle violation remains. This embedding is a pairwise-feasible moment assignment, not a jointly realizable eight-flag distribution.
+
+### Ordered count and duplicate convention
+
+For one unordered triple \(\{i,j,k\}\), the standard formula indexed by ordered triples,
+\[
+d_{ij}\le d_{ik}+d_{kj},
+\]
+produces three distinct side-bounded inequalities: one for each choice of the left-hand-side side. Reversing the two endpoints \((i,j)\) leaves the same inequality because \(d_{ij}=d_{ji}\) and the right-hand side is unchanged. Thus the six ordered permutations per unordered triple produce three distinct inequalities, each twice, under this standard undirected-disagreement definition.
+
+Accordingly, \(336=6\binom83\) is consistent with 336 generated ordered instances but only \(3\binom83=168\) distinct standard triangle inequalities before any further cross-family duplicate analysis. This is a conditional combinatorial conclusion: the historical row vectors must be inspected before declaring that the stored 336 rows actually contain these endpoint-reversal duplicates.
+
+### Consequence for the four-point audit
+
+The preceding four-point redundancy proof uses the three distinct triangle side-bounds on each triple. Under the standard formula, all are present in the 336 ordered instances, although repeated under endpoint reversal. Therefore the conditional implication of all 210 standard four-point partition inequalities remains valid. The triangle inequalities themselves, however, are not redundant relative to pairwise Fréchet constraints, as the exact counterexample demonstrates.
+
+### Scope and decision
+
+Record the standard disagreement-triangle family as necessary beyond pairwise Fréchet constraints, with a conditional duplicate factor of two in the ordered 336-instance count. Do not claim the historical 336-row encoding or duplicate policy is recovered. The 210 four-point family remains conditionally implied by the complete standard triangle family. The historical 280 projected-three-variable rows and original eight wick-flag definitions remain unresolved.
+
+No approved forecast methodology or implementation decision changes. No market data, scripts, workflows, simulations, backtests, Pine code, or indicator logic were run or changed. Progress remains 80%.
