@@ -18192,3 +18192,35 @@ Exact rational arithmetic found **zero violations** across all 56 placements. Th
 The same fractional witness now satisfies the checked pairwise Fréchet, standard triangle, four-point metric, pentagonal-cycle, and eight-flag coefficient-five-and-two families, while violating the designated coefficient-four-and-three target row by \(6/7\). It therefore separates that target from the **combined set of these specifically stated and tested families**. It still does not establish feasibility against every clique, endpoint-marginal, other hypermetric, or historical catalogue constraint, and it is not claimed to be a jointly realizable distribution of eight binary flags or a market observation. The complete-catalogue redundancy question remains open.
 
 No market data, DATA-01 files, scripts, solvers, workflows, simulations, backtests, Pine code, or indicator logic were run or changed. No approved methodology changed. Overall research progress remains 80%.
+
+
+## 2027-01-02 — Remaining named hypermetric-family audit for the coefficient-four-and-three witness
+
+### Exact placement audit
+
+Re-use the current coefficient-four-and-three separation witness and the disagreement coordinates \(d_{ij}=p_i+p_j-2p_{ij}\). For each family below, enumerate every distinct placement of its coefficient multiset over every index subset of the stated size, and evaluate
+\[
+Q(b)=\sum_{i<j}b_ib_jd_{ij}\le0
+\]
+with exact rational arithmetic. The slack is \(-Q\).
+
+| Family | Distinct placements | Minimum slack | Maximum slack | Violations |
+|---|---:|---:|---:|---:|
+| Five-flag \((1,1,1,-1,-1)\) | 560 | \(1/21\) | \(37/21\) | 0 |
+| Seven-flag \((1,1,1,1,-1,-1,-1)\) | 280 | \(5/7\) | \(17/7\) | 0 |
+| Six-flag \((2,1,1,-1,-1,-1)\) | 1,680 | \(20/21\) | \(68/21\) | 0 |
+| Six-flag \((3,2,-1,-1,-1,-1)\) | 840 | 0 | \(43/7\) | 0 |
+| Seven-flag \((4,2,-1,-1,-1,-1,-1)\) | 336 | 0 | \(62/7\) | 0 |
+| Eight-flag \((5,2,-1,-1,-1,-1,-1,-1)\) | 56 | \(4/21\) | \(253/21\) | 0 |
+
+The zero minimum slack for the coefficient-three-and-two and coefficient-four-and-two families reflects tight placements, not violations: respectively 15 and 6 rows are tight. All other rows in those families have positive slack.
+
+For completeness, the 56 placements of the eight-flag \((4,3,-1,-1,-1,-1,-1,-1)\) family were also re-enumerated. Exactly one row is violated: coefficient 4 on flag 1 and coefficient 3 on flag 2, with \(Q=6/7\). Exactly one other placement is tight (the reversed 3-on-flag-1, 4-on-flag-2 placement); the remaining 54 placements have negative Q. Thus 55 non-target rows hold, with maximum Q equal to zero.
+
+### Interpretation and boundary
+
+This closes the direct witness-evaluation task for every named hypermetric coefficient family listed in the current catalogue notes: five-flag all-unit, seven-flag all-unit, six-flag coefficient-two, six-flag coefficient-three-and-two, seven-flag coefficient-four-and-two, eight-flag coefficient-five-and-two, and the non-target eight-flag coefficient-four-and-three placements. Combined with the previously recorded Fréchet, triangle, four-point, and pentagonal checks, the witness separates the designated coefficient-four-and-three row from all these explicitly enumerated families.
+
+This is a witness-satisfaction audit, not a redundancy proof for the other families and not proof that the witness is a jointly realizable eight-flag distribution. It also does not validate the historical catalogue's exact row conventions or close the separate count/provenance gap. The four-distinct disjoint-pair family and any unenumerated baseline or endpoint-marginal rows remain outside this latest audit.
+
+No market data, DATA-01 files, scripts, solvers, workflows, simulations, backtests, Pine code, or indicator logic were run or changed. No approved methodology changed. Overall research progress remains 80%.
