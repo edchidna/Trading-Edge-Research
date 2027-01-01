@@ -17603,3 +17603,58 @@ The coefficient \\(m-1\\) occurs because each feature appears in exactly \\(m-1\
 This proof establishes the algebraic redundancy of the assistant-derived clique expression under the stated binary-count interpretation. It does not establish that the historical catalogue actually used these definitions, nor does it recover the original eight wick flags, their lookbacks, or any historical projected-three-variable rows. If \\(S\\) denotes a different statistic, if pairwise rows use different observation subsets, or if the pair variables are not joint binary counts, the derivation cannot be transferred without checking those definitions. No historical source claim is upgraded.
 
 No approved methodology or implementation authorization changes. No market data, scripts, workflows, simulations, backtests, Pine code, or indicator logic were run or changed. Progress remains 80%.
+
+
+## 2027-01-01 — Exact redundancy proof for the four-point metric family
+
+### Conditional mathematical reconstruction
+
+This audit tests the standard four-point inequality in binary disagreement coordinates; it does not claim that the historical catalogue's stored rows have been recovered. For binary flags (A_i,A_j), define the disagreement variable
+
+\[
+d_{ij}=\mathbb E[|A_i-A_j|]
+\]
+
+(or, for a common finite sample, the corresponding disagreement count). The standard triangle inequality is
+
+\[
+d_{ij}\le d_{ik}+d_{kj}
+\]
+
+for distinct indices. It follows pointwise from the triangle inequality for absolute value, so it remains valid after summing over the same observations.
+
+For four distinct indices (i,j,k,l), the standard four-point row associated with the partition \(\{i,j\}\mid\{k,l\}\) is
+
+\[
+d_{ij}+d_{kl}\le d_{ik}+d_{il}+d_{jk}+d_{jl}.
+\]
+
+Its exact slack is the average of four directed triangle slacks:
+
+\[
+\begin{aligned}
+&d_{ik}+d_{il}+d_{jk}+d_{jl}-d_{ij}-d_{kl}\\
+&=\frac12\big[
+(d_{ik}+d_{kj}-d_{ij})
++(d_{il}+d_{lj}-d_{ij})\\
+&\qquad\qquad
++(d_{ki}+d_{il}-d_{kl})
++(d_{kj}+d_{jl}-d_{kl})
+\big]\
+&\ge 0.
+\end{aligned}
+\]
+
+Every term in brackets is one of the ordinary triangle inequalities on a three-index subset. Therefore, if the 336 ordered-triangle rows comprise all six directed triangle inequalities for each unordered triple, each of the three four-point partition rows on every four-index set is an exact nonnegative linear combination of those triangle rows. The four-point family then adds no independent inequality: all 210 rows are redundant relative to that complete triangle family. The result also holds for disagreement counts over a common observation set.
+
+### Count and historical-convention boundary
+
+The catalogue counts are arithmetically consistent with this interpretation: \(336=6\binom83\) directed triangle rows and \(210=3\binom84\) four-point partition rows. The count factorization is not proof that the historical 336 rows use the standard directed triangle formulas in the same \(d_{ij}\) coordinates, or that the 210 rows use exactly the displayed partition inequalities. Thus the redundancy is **proved conditionally for the standard mathematical families**, not established as a recovered fact about the historical matrix.
+
+This distinction matters for catalogue accounting. If both families were included as separate generated rows, the 210 four-point rows may be valid but linearly implied duplicates at the inequality-cone level; their presence would not make the 15,469 arithmetic total wrong. It would mean the total counts family instances, not necessarily distinct or irredundant inequalities. A matrix-level audit still requires the exact stored coefficient vectors, right-hand sides, coordinate order, and duplicate convention.
+
+### Scope and decision
+
+Record the standard four-point family as mathematically redundant under the complete standard disagreement-triangle family. Do not delete or rewrite the historical 210-row count, infer the historical row encoding, or claim the full catalogue is reconstructed. The 280 projected three-variable rows and original eight wick-flag definitions remain unresolved. No approved forecast methodology or implementation decision changes.
+
+No market data, scripts, workflows, simulations, backtests, Pine code, or indicator logic were run or changed. Progress remains 80%.
